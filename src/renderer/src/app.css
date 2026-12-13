@@ -9493,9 +9493,11 @@ button {
 
 .list-cover-grid {
   position: absolute;
-  left: 96px;
+  /* 32px of room each side of the covers (they start at 96px), so the selected one, grown, isn't cut off by the mask's
+     box (Henry: its left edge was). */
+  left: 64px;
   top: 0;
-  width: 940px;
+  width: 1004px;
   height: 1080px;
   margin: 0;
   padding: 0;
@@ -9507,7 +9509,7 @@ button {
 
 .list-cover {
   position: absolute;
-  left: 0;
+  left: 32px;
   top: 0;
   /* Four across: the fourth cover ends at 3 × 240 + 168 = 888px, inside the line's 920. */
   width: 240px;
