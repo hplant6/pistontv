@@ -1,0 +1,39 @@
+/* Hover previews (Netflix's older grid pages): they open on whatever has focus and take
+   the arrow keys with them. The info panel (detail-modal) stays. */
+.previewModal--wrapper.mini-modal {
+  display: none !important;
+}
+
+/* The older pages draw no focus ring of their own. */
+.title-card-container a.slider-refocus:focus {
+  outline: 4px solid #fff;
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+/* No scrollbars anywhere, the page's or any panel's (the player has one of its own): the page scrolls
+   itself as the cursor moves, and on a TV they're only in the way. */
+* {
+  scrollbar-width: none !important;
+}
+
+*::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}
+
+/* The player's cursor (the extension moves it over Netflix's buttons with the arrows): pistonTV's gold
+   ring, round on the round buttons, a rounded box on a panel's choices with a faint gold tint. */
+[data-vaportv-cursor] {
+  outline: 4px solid #fca10f !important;
+  outline-offset: 4px !important;
+  border-radius: 10px;
+  background-color: rgba(238, 150, 13, 0.18) !important;
+}
+
+[data-uia^='control-'][data-vaportv-cursor],
+[data-uia='control-nav-back'][data-vaportv-cursor] {
+  border-radius: 50%;
+  background-color: transparent !important;
+}

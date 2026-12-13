@@ -1,0 +1,141 @@
+{
+  "apps": [
+    {
+      "id": "youtube",
+      "name": "YouTube",
+      "tile": ""
+    },
+    {
+      "id": "netflix",
+      "name": "Netflix",
+      "tile": ""
+    },
+    {
+      "id": "disney",
+      "name": "Disney+",
+      "tile": ""
+    },
+    {
+      "id": "emby",
+      "name": "Emby",
+      "tile": ""
+    },
+    {
+      "id": "steam",
+      "name": "Steam",
+      "tile": ""
+    },
+    {
+      "id": "prime",
+      "name": "Prime Video",
+      "tile": ""
+    }
+  ],
+  "moreApps": [
+    {
+      "id": "max",
+      "name": "Max",
+      "tile": ""
+    },
+    {
+      "id": "hulu",
+      "name": "Hulu",
+      "tile": ""
+    },
+    {
+      "id": "paramount",
+      "name": "Paramount+",
+      "tile": ""
+    },
+    {
+      "id": "peacock",
+      "name": "Peacock",
+      "tile": ""
+    },
+    {
+      "id": "tubi",
+      "name": "Tubi",
+      "tile": ""
+    },
+    {
+      "id": "twitch",
+      "name": "Twitch",
+      "tile": ""
+    },
+    {
+      "id": "jellyfin",
+      "name": "Jellyfin",
+      "tile": ""
+    },
+    {
+      "id": "plex",
+      "name": "Plex",
+      "tile": ""
+    },
+    {
+      "id": "kodi",
+      "name": "Kodi",
+      "tile": ""
+    },
+    {
+      "id": "esde",
+      "name": "ES-DE",
+      "tile": "fixtures/tiles/esde.webp"
+    },
+    {
+      "id": "files",
+      "name": "Files",
+      "tile": "fixtures/tiles/files.png"
+    },
+    {
+      "id": "claude",
+      "name": "Claude",
+      "tile": "fixtures/tiles/claude.png"
+    },
+    {
+      "id": "browser",
+      "name": "Web Browser",
+      "tile": "fixtures/tiles/browser.png"
+    },
+    {
+      "id": "terminal",
+      "name": "Terminal",
+      "tile": "fixtures/tiles/terminal.png"
+    }
+  ],
+  "platformLogos": {
+    "switch": "fixtures/logos/ryujinx.png",
+    "ps2": "fixtures/logos/pcsx2.png",
+    "psp": "fixtures/logos/ppsspp.png",
+    "ps3": "fixtures/logos/rpcs3.png",
+    "xbox": "fixtures/logos/xemu.png",
+    "xbox360": "fixtures/logos/xenia.png",
+    "gamecube": "fixtures/logos/dolphin.png",
+    "wii": "fixtures/logos/dolphin.png",
+    "wiiu": "fixtures/logos/cemu.png",
+    "dreamcast": "fixtures/logos/flycast-white.png",
+    "n64": "fixtures/logos/retroarch.svg",
+    "saturn": "fixtures/logos/retroarch.svg",
+    "nes": "fixtures/logos/retroarch.svg",
+    "snes": "fixtures/logos/retroarch.svg",
+    "genesis": "fixtures/logos/retroarch.svg",
+    "sega32x": "fixtures/logos/retroarch.svg",
+    "segacd": "fixtures/logos/retroarch.svg",
+    "mastersystem": "fixtures/logos/retroarch.svg",
+    "tg16": "fixtures/logos/retroarch.svg",
+    "tgcd": "fixtures/logos/retroarch.svg",
+    "gb": "fixtures/logos/retroarch.svg",
+    "gbc": "fixtures/logos/retroarch.svg",
+    "gba": "fixtures/logos/retroarch.svg",
+    "lynx": "fixtures/logos/retroarch.svg",
+    "gamegear": "fixtures/logos/retroarch.svg",
+    "atari7800": "fixtures/logos/retroarch.svg",
+    "jaguar": "fixtures/logos/retroarch.svg",
+    "atomiswave": "fixtures/logos/retroarch.svg",
+    "naomi": "fixtures/logos/retroarch.svg",
+    "naomi2": "fixtures/logos/retroarch.svg",
+    "cps": "fixtures/logos/retroarch.svg",
+    "neogeo": "fixtures/logos/retroarch.svg",
+    "arcade": "fixtures/logos/retroarch.svg"
+  }
+}

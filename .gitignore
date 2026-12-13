@@ -1,0 +1,7 @@
+node_modules/
+out/
+dist/
+*.log
+fixtures/box/
+src/renderer/public/private/
+build/voice/

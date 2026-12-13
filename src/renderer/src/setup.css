@@ -1,0 +1,184 @@
+/* The Desktop Mode setup window: a plain, mouse-driven page in pistonTV's colours. */
+
+body:has(.setup) {
+  overflow: auto;
+  background: radial-gradient(circle at 30% 0%, #3a1410 0%, #0b070d 60%);
+}
+
+.setup {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 48px 32px;
+  color: #fff;
+  font-family: var(--font-body);
+}
+
+.setup-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 64px;
+  color: var(--color-accent);
+}
+
+.setup-tagline {
+  margin: 4px 0 32px;
+  opacity: 0.8;
+}
+
+.setup-card {
+  padding: 28px 32px;
+  border-radius: var(--card-radius);
+  background: var(--color-card-footer);
+  box-shadow: var(--shadow-card);
+}
+
+.setup-card h2 {
+  margin: 0 0 16px;
+  font-family: var(--font-display);
+  font-size: var(--text-label);
+  font-weight: 400;
+}
+
+.setup-status {
+  margin: 0 0 24px;
+  padding: 0;
+  list-style: none;
+}
+
+.setup-status li {
+  margin: 6px 0;
+  opacity: 0.6;
+}
+
+.setup-status li.on {
+  opacity: 1;
+}
+
+.setup-status .mark {
+  display: inline-block;
+  width: 28px;
+  color: var(--color-accent);
+}
+
+.setup-options {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.setup-options label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+}
+
+.setup-options input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--color-accent);
+}
+
+.setup .hint {
+  font-size: var(--text-small);
+  opacity: 0.7;
+}
+
+.setup-buttons {
+  display: flex;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+/* Reset the TV UI's icon-sized button default for text buttons. */
+.setup-buttons button {
+  width: auto;
+  height: auto;
+  padding: 12px 28px;
+  border-radius: 999px;
+  font-family: var(--font-display);
+  font-size: var(--text-body);
+  cursor: pointer;
+}
+
+.setup-buttons .primary {
+  color: #160b06;
+  background: var(--color-accent);
+}
+
+.setup-buttons .quiet {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.setup-buttons button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.setup-log {
+  margin: 20px 0 0;
+  padding-left: 20px;
+  font-size: var(--text-small);
+  line-height: 1.6;
+  opacity: 0.85;
+}
+
+.setup-error {
+  margin: 16px 0 0;
+  color: #ff8a7a;
+}
+
+.setup-apps {
+  margin: 8px 0 16px;
+}
+
+.setup-apps h3 {
+  display: inline-block;
+  margin: 8px 16px 8px 0;
+  font-family: var(--font-display);
+  font-size: var(--text-body);
+  font-weight: 400;
+}
+
+.setup-apps ul {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px 24px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.setup-apps label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+}
+
+.setup-apps input {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  accent-color: var(--color-accent);
+}
+
+.setup-app-ready .mark {
+  display: inline-block;
+  width: 28px;
+  color: var(--color-accent);
+}
+
+/* A text button: reset the TV UI's icon-sized button default. */
+.setup .setup-link {
+  width: auto;
+  height: auto;
+  padding: 0;
+  color: var(--color-accent);
+  font-family: var(--font-body);
+  font-size: var(--text-small);
+  text-decoration: underline;
+  cursor: pointer;
+}

@@ -1,0 +1,233 @@
+/* Tilt Warp (SIL Open Font License): menus and titles. One weight; its 3D tilt axes stay flat. */
+@font-face {
+  font-family: 'Tilt Warp';
+  font-weight: 400;
+  src: url('./assets/fonts/TiltWarp.ttf') format('truetype');
+}
+
+/* Slate's fonts (Settings → Theme → Font; slate.css), all SIL Open Font License, all variable 100-900.
+   Google Sans Flex is Google's own file, unmodified: its trademark terms allow the name only so. */
+@font-face {
+  font-family: 'Inter';
+  font-weight: 100 900;
+  src: url('./assets/fonts/InterVariable.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Google Sans Flex';
+  font-weight: 100 1000;
+  src: url('./assets/fonts/GoogleSansFlex.ttf') format('truetype');
+}
+
+/* Readex Pro: Tonal's starting type (variable, weight 160-700). */
+@font-face {
+  font-family: 'Readex Pro';
+  font-weight: 160 700;
+  src: url('./assets/fonts/ReadexPro.ttf') format('truetype');
+}
+
+/* League Spartan. */
+@font-face {
+  font-family: 'League Spartan';
+  font-weight: 100 900;
+  src: url('./assets/fonts/LeagueSpartan.ttf') format('truetype');
+}
+
+/* Big Shoulders (SIL Open Font License): the clock and date. A condensed variable font, weight 100-900. */
+@font-face {
+  font-family: 'Big Shoulders';
+  font-weight: 100 900;
+  src: url('./assets/fonts/BigShoulders.ttf') format('truetype');
+}
+
+:root {
+  /* Design frame the Figma was drawn at; the stage scales to the display. */
+  --stage-w: 1920px;
+  --stage-h: 1080px;
+
+  /* Theme colours as RGB triplets, so app.css can use them at any strength: rgb(var(--accent-rgb) / 0.4).
+     Slate (slate.css) changes these and the ramps; nothing in app.css names a colour of its own. */
+  --accent-rgb: 238 150 13;
+  --base-rgb: 11 7 13;
+  /* Bars over art (a card's title strip, Steam's grid's bar), as --color-card-footer. */
+  --footer-rgb: 6 4 8;
+  /* The warm tint of Settings' panels and rows (--color-panel at 0.08, rows at 0.1–0.16). */
+  --warm-rgb: 190 147 111;
+  /* Pop-overs (volume, tracks, media keys), menus (the music pickers), sheets (phone upload, stations). */
+  --popover-rgb: 31 24 18;
+  --menu-rgb: 30 22 10;
+  --sheet-rgb: 20 14 8;
+  --sheet-deep-rgb: 12 9 6;
+  --album-footer-rgb: 36 28 22;
+  --guide-rgb: 53 41 31;
+  --warm-shadow-rgb: 49 26 5;
+  --taupe-rgb: 176 160 146;
+  --customize-menu: #2a1f17;
+  --game-settings-fill: linear-gradient(180deg, #2a2726 0%, #1c1b1b 100%);
+  --game-settings-solid: #1c1b1b;
+  /* The header bar: the page you're on, a lamp turned on: a hot core, a tight glow and a wide halo. */
+  --nav-active-text: #fff1c9;
+  --nav-glow-core: #fffbe8;
+  --nav-glow: #ffc13a;
+  --nav-halo-rgb: 255 110 30;
+  --nav-halo-wide-rgb: 255 70 30;
+  --nav-active-glow:
+    0 0 1px var(--nav-glow-core),
+    0 0 3px var(--nav-glow),
+    0 0 8px rgb(var(--nav-halo-rgb) / 0.85),
+    0 0 16px rgb(var(--nav-halo-wide-rgb) / 0.5);
+  --nav-active-glow-icon:
+    drop-shadow(0 0 1px var(--nav-glow-core))
+    drop-shadow(0 0 3px var(--nav-glow))
+    drop-shadow(0 0 8px rgb(var(--nav-halo-rgb) / 0.85))
+    drop-shadow(0 0 16px rgb(var(--nav-halo-wide-rgb) / 0.5));
+  --nav-icon-glow: drop-shadow(0 0 8px var(--color-accent-line));
+  /* The tabs at rest, and the one the cursor's on (its words, and a pill round them: none here). */
+  --nav-text: inherit;
+  --nav-focus-text: var(--color-accent);
+  --nav-focus-fill: transparent;
+  --nav-focus-pad: 0px;
+  /* Icons at rest, etched into the bar: the light along their lower edge. */
+  --nav-edge-rgb: 255 236 214;
+  /* The bar's two lines (NavBar.tsx): the faint rule, the accent under the page you're on, its shine. */
+  --nav-rule: #a8927f;
+  --nav-shine: #fff1c9;
+  --nav-rule-lit: #d1c4b9;
+  /* The on-screen keyboard's tray and the Web Browser's bar, their text fields, the keyboard's keys
+     (letters, and Shift, Done and the like); the Terminal's text (TerminalApp reads it). */
+  --tray-fill: linear-gradient(180deg, #161616 0%, #101010 30%, #0b0b0b 100%);
+  --bar-fill: linear-gradient(180deg, #161616 0%, #101010 100%);
+  --field-fill: #040404;
+  --key-fill: #393939;
+  --key-fn-fill: #636363;
+  --terminal-text: #f3ece4;
+  /* Display type's case and spacing (menus, titles). */
+  --display-transform: uppercase;
+  --display-tracking: 1px;
+
+  --color-base: #0b070d;
+  --color-text: #ffffff;
+  --color-accent: #ee960d;
+  --color-accent-line: #fca10f;
+  /* The tab the cursor is on, when it isn't the one you're on: a paler yellow than the gold, no glow. */
+  --color-nav-hover: #f1cb4d;
+  --color-card-footer: #060408;
+  /* A card with no art yet: a warm-black fade behind its title. */
+  --gradient-empty: linear-gradient(to bottom, #140e05, #09070b);
+  /* Frosted glass (Figma: the empty card, node 234:927): a card with no art, its title over it.
+     --frost-fill: a faint warm-brown tint (flat), the glass mostly the blur of what's behind (--frost-blur).
+     --frost-stroke: its 1px edge, light at the top-left and bottom-right corners, clear between.
+     --frost-shadow: a soft, warm drop shadow. */
+  /* One flat colour, no longer the design's diagonal gradient (Henry 2026-12-05): the two
+     layers' average. Kept a gradient so it still stacks as a layer. */
+  --frost-fill: linear-gradient(rgba(119, 84, 55, 0.27), rgba(119, 84, 55, 0.27));
+  --frost-blur: blur(17px);
+  /* The cards solid: a hint of the orange at the top, gone by halfway, to a dark charcoal (violet was
+     tried and dropped, Henry 2026-12-06); --card-solid that charcoal, for the title strips under cards with art. */
+  /* Graded darker after Henry's Photoshop picture (2026-12-06), LivingPanels CARD.stops. */
+  --card-fill: linear-gradient(180deg, #2b2219 0%, #231d17 12%, #1a1715 27%, #111010 43%, #0c0b0b 60%, #0a0909 78%, #080808 100%);
+  --card-solid: #0e0d0d;
+  /* The tabs' cards (grids and carousels) at 80% (Henry 2026-12-06): the same fill, see-through. */
+  --card-fill-tab: linear-gradient(180deg, rgba(43, 34, 25, 0.8) 0%, rgba(35, 29, 23, 0.8) 12%, rgba(26, 23, 21, 0.8) 27%, rgba(17, 16, 16, 0.8) 43%, rgba(12, 11, 11, 0.8) 60%, rgba(10, 9, 9, 0.8) 78%, rgba(8, 8, 8, 0.8) 100%);
+  --card-solid-tab: rgba(14, 13, 13, 0.8);
+  /* The tabs' column: the cards' orange top a quarter darker, settling to Henry's darker grey. */
+  --column-fill: linear-gradient(180deg, #342c23 0%, #1c1a19 25%, #100f0f 50%, #100f0f 100%);
+  /* Modals: Settings' colours, the cards' ramp (Henry 2026-12-08: they'd been lighter and greyer). */
+  --modal-fill: var(--card-fill);
+  --frost-stroke: linear-gradient(148deg, rgba(209, 196, 185, 0.38) 0%, rgba(130, 117, 107, 0) 33%, rgba(130, 117, 107, 0) 71%, rgba(209, 196, 185, 0.11) 100%);
+  --frost-shadow: 0 10px 37.5px 0 rgba(52, 35, 21, 0.31);
+  /* Under --frost-fill on a drop-down, which opens over busy lists and art: the cards' taupe, denser. */
+  --frost-menu: rgba(92, 80, 70, 0.55);
+  /* Settings' panels: a faint warm tint, a warm hairline, and the amber tint under the cursor. */
+  --color-panel: rgb(var(--warm-rgb) / 0.08);
+  --color-panel-line: rgba(255, 226, 183, 0.18);
+  --color-focus-tint: rgb(var(--accent-rgb) / 0.15);
+  /* On modals, opaque (the grid stays under them), a few steps over the modal's charcoal, a step lighter
+     with the cursor in the box. Warm greys, each with the grain on it (--noise-faint, set
+     by textures.ts, a layer over the colour). The cursor's amber goes over --panel-solid-option. */
+  --grain-layer: var(--noise-faint, none) 0 0 / 800px 800px;
+  --panel-solid: var(--grain-layer), #332e2a;
+  --panel-solid-lift: var(--grain-layer), #3c3631;
+  /* Options on a box or row (Customize's rows): brighter again, so they read as things to press. */
+  --panel-solid-option: var(--grain-layer), #423b36;
+  --panel-solid-faint: var(--grain-layer), rgba(66, 59, 54, 0.4);
+  /* A key or small button on a tray: a close shadow under it. */
+  --key-shadow: 0 2px 4px rgba(0, 0, 0, 0.35);
+  /* The modals' and column's grid: faint 1px lines on a 34px square. */
+  --panel-grid: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='34' height='34'%3E%3Cpath d='M34 .5H.5V34' fill='none' stroke='%23fff' stroke-width='1'/%3E%3C/svg%3E");
+  --panel-solid-focus: linear-gradient(var(--color-focus-tint), var(--color-focus-tint)), var(--panel-solid-option);
+
+  /* Menus and titles: Marvin Visions Big Bold where the build has it (licensed; see
+     fonts.ts), else Tilt Warp, wide and easy to read from the couch. Tilt Warp has one
+     weight, so these stay at 400; asking for more would make the browser smear a fake bold. */
+  --font-display: 'Marvin Visions', 'Tilt Warp', sans-serif;
+  --display-width: 100%;
+  --display-weight: 400;
+  --nav-weight: 400;
+  /* The clock and date: Marvin Visions too, else Big Shoulders at its heaviest. */
+  --font-clock: 'Marvin Visions', 'Big Shoulders', sans-serif;
+  --clock-weight: 900;
+  /* Descriptions, help and other small text: Bricolage Grotesque (Regular 400 + ExtraBold 800; 700 renders as 800). */
+  --font-body: 'Bricolage Grotesque', sans-serif;
+
+  /* The type scale: every size of text outside the clock and screensaver is one of these. */
+  --text-display: 48px;
+  --text-title: 36px;
+  --text-large: 32px;
+  --text-label: 24px;
+  --text-body: 20px;
+  --text-small: 16px;
+  /* The date (top left) and the time (top right) match: one size, one height. */
+  --text-date: 56px;
+  --text-clock: 56px;
+
+  --shadow-card: 0 10px 37.5px 0 #000;
+  /* Cards in rows and grids (recents, wide cards, app tiles, album covers): a soft shadow at
+     rest, falling a little lower when selected. Tune them here. */
+  /* Deeper since the cards went solid charcoal (Henry 2026-12-05): 0 6px 18px at 0.28 before. */
+  --tile-shadow: 0 10px 30px 0 rgba(0, 0, 0, 0.5);
+  --tile-shadow-drop: 12px;
+  --tile-shadow-blur: 28px;
+  --tile-shadow-color: rgba(0, 0, 0, 0.3);
+  --shadow-tile-focus: 0 var(--tile-shadow-drop) var(--tile-shadow-blur) 0 var(--tile-shadow-color);
+
+  --card-w: 253.56px;
+  --card-art-h: 348.74px;
+  --card-footer-h: 61px;
+  /* Between cards, in carousels and grids alike: tight, so a row reads as one shelf. */
+  --card-gap: 20px;
+  /* Between a grid's rows (a card's title is inside it, so this is just air). */
+  --grid-row-gap: 32px;
+  /* Between a page's sections (Home's Recents, Favorite Apps, playlists...). */
+  --section-gap: 48px;
+  /* Where a tab's grids and carousels start beside its left bar: one gutter (36px) past the bar's
+     panel, which ends at 435px, as the page starts 36px from the screen's edge. */
+  --side-grid-left: 471px;
+  /* The width they have there. */
+  --side-grid-w: calc(var(--stage-w) - var(--side-grid-left) - 36px);
+  --card-radius: 20px;
+  /* How many across: the side bar's poster grids, Home's app tiles, the wide-art grids (Slate's Density changes them). */
+  --poster-cols: 5;
+  --tile-cols: 4;
+  --wide-cols: 4;
+
+  --tile-w: 426px;
+  --tile-h: 239px;
+  --tile-radius: 26px;
+  /* Large panels (a tab's left bar) and controls (Sort): soft panels, pill-shaped buttons. */
+  --panel-radius: 28px;
+  --control-radius: 28px;
+  /* How much a selected card grows: a nudge, not a leap (the cards sit only --card-gap apart). */
+  --focus-scale: 1.08;
+
+  --ease-focus: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --dur-focus: 280ms;
+  /* More's row: the bar's lower line dropping, then its band fading in. */
+  --dur-more: 320ms;
+  --dur-more-fade: 220ms;
+  /* A tab coming in: its content fades up this slowly (app.css, "Moving between tabs"), long
+     enough for its media to arrive. A fade only: the slide was too much on the big TV (Henry 2026-12-11). */
+  --dur-page: 1200ms;
+  /* Even, in and out (sine), so it's still coming up as the media pops in rather than all there at once. */
+  --ease-page-fade: cubic-bezier(0.37, 0, 0.63, 1);
+}

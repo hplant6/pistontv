@@ -1,0 +1,98 @@
+{
+  "name": "steamtv",
+  "version": "1.0.0",
+  "private": true,
+  "description": "pistonTV: an Android TV-style front end for SteamOS",
+  "main": "./out/main/index.js",
+  "scripts": {
+    "dev": "node scripts/private-assets.mjs && electron-vite dev",
+    "dev:wsl": "node scripts/private-assets.mjs && GALLIUM_DRIVER=d3d12 MESA_D3D12_DEFAULT_ADAPTER_NAME=NVIDIA STEAMTV_STEAM_ROOT=${STEAMTV_STEAM_ROOT:-fixtures/box/Steam} electron-vite dev -- --ignore-gpu-blocklist",
+    "build": "node scripts/private-assets.mjs && electron-vite build",
+    "start": "electron-vite preview",
+    "typecheck": "tsc --noEmit",
+    "dist": "node scripts/private-assets.mjs && scripts/whisper.sh && scripts/kokoro.sh && electron-vite build && electron-builder --linux AppImage",
+    "pack:netflix": "node scripts/pack-extension.mjs",
+    "test": "vitest run",
+    "snapshot": "scripts/snapshot-box.sh",
+    "deploy": "scripts/deploy.sh"
+  },
+  "dependencies": {
+    "@fontsource/bricolage-grotesque": "^5.3.0",
+    "hls.js": "1.7.4",
+    "qrcode": "1.5.4"
+  },
+  "devDependencies": {
+    "@gltf-transform/core": "4.5.1",
+    "@gltf-transform/extensions": "4.5.1",
+    "@gltf-transform/functions": "4.5.1",
+    "@types/node": "^26.6.5",
+    "@types/qrcode": "1.5.6",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@types/three": "0.183.0",
+    "@vitejs/plugin-react": "^5.2.0",
+    "@xterm/addon-fit": "^0.11.0",
+    "@xterm/xterm": "^6.0.0",
+    "electron": "^44.10.0",
+    "electron-builder": "^26.15.3",
+    "electron-vite": "^5.0.0",
+    "gl-noise": "1.6.1",
+    "meshoptimizer": "1.2.0",
+    "music-metadata": "12.3.2",
+    "react": "^19.3.0",
+    "react-dom": "^19.3.0",
+    "sharp": "^0.35.5",
+    "simplex-noise": "4.0.3",
+    "three": "0.183.0",
+    "typescript": "^7.0.2",
+    "vite": "^7.3.7",
+    "vitest": "^3.2.7"
+  },
+  "author": "Henry",
+  "license": "GPL-3.0-or-later",
+  "build": {
+    "appId": "me.itshenry.vaportv",
+    "extraResources": [
+      {
+        "from": "session",
+        "to": "session"
+      },
+      {
+        "from": "build/netflix",
+        "to": "netflix"
+      },
+      {
+        "from": "build/voice",
+        "to": "voice"
+      },
+      {
+        "from": "build/subtitle-fonts",
+        "to": "subtitle-fonts",
+        "filter": [
+          "*.ttf",
+          "*.txt"
+        ]
+      },
+      {
+        "from": "build/library-art",
+        "to": "library-art",
+        "filter": [
+          "*.png"
+        ]
+      }
+    ],
+    "productName": "pistonTV",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "out/**"
+    ],
+    "linux": {
+      "target": "AppImage",
+      "category": "Game",
+      "artifactName": "vaporTV.AppImage",
+      "executableName": "vaportv"
+    }
+  }
+}
