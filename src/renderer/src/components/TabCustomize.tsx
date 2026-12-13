@@ -30,7 +30,7 @@ import { OnScreenKeyboard } from "./Keyboard";
 import { SortMenu, type SideList } from "./SideBar";
 import { MoveIcon } from "./icons";
 import { toast } from "./Toast";
-import { setTabView, type TabLayout, useTabLayout, useTabView } from "../theme";
+import { hasGrid, setTabView, tabLayout, type TabLayout, useTabLayout, useTabView } from "../theme";
 
 // A game tab's Customize window (the button at the bottom of its left bar): a row per section,
 // in the order they stack down the page. Each row: its name (A picks it up; up and down move it;
@@ -116,12 +116,14 @@ const VIEW_PAGE = { id: "view", name: "View" };
  */
 function ViewPage({ tab, label }: { tab: string; label: string }) {
   const own = useTabView(tab);
-  const fallback = useTabLayout();
-  const name = (l: TabLayout): string => (l === "list" ? "List" : "Sections");
+  useTabLayout();
+  const fallback = tabLayout(tab);
+  const name = (l: TabLayout): string => (l === "grid" ? "Cover grid" : l === "list" ? "List" : "Sections");
   const choices: { id: TabLayout | null; name: string; detail: string }[] = [
     { id: null, name: "Same as default", detail: name(fallback) },
     { id: "sections", name: "Sections", detail: "Stacked rows and grids, with the left bar" },
     { id: "list", name: "List", detail: "One list, the game on the right" },
+    ...(hasGrid(tab) ? [{ id: "grid" as const, name: "Cover grid", detail: "List, with three columns of covers in place of the names" }] : []),
   ];
   return (
     <div className="customize-page">

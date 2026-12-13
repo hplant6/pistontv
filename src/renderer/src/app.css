@@ -9470,3 +9470,90 @@ button {
   /* The same point as before the canvas bled 320px left. */
   transform-origin: 1140px 803px;
 }
+
+/* Cover grid (Henry 2026-12-13, after Alpha's): List with three columns of covers in place of the names. The title
+   and its facts take a line each, so two rows of covers fit between the line (420px) and the count. */
+.list-grid .list-head {
+  bottom: calc(1080px - 400px);
+}
+
+.list-grid .list-title {
+  -webkit-line-clamp: 1;
+}
+
+.list-grid .list-facts {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.list-grid .list-rule {
+  top: 420px;
+}
+
+.list-cover-grid {
+  position: absolute;
+  left: 96px;
+  top: 0;
+  width: 700px;
+  height: 1080px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  pointer-events: none;
+  /* A row leaving the top fades out under the line, never crossing it. */
+  mask-image: linear-gradient(transparent 420px, #000 446px);
+}
+
+.list-cover {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 216px;
+  height: 252px;
+  transition: transform 260ms cubic-bezier(0.2, 0.7, 0.2, 1), opacity 260ms ease-out;
+  opacity: 0.4;
+}
+
+.list-cover img,
+.list-cover-name {
+  display: block;
+  width: 168px;
+  height: 252px;
+  border-radius: 10px;
+  object-fit: cover;
+  box-shadow: 0 10px 24px rgb(0 0 0 / 0.5);
+  transition: scale 260ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.list-cover-name {
+  box-sizing: border-box;
+  padding: 18px 14px;
+  font: 600 22px/1.2 var(--font-body);
+  color: rgb(255 255 255 / 0.85);
+  background: var(--gradient-empty, #140e05);
+  overflow: hidden;
+}
+
+.list-cover[data-on] {
+  opacity: 1;
+}
+
+.list-cover[data-on] img,
+.list-cover[data-on] .list-cover-name {
+  scale: 1.06;
+}
+
+.list-cover[data-r='past'],
+.list-cover[data-r='next'] {
+  opacity: 0;
+}
+
+.list-cover-star {
+  position: absolute;
+  left: 140px;
+  top: 8px;
+  font-size: 22px;
+  color: var(--gold, #f2c14e);
+  text-shadow: 0 1px 4px rgb(0 0 0 / 0.8);
+}

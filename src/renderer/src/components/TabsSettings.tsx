@@ -5,7 +5,7 @@ import { focus, GRAB_CANCEL_EVENT, GRAB_MOVE_EVENT, type Direction } from '../in
 import { refreshTabs } from '../availableTabs'
 import { toast } from './Toast'
 import { MoveIcon } from './icons'
-import { setTabView, tabLayout, type TabLayout, tabView, THEME_CHANGED_EVENT } from '../theme'
+import { hasGrid, setTabView, tabLayout, type TabLayout, tabView, THEME_CHANGED_EVENT } from '../theme'
 
 type Place = 'bar' | 'more' | 'off'
 type Places = Record<Place, HideableTab[]>
@@ -160,9 +160,11 @@ export function TabsSettings() {
   )
 }
 
-const VIEW_NAME: Record<TabLayout, string> = { sections: 'Sections', list: 'List' }
+const VIEW_NAME: Record<TabLayout, string> = { sections: 'Sections', list: 'List', grid: 'Cover grid' }
 /** A press steps on: the default, then Sections, then List, then the default again. */
-const NEXT_VIEW = (view: TabLayout | null): TabLayout | null => (view === null ? 'sections' : view === 'sections' ? 'list' : null)
+/** A changes a tab's view: Default → Sections → List → Cover grid (where it has posters) → Default. */
+const NEXT_VIEW = (view: TabLayout | null, tab: string): TabLayout | null =>
+  view === null ? 'sections' : view === 'sections' ? 'list' : view === 'list' && hasGrid(tab) ? 'grid' : null
 
 /**
  * Settings → Tabs → View (Henry 2026-12-13): each tab's layout, Sections or List, or the default (Settings → Theme →
@@ -179,7 +181,7 @@ function TabViews({ tabs }: { tabs: string[] }) {
   return (
     <div className="settings-group">
       <h3 className="settings-heading display">View</h3>
-      <p className="settings-help">{`Sections or List, tab by tab. Default follows Settings → Theme → Layout (now ${fallback}). A changes it; each tab's own Customize window and List's Filters can too.`}</p>
+      <p className="settings-help">{`Sections, List or Cover grid, tab by tab. Default follows Settings → Theme → Layout (now ${fallback}). A changes it; each tab's own Customize window and List's Filters can too.`}</p>
       <div className="setting-list" data-focus-memory="settings-tabs-view">
         {tabs.map((id) => {
           const view = tabView(id)
@@ -189,13 +191,13 @@ function TabViews({ tabs }: { tabs: string[] }) {
               key={id}
               className={`setting-row tab-view-row${view ? ' on' : ''}`}
               tabIndex={-1}
-              aria-label={`${name}: ${view ? VIEW_NAME[view] : `Default, ${fallback}`}`}
+              aria-label={`${name}: ${view ? VIEW_NAME[view] : `Default, ${VIEW_NAME[tabLayout(id)]}`}`}
               data-focusable=""
               data-select-sound="move"
-              onClick={() => setTabView(id, NEXT_VIEW(view))}
+              onClick={() => setTabView(id, NEXT_VIEW(view, id))}
             >
               <span className="setting-name display">{name}</span>
-              <span className="setting-detail">{view ? VIEW_NAME[view] : `Default (${fallback})`}</span>
+              <span className="setting-detail">{view ? VIEW_NAME[view] : `Default (${VIEW_NAME[tabLayout(id)]})`}</span>
             </button>
           )
         })}

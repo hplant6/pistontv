@@ -8,7 +8,7 @@ import { CollectionGrid, PosterGrid } from '../components/CollectionGrid'
 import { NavBar, type Screen } from '../components/NavBar'
 import { LOGOS, SideBar, sideListId, type SideList } from '../components/SideBar'
 import { ListView, useGameSelected } from './ListView'
-import { useTabLayout } from '../theme'
+import { isList, useTabLayout } from '../theme'
 import { LibraryToolbar, type ToolbarMenu } from '../components/LibraryToolbar'
 import { TabCustomize } from '../components/TabCustomize'
 import { toast } from '../components/Toast'
@@ -59,7 +59,7 @@ export function Library({ screen, load, empty, onFavorite, logos, onNavigate }: 
   const layout = useTabLayout(screen)
   const [playlists, setPlaylists] = useState<PlaylistRow[]>([])
   // In List the left bar's button opens the Filters instead (ListView), so the bar's state is left alone.
-  const open = useSideBarOpen(screen, bar && layout !== 'list')
+  const open = useSideBarOpen(screen, bar && !isList(layout))
   const [selected, setSelected] = useState(() => remembered().lists[screen] ?? 'all')
   const [sort, setSort] = useState<LibrarySort>(() => (remembered().sorts[screen] as LibrarySort | undefined) ?? 'title')
   /** The card the cursor's on (or was last on) in a Spotlight section, and which section. */
@@ -202,7 +202,7 @@ export function Library({ screen, load, empty, onFavorite, logos, onNavigate }: 
         : [])
     ]
     // List view (Settings → Theme → Game tabs): the selected list as one list, no bar or sections.
-    if (layout === 'list')
+    if (isList(layout))
       return (
         <div className="page list-layout">
           <NavBar active={screen} onNavigate={onNavigate} />
@@ -211,6 +211,7 @@ export function Library({ screen, load, empty, onFavorite, logos, onNavigate }: 
             tab={screen}
             viewTab={screen}
             gameCovers
+            grid={layout === 'grid'}
             useSelected={useGameSelected}
             coverOf={(game) => game.box ?? game.cover}
             items={current?.items ?? []}

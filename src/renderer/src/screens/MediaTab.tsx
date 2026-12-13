@@ -14,7 +14,7 @@ import { focus, focusContentDefault } from '../input/focus'
 import { HOME_CHANGED_EVENT } from './Settings'
 import { remember, remembered, SideGrid, useSideBarOpen } from './sideLayout'
 import { ListView, useMediaSelected } from './ListView'
-import { useTabLayout } from '../theme'
+import { isList, useTabLayout } from '../theme'
 
 // The Video tab, laid out as the game tabs are: its lists stacked down the page as sections, each
 // in the style chosen in its Customize window (Spotlight, Carousel or a grid), filled from every
@@ -92,7 +92,7 @@ export function MediaTab({ onNavigate }: { onNavigate: (screen: Screen) => void 
   const [playlists, setPlaylists] = useState<PlaylistRow[]>([])
   const layout = useTabLayout('media')
   // In List the left bar's button brings out the lists' panel instead (ListView): the bar's state is left alone.
-  const open = useSideBarOpen(SCREEN, layout !== 'list')
+  const open = useSideBarOpen(SCREEN, !isList(layout))
   const [selected, setSelected] = useState(() => remembered().lists[SCREEN] ?? 'continue')
   const [sort, setSort] = useState<MediaSort>(() => (remembered().sorts[SCREEN] as MediaSort | undefined) ?? 'name')
   const [unwatched, setUnwatched] = useState(() => (remembered().filters[SCREEN] ?? []).includes(UNWATCHED))
@@ -316,7 +316,7 @@ export function MediaTab({ onNavigate }: { onNavigate: (screen: Screen) => void 
   // List view (Settings → Theme → Layout → List), as the game tabs: the list chosen in the lists
   // panel, its Sort and Show in the filters, its poster on a DVD case. Once there's something to
   // list; until then, the tab as usual (its loading and Add videos notes).
-  if (layout === 'list' && loaded && (libraries.length || all.some((l) => l.items.length)))
+  if (isList(layout) && loaded && (libraries.length || all.some((l) => l.items.length)))
     return (
       <div className="page list-layout">
         <NavBar active="media" onNavigate={onNavigate} />
@@ -324,6 +324,7 @@ export function MediaTab({ onNavigate }: { onNavigate: (screen: Screen) => void 
           placeKey={`${SCREEN}:${current?.id ?? 'continue'}:${sort}:${unwatched}`}
           tab={SCREEN}
           viewTab={SCREEN}
+          grid={layout === 'grid'}
           items={current?.items ?? []}
           useSelected={useMediaSelected}
           keyOf={(item) => `${item.source}:${item.id}`}

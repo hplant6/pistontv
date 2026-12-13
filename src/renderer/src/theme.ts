@@ -66,7 +66,14 @@ const SHELF_PICTURES: ShelfPicture[] = ['art', 'screenshot', 'video', 'cover']
 
 /** pistonShelf: the Shelf on pistonTV's theme (Slate keeps it as its Top of Home option). shelfPicture: what fills it, either theme. */
 /** How the game tabs are laid out: stacked sections with the left bar, or one list (list view). */
-export type TabLayout = 'sections' | 'list'
+export type TabLayout = 'sections' | 'list' | 'grid'
+const LAYOUTS: TabLayout[] = ['sections', 'list', 'grid']
+/** The tabs whose art isn't poster-shaped (albums, app tiles, the home rows, consoles): Cover grid is List there. */
+const NO_GRID = new Set(['music', 'apps', 'home', 'more'])
+/** Whether a tab offers Cover grid (Henry 2026-12-13: poster art only, three columns of it). */
+export const hasGrid = (tab: string): boolean => !NO_GRID.has(tab)
+/** List or Cover grid: the list view either way. */
+export const isList = (layout: TabLayout): boolean => layout !== 'sections'
 
 /** What list view shows on its right (Settings → Theme → Game art): the box and the video board, one of them, or the board with a still screenshot. */
 export type ListArt = 'both' | 'video' | 'poster' | 'screenshot'
@@ -79,7 +86,7 @@ function remembered(): State {
   try {
     const saved = JSON.parse(localStorage.getItem(STORE) ?? 'null') as Partial<State> | null
     const picture = SHELF_PICTURES.find((p) => p === saved?.shelfPicture) ?? 'art'
-    return { id: saved?.id === 'slate' ? 'slate' : 'pistontv', slate: slateOptions(saved?.slate), pistonShelf: saved?.pistonShelf === true, shelfPicture: picture, tabLayout: saved?.tabLayout === 'list' ? 'list' : 'sections', tabViews: tabViewsFrom(saved?.tabViews), listArt: LIST_ARTS.find((a) => a === saved?.listArt) ?? 'both', coverStickers: saved?.coverStickers !== false, tabStickers: tabStickersFrom(saved?.tabStickers) }
+    return { id: saved?.id === 'slate' ? 'slate' : 'pistontv', slate: slateOptions(saved?.slate), pistonShelf: saved?.pistonShelf === true, shelfPicture: picture, tabLayout: LAYOUTS.find((l) => l === saved?.tabLayout) ?? 'sections', tabViews: tabViewsFrom(saved?.tabViews), listArt: LIST_ARTS.find((a) => a === saved?.listArt) ?? 'both', coverStickers: saved?.coverStickers !== false, tabStickers: tabStickersFrom(saved?.tabStickers) }
   } catch {
     return { id: 'pistontv', slate: slateOptions(undefined) }
   }
@@ -87,7 +94,7 @@ function remembered(): State {
 
 function tabViewsFrom(saved: unknown): Record<string, TabLayout> {
   if (!saved || typeof saved !== 'object') return {}
-  return Object.fromEntries(Object.entries(saved).filter(([, v]) => v === 'list' || v === 'sections')) as Record<string, TabLayout>
+  return Object.fromEntries(Object.entries(saved).filter(([, v]) => LAYOUTS.includes(v as TabLayout))) as Record<string, TabLayout>
 }
 
 function tabStickersFrom(saved: unknown): Record<string, boolean> {
@@ -228,7 +235,11 @@ export function useListArt(): ListArt {
  * the default; a tab set apart (Settings → Tabs, or the View row in the tab's Customize window or List's panel)
  * keeps its own. Without a tab: the default.
  */
-export const tabLayout = (tab?: string): TabLayout => (tab ? state.tabViews?.[tab] : undefined) ?? state.tabLayout ?? 'sections'
+export const tabLayout = (tab?: string): TabLayout => {
+  const layout = (tab ? state.tabViews?.[tab] : undefined) ?? state.tabLayout ?? 'sections'
+  // Cover grid on a tab without posters is its List.
+  return layout === 'grid' && tab && !hasGrid(tab) ? 'list' : layout
+}
 
 /** The default layout, for every tab not set apart. */
 export function setTabLayout(layout: TabLayout): void {

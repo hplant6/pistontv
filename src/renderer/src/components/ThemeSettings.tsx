@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { styleFor, SLATE_STYLES, THEME_STYLES, type ThemeId, type ThemeOptions, type ThemeStyle } from '../../../shared/theme'
 import { SelectRow } from '../music/LookOptions'
-import { currentSlate, currentTheme, chooseTheme, type ListArt, setListArt, setSlate, setCoverStickers, setTabLayout, type TabLayout, useCoverStickers, THEME_CHANGED_EVENT, THEMES, useListArt, useTabLayout } from '../theme'
+import { isList, currentSlate, currentTheme, chooseTheme, type ListArt, setListArt, setSlate, setCoverStickers, setTabLayout, type TabLayout, useCoverStickers, THEME_CHANGED_EVENT, THEMES, useListArt, useTabLayout } from '../theme'
 import { RowSelect } from './RowSelect'
 import { ToggleRow } from './ToggleRow'
 
@@ -80,7 +80,8 @@ const STICKERS: { on: boolean; name: string; detail: string }[] = [
 
 const TAB_LAYOUTS: { id: TabLayout; name: string; detail: string }[] = [
   { id: 'sections', name: 'Sections', detail: 'Rows and grids down the page, the lists in a bar on the left' },
-  { id: 'list', name: 'List', detail: 'One list of names, the selected game large with its art; left: lists, right: filters' }
+  { id: 'list', name: 'List', detail: 'One list of names, the selected game large with its art; left: lists, right: filters' },
+  { id: 'grid', name: 'Cover grid', detail: 'List, with three columns of covers in place of the names (Music, Apps, Home and More stay List)' }
 ]
 
 /** What list view shows on its right. */
@@ -181,7 +182,7 @@ export function ThemeSettings() {
             </button>
           ))}
         </div>
-        {layout === 'list' && (
+        {isList(layout) && (
           <>
             <h3 className="settings-heading display">Game art</h3>
             <div className="setting-list" data-focus-memory="settings-theme-art">

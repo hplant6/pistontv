@@ -8,7 +8,7 @@ import { play } from '../input/sounds'
 import { startLaunch } from '../launch'
 import { type BoardMedia, BoxStage, preloadCovers } from '../components/BoxStage'
 import { hasBlankSleeves } from '../components/keepCase'
-import { flipTabStickers, flipTabView, type TabLayout, useCoverStickers, useListArt } from '../theme'
+import { flipTabStickers, flipTabView, hasGrid, type TabLayout, useCoverStickers, useListArt } from '../theme'
 import { useDetailsState } from '../components/Spotlight'
 import { shelfFactsOf } from '../components/spotlightParts'
 import { ConsoleSpin } from '../background/ConsoleSpin'
@@ -30,6 +30,12 @@ const UPCOMING = 5
 const ROW_TOP = 620
 /** Five names reaching down to just above the count (Henry). */
 const ROW_GAP = 78
+
+/** Cover grid (Henry 2026-12-13, after Alpha's): three columns of covers in place of the names, the selected one lit,
+    the rest dimmed, two rows in view between the line and the count. */
+const GRID_COLS = 3
+const GRID_TOP = 446
+const GRID_ROW = 252 + 28
 
 // Where each list was left, by tab and list: coming back finds the same game.
 const places = new Map<string, number>()
@@ -111,6 +117,8 @@ interface Props<T extends Entry> {
   viewTab?: string
   /** A game tab, its cases games' covers: its Filters panel offers Stickers. */
   gameCovers?: boolean
+  /** Cover grid: covers (coverOf) in three columns in place of the names. */
+  grid?: boolean
 }
 
 const STICKER_OPTIONS = [
@@ -123,13 +131,15 @@ const VIEW_OPTIONS = [
   { id: 'list', name: 'List' }
 ]
 
+const GRID_OPTION = { id: 'grid', name: 'Cover grid' }
+
 const PAD_ICON = (
   <svg viewBox="0 0 24 24" aria-hidden="true">
     <path d="M7 8h10a5 5 0 0 1 4.9 6l-.6 3a2.6 2.6 0 0 1-4.6 1.1L15 16H9l-1.7 2.1a2.6 2.6 0 0 1-4.6-1.1l-.6-3A5 5 0 0 1 7 8Zm0 3v1.5H5.5V14H7v1.5h1.5V14H10v-1.5H8.5V11H7Zm9.5.5a1 1 0 1 0 0 2 1 1 0 0 0 0-2Zm2.5 1.5a1 1 0 1 0 0 2 1 1 0 0 0 0-2Z" />
   </svg>
 )
 
-export function ListView<T extends Entry>({ placeKey, tab, items, logo, consoleName, empty, lists, list, onList, menus: ownMenus, viewTab, gameCovers, useSelected, keyOf = (i) => i.id, coverOf, countIcon = PAD_ICON, onNearEnd, art, noFavorites }: Props<T>) {
+export function ListView<T extends Entry>({ placeKey, tab, items, logo, consoleName, empty, lists, list, onList, menus: ownMenus, viewTab, gameCovers, useSelected, keyOf = (i) => i.id, coverOf, countIcon = PAD_ICON, onNearEnd, art, noFavorites, grid = false }: Props<T>) {
   // The Filters panel ends with the tab's View: List (this) or Sections, for this tab alone.
   // …and its Stickers, on games' own covers (Henry 2026-12-13), for this tab alone.
   const stickers = useCoverStickers(viewTab ?? tab)
@@ -137,7 +147,7 @@ export function ListView<T extends Entry>({ placeKey, tab, items, logo, consoleN
     ? [
         ...ownMenus,
         ...(gameCovers ? [{ id: 'stickers', label: 'Stickers', value: stickers ? 'on' : 'off', options: STICKER_OPTIONS, onPick: (id: string) => flipTabStickers(viewTab, id === 'on') }] : []),
-        { id: 'view', label: 'View', value: 'list', options: VIEW_OPTIONS, onPick: (id) => flipTabView(viewTab, id as TabLayout) }
+        { id: 'view', label: 'View', value: grid ? 'grid' : 'list', options: hasGrid(viewTab) ? [...VIEW_OPTIONS, GRID_OPTION] : VIEW_OPTIONS, onPick: (id) => flipTabView(viewTab, id as TabLayout) }
       ]
     : ownMenus
   const [index, setIndex] = useState(() => Math.min(places.get(placeKey) ?? 0, Math.max(0, items.length - 1)))
@@ -169,7 +179,7 @@ export function ListView<T extends Entry>({ placeKey, tab, items, logo, consoleN
   useEffect(() => {
     places.set(placeKey, at)
     // The covers either side, so the next box is ready when the cursor gets there.
-    if (coverOf) preloadCovers([items[at + 1], items[at - 1], items[at + 2]].map((i) => i && coverOf(i)))
+    if (coverOf) preloadCovers((grid ? items.slice(Math.max(0, at - GRID_COLS * 2), at + GRID_COLS * 4) : [items[at + 1], items[at - 1], items[at + 2]]).map((i) => i && coverOf(i)))
     if (onNearEnd && at >= items.length - 10) onNearEnd()
   }, [placeKey, at, items])
   // Another list (or tab): its own place.
@@ -183,23 +193,33 @@ export function ListView<T extends Entry>({ placeKey, tab, items, logo, consoleN
     if (!owning) return
     const onDirection = (event: Event): void => {
       const direction = (event as CustomEvent<Direction>).detail
+      // Cover grid: left and right move along the row, bringing out the panels only from its ends; up and down a row.
+      if (grid) {
+        const col = at % GRID_COLS
+        if (direction === 'left' && col > 0) return move(at - 1)
+        if (direction === 'right' && col < GRID_COLS - 1 && at + 1 < items.length) return move(at + 1)
+        if (direction === 'down') return at + GRID_COLS < items.length ? move(at + GRID_COLS) : Math.floor(at / GRID_COLS) < Math.floor((items.length - 1) / GRID_COLS) ? move(items.length - 1) : undefined
+        if (direction === 'up' && at >= GRID_COLS) return move(at - GRID_COLS)
+      }
       if (direction === 'left') return openPanel('lists')
       // No filters (More): right does nothing, rather than bring out an empty panel.
       if (direction === 'right') return menus.length ? openPanel('filters') : undefined
       const step = direction === 'down' ? 1 : -1
-      if (direction === 'up' && at === 0) {
+      if (direction === 'up' && (at === 0 || grid)) {
         const tab = document.querySelector<HTMLElement>('.nav .nav-tab.active')
         if (tab) focus(tab)
         return
       }
-      const next = Math.max(0, Math.min(items.length - 1, at + step))
+      move(Math.max(0, Math.min(items.length - 1, at + step)))
+    }
+    const move = (next: number): void => {
       if (next === at) return
       play('move')
       setIndex(next)
     }
     window.addEventListener(OWN_DIRECTION_EVENT, onDirection)
     return () => window.removeEventListener(OWN_DIRECTION_EVENT, onDirection)
-  }, [owning, at, items.length, menus.length])
+  }, [owning, at, items.length, menus.length, grid])
 
   const side = (
     <>
@@ -239,7 +259,7 @@ export function ListView<T extends Entry>({ placeKey, tab, items, logo, consoleN
   const near = items.slice(from, at + UPCOMING + 2)
   const favorites = items.filter((i) => i.favorite).length
   return (
-    <div className={`list-view${panel ? ` with-${panel}` : ''}`} {...(owning ? { 'data-own-directions': '' } : {})}>
+    <div className={`list-view${grid ? ' list-grid' : ''}${panel ? ` with-${panel}` : ''}`} {...(owning ? { 'data-own-directions': '' } : {})}>
       {/* Everything on the left, as one: the lists' column pushes it over as it comes out. */}
       <div className="list-main">
         {/* The console's logo, and its model turning slowly beside it (Henry: as one header, leaving
@@ -286,6 +306,7 @@ export function ListView<T extends Entry>({ placeKey, tab, items, logo, consoleN
         </div>
         {/* A 1px line between the title's facts and the names (Henry). */}
         <div className="list-rule" aria-hidden="true" />
+        {grid ? <CoverGrid items={items} at={at} keyOf={keyOf} coverOf={coverOf} /> : (
         <ol className="list-names" aria-label="Next">
           {near.map((next, n) => {
             const d = from + n - at
@@ -305,6 +326,7 @@ export function ListView<T extends Entry>({ placeKey, tab, items, logo, consoleN
             )
           })}
         </ol>
+        )}
         <p className="list-count">
           {countIcon}
           {items.length}
@@ -332,6 +354,37 @@ export function ListView<T extends Entry>({ placeKey, tab, items, logo, consoleN
       </div>
       {side}
     </div>
+  )
+}
+
+/**
+ * Cover grid's covers: the rows near the cursor, each cover one element kept as the cursor moves, so the grid slides a
+ * row at a time. The cursor's row stays in the top two (the rows above fade out under the line); the selected cover
+ * is lit and a little larger, the rest dimmed (as Alpha's). A cover that's missing is its title on a plain card.
+ */
+function CoverGrid<T extends Entry>({ items, at, keyOf, coverOf }: { items: T[]; at: number; keyOf: (item: T) => string; coverOf?: (item: T) => string | undefined }) {
+  const row = Math.floor(at / GRID_COLS)
+  // The top row in view: moved only when the cursor leaves the two rows in view (kept between renders).
+  const top = useRef(row)
+  if (row < top.current) top.current = row
+  if (row > top.current + 1) top.current = row - 1
+  const first = Math.max(0, (top.current - 1) * GRID_COLS)
+  const near = items.slice(first, (top.current + 3) * GRID_COLS)
+  return (
+    <ol className="list-cover-grid" aria-hidden="true">
+      {near.map((entry, n) => {
+        const i = first + n
+        const r = Math.floor(i / GRID_COLS) - top.current
+        const cover = coverOf?.(entry)
+        const style = { transform: `translate(${(i % GRID_COLS) * 100}%, ${GRID_TOP + r * GRID_ROW}px)` } as CSSProperties
+        return (
+          <li key={keyOf(entry)} className="list-cover" data-on={i === at ? '' : undefined} data-r={r < 0 ? 'past' : r > 1 ? 'next' : 'row'} style={style}>
+            {cover ? <img src={cover} alt="" decoding="async" /> : <span className="list-cover-name">{entry.title}</span>}
+            {entry.favorite && <span className="list-cover-star">★</span>}
+          </li>
+        )
+      })}
+    </ol>
   )
 }
 
