@@ -81,7 +81,7 @@ const STICKERS: { on: boolean; name: string; detail: string }[] = [
 const TAB_LAYOUTS: { id: TabLayout; name: string; detail: string }[] = [
   { id: 'sections', name: 'Sections', detail: 'Rows and grids down the page, the lists in a bar on the left' },
   { id: 'list', name: 'List', detail: 'One list of names, the selected game large with its art; left: lists, right: filters' },
-  { id: 'grid', name: 'Cover grid', detail: 'List, with three columns of covers in place of the names (Music, Apps, Home and More stay List)' }
+  { id: 'grid', name: 'Cover grid', detail: 'List, with four columns of covers in place of the names (Music, Apps, Home and More stay List)' }
 ]
 
 /** What list view shows on its right. */

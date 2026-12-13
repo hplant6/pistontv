@@ -31,9 +31,9 @@ const ROW_TOP = 620
 /** Five names reaching down to just above the count (Henry). */
 const ROW_GAP = 78
 
-/** Cover grid (Henry 2026-12-13, after Alpha's): three columns of covers in place of the names, the selected one lit,
+/** Cover grid (Henry 2026-12-13, after Alpha's): four columns of covers (three at first; four fit the column) in place of the names, the selected one lit,
     the rest dimmed, two rows in view between the line and the count. */
-const GRID_COLS = 3
+const GRID_COLS = 4
 const GRID_TOP = 446
 const GRID_ROW = 252 + 28
 
@@ -117,7 +117,7 @@ interface Props<T extends Entry> {
   viewTab?: string
   /** A game tab, its cases games' covers: its Filters panel offers Stickers. */
   gameCovers?: boolean
-  /** Cover grid: covers (coverOf) in three columns in place of the names. */
+  /** Cover grid: covers (coverOf) in four columns in place of the names. */
   grid?: boolean
 }
 

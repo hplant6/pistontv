@@ -123,7 +123,7 @@ function ViewPage({ tab, label }: { tab: string; label: string }) {
     { id: null, name: "Same as default", detail: name(fallback) },
     { id: "sections", name: "Sections", detail: "Stacked rows and grids, with the left bar" },
     { id: "list", name: "List", detail: "One list, the game on the right" },
-    ...(hasGrid(tab) ? [{ id: "grid" as const, name: "Cover grid", detail: "List, with three columns of covers in place of the names" }] : []),
+    ...(hasGrid(tab) ? [{ id: "grid" as const, name: "Cover grid", detail: "List, with four columns of covers in place of the names" }] : []),
   ];
   return (
     <div className="customize-page">

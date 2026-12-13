@@ -9471,7 +9471,7 @@ button {
   transform-origin: 1140px 803px;
 }
 
-/* Cover grid (Henry 2026-12-13, after Alpha's): List with three columns of covers in place of the names. The title
+/* Cover grid (Henry 2026-12-13, after Alpha's): List with four columns of covers in place of the names. The title
    and its facts take a line each, so two rows of covers fit between the line (420px) and the count. */
 .list-grid .list-head {
   bottom: calc(1080px - 400px);
@@ -9495,7 +9495,7 @@ button {
   position: absolute;
   left: 96px;
   top: 0;
-  width: 700px;
+  width: 940px;
   height: 1080px;
   margin: 0;
   padding: 0;
@@ -9509,7 +9509,8 @@ button {
   position: absolute;
   left: 0;
   top: 0;
-  width: 216px;
+  /* Four across: the fourth cover ends at 3 × 240 + 168 = 888px, inside the line's 920. */
+  width: 240px;
   height: 252px;
   transition: transform 260ms cubic-bezier(0.2, 0.7, 0.2, 1), opacity 260ms ease-out;
   opacity: 0.4;
