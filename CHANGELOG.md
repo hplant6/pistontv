@@ -8,6 +8,11 @@ groups of `- ` points. Collect changes under `## Unreleased` until then.
 
 ## 1.0.0
 
+### Added
+- **Cover grid**: a third layout beside Sections and List, after ES-DE's Alpha theme. List's title and facts, with four columns of covers below in place of the names, each in its own shape (a square jewel case, a wide SNES box), the selected one lit. On the game tabs and Video; choose it in Settings → Theme → Layout, Settings → Tabs, a tab's Customize, or List's Filters.
+- **Jump through long lists** with the right stick, in List and Cover grid: up and down a page, left and right to the next letter, shown big as you go.
+- **Stremio** in Apps, installed from Flathub and opened directly, like Kodi and Plex.
+
 ### Changed
 - **pistonTV has a new home: github.com/hplant6/pistontv.** Downloads, updates, guides and problem reports all live there now. Your settings, library and sign-ins are untouched.
 
