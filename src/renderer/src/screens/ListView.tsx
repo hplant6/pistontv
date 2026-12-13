@@ -3,7 +3,8 @@ import type { MediaItem, RecentItem } from '../../../shared/types'
 import { openMedia } from '../components/MediaPoster'
 import { DpadIcon } from '../components/ButtonIcon'
 import type { ToolbarMenu } from '../components/LibraryToolbar'
-import { type Direction, focus, OWN_DIRECTION_EVENT, SIDE_BAR_EVENT, TRAP_SIDE_BAR_EVENT, useTrapClose } from '../input/focus'
+import { initialOf, letterJump } from './listJump'
+import { type Direction, focus, JUMP_EVENT, OWN_DIRECTION_EVENT, SIDE_BAR_EVENT, TRAP_SIDE_BAR_EVENT, useTrapClose } from '../input/focus'
 import { play } from '../input/sounds'
 import { startLaunch } from '../launch'
 import { type BoardMedia, BoxStage, preloadCovers } from '../components/BoxStage'
@@ -36,6 +37,9 @@ const ROW_GAP = 78
 const GRID_COLS = 4
 const GRID_TOP = 446
 const GRID_ROW = 252 + 28
+
+/** The right stick's page: the names in view (List), or two rows of covers (Cover grid). */
+const LIST_PAGE = UPCOMING + 1
 
 // Where each list was left, by tab and list: coming back finds the same game.
 const places = new Map<string, number>()
@@ -156,6 +160,8 @@ export function ListView<T extends Entry>({ placeKey, tab, items, logo, consoleN
   const selected = useSelected(item)
   const title = useRef<HTMLButtonElement>(null)
   const [owning, setOwning] = useState(false)
+  /** The letter just jumped to, shown big for a moment. */
+  const [jumped, setJumped] = useState<{ letter: string; n: number } | null>(null)
   // The TV scene in (BoxStage): the console's in it, so its turning model here goes.
   const [inScene, setInScene] = useState(false)
   /** The panel out: the lists (left) or the filters (right). */
@@ -220,6 +226,32 @@ export function ListView<T extends Entry>({ placeKey, tab, items, logo, consoleN
     window.addEventListener(OWN_DIRECTION_EVENT, onDirection)
     return () => window.removeEventListener(OWN_DIRECTION_EVENT, onDirection)
   }, [owning, at, items.length, menus.length, grid])
+
+  // The right stick, while the list has the cursor (Henry 2026-12-13: long lists): up/down a page, left/right a letter.
+  useEffect(() => {
+    if (!owning) return
+    const onJump = (event: Event): void => {
+      const direction = (event as CustomEvent<Direction>).detail
+      const page = grid ? GRID_COLS * 2 : LIST_PAGE
+      let next = at
+      if (direction === 'down') next = Math.min(items.length - 1, at + page)
+      else if (direction === 'up') next = Math.max(0, at - page)
+      else {
+        next = letterJump(items.map((i) => i.title), at, direction === 'right' ? 1 : -1)
+        if (items[next]) setJumped((j) => ({ letter: initialOf(items[next].title), n: (j?.n ?? 0) + 1 }))
+      }
+      if (next === at) return
+      play('move')
+      setIndex(next)
+    }
+    window.addEventListener(JUMP_EVENT, onJump)
+    return () => window.removeEventListener(JUMP_EVENT, onJump)
+  }, [owning, at, items, grid])
+  useEffect(() => {
+    if (!jumped) return
+    const t = setTimeout(() => setJumped(null), 700)
+    return () => clearTimeout(t)
+  }, [jumped])
 
   const side = (
     <>
@@ -327,6 +359,11 @@ export function ListView<T extends Entry>({ placeKey, tab, items, logo, consoleN
           })}
         </ol>
         )}
+        {jumped && (
+          <div key={jumped.n} className="list-jump display" aria-hidden="true">
+            {jumped.letter}
+          </div>
+        )}
         <p className="list-count">
           {countIcon}
           {items.length}
@@ -360,7 +397,8 @@ export function ListView<T extends Entry>({ placeKey, tab, items, logo, consoleN
 /**
  * Cover grid's covers: the rows near the cursor, each cover one element kept as the cursor moves, so the grid slides a
  * row at a time. The cursor's row stays in the top two (the rows above fade out under the line); the selected cover
- * is lit and a little larger, the rest dimmed (as Alpha's). A cover that's missing is its title on a plain card.
+ * is lit and a little larger, the rest dimmed (as Alpha's). Each cover keeps its own shape, standing on the row's
+ * floor. A cover that's missing is its title on a plain card.
  */
 function CoverGrid<T extends Entry>({ items, at, keyOf, coverOf }: { items: T[]; at: number; keyOf: (item: T) => string; coverOf?: (item: T) => string | undefined }) {
   const row = Math.floor(at / GRID_COLS)
@@ -379,8 +417,14 @@ function CoverGrid<T extends Entry>({ items, at, keyOf, coverOf }: { items: T[];
         const style = { transform: `translate(${(i % GRID_COLS) * 100}%, ${GRID_TOP + r * GRID_ROW}px)` } as CSSProperties
         return (
           <li key={keyOf(entry)} className="list-cover" data-on={i === at ? '' : undefined} data-r={r < 0 ? 'past' : r > 1 ? 'next' : 'row'} style={style}>
-            {cover ? <img src={cover} alt="" decoding="async" /> : <span className="list-cover-name">{entry.title}</span>}
-            {entry.favorite && <span className="list-cover-star">★</span>}
+            {/* Each cover whole, in its own shape (a square jewel case, a wide SNES box), standing on the row's floor
+                (Henry 2026-12-13), the star on its own corner. */}
+            <span className="list-cover-slot">
+              <span className="list-cover-art">
+                {cover ? <img src={cover} alt="" decoding="async" /> : <span className="list-cover-name">{entry.title}</span>}
+                {entry.favorite && <span className="list-cover-star">★</span>}
+              </span>
+            </span>
           </li>
         )
       })}

@@ -298,6 +298,9 @@ export const GRAB_MOVE_EVENT = 'steamtv:grab-move'
 /** B while something is picked up: put it back where it was. */
 export const GRAB_CANCEL_EVENT = 'steamtv:grab-cancel'
 
+/** The right stick (detail: the Direction): List and Cover grid jump a page (up/down) or a letter (left/right). */
+export const JUMP_EVENT = 'steamtv:jump'
+
 /** While an element marked data-own-directions is open, directions arrive as this instead (detail: the Direction). */
 export const OWN_DIRECTION_EVENT = 'steamtv:own-direction'
 

@@ -1,5 +1,5 @@
 import { toggleMusicBar } from './songs'
-import { activate, back, controlsGuide, favorite, gameMenu, move, openSettings, playlist, sideBar, switchTab, toggleSound, voiceSearch, type Direction } from './focus'
+import { activate, back, controlsGuide, JUMP_EVENT, favorite, gameMenu, move, openSettings, playlist, sideBar, switchTab, toggleSound, voiceSearch, type Direction } from './focus'
 import { keepAwake, noteActivity, noteInput } from './idle'
 import { ASSIGNABLE_BUTTONS, comboButtons, CONTROL_ACTIONS, CONTROL_COMBOS, DEFAULT_COMBOS, DEFAULT_CONTROLS, type Combos, type ControlAction, type ControlCombo, type Controls } from '../../../shared/controls'
 import { registerDiagnostics } from '../diagnostics'
@@ -36,6 +36,8 @@ let capture: {
 const CAPTURE_TIMEOUT_MS = 6000
 let held: Direction | null = null
 let nextRepeat = 0
+let jumpHeld: Direction | null = null
+let nextJump = 0
 let anyDown = false
 
 /**
@@ -108,6 +110,20 @@ export function setGamepadPaused(value: boolean): void {
  */
 function pads(): Gamepad[] {
   return navigator.getGamepads().filter((pad): pad is Gamepad => !!pad && pad.connected && pad.mapping === 'standard')
+}
+
+/** The right stick, pushed past halfway: a jump (JUMP_EVENT). Not while it's someone else's (the browser scrolls with it). */
+function readJump(pad: Gamepad): Direction | null {
+  if (stickHook) return null
+  const key = `${pad.index}:${pad.id}:right`
+  if (!usableSticks.has(key)) {
+    if (!pad.axes.slice(2, 4).every((v) => Math.abs(v) <= STICK_REST_MAX)) return null
+    usableSticks.add(key)
+  }
+  const [x = 0, y = 0] = pad.axes.slice(2, 4)
+  if (Math.abs(x) < STICK_THRESHOLD && Math.abs(y) < STICK_THRESHOLD) return null
+  if (Math.abs(x) > Math.abs(y)) return x > 0 ? 'right' : 'left'
+  return y > 0 ? 'down' : 'up'
 }
 
 function readDirection(pad: Gamepad): Direction | null {
@@ -252,6 +268,22 @@ function poll(now: number): void {
   } else if (direction && now >= nextRepeat) {
     move(direction, 'gamepad')
     nextRepeat = now + REPEAT_INTERVAL
+  }
+
+  // The right stick: jumps through a long list (List and Cover grid: a page up or down, the previous or next letter),
+  // repeating while held, slower than the D-pad.
+  let jump: Direction | null = null
+  for (const pad of pads()) jump ??= readJump(pad)
+  if (jump !== jumpHeld) {
+    jumpHeld = jump
+    if (jump) {
+      noteActivity()
+      window.dispatchEvent(new CustomEvent(JUMP_EVENT, { detail: jump }))
+      nextJump = now + REPEAT_DELAY
+    }
+  } else if (jump && now >= nextJump) {
+    window.dispatchEvent(new CustomEvent(JUMP_EVENT, { detail: jump }))
+    nextJump = now + REPEAT_INTERVAL * 2
   }
 
   const wasDown = actionsDown

@@ -9518,23 +9518,47 @@ button {
   opacity: 0.4;
 }
 
-.list-cover img,
-.list-cover-name {
-  display: block;
-  width: 168px;
+.list-cover-slot {
+  display: flex;
+  align-items: flex-end;
+  /* Lined up on the left, with the title above. */
+  justify-content: flex-start;
+  /* A poster is 168 wide (the slot's height decides); a square case or a wide box may use more of the cell. The fourth
+     column ends at 3 × 240 + 184 = 904px from the list's edge (1000px), clear of the SNES scene's console. */
+  width: 184px;
   height: 252px;
-  border-radius: 10px;
-  object-fit: cover;
-  box-shadow: 0 10px 24px rgb(0 0 0 / 0.5);
+}
+
+.list-cover-art {
+  position: relative;
+  display: block;
+  line-height: 0;
+  transform-origin: 50% 100%;
   transition: scale 260ms cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
+/* The cover whole, as large as fits the 184×252 slot: a poster 168×252, a square case 184 square, a wide box 184 wide. */
+.list-cover img {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 184px;
+  max-height: 252px;
+  border-radius: 6px;
+  box-shadow: 0 10px 24px rgb(0 0 0 / 0.5);
+}
+
 .list-cover-name {
+  display: block;
   box-sizing: border-box;
+  width: 168px;
+  height: 252px;
   padding: 18px 14px;
+  border-radius: 6px;
   font: 600 22px/1.2 var(--font-body);
   color: rgb(255 255 255 / 0.85);
   background: var(--gradient-empty, #140e05);
+  box-shadow: 0 10px 24px rgb(0 0 0 / 0.5);
   overflow: hidden;
 }
 
@@ -9542,8 +9566,7 @@ button {
   opacity: 1;
 }
 
-.list-cover[data-on] img,
-.list-cover[data-on] .list-cover-name {
+.list-cover[data-on] .list-cover-art {
   scale: 1.06;
 }
 
@@ -9554,9 +9577,44 @@ button {
 
 .list-cover-star {
   position: absolute;
-  left: 140px;
-  top: 8px;
+  right: 8px;
+  bottom: 6px;
+  line-height: 1;
   font-size: 22px;
   color: var(--gold, #f2c14e);
   text-shadow: 0 1px 4px rgb(0 0 0 / 0.8);
+}
+
+/* The letter the right stick just jumped to, big over the list for a moment. */
+.list-jump {
+  position: absolute;
+  left: 96px;
+  top: 446px;
+  width: 888px;
+  height: 534px;
+  display: grid;
+  place-items: center;
+  font-size: 260px;
+  line-height: 1;
+  color: #fff;
+  text-shadow: 0 8px 40px rgb(0 0 0 / 0.7);
+  pointer-events: none;
+  animation: list-jump 700ms ease-out both;
+}
+
+@keyframes list-jump {
+  0% {
+    opacity: 0;
+    scale: 0.9;
+  }
+  15% {
+    opacity: 1;
+    scale: 1;
+  }
+  70% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
 }
