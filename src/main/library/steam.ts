@@ -240,7 +240,8 @@ const SERVICES: [RegExp, string][] = [
   [/^twitch$/i, 'twitch'],
   [/^jellyfin$/i, 'jellyfin'],
   [/^plex( htpc)?$/i, 'plex'],
-  [/^kodi$/i, 'kodi']
+  [/^kodi$/i, 'kodi'],
+  [/^stremio$/i, 'stremio']
 ]
 
 /** Whether a shortcut's name is a streaming service's (an app, not a game). */

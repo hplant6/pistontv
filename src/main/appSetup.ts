@@ -64,6 +64,9 @@ const RECIPES: Record<string, Recipe> = {
   // Kodi, for an Emby library through its Emby add-on (Emby Theater can't show its
   // playback controls in Gaming Mode). Its sandbox already sees controllers.
   kodi: { kind: 'flatpak', flatpak: 'tv.kodi.Kodi', program: 'Kodi' },
+  // Stremio (Henry 2026-12-13): films and shows from its add-ons. No gamepad support of its own: like Emby Theater, Steam
+  // Input's keyboard layout (arrows, Enter, Escape) drives it.
+  stremio: { kind: 'flatpak', flatpak: 'com.stremio.Stremio', program: 'Stremio' },
   esde: { kind: 'emudeck' },
   files: { kind: 'builtin' },
   claude: { kind: 'builtin' },

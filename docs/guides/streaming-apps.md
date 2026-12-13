@@ -1,13 +1,13 @@
 # Streaming apps
 
-Set up Netflix, Disney+, YouTube, Plex, Kodi and the other apps so they open from pistonTV's Apps tab.
+Set up Netflix, Disney+, YouTube, Plex, Kodi, Stremio and the other apps so they open from pistonTV's Apps tab.
 
 ## Two kinds of app
 
 pistonTV opens apps in two ways, and that changes how they're set up:
 
 - **Streaming websites** (Netflix, Disney+, Prime Video, Max, Hulu, Paramount+, Peacock, Tubi and Twitch) open in Google Chrome, full screen. Each one is a Steam shortcut, so that Steam can turn your controller into a mouse and keyboard for the site.
-- **Apps of their own** (YouTube, Emby, Jellyfin, Plex and Kodi) are real programs made for a TV. pistonTV installs them from Flathub and opens them directly, with no Steam shortcut. YouTube opens in VacuumTube, a YouTube app made for TVs.
+- **Apps of their own** (YouTube, Emby, Jellyfin, Plex, Kodi and Stremio) are real programs made for a TV. pistonTV installs them from Flathub and opens them directly, with no Steam shortcut. YouTube opens in VacuumTube, a YouTube app made for TVs.
 
 You don't need the Emby or Jellyfin app to watch your own server: pistonTV's **Video** tab plays its films and shows itself, with the controller. See [The Video tab](video.md). Music from your server, and anywhere else, plays in the **Music** tab: see [Music](music.md).
 
@@ -38,7 +38,7 @@ Streaming websites are made for a mouse and keyboard, so Steam turns the control
 
 Steam remembers the layout for that app from then on. Netflix and Twitch work differently: see [The Netflix and Twitch extension](netflix-extension.md).
 
-The apps of their own (YouTube, Jellyfin, Plex, Kodi) work with the controller as it is. Emby is driven by Steam's keyboard keys (arrows, Enter and Escape), so give it a layout that sends those if the controller does nothing in it.
+The apps of their own (YouTube, Jellyfin, Plex, Kodi) work with the controller as it is. Emby and Stremio are driven by Steam's keyboard keys (arrows, Enter and Escape), so give them a layout that sends those if the controller does nothing in them.
 
 ## Signing in
 

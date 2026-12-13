@@ -78,6 +78,11 @@
       "tile": ""
     },
     {
+      "id": "stremio",
+      "name": "Stremio",
+      "tile": ""
+    },
+    {
       "id": "esde",
       "name": "ES-DE",
       "tile": "fixtures/tiles/esde.webp"

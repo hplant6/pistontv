@@ -67,6 +67,7 @@ const DEFAULT_FAVORITES: Record<string, string | string[]> = {
   jellyfin: 'Jellyfin',
   plex: ['Plex HTPC', 'Plex'],
   kodi: 'Kodi',
+  stremio: 'Stremio',
   // EmuDeck names its shortcut EmulationStationDE; added by hand it's usually ES-DE.
   esde: ['EmulationStationDE', 'ES-DE', 'EmulationStation-DE']
 }

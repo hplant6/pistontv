@@ -66,7 +66,8 @@ const SERVICE_ART: Record<string, string> = {
   twitch: 'Twitch',
   jellyfin: 'Jellyfin',
   plex: 'Plex',
-  kodi: 'Kodi'
+  kodi: 'Kodi',
+  stremio: 'Stremio'
 }
 
 /** Every app with art: the services, and Steam's own tile (kept apart: Steam's games share its platform name). */
