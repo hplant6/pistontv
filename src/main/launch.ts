@@ -180,16 +180,25 @@ function run(
   command: string,
   args: string[],
   { env = {}, cwd, played }: { env?: Record<string, string>; cwd?: string; played?: string } = {}
-): void {
+): Promise<boolean> {
   const child = spawn(command, args, { detached: true, stdio: 'ignore', cwd, env: { ...process.env, ...env } })
-  child.on('error', (err) => console.error(`steamtv: could not run ${command}:`, err))
+  // Whether it started at all: a program that isn't there (an emulator not installed, no Flatpak) fails
+  // at once, and the launch then says so, rather than the "Launching" overlay waiting out its timeout.
+  const started = new Promise<boolean>((resolve) => {
+    child.once('spawn', () => resolve(true))
+    child.once('error', (err) => {
+      console.error(`steamtv: could not run ${command}:`, err)
+      resolve(false)
+    })
+  })
   if (played) {
-    const started = performance.now()
+    const began = performance.now()
     child.on('exit', () => {
-      addPlaytime(played, (performance.now() - started) / 1000).catch((err) => console.error('steamtv: play time:', err))
+      addPlaytime(played, (performance.now() - began) / 1000).catch((err) => console.error('steamtv: play time:', err))
     })
   }
   child.unref()
+  return started
 }
 
 /**
@@ -202,7 +211,7 @@ async function launchSwitch(config: Config, id: string): Promise<boolean> {
   if (!game) return false
   const ryujinx = ryujinxPath(config)
   console.log(`steamtv: launching ${game.path} in ${ryujinx}`)
-  run(ryujinx, ['--fullscreen', game.path], { played: id })
+  if (!(await run(ryujinx, ['--fullscreen', game.path], { played: id }))) return false
   emulatorGame = game.title
   directIsApp = false
   await recordPlay(id)
@@ -215,7 +224,7 @@ async function launchPs3(config: Config, id: string): Promise<boolean> {
   if (!game) return false
   const rpcs3 = rpcs3Path(config)
   console.log(`steamtv: launching ${game.titleId} in ${rpcs3}`)
-  run(rpcs3, rpcs3Args(game), { played: id })
+  if (!(await run(rpcs3, rpcs3Args(game), { played: id }))) return false
   emulatorGame = game.title
   directIsApp = false
   await recordPlay(id)
@@ -229,7 +238,7 @@ async function launchXbox360(config: Config, id: string): Promise<boolean> {
   const { command, args, env } = xeniaCommand(config, game)
   await mkdir(env.STEAM_COMPAT_DATA_PATH, { recursive: true })
   console.log(`steamtv: launching ${game.path} in Xenia`)
-  run(command, args, { env, played: id })
+  if (!(await run(command, args, { env, played: id }))) return false
   emulatorGame = game.title
   directIsApp = false
   await recordPlay(id)
@@ -242,7 +251,7 @@ async function launchXbox(config: Config, id: string): Promise<boolean> {
   if (!game) return false
   const { command, args } = xemuCommand(config, game)
   console.log(`steamtv: launching ${game.path} in xemu`)
-  run(command, args, { played: id })
+  if (!(await run(command, args, { played: id }))) return false
   emulatorGame = game.title
   directIsApp = false
   await recordPlay(id)
@@ -255,7 +264,7 @@ async function launchPs2(config: Config, id: string): Promise<boolean> {
   if (!game) return false
   const { command, args } = pcsx2Command(config, game)
   console.log(`steamtv: launching ${game.path} in PCSX2`)
-  run(command, args, { played: id })
+  if (!(await run(command, args, { played: id }))) return false
   emulatorGame = game.title
   directIsApp = false
   await recordPlay(id)
@@ -268,7 +277,7 @@ async function launchWii(config: Config, id: string): Promise<boolean> {
   if (!game) return false
   const { command, args } = dolphinCommand(config, game)
   console.log(`steamtv: launching ${game.path} in Dolphin`)
-  run(command, args, { played: id })
+  if (!(await run(command, args, { played: id }))) return false
   emulatorGame = game.title
   directIsApp = false
   await recordPlay(id)
@@ -281,7 +290,7 @@ async function launchGameCube(config: Config, id: string): Promise<boolean> {
   if (!game) return false
   const { command, args } = dolphinCommand(config, game)
   console.log(`steamtv: launching ${game.path} in Dolphin`)
-  run(command, args, { played: id })
+  if (!(await run(command, args, { played: id }))) return false
   emulatorGame = game.title
   directIsApp = false
   await recordPlay(id)
@@ -294,7 +303,7 @@ async function launchDreamcast(config: Config, id: string): Promise<boolean> {
   if (!game) return false
   const { command, args } = flycastCommand(config, await dreamcastContent(game))
   console.log(`steamtv: launching ${game.path} in Flycast`)
-  run(command, args, { played: id })
+  if (!(await run(command, args, { played: id }))) return false
   emulatorGame = game.title
   directIsApp = false
   await recordPlay(id)
@@ -307,7 +316,7 @@ async function launchNes(config: Config, id: string): Promise<boolean> {
   if (!game) return false
   const { command, args } = mesenCommand(config, game)
   console.log(`steamtv: launching ${game.path} in Mesen`)
-  run(command, args, { played: id })
+  if (!(await run(command, args, { played: id }))) return false
   emulatorGame = game.title
   directIsApp = false
   await recordPlay(id)
@@ -320,7 +329,7 @@ async function launchSnes(config: Config, id: string): Promise<boolean> {
   if (!game) return false
   const { command, args } = snes9xCommand(config, game)
   console.log(`steamtv: launching ${game.path} in Snes9x`)
-  run(command, args, { played: id })
+  if (!(await run(command, args, { played: id }))) return false
   emulatorGame = game.title
   directIsApp = false
   await recordPlay(id)
@@ -333,7 +342,7 @@ async function launchGenesis(config: Config, id: string): Promise<boolean> {
   if (!game) return false
   const { command, args } = genesisPlusGxCommand(config, game)
   console.log(`steamtv: launching ${game.path} in Genesis Plus GX`)
-  run(command, args, { played: id })
+  if (!(await run(command, args, { played: id }))) return false
   emulatorGame = game.title
   directIsApp = false
   await recordPlay(id)
@@ -346,7 +355,7 @@ async function launchGameBoy(config: Config, id: string): Promise<boolean> {
   if (!game) return false
   const { command, args } = gameBoyCommand(config, game)
   console.log(`steamtv: launching ${game.path} in RetroArch (${args[args.indexOf('-L') + 1]})`)
-  run(command, args, { played: id })
+  if (!(await run(command, args, { played: id }))) return false
   emulatorGame = game.title
   directIsApp = false
   await recordPlay(id)
@@ -359,7 +368,7 @@ async function launchVita(config: Config, id: string): Promise<boolean> {
   if (!game) return false
   const { command, args } = vita3kCommand(config, game)
   console.log(`steamtv: launching ${game.titleId} in Vita3K`)
-  run(command, args, { played: id })
+  if (!(await run(command, args, { played: id }))) return false
   emulatorGame = game.title
   directIsApp = false
   await recordPlay(id)
@@ -372,7 +381,7 @@ async function launchPs4(config: Config, id: string): Promise<boolean> {
   if (!game) return false
   const { command, args } = shadps4Command(config, game)
   console.log(`steamtv: launching ${game.eboot} in ShadPS4`)
-  run(command, args, { played: id })
+  if (!(await run(command, args, { played: id }))) return false
   emulatorGame = game.title
   directIsApp = false
   await recordPlay(id)
@@ -385,7 +394,7 @@ async function launchJaguar(config: Config, id: string): Promise<boolean> {
   if (!game) return false
   const { command, args, emulator } = jaguarCommand(config, game)
   console.log(`steamtv: launching ${game.path} in ${emulator}`)
-  run(command, args, { played: id })
+  if (!(await run(command, args, { played: id }))) return false
   emulatorGame = game.title
   directIsApp = false
   await recordPlay(id)
@@ -398,7 +407,7 @@ async function launchMasterSystem(config: Config, id: string): Promise<boolean> 
   if (!game) return false
   const { command, args } = masterSystemCommand(config, game)
   console.log(`steamtv: launching ${game.path} in Genesis Plus GX`)
-  run(command, args, { played: id })
+  if (!(await run(command, args, { played: id }))) return false
   emulatorGame = game.title
   directIsApp = false
   await recordPlay(id)
@@ -411,7 +420,7 @@ async function launchTg16(config: Config, id: string): Promise<boolean> {
   if (!game) return false
   const { command, args } = pceCommand(config, await tg16Content(game))
   console.log(`steamtv: launching ${game.path} in RetroArch (${args[args.indexOf('-L') + 1]})`)
-  run(command, args, { played: id })
+  if (!(await run(command, args, { played: id }))) return false
   emulatorGame = game.title
   directIsApp = false
   await recordPlay(id)
@@ -424,7 +433,7 @@ async function launchSegaCd(config: Config, id: string): Promise<boolean> {
   if (!game) return false
   const { command, args } = segaCdCommand(config, await segaCdContent(game))
   console.log(`steamtv: launching ${game.path} in Genesis Plus GX`)
-  run(command, args, { played: id })
+  if (!(await run(command, args, { played: id }))) return false
   emulatorGame = game.title
   directIsApp = false
   await recordPlay(id)
@@ -437,7 +446,7 @@ async function launchPcfx(config: Config, id: string): Promise<boolean> {
   if (!game) return false
   const { command, args } = pcfxCommand(config, await pcfxContent(game))
   console.log(`steamtv: launching ${game.path} in Beetle PC-FX`)
-  run(command, args, { played: id })
+  if (!(await run(command, args, { played: id }))) return false
   emulatorGame = game.title
   directIsApp = false
   await recordPlay(id)
@@ -450,7 +459,7 @@ async function launchNeoGeoCd(config: Config, id: string): Promise<boolean> {
   if (!game) return false
   const { command, args } = neoGeoCdCommand(config, await neoGeoCdContent(game))
   console.log(`steamtv: launching ${game.path} in NeoCD`)
-  run(command, args, { played: id })
+  if (!(await run(command, args, { played: id }))) return false
   emulatorGame = game.title
   directIsApp = false
   await recordPlay(id)
@@ -463,7 +472,7 @@ async function launchGameGear(config: Config, id: string): Promise<boolean> {
   if (!game) return false
   const { command, args } = gameGearCommand(config, game)
   console.log(`steamtv: launching ${game.path} in Genesis Plus GX`)
-  run(command, args, { played: id })
+  if (!(await run(command, args, { played: id }))) return false
   emulatorGame = game.title
   directIsApp = false
   await recordPlay(id)
@@ -476,7 +485,7 @@ async function launchN3ds(config: Config, id: string): Promise<boolean> {
   if (!game) return false
   const { command, args } = azaharCommand(config, game)
   console.log(`steamtv: launching ${game.path} in ${command}`)
-  run(command, args, { played: id })
+  if (!(await run(command, args, { played: id }))) return false
   emulatorGame = game.title
   directIsApp = false
   await recordPlay(id)
@@ -489,7 +498,7 @@ async function launchAtari7800(config: Config, id: string): Promise<boolean> {
   if (!game) return false
   const { command, args } = prosystemCommand(config, game)
   console.log(`steamtv: launching ${game.path} in ProSystem`)
-  run(command, args, { played: id })
+  if (!(await run(command, args, { played: id }))) return false
   emulatorGame = game.title
   directIsApp = false
   await recordPlay(id)
@@ -502,7 +511,7 @@ async function launchNds(config: Config, id: string): Promise<boolean> {
   if (!game) return false
   const { command, args } = melondsCommand(config, game)
   console.log(`steamtv: launching ${game.path} in melonDS`)
-  run(command, args, { played: id })
+  if (!(await run(command, args, { played: id }))) return false
   emulatorGame = game.title
   directIsApp = false
   await recordPlay(id)
@@ -515,7 +524,7 @@ async function launchLynx(config: Config, id: string): Promise<boolean> {
   if (!game) return false
   const { command, args } = lynxCommand(config, game)
   console.log(`steamtv: launching ${game.path} in RetroArch (${args[args.indexOf('-L') + 1]})`)
-  run(command, args, { played: id })
+  if (!(await run(command, args, { played: id }))) return false
   emulatorGame = game.title
   directIsApp = false
   await recordPlay(id)
@@ -528,7 +537,7 @@ async function launchGba(config: Config, id: string): Promise<boolean> {
   if (!game) return false
   const { command, args } = mgbaCommand(config, game)
   console.log(`steamtv: launching ${game.path} in mGBA`)
-  run(command, args, { played: id })
+  if (!(await run(command, args, { played: id }))) return false
   emulatorGame = game.title
   directIsApp = false
   await recordPlay(id)
@@ -541,7 +550,7 @@ async function launchSega32x(config: Config, id: string): Promise<boolean> {
   if (!game) return false
   const { command, args } = picodriveCommand(config, game)
   console.log(`steamtv: launching ${game.path} in PicoDrive`)
-  run(command, args, { played: id })
+  if (!(await run(command, args, { played: id }))) return false
   emulatorGame = game.title
   directIsApp = false
   await recordPlay(id)
@@ -554,7 +563,7 @@ async function launchSaturn(config: Config, id: string): Promise<boolean> {
   if (!game) return false
   const { command, args } = kronosCommand(config, await saturnContent(game))
   console.log(`steamtv: launching ${game.path} in Kronos`)
-  run(command, args, { played: id })
+  if (!(await run(command, args, { played: id }))) return false
   emulatorGame = game.title
   directIsApp = false
   await recordPlay(id)
@@ -568,7 +577,7 @@ async function launchPsx(config: Config, id: string): Promise<boolean> {
   // A multi-disc game opens as a disc list, so DuckStation can change discs.
   const { command, args } = duckstationCommand(config, await discContent(game))
   console.log(`steamtv: launching ${game.path} in DuckStation`)
-  run(command, args, { played: id })
+  if (!(await run(command, args, { played: id }))) return false
   emulatorGame = game.title
   directIsApp = false
   await recordPlay(id)
@@ -581,7 +590,7 @@ async function launchPsp(config: Config, id: string): Promise<boolean> {
   if (!game) return false
   const { command, args } = ppssppCommand(config, game)
   console.log(`steamtv: launching ${game.path} in PPSSPP`)
-  run(command, args, { played: id })
+  if (!(await run(command, args, { played: id }))) return false
   emulatorGame = game.title
   directIsApp = false
   await recordPlay(id)
@@ -594,7 +603,7 @@ async function launchWiiU(config: Config, id: string): Promise<boolean> {
   if (!game) return false
   const { command, args } = cemuCommand(config, game)
   console.log(`steamtv: launching ${game.path} in Cemu`)
-  run(command, args, { played: id })
+  if (!(await run(command, args, { played: id }))) return false
   emulatorGame = game.title
   directIsApp = false
   await recordPlay(id)
@@ -607,7 +616,7 @@ async function launchN64(config: Config, id: string): Promise<boolean> {
   if (!game) return false
   const { command, args } = mupen64Command(config, game)
   console.log(`steamtv: launching ${game.path} in Mupen64Plus-Next`)
-  run(command, args, { played: id })
+  if (!(await run(command, args, { played: id }))) return false
   emulatorGame = game.title
   directIsApp = false
   await recordPlay(id)
@@ -621,7 +630,7 @@ async function launchArcade(config: Config, id: string): Promise<boolean> {
   const { command, args, env, cwd } = arcadeCommand(config, game)
   if (env?.STEAM_COMPAT_DATA_PATH) await mkdir(env.STEAM_COMPAT_DATA_PATH, { recursive: true })
   console.log(`steamtv: launching ${game.path} in ${arcadeEmulatorName(game)}`)
-  run(command, args, { env, cwd, played: id })
+  if (!(await run(command, args, { env, cwd, played: id }))) return false
   emulatorGame = game.title
   directIsApp = false
   await recordPlay(id)
@@ -635,7 +644,7 @@ async function launchInCore(config: Config, id: string, core: string): Promise<b
   if (!target) return false
   const [command, ...args] = config.retroarch ?? RETROARCH
   console.log(`steamtv: launching ${target.content} in RetroArch's ${core} core`)
-  run(command, [...args, '-L', target.core, '-f', target.content], { played: id })
+  if (!(await run(command, [...args, '-L', target.core, '-f', target.content], { played: id }))) return false
   emulatorGame = config.gameTitles?.[id] ?? target.title
   directIsApp = false
   await recordPlay(id)
@@ -644,7 +653,7 @@ async function launchInCore(config: Config, id: string, core: string): Promise<b
 
 /** Start on a Steam game: its page in Steam's library, or Steam checking its files. */
 export function openInSteam(appid: string, what: 'page' | 'verify'): void {
-  run('steam', [what === 'page' ? `steam://nav/games/details/${appid}` : `steam://validate/${appid}`])
+  void run('steam', [what === 'page' ? `steam://nav/games/details/${appid}` : `steam://validate/${appid}`])
 }
 
 export async function launch(config: Config, kind: LaunchKind, id: string, name?: string): Promise<boolean> {
@@ -694,7 +703,7 @@ export async function launch(config: Config, kind: LaunchKind, id: string, name?
       return false
     }
     console.log(`steamtv: launching ${direct.args.join(' ')} directly`)
-    run(direct.command, direct.args, { played: `app:${id}` })
+    if (!(await run(direct.command, direct.args, { played: `app:${id}` }))) return false
     emulatorGame = name
     directIsApp = true
     directAppOpenedAt = Date.now()
@@ -707,7 +716,7 @@ export async function launch(config: Config, kind: LaunchKind, id: string, name?
   if (appid !== null && (kind === 'app' || (name && isServiceName(name)))) launchedApps.add(appid)
   // `steam <url>` forwards to the running client and exits. Steam launched us with
   // LD_PRELOAD cleared (see the shortcut's launch options), which suits it too.
-  run('steam', [url])
+  if (!(await run('steam', [url]))) return false
   // An app (not a Steam game, which may be showing an update or EULA dialog) is made sure of.
   const isShortcut = appid !== null && BigInt(/\d+$/.exec(url)![0]) >> 32n > 0n
   if (appid !== null && (kind === 'app' || isShortcut)) ensureStarted(url, appid)
@@ -757,7 +766,7 @@ function ensureStarted(url: string, appid: number): void {
     if (resent < RESEND_AT.length && Date.now() - began >= RESEND_AT[resent]) {
       resent++
       console.log(`steamtv: ${url} hasn't started; asking Steam again (${resent})`)
-      run('steam', [url])
+      void run('steam', [url])
     }
     if (resent < RESEND_AT.length || Date.now() - began < RESEND_AT[RESEND_AT.length - 1] + 6000) setTimeout(check, 1000)
     else console.log(`steamtv: ${url} didn't start`)
