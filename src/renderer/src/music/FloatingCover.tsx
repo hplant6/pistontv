@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { coverPalette, FALLBACK } from './palette'
 import type { CoverMotion } from '../../../shared/types'
 import { musicLevels } from './levels'
+import { beatClock } from './groove'
 import { randomSleeve, useSleeveList, type Sleeve } from './sleeves'
 
 // Now playing's album cover, in the middle of the visualizer: dancing to the music, with a glow
@@ -11,6 +12,7 @@ import { randomSleeve, useSleeveList, type Sleeve } from './sleeves'
 //  - Record: the LP slides out of the sleeve to the right while it plays and spins at 33⅓, the cover its label;
 //    it slides back in and winds down when paused.
 //  - Glow: the cover still; the light behind it breathes with how loud the song is, slowly, never on the kick.
+//  - Groove: it keeps the song's time (groove.ts): rocking side to side, at one side on each beat, nodding on the beat.
 //  - Drift: it floats about slowly on its own clock, paying the music no mind.
 // Or all of them taking turns, the next for each song; or hidden (just the visualizer).
 //
@@ -78,12 +80,15 @@ const POSE_EVERY = 0.45
 const POSE_IDLE = 3
 
 /** How far each kind of movement goes. */
-const MOTION_SCALE: Record<CoverMotion, number> = { lots: 1, record: 0, glow: 0, drift: 0, still: 0, cycle: 0, hidden: 0 }
+const MOTION_SCALE: Record<CoverMotion, number> = { lots: 1, groove: 0, record: 0, glow: 0, drift: 0, still: 0, cycle: 0, hidden: 0 }
 /** 'All, taking turns': the next of these for each new song. */
-const CYCLE: CoverMotion[] = ['record', 'drift', 'glow', 'lots']
+const CYCLE: CoverMotion[] = ['record', 'groove', 'drift', 'glow', 'lots']
 
 /** Record: how far the cover moves left and the record comes out right (pixels), and its speed (33⅓ rpm, in turns a second). */
 const RECORD = { cover: -95, record: 205, turns: 100 / 3 / 60 }
+/** Groove: how far it rocks (degrees round, degrees turned, pixels across) and nods (pixels down, degrees tipped), at full swing. */
+const GROOVE = { roll: 3.2, turn: 9, x: 16, nod: 9, tip: 4 }
+
 /** The calm treatments' glow: following how loud it is over this long (seconds), never the kick. */
 const CALM_GLOW = 0.9
 
@@ -149,6 +154,9 @@ export function FloatingCover({ cover, song, playing, motion: chosen = 'cycle' }
     let spin = 0
     let spinSpeed = 0
     let slow = 0
+    // Groove: the song's beat, and how big the swing is (following the loudness, easing to nothing when paused).
+    const clock = beatClock()
+    let swing = 0
     const strike = (energy: number): void => {
       const amp = 0.55 + energy * 0.6
       const turn = side()
@@ -180,6 +188,7 @@ export function FloatingCover({ cover, song, playing, motion: chosen = 'cycle' }
         const kicked = levels.beats !== seenBeats
         if ((kicked && sincePose >= POSE_EVERY) || sincePose >= idleFor) strike(energy)
       }
+      clock.step(playing ? dt : 0, playing && levels.beats !== seenBeats)
       seenBeats = levels.beats
       for (const s of Object.values(pose)) s.step(dt)
       const motion = motionRef.current
@@ -196,7 +205,17 @@ export function FloatingCover({ cover, song, playing, motion: chosen = 'cycle' }
       }
       if (disc.current) disc.current.style.transform = `rotate(${(spin * 360).toFixed(2)}deg)`
       if (box.current && motion === 'record') box.current.style.transform = `translateX(${(s * RECORD.cover).toFixed(2)}px)`
-      else if (box.current && motion === 'drift') {
+      else if (box.current && motion === 'groove') {
+        // Groove: side to side across two beats, at one side on each beat, with a nod down on every beat. Smooth and
+        // regular, its size the song's loudness (slowly followed), never thrown about by a single kick.
+        swing = ease(swing, playing ? 0.45 + levels.energy * 0.55 : 0, playing ? 0.8 : 0.5)
+        const p = clock.beats
+        const side = Math.cos(Math.PI * p)
+        // The nod: down over the first eighth of the beat (eased, no jump), then back up through the rest of it.
+        const f = p - Math.floor(p)
+        const nod = (f < 0.12 ? Math.sin((Math.PI / 2) * (f / 0.12)) : Math.exp(-(f - 0.12) * 5)) * swing
+        box.current.style.transform = `translate(${(side * GROOVE.x * swing).toFixed(2)}px, ${(nod * GROOVE.nod).toFixed(2)}px) rotateY(${(-side * GROOVE.turn * swing).toFixed(2)}deg) rotateX(${(-nod * GROOVE.tip).toFixed(2)}deg) rotateZ(${(side * GROOVE.roll * swing).toFixed(2)}deg)`
+      } else if (box.current && motion === 'drift') {
         // Drift: the wander alone, on its own slow clock (not the music's), and a little larger than the dance's.
         slow += dt * (playing ? 0.12 : 0.03)
         box.current.style.transform = `translate(${(drift.x(slow) * 18).toFixed(2)}px, ${(drift.y(slow * 1.1) * 12).toFixed(2)}px) rotateY(${(drift.turn(slow * 0.9) * 9).toFixed(2)}deg) rotateX(${(drift.tip(slow) * 6).toFixed(2)}deg) rotateZ(${(drift.roll(slow * 0.8) * 1.2).toFixed(2)}deg)`

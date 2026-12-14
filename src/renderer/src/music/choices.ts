@@ -22,6 +22,7 @@ export const VISUALIZER_POWERS: { id: VisualizerPower; name: string; detail: str
 export const COVER_MOTIONS: { id: CoverMotion; name: string; detail: string }[] = [
   { id: 'cycle', name: 'All', detail: 'Taking turns: a different one for each song' },
   { id: 'lots', name: 'Dance', detail: 'It dances: striking a new pose on the beat' },
+  { id: 'groove', name: 'Groove', detail: 'It rocks side to side in time, nodding on each beat' },
   { id: 'record', name: 'Record', detail: 'The record slides out of its sleeve and spins' },
   { id: 'glow', name: 'Glow', detail: 'It stays still; a light in its own colours breathes behind it' },
   { id: 'drift', name: 'Drift', detail: 'It floats slowly, paying the beat no mind' },
