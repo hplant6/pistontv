@@ -21,11 +21,11 @@ export const SWITCH_TIMING: SwitchTiming = { minHold: 6, maxHold: 10, giveUp: 20
 /** Each look's strength, 0 to 1, for this frame. */
 export type Switcher = (beat: boolean, energy: number, playing: boolean, dt: number) => Float32Array
 
-/** Takes turns between `count` looks, starting with the first; with one, it just stays. */
-export function switcher(count: number, timing: SwitchTiming = SWITCH_TIMING): Switcher {
+/** Takes turns between `count` looks, starting with `start`; with one, it just stays. */
+export function switcher(count: number, timing: SwitchTiming = SWITCH_TIMING, start = 0): Switcher {
   const fades = new Float32Array(count)
-  fades[0] = 1
-  let current = 0
+  fades[start] = 1
+  let current = start
   let next = -1
   let progress = 0
   let held = 0

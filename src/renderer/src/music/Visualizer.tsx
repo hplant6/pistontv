@@ -614,7 +614,8 @@ function VisualizerCanvas({ look, playing, slow, cover }: { look: Exclude<Visual
     const observer = new ResizeObserver(fit)
     observer.observe(host)
     let seenBeats = 0
-    const turns = switcher(looks.length)
+    // Starting on a random one, so opening Now playing doesn't always show the same look first.
+    const turns = switcher(looks.length, undefined, Math.floor(Math.random() * looks.length))
     const due = pacer(slow ? SLOW.fps : Infinity)
     let frame = 0
     let last = performance.now()

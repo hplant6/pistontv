@@ -9,7 +9,7 @@ export const VISUALIZERS: { id: VisualizerLook; name: string; detail: string }[]
   { id: 'horizon', name: 'Horizon', detail: 'A neon landscape of the sound rolling towards you under a setting sun' },
   { id: 'scope', name: 'Scope', detail: 'The sound wave on an amber oscilloscope, rippling out round the cover' },
   { id: 'nebula', name: 'Nebula', detail: 'A slowly turning galaxy in the album’s own colours, sparkling with the sound' },
-  { id: 'both', name: 'Mix', detail: 'All of them take turns, changing over on a beat' },
+  { id: 'both', name: 'All, taking turns', detail: 'Each of them for a while, changing over on a beat' },
   { id: 'off', name: 'None', detail: 'Just the cover and the song' }
 ]
 
@@ -25,5 +25,7 @@ export const COVER_MOTIONS: { id: CoverMotion; name: string; detail: string }[] 
   { id: 'record', name: 'Record', detail: 'The record slides out of its sleeve and spins' },
   { id: 'glow', name: 'Glow', detail: 'It stays still; a light in its own colours breathes behind it' },
   { id: 'drift', name: 'Drift', detail: 'It floats slowly, paying the beat no mind' },
-  { id: 'still', name: 'None', detail: 'It stays still' }
+  { id: 'still', name: 'None', detail: 'It stays still' },
+  { id: 'cycle', name: 'All, taking turns', detail: 'A different one for each song' },
+  { id: 'hidden', name: 'Hidden', detail: 'No album: just the background' }
 ]

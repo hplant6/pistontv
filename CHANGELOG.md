@@ -9,8 +9,9 @@ groups of `- ` points. Collect changes under `## Unreleased` until then.
 ## Unreleased
 
 ### Added
-- **Three new music visualizers**: Horizon, a neon landscape of the sound rolling towards you under a setting sun; Scope, the sound wave itself on an amber oscilloscope, rippling out round the cover; and Nebula, a slowly turning galaxy in the album's own colours. Mix takes turns through all six.
-- **Calmer ways to show the album** in Now playing (the gear → Album movement), for when the dance gets to be too much: Record (the record slides out of its sleeve and spins), Glow (the cover holds still with a light breathing behind it) and Drift (it floats slowly, ignoring the beat).
+- **Three new music visualizers**: Horizon, a neon landscape of the sound rolling towards you under a setting sun; Scope, the sound wave itself on an amber oscilloscope, rippling out round the cover; and Nebula, a slowly turning galaxy in the album's own colours. "All, taking turns" (was Mix) goes through all six.
+- **Calmer ways to show the album** in Now playing (the gear → Album), for when the dance gets to be too much: Record (the record slides out of its sleeve and spins), Glow (the cover holds still with a light breathing behind it) and Drift (it floats slowly, ignoring the beat). Or all of them taking turns, a different one each song, or hide the album and just watch the visualizer.
+- **Pick the visualizer from the player**: the gear now has Performance (was Visualizer), Background (one look, or all of them taking turns, starting on a different one each time) and Album.
 
 ## 1.0.0
 

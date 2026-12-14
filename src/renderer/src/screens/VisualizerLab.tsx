@@ -11,6 +11,7 @@ interface Lab {
   look: VisualizerLook
   motion: CoverMotion
   cover?: string
+  song?: string
   playing: boolean
 }
 
@@ -34,7 +35,7 @@ export function VisualizerLab() {
         <div className="music-now-stage">
           <div className="music-now-centre">
             <Visualizer look={lab.look} playing={lab.playing} cover={lab.cover} />
-            <FloatingCover cover={lab.cover} playing={lab.playing} motion={lab.motion} />
+            <FloatingCover cover={lab.cover} song={lab.song} playing={lab.playing} motion={lab.motion} />
           </div>
         </div>
       </div>

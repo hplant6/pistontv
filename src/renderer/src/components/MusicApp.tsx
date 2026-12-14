@@ -7,7 +7,7 @@ import { play } from '../input/sounds'
 import { cycleRepeat, current, next, playAt, playerState, playQueue, previous, seekBy, skipSeconds, stopMusic, subscribe, toggle, toggleShuffle, updateTags, type PlayerState } from '../music/player'
 import { FloatingCover } from '../music/FloatingCover'
 import { Visualizer } from '../music/Visualizer'
-import { COVER_MOTIONS, VISUALIZER_POWERS } from '../music/choices'
+import { COVER_MOTIONS, VISUALIZERS, VISUALIZER_POWERS } from '../music/choices'
 import { isLiked, startRadio, toggleDisliked, toggleLiked, useClaudeReady, useMusicFavorites, useTuning } from '../music/favorites'
 import { newPlaylist } from '../music/playlists'
 import { takeNowPlaying } from '../music/nowPlaying'
@@ -1090,7 +1090,7 @@ function NowPlaying({ player, onBack }: { player: PlayerState; onBack: () => voi
           {/* The cover in the middle of the visualizer, which runs the full width behind it. */}
           <div className="music-now-centre">
             <Visualizer look={visualizer} playing={player.playing} power={visualizerPower} cover={song?.cover} />
-            <FloatingCover cover={song?.cover} playing={player.playing} motion={coverMotion} />
+            <FloatingCover cover={song?.cover} song={song?.path} playing={player.playing} motion={coverMotion} />
           </div>
           {/* The song, small, across the top: its title, then artist · album · where in the queue. */}
           <div className="music-song">
@@ -1203,7 +1203,12 @@ function NowPlaying({ player, onBack }: { player: PlayerState; onBack: () => voi
       {settingsOpen && (
         <PlayerSettings
           power={visualizerPower}
+          look={visualizer}
           motion={coverMotion}
+          onLook={(look) => {
+            setVisualizer(look)
+            void window.steamtv.setMusicVisualizer(look)
+          }}
           onPower={(power) => {
             setVisualizerPower(power)
             void window.steamtv.setMusicVisualizerPower(power)
@@ -1249,32 +1254,37 @@ function NowPlaying({ player, onBack }: { player: PlayerState; onBack: () => voi
 
 /**
  * The player's settings, over Now playing (the gear), in the app's drop-down style (as Sort and
- * Genre): Visualizer (Fast machine, Slow machine or Off) and Album movement (A lot, A little or
- * None), each opening on its choice; then the controller shortcuts. B closes a drop-down, then
- * the panel.
+ * Genre): Performance (Fast machine, Slow machine or Off), Background (one visualizer, or all of them
+ * taking turns) and Album (how it moves, all of them taking turns, or hidden), each opening on its
+ * choice; then the controller shortcuts. B closes a drop-down, then the panel.
  */
 function PlayerSettings({
   power,
+  look,
   motion,
+  onLook,
   onPower,
   onMotion,
   onShortcuts
 }: {
   power: VisualizerPower
+  look: VisualizerLook
   motion: CoverMotion
+  onLook: (look: VisualizerLook) => void
   onPower: (power: VisualizerPower) => void
   onMotion: (motion: CoverMotion) => void
   onShortcuts: () => void
 }) {
   const panel = useRef<HTMLDivElement>(null)
-  const [open, setOpen] = useState<'power' | 'motion' | null>(null)
+  const [open, setOpen] = useState<'power' | 'look' | 'motion' | null>(null)
   useEffect(() => {
     const first = panel.current?.querySelector<HTMLElement>('[data-focusable]')
     if (first) focus(first)
   }, [])
   const menus = [
-    { id: 'power' as const, label: 'Visualizer', value: power, options: VISUALIZER_POWERS, pick: (v: string) => onPower(v as VisualizerPower) },
-    { id: 'motion' as const, label: 'Album movement', value: motion, options: COVER_MOTIONS, pick: (v: string) => onMotion(v as CoverMotion) }
+    { id: 'power' as const, label: 'Performance', value: power, options: VISUALIZER_POWERS, pick: (v: string) => onPower(v as VisualizerPower) },
+    { id: 'look' as const, label: 'Background', value: look, options: VISUALIZERS, pick: (v: string) => onLook(v as VisualizerLook) },
+    { id: 'motion' as const, label: 'Album', value: motion, options: COVER_MOTIONS, pick: (v: string) => onMotion(v as CoverMotion) }
   ]
   return (
     <div className="media-keys player-settings" role="dialog" aria-label="Player settings" ref={panel} data-focus-trap="" data-nav-scope="">

@@ -12,6 +12,7 @@ import { randomSleeve, useSleeveList, type Sleeve } from './sleeves'
 //    it slides back in and winds down when paused.
 //  - Glow: the cover still; the light behind it breathes with how loud the song is, slowly, never on the kick.
 //  - Drift: it floats about slowly on its own clock, paying the music no mind.
+// Or all of them taking turns, the next for each song; or hidden (just the visualizer).
 //
 // The cover is a slab 16 px deep, its edges the cover's own outer pixels (as a sleeve's print
 // wraps round), shaded, so it has thickness as it turns.
@@ -77,13 +78,24 @@ const POSE_EVERY = 0.45
 const POSE_IDLE = 3
 
 /** How far each kind of movement goes. */
-const MOTION_SCALE: Record<CoverMotion, number> = { lots: 1, little: 0.35, record: 0, glow: 0, drift: 0, still: 0 }
+const MOTION_SCALE: Record<CoverMotion, number> = { lots: 1, little: 0.35, record: 0, glow: 0, drift: 0, still: 0, cycle: 0, hidden: 0 }
+/** 'All, taking turns': the next of these for each new song. */
+const CYCLE: CoverMotion[] = ['record', 'drift', 'glow', 'little', 'lots']
+
 /** Record: how far the cover moves left and the record comes out right (pixels), and its speed (33⅓ rpm, in turns a second). */
 const RECORD = { cover: -95, record: 205, turns: 100 / 3 / 60 }
 /** The calm treatments' glow: following how loud it is over this long (seconds), never the kick. */
 const CALM_GLOW = 0.9
 
-export function FloatingCover({ cover, playing, motion = 'lots' }: { cover?: string; playing: boolean; motion?: CoverMotion }) {
+export function FloatingCover({ cover, song, playing, motion: chosen = 'lots' }: { cover?: string; song?: string; playing: boolean; motion?: CoverMotion }) {
+  // Taking turns: the next one for each song, starting at a random one.
+  const [turn, setTurn] = useState(() => Math.floor(Math.random() * CYCLE.length))
+  const firstSong = useRef(true)
+  useEffect(() => {
+    if (firstSong.current) firstSong.current = false
+    else setTurn((t) => t + 1)
+  }, [song])
+  const motion: CoverMotion = chosen === 'cycle' ? CYCLE[turn % CYCLE.length] : chosen
   const box = useRef<HTMLDivElement>(null)
   const glow = useRef<HTMLDivElement>(null)
   const record = useRef<HTMLDivElement>(null)
@@ -240,6 +252,7 @@ export function FloatingCover({ cover, playing, motion = 'lots' }: { cover?: str
     )
   }
 
+  if (motion === 'hidden') return null
   return (
     <div className={`music-cover-stage ${motion}`}>
       <div ref={glow} className="music-cover-glow" style={{ background: colour }} aria-hidden="true" />
