@@ -6815,6 +6815,52 @@ button {
   transition: background-color 1.2s ease;
 }
 
+/* Record: the LP behind the cover, sliding out to the right (FloatingCover moves it), turning. */
+.music-record {
+  position: absolute;
+  top: 3%;
+  left: 3%;
+  width: 94%;
+  height: 94%;
+  visibility: hidden;
+  will-change: transform;
+}
+
+.music-record-disc {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  /* Grooves: fine rings, a dead wax band before the label, and the rim. */
+  background:
+    radial-gradient(circle, transparent 0 31%, #111114 31% 33.5%, transparent 33.5% 96%, #2c2c33 96% 100%),
+    repeating-radial-gradient(circle, #1d1d22 0 1.5px, #2a2a31 1.5px 3px);
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.7), inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+}
+
+/* The label: the cover, round, with the spindle hole. */
+.music-record-label {
+  position: absolute;
+  top: 34.5%;
+  left: 34.5%;
+  width: 31%;
+  height: 31%;
+  border-radius: 50%;
+  object-fit: cover;
+  -webkit-mask: radial-gradient(circle, transparent 0 4%, #000 4.5%);
+  mask: radial-gradient(circle, transparent 0 4%, #000 4.5%);
+}
+
+/* The light on the vinyl: it stays where it is while the record turns under it. */
+.music-record-sheen {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(from 20deg, transparent 0deg, rgba(255, 255, 255, 0.22) 25deg, transparent 55deg, transparent 180deg, rgba(255, 255, 255, 0.16) 205deg, transparent 235deg);
+  -webkit-mask: radial-gradient(circle, transparent 0 33.5%, #000 34%);
+  mask: radial-gradient(circle, transparent 0 33.5%, #000 34%);
+  pointer-events: none;
+}
+
 .music-cover-float {
   position: absolute;
   inset: 0;

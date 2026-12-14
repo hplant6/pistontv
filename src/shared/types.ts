@@ -716,9 +716,9 @@ export type MusicBar = 'auto' | 'always' | 'off'
 /** The app's look (Settings → Theme): shared/theme.ts. */
 export type { ThemeId, ThemeOptions } from './theme'
 /** Now playing's visualizer, beside the cover: a broken neon orb, a glowing wave of the spectrum, a ring of light, all of them taking turns on the beat ('both', shown as Mix), or none. */
-export type VisualizerLook = 'orb' | 'wave' | 'ring' | 'both' | 'off'
+export type VisualizerLook = 'orb' | 'wave' | 'ring' | 'horizon' | 'scope' | 'nebula' | 'both' | 'off'
 /** How much Now playing's cover dances: a lot, a little, or not at all. */
-export type CoverMotion = 'lots' | 'little' | 'still'
+export type CoverMotion = 'lots' | 'little' | 'record' | 'glow' | 'drift' | 'still'
 /** How hard the visualizer works: all of it (a fast machine), a lighter version (a slow one), or none. */
 export type VisualizerPower = 'fast' | 'slow' | 'off'
 

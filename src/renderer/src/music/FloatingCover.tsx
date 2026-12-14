@@ -1,11 +1,17 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
-import { FALLBACK, paletteFromPixels } from './palette'
+import { coverPalette, FALLBACK } from './palette'
 import type { CoverMotion } from '../../../shared/types'
 import { musicLevels } from './levels'
 import { randomSleeve, useSleeveList, type Sleeve } from './sleeves'
 
 // Now playing's album cover, in the middle of the visualizer: dancing to the music, with a glow
 // in the cover's own colour behind it. A new cover fades in over the old one.
+//
+// Or, calmer (Henry 2026-12-13: the dance gets annoying after a while), not dancing at all:
+//  - Record: the LP slides out of the sleeve to the right while it plays and spins at 33⅓, the cover its label;
+//    it slides back in and winds down when paused.
+//  - Glow: the cover still; the light behind it breathes with how loud the song is, slowly, never on the kick.
+//  - Drift: it floats about slowly on its own clock, paying the music no mind.
 //
 // The cover is a slab 16 px deep, its edges the cover's own outer pixels (as a sleeve's print
 // wraps round), shaded, so it has thickness as it turns.
@@ -21,29 +27,6 @@ import { randomSleeve, useSleeveList, type Sleeve } from './sleeves'
 // fraction of a second on springs; with no kicks it still changes pose every few seconds.
 // Between poses it keeps drifting, more when it's loud. On every kick it lifts and swells at
 // once, and it rolls with the visualizer's colour swing, so the two move together.
-
-/** The cover's liveliest colour, for its glow; pistonTV's amber without one. */
-function glowColour(url: string | undefined): Promise<string> {
-  if (!url) return Promise.resolve(FALLBACK[0])
-  return new Promise((resolve) => {
-    const img = new Image()
-    img.crossOrigin = 'anonymous'
-    img.onload = () => {
-      const canvas = document.createElement('canvas')
-      canvas.width = canvas.height = 48
-      const ctx = canvas.getContext('2d', { willReadFrequently: true })
-      if (!ctx) return resolve(FALLBACK[0])
-      ctx.drawImage(img, 0, 0, 48, 48)
-      try {
-        resolve(paletteFromPixels(ctx.getImageData(0, 0, 48, 48).data)[0])
-      } catch {
-        resolve(FALLBACK[0])
-      }
-    }
-    img.onerror = () => resolve(FALLBACK[0])
-    img.src = url
-  })
-}
 
 /** A smooth random path, -1 to 1: random points one unit apart, eased between. */
 function wander(): (t: number) => number {
@@ -94,11 +77,17 @@ const POSE_EVERY = 0.45
 const POSE_IDLE = 3
 
 /** How far each kind of movement goes. */
-const MOTION_SCALE: Record<CoverMotion, number> = { lots: 1, little: 0.35, still: 0 }
+const MOTION_SCALE: Record<CoverMotion, number> = { lots: 1, little: 0.35, record: 0, glow: 0, drift: 0, still: 0 }
+/** Record: how far the cover moves left and the record comes out right (pixels), and its speed (33⅓ rpm, in turns a second). */
+const RECORD = { cover: -95, record: 205, turns: 100 / 3 / 60 }
+/** The calm treatments' glow: following how loud it is over this long (seconds), never the kick. */
+const CALM_GLOW = 0.9
 
 export function FloatingCover({ cover, playing, motion = 'lots' }: { cover?: string; playing: boolean; motion?: CoverMotion }) {
   const box = useRef<HTMLDivElement>(null)
   const glow = useRef<HTMLDivElement>(null)
+  const record = useRef<HTMLDivElement>(null)
+  const disc = useRef<HTMLDivElement>(null)
   const [colour, setColour] = useState(FALLBACK[0])
   const sleeveNames = useSleeveList()
   // Each cover's sleeve while it's on screen (and fading out): picked as it comes up, forgotten
@@ -110,7 +99,7 @@ export function FloatingCover({ cover, playing, motion = 'lots' }: { cover?: str
 
   useEffect(() => {
     let live = true
-    void glowColour(cover).then((c) => live && setColour(c))
+    void coverPalette(cover).then((p) => live && setColour(p[0]))
     setShown((s) => {
       if (s.now === cover) return s
       // Covers no longer showing let go of their sleeves.
@@ -142,6 +131,12 @@ export function FloatingCover({ cover, playing, motion = 'lots' }: { cover?: str
     let frame = 0
     let last = performance.now()
     let t = 0
+    // The calm treatments: the glow following the loudness slowly; the record's slide (0 in, 1 out) and turn.
+    let calm = 0
+    let slide = 0
+    let spin = 0
+    let spinSpeed = 0
+    let slow = 0
     const strike = (energy: number): void => {
       const amp = 0.55 + energy * 0.6
       const turn = side()
@@ -175,8 +170,25 @@ export function FloatingCover({ cover, playing, motion = 'lots' }: { cover?: str
       }
       seenBeats = levels.beats
       for (const s of Object.values(pose)) s.step(dt)
-      const m = MOTION_SCALE[motionRef.current]
-      if (box.current && m === 0) box.current.style.transform = 'none'
+      const motion = motionRef.current
+      const m = MOTION_SCALE[motion]
+      calm = ease(calm, playing ? levels.energy : 0, CALM_GLOW)
+      // The record: out while it plays (slid out over a second or so), turning up to speed and winding down when paused.
+      slide = ease(slide, motion === 'record' && playing ? 1 : 0, 0.45)
+      spinSpeed = ease(spinSpeed, motion === 'record' && playing ? RECORD.turns : 0, playing ? 0.5 : 0.9)
+      spin = (spin + spinSpeed * dt) % 1
+      const s = slide * slide * (3 - 2 * slide)
+      if (record.current) {
+        record.current.style.transform = `translateX(${(s * RECORD.record).toFixed(2)}px)`
+        record.current.style.visibility = slide > 0.002 || motion === 'record' ? 'visible' : 'hidden'
+      }
+      if (disc.current) disc.current.style.transform = `rotate(${(spin * 360).toFixed(2)}deg)`
+      if (box.current && motion === 'record') box.current.style.transform = `translateX(${(s * RECORD.cover).toFixed(2)}px)`
+      else if (box.current && motion === 'drift') {
+        // Drift: the wander alone, on its own slow clock (not the music's), and a little larger than the dance's.
+        slow += dt * (playing ? 0.12 : 0.03)
+        box.current.style.transform = `translate(${(drift.x(slow) * 18).toFixed(2)}px, ${(drift.y(slow * 1.1) * 12).toFixed(2)}px) rotateY(${(drift.turn(slow * 0.9) * 9).toFixed(2)}deg) rotateX(${(drift.tip(slow) * 6).toFixed(2)}deg) rotateZ(${(drift.roll(slow * 0.8) * 1.2).toFixed(2)}deg)`
+      } else if (box.current && m === 0) box.current.style.transform = 'none'
       else if (box.current) {
         const sway = 0.5 + energy * 0.8
         const x = pose.x.value + drift.x(t * 0.5) * 10 * sway
@@ -190,7 +202,17 @@ export function FloatingCover({ cover, playing, motion = 'lots' }: { cover?: str
         // A little: the same dance, smaller.
         box.current.style.transform = `translate(${(x * m).toFixed(2)}px, ${(y * m).toFixed(2)}px) rotateY(${(turn * m).toFixed(2)}deg) rotateX(${(tip * m).toFixed(2)}deg) rotateZ(${(roll * m).toFixed(2)}deg) scale(${(1 + (size - 1) * m).toFixed(4)})`
       }
-      if (glow.current) glow.current.style.opacity = (0.35 + bassEased * 0.35 + kickEased * 0.3).toFixed(3)
+      if (glow.current) {
+        if (motion === 'lots' || motion === 'little') {
+          glow.current.style.opacity = (0.35 + bassEased * 0.35 + kickEased * 0.3).toFixed(3)
+          glow.current.style.transform = ''
+        } else {
+          // Calm: it breathes with how loud the song is, slowly, and swells further on Glow.
+          glow.current.style.opacity = (motion === 'glow' ? 0.5 + calm * 0.5 : 0.3 + calm * 0.3).toFixed(3)
+          // Glow: well out past the cover's edges, so it reads as a light behind it.
+          glow.current.style.transform = `scale(${(motion === 'glow' ? 1.4 + calm * 0.35 : 1 + calm * 0.14).toFixed(4)})`
+        }
+      }
     }
     frame = requestAnimationFrame(tick)
     return () => cancelAnimationFrame(frame)
@@ -219,8 +241,15 @@ export function FloatingCover({ cover, playing, motion = 'lots' }: { cover?: str
   }
 
   return (
-    <div className="music-cover-stage">
+    <div className={`music-cover-stage ${motion}`}>
       <div ref={glow} className="music-cover-glow" style={{ background: colour }} aria-hidden="true" />
+      {/* Record: the LP in the sleeve, behind the cover, its label the cover. */}
+      <div ref={record} className="music-record" aria-hidden="true">
+        <div ref={disc} className="music-record-disc">
+          {shown.now && <img className="music-record-label" src={shown.now} alt="" />}
+        </div>
+        <div className="music-record-sheen" />
+      </div>
       <div ref={box} className="music-cover-float">
         {shown.now && (
           <span key={shown.now} className="music-cover-edges" aria-hidden="true" style={{ '--cover-image': `url("${shown.now}")` } as CSSProperties}>

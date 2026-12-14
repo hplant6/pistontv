@@ -56,6 +56,7 @@ import { toast, Toast } from './components/Toast'
 import { VolumeOsd } from './components/VolumeOsd'
 import { Apps } from './screens/Apps'
 import { BlankMedia } from './screens/BlankMedia'
+import { VisualizerLab } from './screens/VisualizerLab'
 import { Home } from './screens/Home'
 import { Settings } from './screens/Settings'
 import { Library } from './screens/Library'
@@ -345,6 +346,7 @@ export function App() {
       {screen === 'media' && <MediaTab onNavigate={setScreen} />}
       {screen === 'music' && <MusicTab onNavigate={setScreen} />}
       {import.meta.env.DEV && screen === 'blanks' && <BlankMedia onNavigate={setScreen} />}
+      {import.meta.env.DEV && screen === 'vizlab' && <VisualizerLab />}
       {screen === 'switch' && home && (
         <Library
           screen="switch"

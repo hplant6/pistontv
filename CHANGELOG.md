@@ -6,6 +6,12 @@ so write for the people using it: what's new, what's fixed. Start a version's se
 as `## <version>` (as in package.json), then `### Added`, `### Fixed` or `### Changed`
 groups of `- ` points. Collect changes under `## Unreleased` until then.
 
+## Unreleased
+
+### Added
+- **Three new music visualizers**: Horizon, a neon landscape of the sound rolling towards you under a setting sun; Scope, the sound wave itself on an amber oscilloscope, rippling out round the cover; and Nebula, a slowly turning galaxy in the album's own colours. Mix takes turns through all six.
+- **Calmer ways to show the album** in Now playing (the gear → Album movement), for when the dance gets to be too much: Record (the record slides out of its sleeve and spins), Glow (the cover holds still with a light breathing behind it) and Drift (it floats slowly, ignoring the beat).
+
 ## 1.0.0
 
 ### Added

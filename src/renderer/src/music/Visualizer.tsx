@@ -6,6 +6,22 @@ import { markReleased, useGpuGeneration } from '../background/gpuRecovery'
 import { compileScene } from '../background/compileScene'
 import { musicLevels, SPECTRUM_BANDS, type Levels } from './levels'
 import { switcher } from './visualizerSwitch'
+import { HUE_SHIFT, SIZED_FOR, type Look } from './look'
+import { makeHorizon } from './looks/horizon'
+import { makeScope } from './looks/scope'
+import { makeNebula } from './looks/nebula'
+import { coverPalette } from './palette'
+
+type OneLook = Exclude<VisualizerLook, 'off' | 'both'>
+/** Every look, in Mix's order. */
+const MAKERS: Record<OneLook, (slow: boolean) => Look> = {
+  orb: (slow) => makeOrb(slow),
+  wave: () => makeWave(),
+  ring: () => makeRing(),
+  horizon: () => makeHorizon(),
+  scope: () => makeScope(),
+  nebula: (slow) => makeNebula(slow)
+}
 
 // Now playing's visualizer, beside the cover. Two looks, both fine wireframe meshes in neon,
 // added onto the backdrop rather than painted over it:
@@ -18,6 +34,8 @@ import { switcher } from './visualizerSwitch'
 //  - Ring: a tilted ring of fine upright lines, its band as tall as the music at each point
 //    round it (bass front and back, treble at the sides), out of round and drifting outward in
 //    layers; a sunset (gold, orange, coral, crimson), white only on the loudest peaks, with a halo in its plane.
+// And in looks/ (2026-12-13): Horizon (a synthwave landscape under a setting sun), Scope (the sound wave on an
+// amber oscilloscope, rippling out) and Nebula (a galaxy in the cover's own colours).
 // "Both" (shown as Mix) has them all take turns, cross-fading on a beat (visualizerSwitch.ts). All are built and
 // their shaders compiled before anything shows, and they share one canvas, so a change costs
 // nothing then: the one coming in has been following the music all along.
@@ -66,27 +84,6 @@ float snoise(vec3 v) {
   vec4 m = max(0.6 - vec4(dot(x0, x0), dot(x1, x1), dot(x2, x2), dot(x3, x3)), 0.0);
   m = m * m;
   return 42.0 * dot(m * m, vec4(dot(p0, x0), dot(p1, x1), dot(p2, x2), dot(p3, x3)));
-}
-`
-
-interface Look {
-  scene: THREE.Scene
-  camera: THREE.PerspectiveCamera
-  update(levels: Levels, dt: number): void
-  /** How strongly it shows, 0 to 1 (changing looks: fading and settling in). */
-  setFade(fade: number): void
-  /** The canvas's shape, and its height in CSS pixels (the shapes keep one size on screen however big the canvas). */
-  resize(aspect: number, height: number): void
-  dispose(): void
-}
-
-
-/** Turns a colour round the colour wheel by `a` radians, keeping its brightness. */
-const HUE_SHIFT = /*glsl*/ `
-vec3 hueShift(vec3 c, float a) {
-  const vec3 k = vec3(0.57735);
-  float ca = cos(a);
-  return c * ca + cross(k, c) * sin(a) + k * dot(k, c) * (1.0 - ca);
 }
 `
 
@@ -146,8 +143,6 @@ void main() {
 }
 `
 
-/** The canvas height (CSS pixels) the looks' distances were tuned at. */
-const SIZED_FOR = 720
 /** The orb's distance at SIZED_FOR: a halo round the cover, which sits in front of it. */
 const ORB_DISTANCE = 2.8
 
@@ -578,10 +573,21 @@ function makeRing(): Look {
 /** A slow machine's visualizer: this much of the screen's resolution, at most this many frames a second. */
 const SLOW = { resolution: 0.5, fps: 30 }
 
-function VisualizerCanvas({ look, playing, slow }: { look: Exclude<VisualizerLook, 'off'>; playing: boolean; slow: boolean }) {
+function VisualizerCanvas({ look, playing, slow, cover }: { look: Exclude<VisualizerLook, 'off'>; playing: boolean; slow: boolean; cover?: string }) {
   const box = useRef<HTMLDivElement>(null)
   const playingRef = useRef(playing)
   playingRef.current = playing
+  const looksRef = useRef<Look[]>([])
+  // The cover's colours, for the looks drawn in them (Nebula).
+  useEffect(() => {
+    let live = true
+    void coverPalette(cover).then((p) => {
+      if (live) for (const l of looksRef.current) l.setPalette?.(p)
+    })
+    return () => {
+      live = false
+    }
+  }, [cover, look, slow])
   useEffect(() => {
     const host = box.current
     if (!host) return
@@ -594,7 +600,8 @@ function VisualizerCanvas({ look, playing, slow }: { look: Exclude<VisualizerLoo
     renderer.setPixelRatio(slow ? window.devicePixelRatio * SLOW.resolution : Math.min(window.devicePixelRatio, 2))
     // Cleared once a frame, then each look showing drawn over it (they add light, so they blend).
     renderer.autoClear = false
-    const looks = look === 'both' ? [makeOrb(slow), makeWave(), makeRing()] : [look === 'orb' ? makeOrb(slow) : look === 'wave' ? makeWave() : makeRing()]
+    const looks = (look === 'both' ? (Object.keys(MAKERS) as OneLook[]) : [look]).map((l) => MAKERS[l](slow))
+    looksRef.current = looks
     const fit = (): void => {
       // The canvas, not its box: it spills past it for the glow.
       const w = canvas.clientWidth
@@ -658,8 +665,8 @@ function VisualizerCanvas({ look, playing, slow }: { look: Exclude<VisualizerLoo
 }
 
 /** The visualizer chosen in Settings (nothing for None), started again after the GPU resets. */
-export function Visualizer({ look, playing, power = 'fast' }: { look: VisualizerLook; playing: boolean; power?: VisualizerPower }) {
+export function Visualizer({ look, playing, power = 'fast', cover }: { look: VisualizerLook; playing: boolean; power?: VisualizerPower; cover?: string }) {
   const generation = useGpuGeneration()
   if (look === 'off' || power === 'off') return null
-  return <VisualizerCanvas key={`${look}-${power}-${generation}`} look={look} playing={playing} slow={power === 'slow'} />
+  return <VisualizerCanvas key={`${look}-${power}-${generation}`} look={look} playing={playing} slow={power === 'slow'} cover={cover} />
 }

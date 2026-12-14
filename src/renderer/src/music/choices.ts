@@ -6,7 +6,10 @@ export const VISUALIZERS: { id: VisualizerLook; name: string; detail: string }[]
   { id: 'orb', name: 'Orb', detail: 'A neon globe that breaks apart and swells with the music' },
   { id: 'wave', name: 'Wave', detail: 'A glowing ridge of the sound, bass in the middle, rolling back' },
   { id: 'ring', name: 'Ring', detail: 'A tilted ring of light, its band rising and falling with the sound' },
-  { id: 'both', name: 'Mix', detail: 'Orb, Wave and Ring take turns, changing over on a beat' },
+  { id: 'horizon', name: 'Horizon', detail: 'A neon landscape of the sound rolling towards you under a setting sun' },
+  { id: 'scope', name: 'Scope', detail: 'The sound wave on an amber oscilloscope, rippling out round the cover' },
+  { id: 'nebula', name: 'Nebula', detail: 'A slowly turning galaxy in the album’s own colours, sparkling with the sound' },
+  { id: 'both', name: 'Mix', detail: 'All of them take turns, changing over on a beat' },
   { id: 'off', name: 'None', detail: 'Just the cover and the song' }
 ]
 
@@ -19,5 +22,8 @@ export const VISUALIZER_POWERS: { id: VisualizerPower; name: string; detail: str
 export const COVER_MOTIONS: { id: CoverMotion; name: string; detail: string }[] = [
   { id: 'lots', name: 'A lot', detail: 'It dances: striking a new pose on the beat' },
   { id: 'little', name: 'A little', detail: 'It sways gently with the music' },
+  { id: 'record', name: 'Record', detail: 'The record slides out of its sleeve and spins' },
+  { id: 'glow', name: 'Glow', detail: 'It stays still; a light in its own colours breathes behind it' },
+  { id: 'drift', name: 'Drift', detail: 'It floats slowly, paying the beat no mind' },
   { id: 'still', name: 'None', detail: 'It stays still' }
 ]

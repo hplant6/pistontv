@@ -26,6 +26,32 @@ export interface Levels {
   hue: number
   /** The spectrum, low to high on a log scale, SPECTRUM_BANDS wide. */
   spectrum: Uint8Array
+  /** The sound wave itself (the analyser's time domain, 128 = silence), WAVE_SAMPLES long: for Scope. */
+  wave: Uint8Array
+}
+
+/** The waveform's length: the analyser's whole window at fftSize 1024. */
+export const WAVE_SAMPLES = 1024
+
+/**
+ * Dev only: music made up, for the Visualizer lab (window.__fakeMusic = true): a kick twice a second, a bass line,
+ * mids and hiss, so the looks can be seen and filmed without a song playing.
+ */
+function fakeMusic(t: number, bins: Uint8Array, wave: Uint8Array): void {
+  const beat = (t * 2) % 1
+  const kick = Math.exp(-beat * 9)
+  const bar = Math.floor(t / 2) % 4
+  for (let i = 0; i < bins.length; i++) {
+    const bass = i < 8 ? 120 + kick * 130 : 0
+    const mid = i >= 6 && i < 60 ? 90 + 60 * Math.sin(t * 3 + i * 0.3 + bar) * Math.sin(t * 0.7) + 40 * Math.sin(i * 0.9 + t * 5) : 0
+    const high = i >= 60 && i < 250 ? 70 + 60 * Math.random() * (0.4 + 0.6 * ((t * 4) % 1 < 0.15 ? 1 : 0.3)) - i * 0.15 : 0
+    bins[i] = Math.max(0, Math.min(255, bass + mid + high))
+  }
+  for (let i = 0; i < wave.length; i++) {
+    const s = i / wave.length
+    const v = Math.sin(s * Math.PI * 2 * 3 + t * 2) * (0.25 + kick * 0.45) + Math.sin(s * Math.PI * 2 * 17 + t * 9) * 0.12 + Math.sin(s * Math.PI * 2 * 41 + t) * 0.05 * Math.random()
+    wave[i] = Math.max(0, Math.min(255, 128 + v * 110))
+  }
 }
 
 
@@ -54,7 +80,8 @@ function listener(): (playing: boolean, dt: number) => Levels {
   // Each band's place among the bins (fractional, read between two), log spaced from about
   // 70Hz to 12kHz at fftSize 1024: whole bins would make the bass a staircase.
   const at = Array.from({ length: SPECTRUM_BANDS }, (_, i) => 1.5 * Math.pow(250 / 1.5, i / (SPECTRUM_BANDS - 1)))
-  const levels: Levels = { time: 0, bass: 0, mid: 0, high: 0, kick: 0, beat: false, beats: 0, energy: 0, hue: 0, spectrum }
+  const wave = new Uint8Array(WAVE_SAMPLES).fill(128)
+  const levels: Levels = { time: 0, bass: 0, mid: 0, high: 0, kick: 0, beat: false, beats: 0, energy: 0, hue: 0, spectrum, wave }
   const bassGauge = gauge()
   const midGauge = gauge()
   const highGauge = gauge()
@@ -74,14 +101,22 @@ function listener(): (playing: boolean, dt: number) => Levels {
   return (playing, dt) => {
     // Paused, it slows to a drift rather than stopping dead.
     levels.time += dt * (playing ? 1 : 0.25)
-    const analyser = playing ? musicAnalyser() : null
-    if (analyser) analyser.getByteFrequencyData(bins)
-    else bins.fill(0)
-    const bass = analyser ? bassGauge(average(1, 6), dt) : 0
+    const fake = import.meta.env.DEV && playing && !!(window as { __fakeMusic?: boolean }).__fakeMusic
+    const analyser = playing && !fake ? musicAnalyser() : null
+    if (fake) fakeMusic(levels.time, bins, wave)
+    else if (analyser) {
+      analyser.getByteFrequencyData(bins)
+      if (analyser.fftSize === WAVE_SAMPLES) analyser.getByteTimeDomainData(wave)
+    } else {
+      bins.fill(0)
+      wave.fill(128)
+    }
+    const live = !!analyser || fake
+    const bass = live ? bassGauge(average(1, 6), dt) : 0
     levels.bass = follow(levels.bass, bass)
-    levels.mid = follow(levels.mid, analyser ? midGauge(average(6, 60), dt) : 0)
-    levels.high = follow(levels.high, analyser ? highGauge(average(60, 250), dt) : 0)
-    levels.energy = follow(levels.energy, analyser ? energyGauge(average(1, 250), dt) : 0, 0.04)
+    levels.mid = follow(levels.mid, live ? midGauge(average(6, 60), dt) : 0)
+    levels.high = follow(levels.high, live ? highGauge(average(60, 250), dt) : 0)
+    levels.energy = follow(levels.energy, live ? energyGauge(average(1, 250), dt) : 0, 0.04)
 
     // A kick: the bass jumping well above where it's been lately.
     sinceKick += dt

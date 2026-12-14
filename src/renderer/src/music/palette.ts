@@ -32,3 +32,26 @@ export function paletteFromPixels(data: Uint8ClampedArray): [string, string, str
     })
   return [colours[0] ?? FALLBACK[0], colours[1] ?? colours[0] ?? FALLBACK[1], colours[2] ?? colours[1] ?? colours[0] ?? FALLBACK[2]]
 }
+
+/** A cover's three liveliest colours (FALLBACK without a cover, or if it can't be read). */
+export function coverPalette(url: string | undefined): Promise<[string, string, string]> {
+  if (!url) return Promise.resolve(FALLBACK)
+  return new Promise((resolve) => {
+    const img = new Image()
+    img.crossOrigin = 'anonymous'
+    img.onload = () => {
+      const canvas = document.createElement('canvas')
+      canvas.width = canvas.height = 48
+      const ctx = canvas.getContext('2d', { willReadFrequently: true })
+      if (!ctx) return resolve(FALLBACK)
+      ctx.drawImage(img, 0, 0, 48, 48)
+      try {
+        resolve(paletteFromPixels(ctx.getImageData(0, 0, 48, 48).data))
+      } catch {
+        resolve(FALLBACK)
+      }
+    }
+    img.onerror = () => resolve(FALLBACK)
+    img.src = url
+  })
+}
