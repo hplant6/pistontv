@@ -4,7 +4,8 @@ import { FALLBACK } from '../palette'
 import { type Look } from '../look'
 import { glowLines } from '../glowLines'
 
-// Corridor (Henry 2026-12-13, round 2, after a neon grid-tunnel loop): a square tunnel of glowing grid lines, the
+// Corridor (Henry 2026-12-13, round 2, after a neon grid-tunnel loop): a square tunnel of glowing grid lines, turned
+// on its corner, the
 // cover at its far end, in the album's own colours. Its walls are an equalizer: the sound comes in at the far end
 // and travels down the walls towards you, each ring of the grid pushed into the tunnel where the music's loud (the
 // bass in the middle of each wall, the treble out towards the corners), so you fly down a corridor of the song.
@@ -111,6 +112,8 @@ export function makeCorridor(): Look {
     for (let k = 0; k < Math.max(ring, ROWS); k++) lines.set(ROWS + a, k, Math.min(k, ROWS - 1), u, 1, 0)
   }
   lines.changed()
+  // Turned 45° about its own length (Henry 2026-12-13): a diamond tunnel, corners up, down and to the sides.
+  lines.mesh.rotation.z = Math.PI / 4
   scene.add(lines.mesh)
   camera.position.set(0, 0, 0)
   camera.lookAt(0, 0, -10)
