@@ -3,13 +3,13 @@ import type { CoverMotion, VisualizerLook, VisualizerPower } from '../../../shar
 // Now playing's choices, as Settings → Music and the player's own settings (the gear) show them.
 
 export const VISUALIZERS: { id: VisualizerLook; name: string; detail: string }[] = [
+  { id: 'both', name: 'All', detail: 'Each of them in turn, changing over on a beat' },
   { id: 'orb', name: 'Orb', detail: 'A neon globe that breaks apart and swells with the music' },
   { id: 'wave', name: 'Wave', detail: 'A glowing ridge of the sound, bass in the middle, rolling back' },
   { id: 'ring', name: 'Ring', detail: 'A tilted ring of light, its band rising and falling with the sound' },
   { id: 'horizon', name: 'Horizon', detail: 'A neon landscape of the sound rolling towards you under a setting sun' },
   { id: 'scope', name: 'Scope', detail: 'The sound wave on an amber oscilloscope, rippling out round the cover' },
   { id: 'nebula', name: 'Nebula', detail: 'A slowly turning galaxy in the album’s own colours, sparkling with the sound' },
-  { id: 'both', name: 'All, taking turns', detail: 'Each of them for a while, changing over on a beat' },
   { id: 'off', name: 'None', detail: 'Just the cover and the song' }
 ]
 
@@ -20,12 +20,12 @@ export const VISUALIZER_POWERS: { id: VisualizerPower; name: string; detail: str
 ]
 
 export const COVER_MOTIONS: { id: CoverMotion; name: string; detail: string }[] = [
+  { id: 'cycle', name: 'All', detail: 'Taking turns: a different one for each song' },
   { id: 'lots', name: 'A lot', detail: 'It dances: striking a new pose on the beat' },
   { id: 'little', name: 'A little', detail: 'It sways gently with the music' },
   { id: 'record', name: 'Record', detail: 'The record slides out of its sleeve and spins' },
   { id: 'glow', name: 'Glow', detail: 'It stays still; a light in its own colours breathes behind it' },
   { id: 'drift', name: 'Drift', detail: 'It floats slowly, paying the beat no mind' },
   { id: 'still', name: 'None', detail: 'It stays still' },
-  { id: 'cycle', name: 'All, taking turns', detail: 'A different one for each song' },
   { id: 'hidden', name: 'Hidden', detail: 'No album: just the background' }
 ]
