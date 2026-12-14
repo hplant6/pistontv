@@ -316,7 +316,7 @@ export interface Config {
   /** Was when the bar's second row (the song playing) showed; no longer set: it peeks as each song starts. */
   musicBar?: MusicBar
   musicVisualizer?: VisualizerLook
-  /** How much Now playing's cover dances: 'lots' when unset. */
+  /** How Now playing's cover moves: 'cycle' (All, taking turns) when unset. */
   musicCoverMotion?: CoverMotion
   /** The Music tab's choices from its Customize window: albums in plastic sleeves, hidden albums shown (faded). */
   musicTab?: { sleeves?: boolean; showHidden?: boolean }

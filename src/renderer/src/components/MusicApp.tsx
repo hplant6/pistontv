@@ -1069,8 +1069,8 @@ function NowPlaying({ player, onBack }: { player: PlayerState; onBack: () => voi
     let live = true
     window.steamtv.getSettings().then((s) => {
       if (!live) return
-      setVisualizer(s.musicVisualizer ?? 'orb')
-      setCoverMotion(s.musicCoverMotion ?? 'lots')
+      setVisualizer(s.musicVisualizer ?? 'both')
+      setCoverMotion(s.musicCoverMotion ?? 'cycle')
       setVisualizerPower(s.musicVisualizerPower ?? 'fast')
     })
     return () => {

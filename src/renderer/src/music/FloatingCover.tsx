@@ -87,7 +87,7 @@ const RECORD = { cover: -95, record: 205, turns: 100 / 3 / 60 }
 /** The calm treatments' glow: following how loud it is over this long (seconds), never the kick. */
 const CALM_GLOW = 0.9
 
-export function FloatingCover({ cover, song, playing, motion: chosen = 'lots' }: { cover?: string; song?: string; playing: boolean; motion?: CoverMotion }) {
+export function FloatingCover({ cover, song, playing, motion: chosen = 'cycle' }: { cover?: string; song?: string; playing: boolean; motion?: CoverMotion }) {
   // Taking turns: the next one for each song, starting at a random one.
   const [turn, setTurn] = useState(() => Math.floor(Math.random() * CYCLE.length))
   const firstSong = useRef(true)
