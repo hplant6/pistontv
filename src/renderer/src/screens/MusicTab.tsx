@@ -596,6 +596,7 @@ export function MusicTab({ onNavigate }: { onNavigate: (screen: Screen) => void 
             list={current?.id ?? ''}
             onList={select}
             menus={menus}
+            onCustomize={() => setCustomizing(true)}
           />
           {windows}
         </div>

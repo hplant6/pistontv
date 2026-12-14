@@ -337,6 +337,7 @@ export function MediaTab({ onNavigate }: { onNavigate: (screen: Screen) => void 
           list={current?.id ?? ''}
           onList={select}
           menus={menus}
+          onCustomize={() => setCustomizing('lists')}
         />
       {customizing && (
         <TabCustomize

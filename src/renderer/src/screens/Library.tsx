@@ -201,6 +201,21 @@ export function Library({ screen, load, empty, onFavorite, logos, onNavigate }: 
           ]
         : [])
     ]
+    // The tab's Customize: from the left bar's foot (Sections) or the Lists panel's (List, Cover grid).
+    const customize = customizing && (
+      <TabCustomize
+        tab={screen}
+        label={label}
+        lists={lists}
+        sections={sections}
+        onSections={(next) => {
+          setSavedSections(next)
+          void window.steamtv.tabSections.set(screen, next)
+        }}
+        onPlaylistsChanged={() => window.steamtv.gamePlaylists.forTab(screen).then(setPlaylists)}
+        onClose={() => setCustomizing(false)}
+      />
+    )
     // List view (Settings → Theme → Game tabs): the selected list as one list, no bar or sections.
     if (isList(layout))
       return (
@@ -222,7 +237,9 @@ export function Library({ screen, load, empty, onFavorite, logos, onNavigate }: 
             list={current?.id ?? 'all'}
             onList={select}
             menus={menus}
+            onCustomize={() => setCustomizing(true)}
           />
+          {customize}
         </div>
       )
     return (
@@ -278,20 +295,7 @@ export function Library({ screen, load, empty, onFavorite, logos, onNavigate }: 
             })}
           </SideGrid>
         </div>
-        {customizing && (
-          <TabCustomize
-            tab={screen}
-            label={label}
-            lists={lists}
-            sections={sections}
-            onSections={(next) => {
-              setSavedSections(next)
-              void window.steamtv.tabSections.set(screen, next)
-            }}
-            onPlaylistsChanged={() => window.steamtv.gamePlaylists.forTab(screen).then(setPlaylists)}
-            onClose={() => setCustomizing(false)}
-          />
-        )}
+        {customize}
       </div>
     )
   }

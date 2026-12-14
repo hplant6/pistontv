@@ -150,7 +150,9 @@ export function Apps({ apps, onNavigate }: { apps: HomeData['apps']; onNavigate:
             })
           }}
           menus={menus}
+          onCustomize={() => setCustomizing(true)}
         />
+        {customize}
       </div>
     )
   }

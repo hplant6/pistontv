@@ -8982,13 +8982,22 @@ button {
   color: #fff;
 }
 
+/* Top right (Henry 2026-12-14), its model turning to its left; away while a panel's out, as the box is. */
 .list-console {
   position: absolute;
-  left: 96px;
+  right: 96px;
   top: 130px;
   height: 76px;
   display: flex;
-  align-items: center;  gap: 28px;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 28px;
+  transition: opacity 220ms var(--ease-focus);
+}
+
+.list-view.with-lists .list-console,
+.list-view.with-filters .list-console {
+  opacity: 0;
 }
 
 .list-console img {
@@ -8997,7 +9006,7 @@ button {
   width: auto;
   max-width: 384px;
   object-fit: contain;
-  object-position: left center;
+  object-position: right center;
   /* Lit, as the left bar's logo. */
   filter: drop-shadow(0 0 2px rgba(255, 255, 255, 0.45)) drop-shadow(0 0 8px rgba(255, 255, 255, 0.3));
 }
@@ -9068,6 +9077,16 @@ button {
   display: flex;
   flex-direction: column;
   gap: 12px;
+}
+
+/* The list or playlist this is (Henry 2026-12-14), small over the title, in the theme's accent. */
+.list-place {
+  margin: 0 0 -10px;
+  font: 700 var(--text-body) / 1 var(--font-body);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--color-accent);
+  animation: list-fade 200ms ease-out both;
 }
 
 .list-facts {
@@ -9343,6 +9362,35 @@ button {
   margin: 0;
   width: 24px;
   height: 24px;
+}
+
+/* Customize, at the foot of the Lists panel (as at the foot of Sections' left bar), under a line: the
+   panel's a column, so it sits at the bottom, or under the last list when there are more than fit. */
+.filter-panel.left {
+  display: flex;
+  flex-direction: column;
+}
+
+.filter-panel.left > * {
+  flex-shrink: 0;
+}
+
+.filter-customize {
+  margin-top: auto;
+  border-top: 1px solid var(--panel-line);
+  border-radius: 0 0 var(--card-radius) var(--card-radius);
+  height: 72px;
+  font-size: var(--text-label);
+  text-transform: uppercase;
+}
+
+.filter-customize svg {
+  width: 28px;
+  height: 28px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
 }
 
 .filter-option.on .radio {

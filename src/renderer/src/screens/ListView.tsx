@@ -123,6 +123,8 @@ interface Props<T extends Entry> {
   gameCovers?: boolean
   /** Cover grid: covers (coverOf) in four columns in place of the names. */
   grid?: boolean
+  /** The tab's Customize, at the foot of the Lists panel (as at the foot of Sections' left bar). */
+  onCustomize?: () => void
 }
 
 const STICKER_OPTIONS = [
@@ -143,7 +145,7 @@ const PAD_ICON = (
   </svg>
 )
 
-export function ListView<T extends Entry>({ placeKey, tab, items, logo, consoleName, empty, lists, list, onList, menus: ownMenus, viewTab, gameCovers, useSelected, keyOf = (i) => i.id, coverOf, countIcon = PAD_ICON, onNearEnd, art, noFavorites, grid = false }: Props<T>) {
+export function ListView<T extends Entry>({ placeKey, tab, items, logo, consoleName, empty, lists, list, onList, menus: ownMenus, viewTab, gameCovers, useSelected, keyOf = (i) => i.id, coverOf, countIcon = PAD_ICON, onNearEnd, art, noFavorites, grid = false, onCustomize }: Props<T>) {
   // The Filters panel ends with the tab's View: List (this) or Sections, for this tab alone.
   // …and its Stickers, on games' own covers (Henry 2026-12-13), for this tab alone.
   const stickers = useCoverStickers(viewTab ?? tab)
@@ -188,10 +190,25 @@ export function ListView<T extends Entry>({ placeKey, tab, items, logo, consoleN
     if (coverOf) preloadCovers((grid ? items.slice(Math.max(0, at - GRID_COLS * 2), at + GRID_COLS * 4) : [items[at + 1], items[at - 1], items[at + 2]]).map((i) => i && coverOf(i)))
     if (onNearEnd && at >= items.length - 10) onNearEnd()
   }, [placeKey, at, items])
-  // Another list (or tab): its own place.
+  // Another list (or tab): its own place; from the end of the last list, its first entry.
+  // (Gone on to: kept until the cursor moves there, as the list may arrive over more than one render.)
+  const wentOnTo = useRef<string | null>(null)
   useEffect(() => {
-    setIndex(Math.min(places.get(placeKey) ?? 0, Math.max(0, items.length - 1)))
+    const start = wentOnTo.current === list ? 0 : (places.get(placeKey) ?? 0)
+    setIndex(Math.min(start, Math.max(0, items.length - 1)))
   }, [placeKey, items.length])
+  /** The next list with anything in it, after this one (Henry 2026-12-14: down from the last entry goes on to it). */
+  const nextList = (): FilterList | undefined => {
+    const here = lists.findIndex((l) => l.id === list)
+    return here < 0 ? undefined : lists.slice(here + 1).find((l) => l.count > 0)
+  }
+  const goOn = (): void => {
+    const next = nextList()
+    if (!next) return
+    play('move')
+    wentOnTo.current = next.id
+    onList(next.id)
+  }
 
   // While the title has the cursor, the directions are the list's: up and down change the game (up
   // from the first goes to the top bar); left brings out the lists, right the filters (Henry).
@@ -204,7 +221,7 @@ export function ListView<T extends Entry>({ placeKey, tab, items, logo, consoleN
         const col = at % GRID_COLS
         if (direction === 'left' && col > 0) return move(at - 1)
         if (direction === 'right' && col < GRID_COLS - 1 && at + 1 < items.length) return move(at + 1)
-        if (direction === 'down') return at + GRID_COLS < items.length ? move(at + GRID_COLS) : Math.floor(at / GRID_COLS) < Math.floor((items.length - 1) / GRID_COLS) ? move(items.length - 1) : undefined
+        if (direction === 'down') return at + GRID_COLS < items.length ? move(at + GRID_COLS) : Math.floor(at / GRID_COLS) < Math.floor((items.length - 1) / GRID_COLS) ? move(items.length - 1) : goOn()
         if (direction === 'up' && at >= GRID_COLS) return move(at - GRID_COLS)
       }
       if (direction === 'left') return openPanel('lists')
@@ -216,16 +233,18 @@ export function ListView<T extends Entry>({ placeKey, tab, items, logo, consoleN
         if (tab) focus(tab)
         return
       }
+      if (direction === 'down' && at === items.length - 1) return goOn()
       move(Math.max(0, Math.min(items.length - 1, at + step)))
     }
     const move = (next: number): void => {
+      wentOnTo.current = null
       if (next === at) return
       play('move')
       setIndex(next)
     }
     window.addEventListener(OWN_DIRECTION_EVENT, onDirection)
     return () => window.removeEventListener(OWN_DIRECTION_EVENT, onDirection)
-  }, [owning, at, items.length, menus.length, grid])
+  }, [owning, at, items.length, menus.length, grid, list, lists, placeKey])
 
   // The right stick, while the list has the cursor (Henry 2026-12-13: long lists): up/down a page, left/right a letter.
   useEffect(() => {
@@ -255,7 +274,33 @@ export function ListView<T extends Entry>({ placeKey, tab, items, logo, consoleN
 
   const side = (
     <>
-      <SidePanel side="left" heading="Lists" open={panel === 'lists'} onClose={closePanel}>
+      <SidePanel
+        side="left"
+        heading="Lists"
+        open={panel === 'lists'}
+        onClose={closePanel}
+        footer={
+          onCustomize && (
+            <button
+              className="filter-option filter-customize display"
+              tabIndex={-1}
+              {...(panel === 'lists' ? { 'data-focusable': '' } : {})}
+              data-select-sound="move"
+              onClick={() => {
+                setPanel(null)
+                onCustomize()
+              }}
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M4 7h10M18 7h2M4 17h4M12 17h8" />
+                <circle cx="16" cy="7" r="2" />
+                <circle cx="10" cy="17" r="2" />
+              </svg>
+              Customize
+            </button>
+          )
+        }
+      >
         {(option) =>
           lists.map((l) => (
             <div key={l.id}>
@@ -290,18 +335,18 @@ export function ListView<T extends Entry>({ placeKey, tab, items, logo, consoleN
   const from = Math.max(0, at - 1)
   const near = items.slice(from, at + UPCOMING + 2)
   const favorites = items.filter((i) => i.favorite).length
+  const place = lists.find((l) => l.id === list)?.name
   return (
     <div className={`list-view${grid ? ' list-grid' : ''}${panel ? ` with-${panel}` : ''}`} {...(owning ? { 'data-own-directions': '' } : {})}>
       {/* Everything on the left, as one: the lists' column pushes it over as it comes out. */}
       <div className="list-main">
-        {/* The console's logo, and its model turning slowly beside it (Henry: as one header, leaving
-            the space under it open; nothing for a console without a model). */}
-        <div className="list-console">
-          {logo ? <img src={logo} alt={consoleName} /> : <span className="display">{consoleName}</span>}
-          {/* Put away while the TV scene shows the console itself (Henry 2026-12-12); back without a clip. */}
-          <ConsoleSpin tab={tab} className={`side-bar-model list-model${inScene ? ' in-scene' : ''}`} />
-        </div>
         <div className="list-head">
+          {/* Which list or playlist this is (Henry 2026-12-14), over the title where the console's logo was. */}
+          {place && (
+            <p className="list-place" key={`place-${list}`}>
+              {place}
+            </p>
+          )}
           <button
             ref={title}
             className="list-title"
@@ -380,6 +425,12 @@ export function ListView<T extends Entry>({ placeKey, tab, items, logo, consoleN
           </span>
         </p>
       </div>
+      {/* The console's logo top right, its model turning slowly beside it (Henry 2026-12-14: moved from the top
+          left, to make room for the list's name over the title); put away while a panel's out, as the box is. */}
+      <div className="list-console">
+        <ConsoleSpin tab={tab} className={`side-bar-model list-model${inScene ? ' in-scene' : ''}`} />
+        {logo ? <img src={logo} alt={consoleName} /> : <span className="display">{consoleName}</span>}
+      </div>
       {/* The box and the video board, floating in 3D (BoxStage): put away while a panel's out. */}
       <div className="list-art">
         {art ? art(item, !!panel) : (
@@ -442,7 +493,7 @@ type Option = (key: string, name: string, on: boolean, pick: () => void, detail?
  * there, so it slides away as well as out; only focusable (a trap marked data-side-bar, so L2
  * reaches it) while out.
  */
-function SidePanel({ side, heading, open, onClose, children }: { side: 'left' | 'right'; heading: string; open: boolean; onClose: () => void; children: (option: Option) => ReactNode }) {
+function SidePanel({ side, heading, open, onClose, children, footer }: { side: 'left' | 'right'; heading: string; open: boolean; onClose: () => void; children: (option: Option) => ReactNode; footer?: ReactNode }) {
   const root = useRef<HTMLDivElement>(null)
   useTrapClose(onClose, open)
   useEffect(() => {
@@ -501,6 +552,7 @@ function SidePanel({ side, heading, open, onClose, children }: { side: 'left' | 
     >
       <h2 className="filter-heading">{heading}</h2>
       {children(option)}
+      {footer}
     </div>
   )
 }
