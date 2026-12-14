@@ -4,7 +4,7 @@ import { existsSync } from 'node:fs'
 import { stat } from 'node:fs/promises'
 import type { LibraryTab, RecentItem, SteamLayout } from '../../shared/types'
 import type { Config } from '../config'
-import { minutes, readFavorites, readHistory, readPlaytime } from '../history'
+import { minutes, readFavorites, readHistory, readPlaytime, readRemovedRecents, stillRecent } from '../history'
 import { artUrl } from './art'
 import { gameFacts, gameMedia } from './esde'
 import { isoDate } from './dates'
@@ -92,7 +92,8 @@ export async function emulatedTab(games: EmulatedGame[], layout: SteamLayout, re
   )
   const byId = new Map(items.map((item) => [item.id, item]))
   const favorite = favorites.map((id) => byId.get(id)).filter((item) => item !== undefined)
-  const recent = items.filter((item) => history[item.id]).sort((a, b) => history[b.id] - history[a.id])
+  const removed = await readRemovedRecents()
+  const recent = items.filter((item) => history[item.id] && stillRecent(removed, item.id, history[item.id])).sort((a, b) => history[b.id] - history[a.id])
   const rows = []
   if (favorite.length) rows.push({ id: 'favorites', name: 'Favorites', items: favorite, notInstalled: 0 })
   if (recent.length) rows.push({ id: 'recent', name: 'Recently played', items: recent, notInstalled: 0 })

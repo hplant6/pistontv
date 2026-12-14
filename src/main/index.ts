@@ -15,7 +15,7 @@ import { clampLevel, LEVEL_FROM_VOLUME } from '../shared/musicLevel'
 import { configPath, loadConfig, recentsLayout, retireConsoleBackdrops, saveConfig, type Config } from './config'
 import * as media from './media/servers'
 import * as localVideos from './media/localVideos'
-import { forgetGame, readFavorites, readHistory, readPlaytime, toggleFavorite } from './history'
+import { forgetGame, readFavorites, readHistory, readPlaytime, removeFromRecents, toggleFavorite } from './history'
 import {
   createPlaylist,
   createPlaylistFrom,
@@ -1301,6 +1301,11 @@ function fillArt(): void {
 }
 
 ipcMain.handle('favorite:toggle', (_event, id: string) => toggleFavorite(id))
+ipcMain.handle('recents:remove', async (_event, id: string) => {
+  await removeFromRecents(id)
+  // The tabs and Home reload as they do when art arrives.
+  if (win && !win.isDestroyed()) win.webContents.send('art:updated')
+})
 ipcMain.handle('ps3-tab:get', async () => {
   const config = await loadConfig()
   fillArt()

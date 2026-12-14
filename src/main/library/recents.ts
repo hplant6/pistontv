@@ -43,7 +43,7 @@ import { ps3Games } from './ps3Tab'
 import { switchGames } from './switchTab'
 import home from '../../../fixtures/home.json'
 import { customAppFor, customApps } from '../customApps'
-import { minutes, readHistory, readPlaytime } from '../history'
+import { minutes, readHistory, readPlaytime, readRemovedRecents, stillRecent } from '../history'
 import { xbox360Games } from './xbox360Tab'
 
 const DEFAULT_RECENT_DAYS = 30
@@ -198,7 +198,8 @@ export async function loadRecents(config: Config, now = Date.now()): Promise<Rec
   ])
   const days = config.recentDays ?? DEFAULT_RECENT_DAYS
   const limit = config.recentLimit ?? DEFAULT_RECENT_LIMIT
-  const recent = pickRecent([...games, ...shortcuts, ...emulated], now, days, limit)
+  const removed = await readRemovedRecents()
+  const recent = pickRecent([...games, ...shortcuts, ...emulated].filter((p) => stillRecent(removed, p.id, p.lastPlayed)), now, days, limit)
   // Streaming apps: their SteamGridDB poster, unless Steam already has one.
   for (const played of recent) {
     if (SERVICE_ART[played.platform] && !played.art.portrait) {

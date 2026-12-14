@@ -2,7 +2,7 @@ import { fillSteamTrailers } from './steamTrailers'
 import { startArtJob } from '../artProgress'
 import { stat } from 'node:fs/promises'
 import type { CollectionRow, LibraryTab, RecentItem } from '../../shared/types'
-import { addFavorites, readFavorites } from '../history'
+import { addFavorites, readFavorites, readRemovedRecents, stillRecent } from '../history'
 import { recentsLayout, saveConfig, type Config } from '../config'
 import { customAppFor } from '../customApps'
 import { artUrl } from './art'
@@ -137,8 +137,9 @@ export async function loadSteamTab(config: Config, favorites?: string[]): Promis
   const byId = new Map(everything.map((entry) => [entry.id, entry]))
   const favoriteGames = favs.map((id) => byId.get(id)).filter((entry) => entry !== undefined)
   const favoriteRow = favoriteGames.length ? [{ id: 'favorites', name: 'Favorites', notInstalled: 0, items: await cards(favoriteGames) }] : []
+  const removed = await readRemovedRecents()
   const played = everything
-    .filter((entry) => entry.lastPlayed)
+    .filter((entry) => entry.lastPlayed && stillRecent(removed, entry.id, entry.lastPlayed))
     .sort((a, b) => b.lastPlayed - a.lastPlayed)
     .slice(0, RECENT_LIMIT)
   const recentRow = played.length ? [{ id: 'recent', name: 'Recently played', notInstalled: 0, items: await cards(played) }] : []

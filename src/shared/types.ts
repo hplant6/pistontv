@@ -1366,6 +1366,8 @@ export interface SteamTvApi {
   getArcadeTab(): Promise<LibraryTab>
   /** Adds or removes a Switch game from Favorites; resolves with whether it's now a favourite. */
   toggleFavorite(id: string): Promise<boolean>
+  /** Takes a game out of Recently played until it's next played. */
+  removeFromRecents(id: string): Promise<void>
   /** Calls back when new art has been downloaded; returns an unsubscribe. */
   /** Select + Start held with pistonTV in front (the media player closes its video on it). */
   onCloseCombo(callback: () => void): () => void

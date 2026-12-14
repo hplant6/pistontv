@@ -304,6 +304,7 @@ const api: SteamTvApi = {
   getPspTab: () => ipcRenderer.invoke('psp-tab:get'),
   getArcadeTab: () => ipcRenderer.invoke('arcade-tab:get'),
   toggleFavorite: (id) => ipcRenderer.invoke('favorite:toggle', id),
+  removeFromRecents: (id) => ipcRenderer.invoke('recents:remove', id),
   onClosing: (callback) => {
     const listener = (_event: unknown, state: { active: boolean; name?: string }): void => callback(state)
     ipcRenderer.on('closing', listener)

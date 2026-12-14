@@ -5,7 +5,7 @@ import { basename, dirname, join } from 'node:path'
 import { ARCADE_LISTS, arcadeListHidden, arcadeListName, type ArcadeList } from '../../shared/arcade'
 import type { CollectionRow, LibraryTab } from '../../shared/types'
 import { recentsLayout, type Config } from '../config'
-import { readFavorites, readHistory, readPlaytime } from '../history'
+import { readFavorites, readHistory, readPlaytime, readRemovedRecents, stillRecent } from '../history'
 import { emulatedItem, emulatedTab, fillEmulatedArt, withNames, type EmulatedGame } from './emulated'
 import { romRoot } from './emudeck'
 import { gameFacts } from './esde'
@@ -251,7 +251,8 @@ export async function loadArcadeTab(config: Config): Promise<LibraryTab> {
   )
   const byId = new Map(items.map((item) => [item.id, item]))
   const rows: CollectionRow[] = []
-  const recent = items.filter((item) => history[item.id]).sort((a, b) => history[b.id] - history[a.id])
+  const removed = await readRemovedRecents()
+  const recent = items.filter((item) => history[item.id] && stillRecent(removed, item.id, history[item.id])).sort((a, b) => history[b.id] - history[a.id])
   if (recent.length) rows.push({ id: 'recent', name: 'Recently played', items: recent, notInstalled: 0 })
   const favorite = favorites.map((id) => byId.get(id)).filter((item) => item !== undefined)
   if (favorite.length) rows.push({ id: 'favorites', name: 'Favorites', items: favorite, notInstalled: 0 })

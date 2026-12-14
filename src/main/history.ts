@@ -9,6 +9,9 @@ const HISTORY = join(DATA, 'history.json')
 const PLAYTIME = join(DATA, 'playtime.json')
 // Games marked as favourites in pistonTV (Steam and emulated), in the order added.
 const FAVORITES = join(DATA, 'favorites.json')
+// Games taken out of Recently played (a game's settings → Remove from Recents): id → unix seconds when.
+// Played again after that, a game comes back.
+const REMOVED = join(DATA, 'recents-removed.json')
 
 async function writeJson(path: string, value: unknown): Promise<void> {
   await mkdir(dirname(path), { recursive: true })
@@ -96,3 +99,20 @@ export function forgetGame(id: string): Promise<void> {
     if (favorites.includes(id)) await writeJson(FAVORITES, favorites.filter((f) => f !== id))
   })
 }
+
+export async function readRemovedRecents(): Promise<Record<string, number>> {
+  return JSON.parse(await readFile(REMOVED, 'utf8').catch(() => '{}'))
+}
+
+/** Takes a game out of Recently played until it's next played. */
+export function removeFromRecents(id: string, at = Math.floor(Date.now() / 1000)): Promise<void> {
+  return inTurn(async () => {
+    const removed = await readRemovedRecents()
+    removed[id] = at
+    await writeJson(REMOVED, removed)
+  })
+}
+
+/** Whether a game last played at `lastPlayed` (unix seconds) belongs in Recently played. */
+export const stillRecent = (removed: Record<string, number>, id: string, lastPlayed: number): boolean =>
+  !(id in removed) || lastPlayed > removed[id]

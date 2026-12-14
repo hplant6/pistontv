@@ -141,6 +141,19 @@ export function useCloseKeys(onClose: () => void, back?: () => void, off = false
 /** Where the panel opens: its menu (Start), or its Playlists (X). */
 type Start = 'menu' | 'playlists'
 
+/** Remove from Recents, for a game that's been played: out of Recently played until it's next played. */
+function recentsRow(id: string, title: string, lastPlayed: string | undefined, onClose: () => void): ReactNode {
+  if (!lastPlayed) return null
+  const take = (): void => {
+    window.steamtv
+      .removeFromRecents(id)
+      .then(() => toast(`${title} is out of Recents until you play it again`))
+      .catch((err: unknown) => toast(message(err)))
+    onClose()
+  }
+  return row('Remove from Recents', 'Until you play it again', take)
+}
+
 export function GameDialog() {
   const [item, setItem] = useState<{ id: string; card: HTMLElement; start: Start; game?: boolean } | null>(null)
 
@@ -330,6 +343,7 @@ function SteamGame({ id, start, onClose }: { id: string; start: Start; onClose: 
             {playlistsRow(playlists, () => setStep('playlists'))}
             {row('Open in Steam', 'Its page in your library', () => hand('page'))}
             {!details.shortcut && row('Verify files', 'Steam checks and repairs the install', () => hand('verify'))}
+            {recentsRow(id, details.title, details.lastPlayed, onClose)}
           </>
         ))}
     </GamePanel>
@@ -472,6 +486,7 @@ function Game({ id, card, start, onClose }: { id: string; card: HTMLElement; sta
               () => (options.emulators.length > 1 ? setStep('emulator') : toast(`No other emulator for this game is installed`))
             )}
             {row('Change artwork', options.cover ? 'Replace the cover' : 'No cover yet', replaceArt)}
+            {recentsRow(id, options.title, options.lastPlayed, onClose)}
             {row(
               confirming ? 'Press A again to delete' : 'Delete files',
               busy
