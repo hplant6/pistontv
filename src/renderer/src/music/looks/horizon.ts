@@ -86,8 +86,6 @@ varying vec2 vUv;
 varying float vWorldY;
 ${HUE_SHIFT}
 void main() {
-  // Nothing below the ground.
-  if (vWorldY < 0.0) discard;
   vec2 p = vUv - 0.5;
   float r = length(p);
   float radius = 0.37 * (1.0 + uKick * 0.03);
@@ -98,7 +96,11 @@ void main() {
   vec3 top = vec3(1.0, 0.86, 0.35);
   vec3 bottom = vec3(1.0, 0.22, 0.55);
   vec3 c = hueShift(mix(bottom, top, smoothstep(0.5, 1.0, y)), uHue * 0.25);
+  // The glow fades to nothing well inside the square it's drawn on (its edges showed as straight lines), and
+  // sinks softly into the horizon rather than stopping at it; the disc itself is cut off sharp at the ground.
   float glow = exp(-max(r - radius, 0.0) * 14.0) * (0.25 + uBass * 0.3 + uKick * 0.35);
+  glow *= smoothstep(0.5, 0.4, r) * smoothstep(-0.35, 0.15, vWorldY);
+  disc *= step(0.0, vWorldY);
   float a = (disc * (1.0 - cut) * (0.75 + uBass * 0.25) + glow * (1.0 - disc)) * uFade;
   gl_FragColor = vec4(c, a);
 }
