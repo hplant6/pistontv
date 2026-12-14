@@ -960,7 +960,8 @@ ipcMain.handle('settings:get', async (): Promise<Settings> => {
     ambienceVolume: config.ambienceVolume ?? 'medium',
     ambienceLevel: clampLevel(config.ambienceLevel ?? LEVEL_FROM_VOLUME[config.ambienceVolume ?? 'medium']),
     musicVisualizer: config.musicVisualizer ?? 'both',
-    musicCoverMotion: config.musicCoverMotion ?? 'cycle',
+    // 'little' (a smaller dance) is gone: it reads as Dance.
+    musicCoverMotion: (config.musicCoverMotion as string) === 'little' ? 'lots' : config.musicCoverMotion ?? 'cycle',
     musicVisualizerPower: config.musicVisualizerPower ?? 'fast',
     backdrop: (await backdropChoice(config)).style,
     homeBackdrop: (await ownBackdropChoice(config, config.homeBackdrop))?.style ?? null,

@@ -78,9 +78,9 @@ const POSE_EVERY = 0.45
 const POSE_IDLE = 3
 
 /** How far each kind of movement goes. */
-const MOTION_SCALE: Record<CoverMotion, number> = { lots: 1, little: 0.35, record: 0, glow: 0, drift: 0, still: 0, cycle: 0, hidden: 0 }
+const MOTION_SCALE: Record<CoverMotion, number> = { lots: 1, record: 0, glow: 0, drift: 0, still: 0, cycle: 0, hidden: 0 }
 /** 'All, taking turns': the next of these for each new song. */
-const CYCLE: CoverMotion[] = ['record', 'drift', 'glow', 'little', 'lots']
+const CYCLE: CoverMotion[] = ['record', 'drift', 'glow', 'lots']
 
 /** Record: how far the cover moves left and the record comes out right (pixels), and its speed (33⅓ rpm, in turns a second). */
 const RECORD = { cover: -95, record: 205, turns: 100 / 3 / 60 }
@@ -211,11 +211,10 @@ export function FloatingCover({ cover, song, playing, motion: chosen = 'cycle' }
         // Rolling with the visualizer's colour swing, which is thrown one way then the other on the kicks.
         const roll = pose.roll.value + drift.roll(t * 0.4) * 1.5 * sway + hueEased * 4
         const size = 1 + bassEased * 0.02 + kickEased * 0.03
-        // A little: the same dance, smaller.
         box.current.style.transform = `translate(${(x * m).toFixed(2)}px, ${(y * m).toFixed(2)}px) rotateY(${(turn * m).toFixed(2)}deg) rotateX(${(tip * m).toFixed(2)}deg) rotateZ(${(roll * m).toFixed(2)}deg) scale(${(1 + (size - 1) * m).toFixed(4)})`
       }
       if (glow.current) {
-        if (motion === 'lots' || motion === 'little') {
+        if (motion === 'lots') {
           glow.current.style.opacity = (0.35 + bassEased * 0.35 + kickEased * 0.3).toFixed(3)
           glow.current.style.transform = ''
         } else {
