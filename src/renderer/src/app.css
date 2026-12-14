@@ -9579,8 +9579,9 @@ button {
   bottom: calc(1080px - 400px);
 }
 
+/* Two lines, as List's (Henry 2026-12-14: with the logo gone from the top left, there's room above). */
 .list-grid .list-title {
-  -webkit-line-clamp: 1;
+  -webkit-line-clamp: 2;
 }
 
 .list-grid .list-facts {

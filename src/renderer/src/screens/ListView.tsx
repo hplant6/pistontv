@@ -192,22 +192,26 @@ export function ListView<T extends Entry>({ placeKey, tab, items, logo, consoleN
   }, [placeKey, at, items])
   // Another list (or tab): its own place; from the end of the last list, its first entry.
   // (Gone on to: kept until the cursor moves there, as the list may arrive over more than one render.)
-  const wentOnTo = useRef<string | null>(null)
+  const wentOnTo = useRef<{ id: string; end: boolean } | null>(null)
   useEffect(() => {
-    const start = wentOnTo.current === list ? 0 : (places.get(placeKey) ?? 0)
+    const went = wentOnTo.current?.id === list ? wentOnTo.current : null
+    const start = went ? (went.end ? items.length - 1 : 0) : (places.get(placeKey) ?? 0)
     setIndex(Math.min(start, Math.max(0, items.length - 1)))
   }, [placeKey, items.length])
-  /** The next list with anything in it, after this one (Henry 2026-12-14: down from the last entry goes on to it). */
-  const nextList = (): FilterList | undefined => {
+  /** The next (or previous) list with anything in it (Henry 2026-12-14: down from the last entry goes on to the
+   *  next, at its first; up from the first back to the one before, at its last). */
+  const listBeside = (step: 1 | -1): FilterList | undefined => {
     const here = lists.findIndex((l) => l.id === list)
-    return here < 0 ? undefined : lists.slice(here + 1).find((l) => l.count > 0)
+    if (here < 0) return undefined
+    return (step > 0 ? lists.slice(here + 1) : lists.slice(0, here).reverse()).find((l) => l.count > 0)
   }
-  const goOn = (): void => {
-    const next = nextList()
-    if (!next) return
+  const goOn = (step: 1 | -1 = 1): boolean => {
+    const next = listBeside(step)
+    if (!next) return false
     play('move')
-    wentOnTo.current = next.id
+    wentOnTo.current = { id: next.id, end: step < 0 }
     onList(next.id)
+    return true
   }
 
   // While the title has the cursor, the directions are the list's: up and down change the game (up
@@ -221,7 +225,7 @@ export function ListView<T extends Entry>({ placeKey, tab, items, logo, consoleN
         const col = at % GRID_COLS
         if (direction === 'left' && col > 0) return move(at - 1)
         if (direction === 'right' && col < GRID_COLS - 1 && at + 1 < items.length) return move(at + 1)
-        if (direction === 'down') return at + GRID_COLS < items.length ? move(at + GRID_COLS) : Math.floor(at / GRID_COLS) < Math.floor((items.length - 1) / GRID_COLS) ? move(items.length - 1) : goOn()
+        if (direction === 'down') return at + GRID_COLS < items.length ? move(at + GRID_COLS) : Math.floor(at / GRID_COLS) < Math.floor((items.length - 1) / GRID_COLS) ? move(items.length - 1) : void goOn()
         if (direction === 'up' && at >= GRID_COLS) return move(at - GRID_COLS)
       }
       if (direction === 'left') return openPanel('lists')
@@ -229,11 +233,13 @@ export function ListView<T extends Entry>({ placeKey, tab, items, logo, consoleN
       if (direction === 'right') return menus.length ? openPanel('filters') : undefined
       const step = direction === 'down' ? 1 : -1
       if (direction === 'up' && (at === 0 || grid)) {
+        // The list before this one, at its last entry; from the first list, the top bar.
+        if (goOn(-1)) return
         const tab = document.querySelector<HTMLElement>('.nav .nav-tab.active')
         if (tab) focus(tab)
         return
       }
-      if (direction === 'down' && at === items.length - 1) return goOn()
+      if (direction === 'down' && at === items.length - 1) return void goOn()
       move(Math.max(0, Math.min(items.length - 1, at + step)))
     }
     const move = (next: number): void => {
