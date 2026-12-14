@@ -13,7 +13,7 @@ import { makeNebula } from './looks/nebula'
 import { makeArches } from './looks/arches'
 import { makeCorridor } from './looks/corridor'
 import { makeRibbon } from './looks/ribbon'
-import { makeStarburst } from './looks/starburst'
+import { makeLightspeed } from './looks/lightspeed'
 import { makeStorm } from './looks/storm'
 import { coverPalette } from './palette'
 
@@ -29,7 +29,7 @@ const MAKERS: Record<OneLook, (slow: boolean) => Look> = {
   arches: () => makeArches(),
   corridor: () => makeCorridor(),
   ribbon: () => makeRibbon(),
-  starburst: () => makeStarburst(),
+  lightspeed: () => makeLightspeed(),
   storm: (slow) => makeStorm(slow)
 }
 

@@ -13,7 +13,7 @@ export const VISUALIZERS: { id: VisualizerLook; name: string; detail: string }[]
   { id: 'arches', name: 'Arches', detail: 'A tunnel of neon arches over a glossy floor, one going by on every beat' },
   { id: 'corridor', name: 'Corridor', detail: 'A grid tunnel in the album’s colours, its walls an equalizer coming towards you' },
   { id: 'ribbon', name: 'Ribbon', detail: 'Wavy crimson ribs that twist as you drift through, breathing in on the bass' },
-  { id: 'starburst', name: 'Starburst', detail: 'The sound wave punches a hole round the cover; light bursts out of it on the beat' },
+  { id: 'lightspeed', name: 'Lightspeed', detail: 'Streaks of light rushing past; the song drops and you jump' },
   { id: 'storm', name: 'Storm', detail: 'Dark clouds behind the cover, and lightning on the kicks' },
   { id: 'off', name: 'None', detail: 'Just the cover and the song' }
 ]
