@@ -111,6 +111,7 @@ import { ART_CACHE, chooseArt, gameCovers, resetArt, savePortrait, searchGames }
 import { searchDuckDuckGo } from './library/duckduckgo'
 import { hasLibretroThumbnails, libretroCovers } from './library/libretroThumbnails'
 import { searchWebImages, webCover } from './library/webImages'
+import { fillSteamStoreArt } from './library/steamStoreArt'
 import { adoptSteamFavorites, fillShortcutArt, loadSteamTab, shortcutItem, shortcutTabGames } from './library/steamTab'
 import { fillSwitchArt, loadSwitchTab, switchGames } from './library/switchTab'
 import { fillXbox360Art, loadXbox360Tab, xbox360Games } from './library/xbox360Tab'
@@ -1007,6 +1008,7 @@ ipcMain.handle('settings:get', async (): Promise<Settings> => {
 ipcMain.handle('steam-tab:get', async () => {
   await adoptSteamFavorites(await loadConfig()).catch(() => {})
   const config = await loadConfig()
+  fillArt()
   // The left bar's Genres and Years are off for now, so Steam's store isn't asked for them
   // (fillStoreFacts with steamAppIds, in library/steamStore.ts, fills them a game at a time).
   return loadSteamTab(config)
@@ -1293,6 +1295,7 @@ function fillArt(): void {
       ;[fillSwitchArt, fillPs2Art, fillPs3Art, fillXboxArt, fillXbox360Art, fillGameCubeArt, fillWiiArt, fillDreamcastArt, fillSaturnArt, fillN64Art, fillNesArt, fillSnesArt, fillGenesisArt, fillSega32xArt, fillGbArt, fillGbcArt, fillGbaArt, fillLynxArt, fillNdsArt, fillAtari7800Art, fillN3dsArt, fillGameGearArt, fillSegaCdArt, fillTg16Art, fillMasterSystemArt, fillJaguarArt, fillPs4Art, fillVitaArt, fillWiiUArt, fillPsxArt, fillPspArt, fillArcadeArt, fillNeoGeoCdArt, fillPcfxArt].forEach((fill) => fill(config, updated))
       fillEmulatedArt('services', config.steamGridDbKey, async () => serviceArtGames(), updated)
       fillShortcutArt(config, updated)
+      fillSteamStoreArt(config, updated)
     }
   )
 }

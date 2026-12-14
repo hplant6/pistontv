@@ -188,6 +188,30 @@ export async function fetchArt(key: string, cacheKey: string, title: string, kin
   return gameId !== null
 }
 
+/**
+ * Art found somewhere other than SteamGridDB, by URL (Steam's store for Steam games): downloaded and
+ * kept like SteamGridDB's, so cachedArt finds it. `id` is the source's id for the game, or null if the
+ * source had nothing (then it's asked again after RETRY_MISSES). A kind with no URL is kept as none.
+ */
+export async function saveArtFrom(cacheKey: string, id: number | null, urls: Partial<Record<ArtKind, string>>, kinds: ArtKind[]): Promise<boolean> {
+  const all = await loadIndex()
+  const entry = all[cacheKey]
+  if (entry?.manual) return false
+  const next: IndexEntry = { gameId: id, checkedAt: Date.now(), portrait: entry?.portrait, wide: entry?.wide, hero: entry?.hero, icon: entry?.icon }
+  let saved = false
+  if (id !== null) {
+    for (const kind of kinds) {
+      if (next[kind]) continue
+      const url = urls[kind]
+      next[kind] = url ? await download(url, cacheKey, kind).catch(() => null) : null
+      saved ||= !!next[kind]
+    }
+  }
+  all[cacheKey] = next
+  await saveIndex()
+  return saved
+}
+
 /** A SteamGridDB game, as the Artwork window lists it. */
 export interface ArtMatch {
   id: number

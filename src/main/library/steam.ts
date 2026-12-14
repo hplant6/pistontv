@@ -1,3 +1,4 @@
+import { cachedArt } from './steamgriddb'
 import { existsSync } from 'node:fs'
 import { readdir, readFile, stat } from 'node:fs/promises'
 import { join } from 'node:path'
@@ -123,14 +124,28 @@ export async function steamGames(steamRoot: string, userDir: string): Promise<St
   return games
 }
 
-/** Portrait and wide art for a Steam game: custom grid art first, then Steam's library cache. */
-export async function steamGameArt(steamRoot: string, userDir: string, appid: string): Promise<Played['art']> {
+/** Portrait and wide art for a Steam game from this box alone: custom grid art first, then Steam's library cache. */
+export async function localSteamArt(steamRoot: string, userDir: string, appid: string): Promise<Played['art']> {
   const cache = join(steamRoot, 'appcache', 'librarycache', appid)
   const custom = gridArt(join(userDir, 'config', 'grid'), appid)
   return {
     portrait: custom.portrait ?? (await findCached(cache, PORTRAIT)),
     wide: custom.wide ?? (await findCached(cache, WIDE))
   }
+}
+
+/** The art key for a Steam game's art from Steam's store (steamStoreArt.ts). */
+export const storeArtKey = (appid: string): string => `steamstore:${appid}`
+
+/**
+ * Portrait and wide art for a Steam game: what's on this box, then what was fetched from Steam's
+ * store for the games Steam hasn't cached art for (it caches only what its own library has shown).
+ */
+export async function steamGameArt(steamRoot: string, userDir: string, appid: string): Promise<Played['art']> {
+  const local = await localSteamArt(steamRoot, userDir, appid)
+  if (local.portrait && local.wide) return local
+  const fetched = await cachedArt(storeArtKey(appid))
+  return { portrait: local.portrait ?? fetched.portrait, wide: local.wide ?? fetched.wide }
 }
 
 export interface SteamGameFacts {
