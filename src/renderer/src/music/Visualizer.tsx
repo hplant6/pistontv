@@ -610,7 +610,8 @@ function VisualizerCanvas({ look, playing, slow, cover }: { look: Exclude<Visual
     renderer.setPixelRatio(slow ? window.devicePixelRatio * SLOW.resolution : Math.min(window.devicePixelRatio, 2))
     // Cleared once a frame, then each look showing drawn over it (they add light, so they blend).
     renderer.autoClear = false
-    const looks = (look === 'both' ? (Object.keys(MAKERS) as OneLook[]) : [look]).map((l) => MAKERS[l](slow))
+    // A look that's gone (a saved Starburst, renamed Lightspeed) shows All instead of crashing the player.
+    const looks = (look in MAKERS ? [look as OneLook] : (Object.keys(MAKERS) as OneLook[])).map((l) => MAKERS[l](slow))
     looksRef.current = looks
     const fit = (): void => {
       // The canvas, not its box: it spills past it for the glow.
