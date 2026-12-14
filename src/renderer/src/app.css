@@ -6206,6 +6206,14 @@ button {
   width: 100%;
 }
 
+/* The gear's drop-downs in two columns (Henry 2026-12-13: Background's dozen looks ran down over the player's
+   buttons), so all of a list shows at once without scrolling. */
+.player-settings .side-bar-sort-menu {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  max-height: none;
+}
+
 /* The end buttons' names line up with the screen edge instead of running off it. */
 .media-buttons > .media-button:first-child .media-button-label,
 .media-buttons > .media-buttons-side:first-child > .media-button:first-child .media-button-label {

@@ -10,6 +10,11 @@ import { HUE_SHIFT, SIZED_FOR, type Look } from './look'
 import { makeHorizon } from './looks/horizon'
 import { makeScope } from './looks/scope'
 import { makeNebula } from './looks/nebula'
+import { makeArches } from './looks/arches'
+import { makeCorridor } from './looks/corridor'
+import { makeRibbon } from './looks/ribbon'
+import { makeStarburst } from './looks/starburst'
+import { makeStorm } from './looks/storm'
 import { coverPalette } from './palette'
 
 type OneLook = Exclude<VisualizerLook, 'off' | 'both'>
@@ -20,7 +25,12 @@ const MAKERS: Record<OneLook, (slow: boolean) => Look> = {
   ring: () => makeRing(),
   horizon: () => makeHorizon(),
   scope: () => makeScope(),
-  nebula: (slow) => makeNebula(slow)
+  nebula: (slow) => makeNebula(slow),
+  arches: () => makeArches(),
+  corridor: () => makeCorridor(),
+  ribbon: () => makeRibbon(),
+  starburst: () => makeStarburst(),
+  storm: (slow) => makeStorm(slow)
 }
 
 // Now playing's visualizer, beside the cover. Two looks, both fine wireframe meshes in neon,
