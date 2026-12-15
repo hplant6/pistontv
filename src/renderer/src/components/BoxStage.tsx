@@ -50,7 +50,8 @@ interface Loaded {
 
 // Covers already decoded, by URL: the few around the selection, so moving through the list is instant.
 const covers = new Map<string, Promise<Loaded | null>>()
-const KEEP = 12
+/** Covers kept loaded: List preloads 11 around the cursor, Cover grid six rows (Henry 2026-12-14: snappy). */
+const KEEP = 40
 
 function loadCover(url: string): Promise<Loaded | null> {
   let found = covers.get(url)

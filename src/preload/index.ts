@@ -176,6 +176,7 @@ const api: SteamTvApi = {
     catalog: () => ipcRenderer.invoke('media:catalog'),
     show: (source, seriesId) => ipcRenderer.invoke('media:show', source, seriesId),
     details: (source, id) => ipcRenderer.invoke('media:details', source, id),
+    warmImages: (addresses) => ipcRenderer.send('media:warmImages', addresses),
     setFavorite: (source, id, on) => ipcRenderer.invoke('media:setFavorite', source, id, on),
     setWatched: (source, id, on) => ipcRenderer.invoke('media:setWatched', source, id, on),
     episodes: (source, seriesId, seasonId) => ipcRenderer.invoke('media:episodes', source, seriesId, seasonId),

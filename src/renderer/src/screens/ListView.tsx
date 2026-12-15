@@ -192,10 +192,29 @@ export function ListView<T extends Entry>({ placeKey, tab, items, logo, consoleN
 
   useEffect(() => {
     places.set(placeKey, at)
-    // The covers either side, so the next box is ready when the cursor gets there.
-    if (coverOf) preloadCovers((grid ? items.slice(Math.max(0, at - GRID_COLS * 2), at + GRID_COLS * 4) : [items[at + 1], items[at - 1], items[at + 2]]).map((i) => i && coverOf(i)))
+    // The covers around it, so the next box is ready when the cursor gets there, even held down (Henry 2026-12-14:
+    // the repeat (130ms) outran two ahead): the nearest first.
+    if (coverOf) {
+      const near = grid ? items.slice(Math.max(0, at - GRID_COLS * 2), at + GRID_COLS * 4) : [1, -1, 2, 3, -2, 4, 5, -3, 6, 7, 8].map((d) => items[at + d])
+      preloadCovers(near.map((i) => i && coverOf(i)))
+    }
     if (onNearEnd && at >= items.length - 10) onNearEnd()
   }, [placeKey, at, items])
+  const warmed = useRef('')
+  // A server's posters and covers for the whole list fetched ahead into the disk cache as it opens (the media servers
+  // took ~200ms a poster), from the cursor on, so the first time down it never waits.
+  useEffect(() => {
+    if (!coverOf || !items.length) return
+    const from = Math.min(at, items.length - 1)
+    const order = [...items.slice(from), ...items.slice(0, from)]
+    const addresses = order.map((i) => coverOf(i)).filter((u): u is string => !!u && u.startsWith('steamtv-media://'))
+    // Once a list: the same entries again (a re-render) ask nothing.
+    const sig = `${items.length}|${addresses[0] ?? ''}|${addresses[addresses.length - 1] ?? ''}`
+    if (!addresses.length || warmed.current === sig) return
+    warmed.current = sig
+    window.steamtv.media.warmImages(addresses.slice(0, 400))
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once a list, not per move
+  }, [items])
   // Another list (or tab): its own place; from the end of the last list, its first entry.
   // (Gone on to: kept until the cursor moves there, as the list may arrive over more than one render.)
   const wentOnTo = useRef<{ id: string; end: boolean } | null>(null)

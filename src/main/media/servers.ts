@@ -8,6 +8,7 @@ import { playInMpv, type PlayerHooks } from './externalPlayer'
 import { loadTrackMemory, recall, remember, saveTrackMemory } from './trackMemory'
 import { mediaKey, parseMediaKey } from '../../shared/mediaKey'
 import * as local from './localVideos'
+import { cacheable, cachedImage, pruneImageCache, warm } from './imageCache'
 
 // Media servers for Home's Continue watching: every server signed in to (Emby and Jellyfin
 // today, through mediaBrowser.ts; Plex would be another module beside it), their part-watched
@@ -359,15 +360,48 @@ export async function report(event: 'start' | 'progress' | 'stop', play: MediaPl
   await mediaBrowser.report(a, event, play, positionSeconds, paused, await device(), version())
 }
 
+/** A server's picture, from the disk cache (imageCache.ts) or fetched and kept; null when it has none. */
+async function serverImage(a: MediaAccount, from: URL): Promise<{ body: Buffer; type: string } | null> {
+  return cachedImage(`${a.key}${from.pathname}${from.search}`, async () => {
+    const { url, headers } = mediaBrowser.proxied(a, `${from.pathname}${from.search}`, await device(), version())
+    return net.fetch(url, { headers })
+  })
+}
+
+/**
+ * A list's pictures fetched ahead into the cache (ListView, as a list opens), so scrolling it never waits on the
+ * server; addresses that aren't a server's pictures are left out.
+ */
+export async function warmImages(addresses: string[]): Promise<void> {
+  const all = await accounts()
+  const jobs = addresses.flatMap((address) => {
+    let from: URL
+    try {
+      from = new URL(address)
+    } catch {
+      return []
+    }
+    const a = all.find((x) => x.key === from.host)
+    return from.protocol === `${SCHEME}:` && a && cacheable(from.pathname, from.search) ? [() => serverImage(a, from)] : []
+  })
+  warm(jobs)
+}
+
 /** Call after app ready. Byte ranges go through, so the video can seek. */
 export function handleMediaScheme(): void {
+  setTimeout(() => void pruneImageCache(), 60_000)
   protocol.handle(SCHEME, async (request) => {
     const from = new URL(request.url)
     if (from.host === local.LOCAL) return local.serve(from, request.headers.get('range'))
     const a = (await accounts()).find((x) => x.key === from.host)
     if (!a) return new Response('not signed in', { status: 404 })
-    const { url, headers } = mediaBrowser.proxied(a, `${from.pathname}${from.search}`, await device(), version())
     const range = request.headers.get('range')
+    // Pictures from the cache (Henry 2026-12-14: Emby took ~200ms a poster, and list view waited on each).
+    if (request.method === 'GET' && !range && cacheable(from.pathname, from.search)) {
+      const image = await serverImage(a, from).catch(() => null)
+      if (image) return new Response(new Uint8Array(image.body), { headers: { 'Content-Type': image.type, 'Access-Control-Allow-Origin': '*', 'Cache-Control': 'max-age=31536000, immutable' } })
+    }
+    const { url, headers } = mediaBrowser.proxied(a, `${from.pathname}${from.search}`, await device(), version())
     const reply = await net.fetch(url, { method: request.method, headers: { ...headers, ...(range ? { Range: range } : {}) } })
     // The Music player reads songs through Web Audio (its visualizer), which needs the page allowed to.
     const allowed = new Headers(reply.headers)

@@ -1208,6 +1208,8 @@ export interface SteamTvApi {
     show(source: string, seriesId: string): Promise<MediaShow>
     /** One film, show or episode with its summary and genres, for the details panel. */
     details(source: string, id: string): Promise<MediaItem>
+    /** A list's server pictures fetched ahead into the disk cache (list view), so scrolling never waits on the server. */
+    warmImages(addresses: string[]): void
     /** Marks it favourite or not, on its server; resolves to the new state. */
     setFavorite(source: string, id: string, on: boolean): Promise<boolean>
     /** Marks it (a show: every episode) watched or not, on its server. */

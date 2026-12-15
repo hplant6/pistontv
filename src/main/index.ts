@@ -1321,6 +1321,9 @@ ipcMain.handle('gamePlaylists:list', async () => playlistRows(await loadConfig()
 // Media servers (Home's Continue watching, and its player).
 ipcMain.handle('media:accounts', () => media.listAccounts())
 ipcMain.handle('media:discover', () => media.discover())
+ipcMain.on('media:warmImages', (_event, addresses: unknown) => {
+  if (Array.isArray(addresses)) void media.warmImages(addresses.filter((a): a is string => typeof a === 'string').slice(0, 600))
+})
 ipcMain.handle('media:check', (_event, address: string) => media.checkServer(address))
 // Signing in to the first server, or out of the last, brings the Media tab or takes it away.
 ipcMain.handle('media:signIn', async (_event, server: MediaServer, user: string, password: string) => {
