@@ -9,8 +9,7 @@ import { play } from '../input/sounds'
 import { startLaunch } from '../launch'
 import { type BoardMedia, BoxStage, preloadCovers } from '../components/BoxStage'
 import { hasBlankSleeves } from '../components/keepCase'
-import { flipTabArt, flipTabStickers, flipTabView, hasGrid, type ListArt, type TabLayout, useCoverStickers, useListArt } from '../theme'
-import { LIST_ARTS } from '../components/ThemeSettings'
+import { flipTabView, hasGrid, type TabLayout, useCoverStickers, useListArt } from '../theme'
 import { useDetailsState } from '../components/Spotlight'
 import { shelfFactsOf } from '../components/spotlightParts'
 import { ConsoleSpin } from '../background/ConsoleSpin'
@@ -119,22 +118,13 @@ interface Props<T extends Entry> {
   art?: (item: T | null, hidden: boolean) => ReactNode
   /** No favourites' count (More: its tabs can't be favourites). */
   noFavorites?: boolean
-  /** The tab whose layout the Filters panel's View flips back to Sections (Henry 2026-12-13); none: no View. */
+  /** The tab whose own look (View, Game art, Stickers) this shows; with no Customize, Filters has its View. */
   viewTab?: string
-  /** A game tab, its cases games' covers: its Filters panel offers Stickers. */
-  gameCovers?: boolean
   /** Cover grid: covers (coverOf) in four columns in place of the names. */
   grid?: boolean
-  /** Its Filters panel offers Game art (games' and films' tabs), for this tab alone (Henry 2026-12-14). */
-  artMenu?: boolean
   /** The tab's Customize, at the foot of the Lists panel (as at the foot of Sections' left bar). */
   onCustomize?: () => void
 }
-
-const STICKER_OPTIONS = [
-  { id: 'on', name: 'On' },
-  { id: 'off', name: 'Off' }
-]
 
 const VIEW_OPTIONS = [
   { id: 'sections', name: 'Sections' },
@@ -149,19 +139,14 @@ const PAD_ICON = (
   </svg>
 )
 
-export function ListView<T extends Entry>({ placeKey, tab, items, logo, consoleName, empty, lists, list, onList, menus: ownMenus, viewTab, gameCovers, useSelected, keyOf = (i) => i.id, coverOf, countIcon = PAD_ICON, onNearEnd, art, noFavorites, grid = false, onCustomize, artMenu }: Props<T>) {
-  // The Filters panel ends with the tab's View: List (this) or Sections, for this tab alone.
-  // …and its Stickers, on games' own covers (Henry 2026-12-13), for this tab alone.
+export function ListView<T extends Entry>({ placeKey, tab, items, logo, consoleName, empty, lists, list, onList, menus: ownMenus, viewTab, useSelected, keyOf = (i) => i.id, coverOf, countIcon = PAD_ICON, onNearEnd, art, noFavorites, grid = false, onCustomize }: Props<T>) {
   const stickers = useCoverStickers(viewTab ?? tab)
-  const tabArt = useListArt(viewTab ?? tab)
-  const menus: ToolbarMenu[] = viewTab
-    ? [
-        ...ownMenus,
-        ...(gameCovers ? [{ id: 'stickers', label: 'Stickers', value: stickers ? 'on' : 'off', options: STICKER_OPTIONS, onPick: (id: string) => flipTabStickers(viewTab, id === 'on') }] : []),
-        ...(artMenu ? [{ id: 'art', label: 'Game art', value: tabArt, options: LIST_ARTS.map(({ id, name }) => ({ id, name })), onPick: (id: string) => flipTabArt(viewTab, id as ListArt) }] : []),
-        { id: 'view', label: 'View', value: grid ? 'grid' : 'list', options: hasGrid(viewTab) ? [...VIEW_OPTIONS, GRID_OPTION] : VIEW_OPTIONS, onPick: (id) => flipTabView(viewTab, id as TabLayout) }
-      ]
-    : ownMenus
+  // How the tab looks (View, Game art, Stickers) is its Customize's View page (Henry 2026-12-15); a tab with no
+  // Customize (More) keeps View here, its way back to Sections.
+  const menus: ToolbarMenu[] =
+    viewTab && !onCustomize
+      ? [...ownMenus, { id: 'view', label: 'View', value: grid ? 'grid' : 'list', options: hasGrid(viewTab) ? [...VIEW_OPTIONS, GRID_OPTION] : VIEW_OPTIONS, onPick: (id) => flipTabView(viewTab, id as TabLayout) }]
+      : ownMenus
   const [index, setIndex] = useState(() => Math.min(places.get(placeKey) ?? 0, Math.max(0, items.length - 1)))
   const at = Math.min(index, Math.max(0, items.length - 1))
   const item = items[at] ?? null

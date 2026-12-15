@@ -30,7 +30,8 @@ import { OnScreenKeyboard } from "./Keyboard";
 import { SortMenu, type SideList } from "./SideBar";
 import { MoveIcon } from "./icons";
 import { toast } from "./Toast";
-import { hasGrid, setTabView, tabLayout, type TabLayout, useTabLayout, useTabView } from "../theme";
+import { flipTabArt, flipTabStickers, hasGrid, setTabView, tabLayout, type TabLayout, useCoverStickers, useListArt, useTabLayout, useTabView } from "../theme";
+import { LIST_ARTS } from "./ThemeSettings";
 
 // A game tab's Customize window (the button at the bottom of its left bar): a row per section,
 // in the order they stack down the page. Each row: its name (A picks it up; up and down move it;
@@ -112,12 +113,21 @@ const VIEW_PAGE = { id: "view", name: "View" };
 
 /**
  * Customize → View (Henry 2026-12-13): this tab in Sections (as now) or List, or the default (Settings → Theme →
- * Layout). Choosing List takes the tab there at once, the window closing with it.
+ * Layout). The tab changes behind the window at once. Under it, what List and Cover grid show for this tab (Henry
+ * 2026-12-15, from their Filters panel): Game art (games' and films' tabs) and Stickers (games').
  */
+/** The View just chosen: Sections and List are different pages, so the window's made again and opens back here. */
+let viewChosen = { tab: "", at: -Infinity };
+const backOnView = (tab: string): boolean => viewChosen.tab === tab && performance.now() - viewChosen.at < 1500;
+
 function ViewPage({ tab, label }: { tab: string; label: string }) {
   const own = useTabView(tab);
   useTabLayout();
-  const fallback = tabLayout(tab);
+  const fallback = tabLayout();
+  const art = useListArt(tab);
+  const stickers = useCoverStickers(tab);
+  const hasArt = tab !== "music" && tab !== "apps";
+  const hasStickers = hasArt && tab !== "media";
   const name = (l: TabLayout): string => (l === "grid" ? "Cover grid" : l === "list" ? "List" : "Sections");
   const choices: { id: TabLayout | null; name: string; detail: string }[] = [
     { id: null, name: "Same as default", detail: name(fallback) },
@@ -143,7 +153,10 @@ function ViewPage({ tab, label }: { tab: string; label: string }) {
               aria-label={c.name}
               data-focusable=""
               data-select-sound="move"
-              onClick={() => setTabView(tab, c.id)}
+              onClick={() => {
+                viewChosen = { tab, at: performance.now() };
+                setTabView(tab, c.id);
+              }}
             >
               <span className="radio" aria-hidden="true" />
               <span className="setting-name display">{c.name}</span>
@@ -151,6 +164,53 @@ function ViewPage({ tab, label }: { tab: string; label: string }) {
             </button>
           );
         })}
+        {hasArt && (
+          <div className="customize-group">
+            <h3 className="settings-heading display">{tab === "media" ? "Art" : "Game art"}</h3>
+            <span className="customize-group-note">In List and Cover grid</span>
+          </div>
+        )}
+        {hasArt &&
+          LIST_ARTS.map((a) => (
+            <button
+              key={a.id}
+              className={`setting-row${art === a.id ? " on" : ""}`}
+              tabIndex={-1}
+              role="radio"
+              aria-checked={art === a.id}
+              aria-label={a.name}
+              data-focusable=""
+              data-select-sound="move"
+              onClick={() => flipTabArt(tab, a.id)}
+            >
+              <span className="radio" aria-hidden="true" />
+              <span className="setting-name display">{a.name}</span>
+              <span className="setting-detail">{a.detail}</span>
+            </button>
+          ))}
+        {hasStickers && (
+          <div className="customize-group">
+            <h3 className="settings-heading display">Stickers</h3>
+            <span className="customize-group-note">Price tags and badges on the cases</span>
+          </div>
+        )}
+        {hasStickers &&
+          [true, false].map((on) => (
+            <button
+              key={String(on)}
+              className={`setting-row${stickers === on ? " on" : ""}`}
+              tabIndex={-1}
+              role="radio"
+              aria-checked={stickers === on}
+              aria-label={`Stickers ${on ? "on" : "off"}`}
+              data-focusable=""
+              data-select-sound="move"
+              onClick={() => flipTabStickers(tab, on)}
+            >
+              <span className="radio" aria-hidden="true" />
+              <span className="setting-name display">{on ? "On" : "Off"}</span>
+            </button>
+          ))}
       </div>
     </div>
   );
@@ -274,7 +334,7 @@ export function TabCustomize({
   } | null>(null);
   const [allPlaylists, setAllPlaylists] = useState<PlaylistRow[]>([]);
   const pages = [LISTS_PAGE, ...ownPages, VIEW_PAGE, BACKDROP_PAGE];
-  const [page, setPage] = useState(startPage ?? "lists");
+  const [page, setPage] = useState(() => (backOnView(tab) ? "view" : (startPage ?? "lists")));
   const own = ownPages.find((p) => p.id === page);
   const api = window.steamtv.gamePlaylists;
 
@@ -287,7 +347,7 @@ export function TabCustomize({
   useEffect(() => {
     if (naming) return;
     const first = panel.current?.querySelector<HTMLElement>(
-      page === "lists" ? ".customize-name" : `#customize-page-${page}`,
+      page === "lists" ? ".customize-name" : page === "view" && backOnView(tab) ? '.customize-list [aria-checked="true"]' : `#customize-page-${page}`,
     );
     if (first) focus(first);
     // Only on opening and after renaming.
