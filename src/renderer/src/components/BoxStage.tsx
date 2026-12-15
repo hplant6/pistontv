@@ -450,7 +450,7 @@ function BoxCanvas({ cover, blankCase = false, title = '', platform, year, media
     const rest = new THREE.Spherical().setFromVector3(new THREE.Vector3(0.22, 0.3, 2.55))
     /**
      * Where it looks from, `left` of its arrival still to go (arrival.ts): further off, then in. From higher up too,
-     * coming down, for a case on its own; a TV scene only zooms (Henry 2026-12-15: coming down, it looked to turn).
+     * coming down; only just for a TV scene (Henry 2026-12-15: all the way, the whole scene looked to turn).
      */
     let arriveAbove = 0
     let arriveBack = ARRIVE_BACK
@@ -986,8 +986,8 @@ function BoxCanvas({ cover, blankCase = false, title = '', platform, year, media
         const seen = sceneIn || !!shown?.group.visible || boxes.some((b) => b.group.visible && b.hold === undefined)
         if (seen && !firstSeen) {
           firstSeen = now
-          arriveAbove = sceneIn ? 0 : ARRIVE_ABOVE
-          // Half as far for a scene (Henry).
+          // A scene: a quarter of the tilt, half as far (Henry).
+          arriveAbove = sceneIn ? ARRIVE_ABOVE / 4 : ARRIVE_ABOVE
           arriveBack = sceneIn ? ARRIVE_BACK / 2 : ARRIVE_BACK
         }
         const consoleDue = sceneIn && !noConsoleRef.current && consoles.get(sceneSystem()) === null && now < firstSeen + 700
