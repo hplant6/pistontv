@@ -453,8 +453,9 @@ function BoxCanvas({ cover, blankCase = false, title = '', platform, year, media
      * coming down, for a case on its own; a TV scene only zooms (Henry 2026-12-15: coming down, it looked to turn).
      */
     let arriveAbove = 0
+    let arriveBack = ARRIVE_BACK
     const placeCamera = (left: number): void => {
-      camera.position.setFromSphericalCoords(rest.radius * (1 + ARRIVE_BACK * left), rest.phi - THREE.MathUtils.degToRad(arriveAbove) * left, rest.theta)
+      camera.position.setFromSphericalCoords(rest.radius * (1 + arriveBack * left), rest.phi - THREE.MathUtils.degToRad(arriveAbove) * left, rest.theta)
       camera.lookAt(0, 0, 0)
     }
     placeCamera(0)
@@ -986,6 +987,8 @@ function BoxCanvas({ cover, blankCase = false, title = '', platform, year, media
         if (seen && !firstSeen) {
           firstSeen = now
           arriveAbove = sceneIn ? 0 : ARRIVE_ABOVE
+          // Half as far for a scene (Henry).
+          arriveBack = sceneIn ? ARRIVE_BACK / 2 : ARRIVE_BACK
         }
         const consoleDue = sceneIn && !noConsoleRef.current && consoles.get(sceneSystem()) === null && now < firstSeen + 700
         const left = arriving.step(now, !seen || consoleDue)
