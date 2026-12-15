@@ -9035,13 +9035,13 @@ button {
   opacity: 0;
 }
 
-/* List's model, top left over the title (Henry 2026-12-14), a little smaller, clear of a two-line title's list name. */
+/* List's model, top left over the title (Henry 2026-12-14), the left bar's size: the 72px title leaves room for it. */
 .list-model-left {
   position: absolute;
   left: 96px;
   top: 92px;
-  width: 210px;
-  height: 118px;
+  width: 260px;
+  height: 146px;
   margin: 0;
   transition: opacity 0.4s ease;
 }
@@ -9060,7 +9060,8 @@ button {
 .list-title {
   max-width: 1000px;
   padding: 0;
-  font: 400 94px/1.08 var(--font-body);
+  /* 72px (Henry 2026-12-14: two sizes down from 94px, for room over the title for the console model). */
+  font: 400 72px/1.08 var(--font-body);
   text-transform: capitalize;
   text-align: left;
   color: #fff;

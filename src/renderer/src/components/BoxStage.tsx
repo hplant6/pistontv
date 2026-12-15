@@ -273,6 +273,8 @@ const BOX_X = 0.155
 /** Every box shares a tall one's right edge and top (Henry: square and wide boxes too). */
 const BOX_RIGHT = BOX_X + 0.355
 const BOX_TOP = 0.5
+/** How much lower a film's tape and an album's record stand than the game boxes (world units; about 80px). */
+const LOWERED = 0.12
 /** The stage's lights' strengths, and the floor colour bounced up (the Studio set's amber). */
 const STAGE_LIGHT = { ambient: 0.25, key: 3.2, bounce: 1.4, floor: 0x9a6a3c, fill: 0.9 }
 /** The two-screen handhelds: their clips and stills are both screens, one over the other. */
@@ -606,7 +608,9 @@ function BoxCanvas({ cover, blankCase = false, title = '', platform, year, media
             next.hold = performance.now() + 1500
             next.group.visible = false
           }
-          next.group.position.set(BOX_RIGHT - next.width / 2, next.centre ? SCREEN_MIDDLE : BOX_TOP - next.height / 2, 0)
+          // A tape and a record stand lower (Henry 2026-12-14), clear of the logo top right, nearer the floor.
+          const lower = console === 'music' || keepCaseFor(console)?.model === 'vhs' ? LOWERED : 0
+          next.group.position.set(BOX_RIGHT - next.width / 2, (next.centre ? SCREEN_MIDDLE : BOX_TOP - next.height / 2) - lower, 0)
           next.home = next.group.position.clone()
           boxes.push(next)
           scene.add(next.group)
