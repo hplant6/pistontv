@@ -323,6 +323,7 @@ export function MediaTab({ onNavigate }: { onNavigate: (screen: Screen) => void 
         <ListView
           placeKey={`${SCREEN}:${current?.id ?? 'continue'}:${sort}:${unwatched}`}
           tab={SCREEN}
+          artMenu
           viewTab={SCREEN}
           grid={layout === 'grid'}
           items={current?.items ?? []}

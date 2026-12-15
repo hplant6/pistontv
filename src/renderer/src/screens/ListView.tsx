@@ -9,7 +9,8 @@ import { play } from '../input/sounds'
 import { startLaunch } from '../launch'
 import { type BoardMedia, BoxStage, preloadCovers } from '../components/BoxStage'
 import { hasBlankSleeves } from '../components/keepCase'
-import { flipTabStickers, flipTabView, hasGrid, type TabLayout, useCoverStickers, useListArt } from '../theme'
+import { flipTabArt, flipTabStickers, flipTabView, hasGrid, type ListArt, type TabLayout, useCoverStickers, useListArt } from '../theme'
+import { LIST_ARTS } from '../components/ThemeSettings'
 import { useDetailsState } from '../components/Spotlight'
 import { shelfFactsOf } from '../components/spotlightParts'
 import { ConsoleSpin } from '../background/ConsoleSpin'
@@ -93,7 +94,8 @@ interface Props<T extends Entry> {
   placeKey: string
   items: T[]
   /** Describes the selected entry (a hook: it may ask for details). */
-  useSelected: (item: T | null) => ListSelected
+  /** The entry's details and art; `tab` is whose Game art it shows. */
+  useSelected: (item: T | null, tab?: string) => ListSelected
   /** A stable key per entry (ids can repeat across a tab's sources). */
   keyOf?: (item: T) => string
   /** Pictures to load ahead for an entry (the cases either side). */
@@ -123,6 +125,8 @@ interface Props<T extends Entry> {
   gameCovers?: boolean
   /** Cover grid: covers (coverOf) in four columns in place of the names. */
   grid?: boolean
+  /** Its Filters panel offers Game art (games' and films' tabs), for this tab alone (Henry 2026-12-14). */
+  artMenu?: boolean
   /** The tab's Customize, at the foot of the Lists panel (as at the foot of Sections' left bar). */
   onCustomize?: () => void
 }
@@ -145,21 +149,23 @@ const PAD_ICON = (
   </svg>
 )
 
-export function ListView<T extends Entry>({ placeKey, tab, items, logo, consoleName, empty, lists, list, onList, menus: ownMenus, viewTab, gameCovers, useSelected, keyOf = (i) => i.id, coverOf, countIcon = PAD_ICON, onNearEnd, art, noFavorites, grid = false, onCustomize }: Props<T>) {
+export function ListView<T extends Entry>({ placeKey, tab, items, logo, consoleName, empty, lists, list, onList, menus: ownMenus, viewTab, gameCovers, useSelected, keyOf = (i) => i.id, coverOf, countIcon = PAD_ICON, onNearEnd, art, noFavorites, grid = false, onCustomize, artMenu }: Props<T>) {
   // The Filters panel ends with the tab's View: List (this) or Sections, for this tab alone.
   // …and its Stickers, on games' own covers (Henry 2026-12-13), for this tab alone.
   const stickers = useCoverStickers(viewTab ?? tab)
+  const tabArt = useListArt(viewTab ?? tab)
   const menus: ToolbarMenu[] = viewTab
     ? [
         ...ownMenus,
         ...(gameCovers ? [{ id: 'stickers', label: 'Stickers', value: stickers ? 'on' : 'off', options: STICKER_OPTIONS, onPick: (id: string) => flipTabStickers(viewTab, id === 'on') }] : []),
+        ...(artMenu ? [{ id: 'art', label: 'Game art', value: tabArt, options: LIST_ARTS.map(({ id, name }) => ({ id, name })), onPick: (id: string) => flipTabArt(viewTab, id as ListArt) }] : []),
         { id: 'view', label: 'View', value: grid ? 'grid' : 'list', options: hasGrid(viewTab) ? [...VIEW_OPTIONS, GRID_OPTION] : VIEW_OPTIONS, onPick: (id) => flipTabView(viewTab, id as TabLayout) }
       ]
     : ownMenus
   const [index, setIndex] = useState(() => Math.min(places.get(placeKey) ?? 0, Math.max(0, items.length - 1)))
   const at = Math.min(index, Math.max(0, items.length - 1))
   const item = items[at] ?? null
-  const selected = useSelected(item)
+  const selected = useSelected(item, viewTab ?? tab)
   const title = useRef<HTMLButtonElement>(null)
   const [owning, setOwning] = useState(false)
   /** The letter just jumped to, shown big for a moment. */
@@ -346,6 +352,9 @@ export function ListView<T extends Entry>({ placeKey, tab, items, logo, consoleN
     <div className={`list-view${grid ? ' list-grid' : ''}${panel ? ` with-${panel}` : ''}`} {...(owning ? { 'data-own-directions': '' } : {})}>
       {/* Everything on the left, as one: the lists' column pushes it over as it comes out. */}
       <div className="list-main">
+        {/* List (Henry 2026-12-14): the console's model stays on the left, in the space over the title; Cover grid's
+            two-line titles need that space, so there it turns beside the logo. */}
+        {!grid && <ConsoleSpin tab={tab} className={`side-bar-model list-model list-model-left${inScene ? ' in-scene' : ''}`} />}
         <div className="list-head">
           {/* Which list or playlist this is (Henry 2026-12-14), over the title where the console's logo was. */}
           {place && (
@@ -434,7 +443,7 @@ export function ListView<T extends Entry>({ placeKey, tab, items, logo, consoleN
       {/* The console's logo top right, its model turning slowly beside it (Henry 2026-12-14: moved from the top
           left, to make room for the list's name over the title); put away while a panel's out, as the box is. */}
       <div className="list-console">
-        <ConsoleSpin tab={tab} className={`side-bar-model list-model${inScene ? ' in-scene' : ''}`} />
+        {grid && <ConsoleSpin tab={tab} className={`side-bar-model list-model${inScene ? ' in-scene' : ''}`} />}
         {logo ? <img src={logo} alt={consoleName} /> : <span className="display">{consoleName}</span>}
       </div>
       {/* The box and the video board, floating in 3D (BoxStage): put away while a panel's out. */}
@@ -518,10 +527,11 @@ function SidePanel({ side, heading, open, onClose, children, footer }: { side: '
     if (top < box.scrollTop) box.scrollTop = top - 12
     else if (bottom > box.scrollTop + box.clientHeight) box.scrollTop = bottom - box.clientHeight + 12
   }
-  // Into the panel, on the choice that's on, as it comes out.
+  // Into the panel as it comes out: the Lists on the first list (Henry 2026-12-14: always the top one), the Filters on
+  // the choice that's on.
   useEffect(() => {
     if (!open) return
-    const on = root.current?.querySelector<HTMLElement>('.filter-option.on') ?? root.current?.querySelector<HTMLElement>('.filter-option')
+    const on = (side === 'right' ? root.current?.querySelector<HTMLElement>('.filter-option.on') : null) ?? root.current?.querySelector<HTMLElement>('.filter-option')
     if (on) show(on)
   }, [open])
   useEffect(() => {
@@ -597,9 +607,9 @@ function useBoardMedia(ready: boolean, still: string | undefined, video: string 
  * real box scan where ES-DE has one, its true shape, else the card's cover), and its video board
  * (Settings → Theme → Game art; none for a game without a clip). A launches it.
  */
-export function useGameSelected(item: RecentItem | null): ListSelected {
+export function useGameSelected(item: RecentItem | null, tab?: string): ListSelected {
   const [d, ready] = useDetailsState(item)
-  const art = useListArt()
+  const art = useListArt(tab)
   const media = useBoardMedia(ready, d.screenshot ?? item?.hero ?? item?.wide, d.video, !!d.screenshot)
   // Game art: Screenshot (Henry 2026-12-12): the TV or handheld alone, no case, its screen stepping through all the
   // game's pictures in play; none, the console's commercial plays there instead.
@@ -659,8 +669,8 @@ function useMediaDetails(item: MediaItem | null): MediaItem | null {
  * poster shows its still on the board instead (as its card does); Game art → Screenshot: the
  * still alone. A plays it, or opens a show's seasons, as its card does.
  */
-export function useMediaSelected(seen: MediaItem | null): ListSelected {
-  const art = useListArt()
+export function useMediaSelected(seen: MediaItem | null, tab?: string): ListSelected {
+  const art = useListArt(tab)
   const details = useMediaDetails(seen)
   if (!seen) return { facts: [], caseKind: 'media', media: null, soloBoard: false, attrs: {}, open: () => undefined }
   const item: MediaItem = { ...seen, runtimeMinutes: seen.runtimeMinutes ?? details?.runtimeMinutes, genres: seen.genres?.length ? seen.genres : details?.genres, officialRating: seen.officialRating ?? details?.officialRating }

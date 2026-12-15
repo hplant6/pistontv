@@ -80,13 +80,13 @@ export type ListArt = 'both' | 'video' | 'poster' | 'screenshot'
 const LIST_ARTS: ListArt[] = ['both', 'video', 'poster', 'screenshot']
 
 /** tabViews: a tab's own layout, where it's been set apart from the default (tabLayout), by its screen id. */
-type State = { id: ThemeId; slate: ThemeOptions; pistonShelf?: boolean; shelfPicture?: ShelfPicture; tabLayout?: TabLayout; tabViews?: Record<string, TabLayout>; listArt?: ListArt; coverStickers?: boolean; tabStickers?: Record<string, boolean> }
+type State = { id: ThemeId; slate: ThemeOptions; pistonShelf?: boolean; shelfPicture?: ShelfPicture; tabLayout?: TabLayout; tabViews?: Record<string, TabLayout>; listArt?: ListArt; tabArts?: Record<string, ListArt>; coverStickers?: boolean; tabStickers?: Record<string, boolean> }
 
 function remembered(): State {
   try {
     const saved = JSON.parse(localStorage.getItem(STORE) ?? 'null') as Partial<State> | null
     const picture = SHELF_PICTURES.find((p) => p === saved?.shelfPicture) ?? 'art'
-    return { id: saved?.id === 'slate' ? 'slate' : 'pistontv', slate: slateOptions(saved?.slate), pistonShelf: saved?.pistonShelf === true, shelfPicture: picture, tabLayout: LAYOUTS.find((l) => l === saved?.tabLayout) ?? 'sections', tabViews: tabViewsFrom(saved?.tabViews), listArt: LIST_ARTS.find((a) => a === saved?.listArt) ?? 'both', coverStickers: saved?.coverStickers !== false, tabStickers: tabStickersFrom(saved?.tabStickers) }
+    return { id: saved?.id === 'slate' ? 'slate' : 'pistontv', slate: slateOptions(saved?.slate), pistonShelf: saved?.pistonShelf === true, shelfPicture: picture, tabLayout: LAYOUTS.find((l) => l === saved?.tabLayout) ?? 'sections', tabViews: tabViewsFrom(saved?.tabViews), listArt: LIST_ARTS.find((a) => a === saved?.listArt) ?? 'both', tabArts: tabArtsFrom(saved?.tabArts), coverStickers: saved?.coverStickers !== false, tabStickers: tabStickersFrom(saved?.tabStickers) }
   } catch {
     return { id: 'pistontv', slate: slateOptions(undefined) }
   }
@@ -95,6 +95,11 @@ function remembered(): State {
 function tabViewsFrom(saved: unknown): Record<string, TabLayout> {
   if (!saved || typeof saved !== 'object') return {}
   return Object.fromEntries(Object.entries(saved).filter(([, v]) => LAYOUTS.includes(v as TabLayout))) as Record<string, TabLayout>
+}
+
+function tabArtsFrom(saved: unknown): Record<string, ListArt> {
+  if (!saved || typeof saved !== 'object') return {}
+  return Object.fromEntries(Object.entries(saved).filter(([, v]) => LIST_ARTS.includes(v as ListArt))) as Record<string, ListArt>
 }
 
 function tabStickersFrom(saved: unknown): Record<string, boolean> {
@@ -130,7 +135,7 @@ function attributes(o: ThemeOptions): Record<string, string> {
 const ATTRIBUTES = Object.keys(attributes(slateOptions(undefined)))
 
 function apply(next: State): void {
-  const changed = next.id !== state.id || JSON.stringify(next.slate) !== JSON.stringify(state.slate) || !!next.pistonShelf !== !!state.pistonShelf || next.shelfPicture !== state.shelfPicture || next.tabLayout !== state.tabLayout || JSON.stringify(next.tabViews ?? {}) !== JSON.stringify(state.tabViews ?? {}) || next.coverStickers !== state.coverStickers || JSON.stringify(next.tabStickers ?? {}) !== JSON.stringify(state.tabStickers ?? {}) || next.listArt !== state.listArt
+  const changed = next.id !== state.id || JSON.stringify(next.slate) !== JSON.stringify(state.slate) || !!next.pistonShelf !== !!state.pistonShelf || next.shelfPicture !== state.shelfPicture || next.tabLayout !== state.tabLayout || JSON.stringify(next.tabViews ?? {}) !== JSON.stringify(state.tabViews ?? {}) || next.coverStickers !== state.coverStickers || JSON.stringify(next.tabStickers ?? {}) !== JSON.stringify(state.tabStickers ?? {}) || next.listArt !== state.listArt || JSON.stringify(next.tabArts ?? {}) !== JSON.stringify(state.tabArts ?? {})
   state = next
   localStorage.setItem(STORE, JSON.stringify(next))
   const html = document.documentElement
@@ -212,21 +217,30 @@ export function shownHome(home: ThemeHome): ThemeHome {
 /** Whether the Shelf is switched on for the theme in use (Settings → Theme → Shelf). */
 export const shelfOn = (): boolean => (state.id === 'slate' ? state.slate.home === 'shelf' : !!state.pistonShelf)
 
-/** List view's art (Settings → Theme → Game art). */
-export const listArt = (): ListArt => state.listArt ?? 'both'
+/** List view's art (Settings → Theme → Game art); a tab set apart from its Filters panel (Henry 2026-12-14) keeps its own. */
+export const listArt = (tab?: string): ListArt => (tab ? state.tabArts?.[tab] : undefined) ?? state.listArt ?? 'both'
+
+/** Flipping a tab's art from the tab: the default's own clears it, so it follows the default again. */
+export function flipTabArt(tab: string, art: ListArt): void {
+  const own = { ...state.tabArts }
+  if (art === listArt()) delete own[tab]
+  else own[tab] = art
+  apply({ ...state, tabArts: own })
+}
 
 export function setListArt(art: ListArt): void {
   apply({ ...state, listArt: art })
 }
 
-/** List view's art, re-rendering when it changes. */
-export function useListArt(): ListArt {
-  const [art, setArt] = useState(listArt)
+/** List view's art (a tab's, or the default), re-rendering when it changes. */
+export function useListArt(tab?: string): ListArt {
+  const [art, setArt] = useState(() => listArt(tab))
   useEffect(() => {
-    const on = (): void => setArt(listArt())
+    const on = (): void => setArt(listArt(tab))
+    on()
     window.addEventListener(THEME_CHANGED_EVENT, on)
     return () => window.removeEventListener(THEME_CHANGED_EVENT, on)
-  }, [])
+  }, [tab])
   return art
 }
 
