@@ -2,6 +2,7 @@ import * as THREE from 'three'
 import { compileScene } from '../compileScene'
 import { RectAreaLightUniformsLib } from 'three/examples/jsm/lights/RectAreaLightUniformsLib.js'
 import { pacer } from '../pace'
+import { arrival, ARRIVE_ABOVE, ARRIVE_BACK } from './arrival'
 import type { Product } from '../products'
 import { addRig, borrowConsole, environment } from './scene'
 import { reportContextLost } from '../gpuRecovery'
@@ -99,7 +100,9 @@ export function startSpin(
   onReady: () => void,
   onError: (err: unknown) => void,
   turnSeconds = TURN_SECONDS,
-  motion: SpinMotion = 'turn'
+  motion: SpinMotion = 'turn',
+  /** The camera comes in on it as it first shows (arrival.ts). */
+  arrives = true
 ): () => void {
   const elevation = THREE.MathUtils.degToRad(product.spin?.elevation ?? ELEVATION)
   const margin = product.spin?.margin ?? MARGIN
@@ -126,6 +129,9 @@ export function startSpin(
 
   let ready = false
   let stopped = false
+  const arriving = arrival(!arrives || matchMedia('(prefers-reduced-motion: reduce)').matches)
+  /** The camera, `left` of its arrival still to go. */
+  let placeCamera: (left: number) => void = () => undefined
   let release: (() => void) | null = null
   // What it stands in: tilted back for a handheld, so its screen faces the camera as it turns.
   const stand = new THREE.Group()
@@ -151,8 +157,8 @@ export function startSpin(
       const halfV = THREE.MathUtils.degToRad(FOV / 2)
       const halfH = Math.atan(Math.tan(halfV) * camera.aspect)
       const distance = margin * Math.max(across / Math.tan(halfH), tall / Math.tan(halfV))
-      const place = (d: number): void => {
-        camera.position.copy(target).add(new THREE.Vector3().setFromSphericalCoords(d, Math.PI / 2 - elevation, 0))
+      const place = (d: number, above = 0): void => {
+        camera.position.copy(target).add(new THREE.Vector3().setFromSphericalCoords(d, Math.max(0.1, Math.PI / 2 - elevation - above), 0))
         camera.lookAt(target)
         camera.updateMatrixWorld()
       }
@@ -161,6 +167,7 @@ export function startSpin(
       let fit = distance
       place(fit)
       for (let tries = 0; tries < 40 && !fits(camera, across, size.y, margin); tries++) place((fit *= 1.04))
+      placeCamera = (left) => place(fit * (1 + ARRIVE_BACK * left), THREE.MathUtils.degToRad(ARRIVE_ABOVE) * left)
       addRig(scene, Math.max(size.x, size.z) / 0.29, target, product.white ?? 1)
       return compileScene(renderer, scene, camera, () => stopped).then(() => {
         if (!stopped) ready = true
@@ -203,6 +210,7 @@ export function startSpin(
       turntable.rotation.y = angle
     }
     if (renderer.getContext().isContextLost()) return
+    if (!arriving.done()) placeCamera(arriving.step(now))
     draw(s, scene, camera, exposure, target)
     if (!shown) {
       shown = true

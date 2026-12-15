@@ -79,7 +79,7 @@ function MoreTile({ id, label, isDefault, onOpen }: { id: Screen; label: string;
       <span className="more-tile-head">{logo ? <img className="more-tile-logo" src={logo} alt="" /> : <span className="more-tile-name display">{label}</span>}</span>
       {hasModel && (
         <span className="more-tile-console">
-          {mounted && <ConsoleSpin tab={id} className="more-tile-spin" turnSeconds={TURN_SECONDS} onReady={() => setReady(true)} />}
+          {mounted && <ConsoleSpin tab={id} className="more-tile-spin" arrives={false} turnSeconds={TURN_SECONDS} onReady={() => setReady(true)} />}
         </span>
       )}
     </button>

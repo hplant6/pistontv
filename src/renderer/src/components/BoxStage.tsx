@@ -5,6 +5,7 @@ import { pacer } from '../background/pace'
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
 import { blankSleeve, keepCaseFor, loadKeepCase, makeKeepCase, spinePrintFor, type KeepCase } from './keepCase'
 import { withStickers } from './stickers'
+import { arrival, ARRIVE_ABOVE, ARRIVE_BACK } from '../background/product/arrival'
 import { blankJacket, DISC_OUT, makeRecord, WHITE_LABEL } from './recordSleeve'
 import { blankBoxAspect, blankPaper, isCardboard, loadCardboardLogo, makeCardboardBox } from './cardboardBox'
 import { loadTv, makeTv, tvFor, type TvKind, type TvSet } from './tvSet'
@@ -446,8 +447,13 @@ function BoxCanvas({ cover, blankCase = false, title = '', platform, year, media
     camera.setViewOffset(frameW, frameH, -BLEED.left, 0, canvas.clientWidth, canvas.clientHeight)
     // A little to the right of and above the board, looking at it: the cover faces left (towards
     // the list), its right and top edges just show.
-    camera.position.set(0.22, 0.3, 2.55)
-    camera.lookAt(0, 0, 0)
+    const rest = new THREE.Spherical().setFromVector3(new THREE.Vector3(0.22, 0.3, 2.55))
+    /** Where it looks from, `left` of its arrival still to go (arrival.ts): further off and higher, then in and down. */
+    const placeCamera = (left: number): void => {
+      camera.position.setFromSphericalCoords(rest.radius * (1 + ARRIVE_BACK * left), rest.phi - THREE.MathUtils.degToRad(ARRIVE_ABOVE) * left, rest.theta)
+      camera.lookAt(0, 0, 0)
+    }
+    placeCamera(0)
     // Lit as the Studio set is (its Mark's lights, Henry 2026-12-12: the objects looked pasted on): a strong
     // light from overhead, a touch right and behind; little ambient; the amber floor's warmth bounced up from
     // below; a soft warm fill from the front so faces still read. The same for every backdrop.
@@ -476,6 +482,9 @@ function BoxCanvas({ cover, blankCase = false, title = '', platform, year, media
     scene.add(fill)
 
     const calm = matchMedia('(prefers-reduced-motion: reduce)')
+    // Each tab has a stage of its own, so this is once a tab opened, as its scene (or case) first shows.
+    const arriving = arrival(calm.matches)
+    let firstSeen = 0
     const boxes: Box[] = []
     let wanted = ''
     let dirty = true
@@ -827,6 +836,7 @@ function BoxCanvas({ cover, blankCase = false, title = '', platform, year, media
       frame = requestAnimationFrame(draw)
       // Put away (a panel out): the clip waits too; back, it plays on.
       if (hiddenRef.current) {
+        canvas.style.opacity = ''
         if (!clip.paused) clip.pause()
         return
       }
@@ -965,6 +975,19 @@ function BoxCanvas({ cover, blankCase = false, title = '', platform, year, media
       }
       floor.visible = ease > 0
       floorMaterial.opacity = 0.55 * ease
+      // The camera comes in on it once there's something to see; its console, if it's still loading, waited for a moment
+      // so it comes in with the rest.
+      if (!arriving.done()) {
+        const seen = sceneIn || !!shown?.group.visible || boxes.some((b) => b.group.visible && b.hold === undefined)
+        if (seen && !firstSeen) firstSeen = now
+        const consoleDue = sceneIn && !noConsoleRef.current && consoles.get(sceneSystem()) === null && now < firstSeen + 700
+        const left = arriving.step(now, !seen || consoleDue)
+        placeCamera(left)
+        // Faded up with its first steps: often the page is all in by now, and it popped. By its progress, not the
+        // clock: a scene's first frame can take long enough to draw to miss a timed fade.
+        canvas.style.opacity = left > 0.5 ? String((1 - left) * 2) : ''
+        animating = true
+      }
       // A clip playing: every frame drawn (its texture updates as it plays).
       if (board?.face.map instanceof THREE.VideoTexture && !clip.paused) animating = true
       if (!animating && !dirty) return

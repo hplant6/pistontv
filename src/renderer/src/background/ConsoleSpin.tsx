@@ -48,7 +48,8 @@ export function ConsoleSpin({
   className = 'side-bar-model',
   onReady,
   turnSeconds,
-  motion
+  motion,
+  arrives
 }: {
   tab: string
   className?: string
@@ -57,6 +58,8 @@ export function ConsoleSpin({
   turnSeconds?: number
   /** Round and round (the default), or facing forward, swaying (spin.ts). */
   motion?: 'turn' | 'sway'
+  /** The camera comes in on it as it first shows (the default). */
+  arrives?: boolean
 }) {
   const product = PRODUCTS[tab]
   const on = useSpinningConsoles()
@@ -86,7 +89,8 @@ export function ConsoleSpin({
           },
           fail,
           turnSeconds,
-          motion
+          motion,
+          arrives
         )
       })
       .catch(fail)
