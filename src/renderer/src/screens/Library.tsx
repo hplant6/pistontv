@@ -47,6 +47,9 @@ function notInstalledNote(count: number): string | null {
   return count ? `${count} more not installed` : null
 }
 
+/** Each tab as it last was, shown at once on coming back to it while it's read again (Steam's takes half a second). */
+const lastLoaded = new Map<string, { tab: LibraryTab | null; playlists: PlaylistRow[]; sections: TabSection[] | undefined }>()
+
 /**
  * A library tab (Steam, Switch): a section per collection, laid out as rows or a
  * grid per the Settings choice. A console's tab has a left bar instead (SideBar): its lists,
@@ -54,10 +57,11 @@ function notInstalledNote(count: number): string | null {
  */
 export function Library({ screen, load, empty, onFavorite, logos, onNavigate }: Props) {
   const scroll = usePageScroll()
-  const [tab, setTab] = useState<LibraryTab | null>(null)
+  const last = lastLoaded.get(screen)
+  const [tab, setTab] = useState<LibraryTab | null>(last?.tab ?? null)
   const bar = hasSideBar(screen)
   const layout = useTabLayout(screen)
-  const [playlists, setPlaylists] = useState<PlaylistRow[]>([])
+  const [playlists, setPlaylists] = useState<PlaylistRow[]>(last?.playlists ?? [])
   // In List the left bar's button opens the Filters instead (ListView), so the bar's state is left alone.
   const open = useSideBarOpen(screen, bar && !isList(layout))
   const [selected, setSelected] = useState(() => remembered().lists[screen] ?? 'all')
@@ -65,7 +69,7 @@ export function Library({ screen, load, empty, onFavorite, logos, onNavigate }: 
   /** The card the cursor's on (or was last on) in a Spotlight section, and which section. */
   const [genre, setGenre] = useState(() => remembered().genres[screen] ?? ALL_GENRES)
   /** The tab's sections as saved (undefined: never changed, so from its old layout). */
-  const [savedSections, setSavedSections] = useState<TabSection[] | undefined>(undefined)
+  const [savedSections, setSavedSections] = useState<TabSection[] | undefined>(last?.sections)
   const [customizing, setCustomizing] = useState(false)
   /** The bar's cursor on a list: the page scrolls to its section. */
   const [jump, setJump] = useState<{ id: string; n: number } | undefined>(undefined)
@@ -73,6 +77,10 @@ export function Library({ screen, load, empty, onFavorite, logos, onNavigate }: 
   useEffect(() => {
     if (bar) window.steamtv.tabSections.get(screen).then(setSavedSections)
   }, [bar, screen])
+
+  useEffect(() => {
+    if (tab) lastLoaded.set(screen, { tab, playlists, sections: savedSections })
+  }, [screen, tab, playlists, savedSections])
 
   // Loaded on opening, again when art arrives, and on coming back from a game (so what
   // was just played shows under Recently played straight away, as on Home). The bar's

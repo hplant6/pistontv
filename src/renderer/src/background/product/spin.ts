@@ -1,7 +1,8 @@
 import * as THREE from 'three'
-import { compileScene } from '../compileScene'
+import { compileScene, uploadTextures } from '../compileScene'
 import { RectAreaLightUniformsLib } from 'three/examples/jsm/lights/RectAreaLightUniformsLib.js'
 import { pacer } from '../pace'
+import { idleMs } from '../../input/idle'
 import { arrival, ARRIVE_ABOVE, ARRIVE_BACK } from './arrival'
 import type { Product } from '../products'
 import { addRig, borrowConsole, environment } from './scene'
@@ -235,10 +236,9 @@ export function startSpin(
 
 /** Gaps between consoles, so the warming never holds the screen up for long. */
 const WARM_GAP_MS = 1200
-/** Waits while the remote's been used this recently: no hitch while moving about. */
-const WARM_QUIET_MS = 1500
+/** Waits while the controller's been used this recently: no hitch while moving about. */
+const WARM_QUIET_MS = 3000
 let warming = false
-let lastInput = 0
 
 /** Builds one console's shaders: put in a scene lit as startSpin's, compiled, and drawn to one pixel. */
 async function warmOne(product: Product): Promise<void> {
@@ -256,7 +256,9 @@ async function warmOne(product: Product): Promise<void> {
     camera.position.copy(target).add(new THREE.Vector3(0, size.y, Math.max(size.x, size.y, size.z) * 3))
     camera.lookAt(target)
     addRig(scene, Math.max(size.x, size.z) / 0.29, target, product.white ?? 1)
-    await compileScene(renderer, scene, camera, () => renderer.getContext().isContextLost())
+    const lost = (): boolean => renderer.getContext().isContextLost()
+    await compileScene(renderer, scene, camera, lost)
+    await uploadTextures(renderer, stand, lost)
     if (renderer.getContext().isContextLost()) return
     // One pixel of the shared canvas's corner: every view redraws all of its own before it copies it.
     renderer.setViewport(0, 0, 1, 1)
@@ -271,15 +273,11 @@ async function warmOne(product: Product): Promise<void> {
 export function warmConsoles(products: Product[]): void {
   if (warming) return
   warming = true
-  const note = (): void => {
-    lastInput = performance.now()
-  }
-  for (const type of ['keydown', 'pointerdown', 'wheel']) window.addEventListener(type, note, { capture: true, passive: true })
   const queue = [...products]
   const next = (): void => {
     const product = queue.shift()
     if (!product) return
-    if (document.hidden || !document.hasFocus() || performance.now() - lastInput < WARM_QUIET_MS) {
+    if (document.hidden || !document.hasFocus() || idleMs() < WARM_QUIET_MS) {
       queue.unshift(product)
       setTimeout(next, WARM_GAP_MS)
       return

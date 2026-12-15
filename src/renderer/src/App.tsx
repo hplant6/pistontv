@@ -7,6 +7,7 @@ import { StarTunnelBackground, type TunnelColors } from './background/StarTunnel
 import { CityRainBackground } from './background/CityRainBackground'
 import { useGpuGeneration } from './background/gpuRecovery'
 import { useWarmConsoles } from './background/ConsoleSpin'
+import { useWarmScenes } from './components/warmScenes'
 import { describeElement, registerDiagnostics } from './diagnostics'
 import { AuroraBackground } from './background/AuroraBackground'
 import { DotWaveBackground } from './background/DotWaveBackground'
@@ -92,6 +93,8 @@ function useStageFit(): { scale: number; x: number; y: number; height: number } 
 export function App() {
   // Every console's shaders built in the background a while after start, so they appear at once.
   useWarmConsoles()
+  // And List view's TV scenes, before them.
+  useWarmScenes()
   const fit = useStageFit()
   const [home, setHome] = useState<HomeData | null>(null)
   const [screen, setScreen] = useState<Screen>('home')

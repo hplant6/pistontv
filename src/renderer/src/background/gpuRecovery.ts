@@ -76,3 +76,8 @@ export function useGpuGeneration(): number {
   }, [])
   return value
 }
+
+/** The same, for a view kept outside React: made in an earlier one, it's to be made again. */
+export function gpuGeneration(): number {
+  return generation
+}

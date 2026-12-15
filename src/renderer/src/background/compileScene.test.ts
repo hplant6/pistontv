@@ -6,12 +6,14 @@ import { compileScene } from './compileScene'
 function fakeRenderer(readyAfter: number) {
   const material = {} as THREE.Material
   let checks = 0
-  const properties = new Map<object, { currentProgram?: { isReady(): boolean } }>([[material, { currentProgram: { isReady: () => ++checks > readyAfter } }]])
+  const getUniforms = vi.fn()
+  const properties = new Map<object, { currentProgram?: { isReady(): boolean; getUniforms(): unknown } }>([[material, { currentProgram: { isReady: () => ++checks > readyAfter, getUniforms } }]])
   return {
     renderer: {
       compile: () => new Set([material]),
       properties: { get: (m: object) => properties.get(m) ?? {} }
     } as unknown as THREE.WebGLRenderer,
+    getUniforms,
     dispose: () => properties.clear()
   }
 }
@@ -19,11 +21,13 @@ function fakeRenderer(readyAfter: number) {
 describe('compileScene', () => {
   it('resolves once the shaders are ready', async () => {
     vi.useFakeTimers()
-    const { renderer } = fakeRenderer(3)
+    const { renderer, getUniforms } = fakeRenderer(3)
     const done = vi.fn()
     void compileScene(renderer, {} as THREE.Object3D, {} as THREE.Camera, () => false).then(done)
     await vi.advanceTimersByTimeAsync(100)
     expect(done).toHaveBeenCalled()
+    // Finished off before it's drawn, rather than in its first frame.
+    expect(getUniforms).toHaveBeenCalledOnce()
     vi.useRealTimers()
   })
 

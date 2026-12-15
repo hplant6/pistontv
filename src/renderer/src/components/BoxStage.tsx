@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 import * as THREE from 'three'
-import { markReleased, useGpuGeneration } from '../background/gpuRecovery'
+import { gpuGeneration, markReleased, useGpuGeneration } from '../background/gpuRecovery'
 import { pacer } from '../background/pace'
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
 import { blankSleeve, keepCaseFor, loadKeepCase, makeKeepCase, spinePrintFor, type KeepCase } from './keepCase'
@@ -11,6 +11,7 @@ import { blankBoxAspect, blankPaper, isCardboard, loadCardboardLogo, makeCardboa
 import { loadTv, makeTv, tvFor, type TvKind, type TvSet } from './tvSet'
 import { marqueeTexture } from './marquee'
 import { loadConsole } from '../background/product/scene'
+import { compileScene, uploadTextures } from '../background/compileScene'
 import { PRODUCTS } from '../background/products'
 import { CLAMSHELL_ASPECT, CLAMSHELL_YAW, isClamshell, makeClamshell } from './segaClamshell'
 
@@ -420,733 +421,951 @@ export function BoxStage(props: Props) {
   return <BoxCanvas key={generation} {...props} />
 }
 
-function BoxCanvas({ cover, blankCase = false, title = '', platform, year, media = null, hidden = false, soloBoard = false, onScene, marquee, noConsole = false, stickers = true, tvScene = false }: Props) {
-  const stickersRef = useRef(stickers)
-  stickersRef.current = stickers
-  const noConsoleRef = useRef(noConsole)
-  noConsoleRef.current = noConsole
-  const marqueeRef = useRef(marquee)
-  marqueeRef.current = marquee
-  const onSceneRef = useRef(onScene)
-  onSceneRef.current = onScene
-  const soloRef = useRef(soloBoard)
-  soloRef.current = soloBoard
-  const platformRef = useRef(platform)
-  platformRef.current = platform
-  const tvRef = useRef<TvKind | null>(null)
-  const yearRef = useRef(year)
-  yearRef.current = year
+/** What the stage is asked to show now: the list's props, read as it draws. */
+interface Live {
+  stickers: boolean
+  noConsole: boolean
+  marquee?: string
+  onScene?: (on: boolean) => void
+  solo: boolean
+  platform: string
+  year?: number
+  /** The TV its scene is round; null: the case (and board) alone. */
+  tv: TvKind | null
+  hidden: boolean
+}
+
+function liveOf({ platform, year, media = null, hidden = false, soloBoard = false, onScene, marquee, noConsole = false, stickers = true, tvScene = false }: Props): Live {
   // The TV scene whether or not the game has a clip (yet), its screenshot or a dark screen instead, where the art asks for it
   // (tvScene) and always for the arcade cabinets: the old case-and-board scene never shows between games (Henry 2026-12-13).
   const era = soloBoard ? null : tvFor(platform, year)
-  tvRef.current = era && (media || tvScene || NO_CASE.has(era)) ? era : null
-  const hiddenRef = useRef(hidden)
-  hiddenRef.current = hidden
-  const canvasRef = useRef<HTMLCanvasElement>(null)
-  const show = useRef<(cover: string | undefined, platform: string, title: string, blank: boolean) => void>(() => undefined)
-  const showMedia = useRef<(media: BoardMedia | null) => void>(() => undefined)
-  const redraw = useRef<() => void>(() => undefined)
+  return { stickers, noConsole, marquee, onScene, solo: soloBoard, platform, year, tv: era && (media || tvScene || NO_CASE.has(era)) ? era : null, hidden }
+}
+
+interface Stage {
+  canvas: HTMLCanvasElement
+  set: (live: Live) => void
+  show: (cover: string | undefined, platform: string, title: string, blank: boolean) => void
+  showMedia: (media: BoardMedia | null) => void
+  redraw: () => void
+  /** Onto a tab's page: sized to it, empty, its camera's arrival to come. */
+  attach: (host: HTMLElement) => void
+  /** Off it: what it showed put away, its TVs and consoles kept for the next. */
+  detach: () => void
+  lost: () => boolean
+  dispose: () => void
+  /** A system's TV and console made ready ahead of its tab. */
+  warm: (platform: string) => Promise<void>
+}
+
+/**
+ * The stage, kept between tabs (Henry 2026-12-15: list tabs were slow to come in). Each tab made its own, so every visit
+ * built the shaders again (over a second) and the room's reflections, frozen meanwhile; now the next takes it over.
+ */
+let spare: Stage | null = null
+/** The one on the page. */
+let onPage: Stage | null = null
+function takeStage(): Stage {
+  const kept = spare
+  spare = null
+  if (kept && !kept.lost()) return kept
+  kept?.dispose()
+  return makeStage()
+}
+function leaveStage(stage: Stage): void {
+  stage.detach()
+  // Lost to a GPU reset, or a second one (a window over a list had its own): let go.
+  if (spare || stage.lost()) stage.dispose()
+  else spare = stage
+}
+if (import.meta.hot)
+  import.meta.hot.dispose(() => {
+    spare?.dispose()
+    spare = null
+  })
+/** The systems whose TV and console it keeps: the last few tabs', so going round them all doesn't fill the GPU's memory. */
+export const KEEP_SYSTEMS = 8
+
+/** A system's TV scene made ready before its tab's opened (App's, in the background), on the stage the tabs share. */
+export async function warmScene(platform: string): Promise<void> {
+  if (onPage && !onPage.lost()) return onPage.warm(platform)
+  spare = takeStage()
+  await spare.warm(platform)
+}
+
+/** An object's geometry and pictures off the GPU (three puts them back if it's drawn again). */
+function freeFromGpu(object: THREE.Object3D): void {
+  object.traverse((o) => {
+    const mesh = o as THREE.Mesh
+    if (!mesh.isMesh) return
+    mesh.geometry.dispose()
+    for (const material of [mesh.material].flat()) {
+      for (const value of Object.values(material)) if (value instanceof THREE.Texture && value !== (material as THREE.MeshStandardMaterial).envMap) value.dispose()
+    }
+  })
+}
+
+function BoxCanvas(props: Props) {
+  const { cover, blankCase = false, title = '', platform, media = null, hidden = false, soloBoard = false, stickers = true } = props
+  const host = useRef<HTMLDivElement>(null)
+  const stage = useRef<Stage | null>(null)
+  const live = liveOf(props)
+  const liveRef = useRef(live)
+  liveRef.current = live
+  stage.current?.set(live)
 
   useEffect(() => {
-    const canvas = canvasRef.current!
-    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'low-power' })
-    renderer.setPixelRatio(1)
-    renderer.setSize(canvas.clientWidth, canvas.clientHeight, false)
-    renderer.setClearColor(0x000000, 0)
-    renderer.outputColorSpace = THREE.SRGBColorSpace
-    // Real soft shadows in the TV scene, as the Studio set's (its VSM, radius 4).
-    renderer.shadowMap.enabled = true
-    renderer.shadowMap.type = THREE.VSMShadowMap
-    const scene = new THREE.Scene()
-    // Framed for the 930×960 the scene was laid out in; the canvas bleeds past it left and down (CSS .list-box),
-    // drawn as more of the same view rather than a wider one, so nothing moves.
-    const frameW = canvas.clientWidth - BLEED.left
-    const frameH = canvas.clientHeight - BLEED.bottom
-    const camera = new THREE.PerspectiveCamera(30, frameW / frameH, 0.1, 20)
-    camera.setViewOffset(frameW, frameH, -BLEED.left, 0, canvas.clientWidth, canvas.clientHeight)
-    // A little to the right of and above the board, looking at it: the cover faces left (towards
-    // the list), its right and top edges just show.
-    const rest = new THREE.Spherical().setFromVector3(new THREE.Vector3(0.22, 0.3, 2.55))
-    /**
-     * Where it looks from, `left` of its arrival still to go (arrival.ts): further off, then in. From higher up too,
-     * coming down; only just for a TV scene (Henry 2026-12-15: all the way, the whole scene looked to turn).
-     */
-    let arriveAbove = 0
-    let arriveBack = ARRIVE_BACK
-    const placeCamera = (left: number): void => {
-      camera.position.setFromSphericalCoords(rest.radius * (1 + arriveBack * left), rest.phi - THREE.MathUtils.degToRad(arriveAbove) * left, rest.theta)
-      camera.lookAt(0, 0, 0)
-    }
-    placeCamera(0)
-    // Lit as the Studio set is (its Mark's lights, Henry 2026-12-12: the objects looked pasted on): a strong
-    // light from overhead, a touch right and behind; little ambient; the amber floor's warmth bounced up from
-    // below; a soft warm fill from the front so faces still read. The same for every backdrop.
-    scene.add(new THREE.AmbientLight(0xffffff, STAGE_LIGHT.ambient))
-    const key = new THREE.DirectionalLight(0xffffff, STAGE_LIGHT.key)
-    key.position.set(0.5, 3, -0.55)
-    key.target.position.set(0, TV_FLOOR, 0)
-    key.castShadow = true
-    key.shadow.mapSize.set(1024, 1024)
-    Object.assign(key.shadow.camera, { left: -1.3, right: 1.3, top: 1.3, bottom: -1.3, near: 1, far: 6 })
-    key.shadow.radius = 4
-    key.shadow.blurSamples = 16
-    key.shadow.bias = -0.0005
-    scene.add(key, key.target)
-    // The floor the TV and the case stand on: shows only their shadows (the Studio set's way).
-    const floorMaterial = new THREE.ShadowMaterial({ opacity: 0 })
-    const floor = new THREE.Mesh(new THREE.PlaneGeometry(6, 6), floorMaterial)
-    floor.rotation.x = -Math.PI / 2
-    floor.position.y = TV_FLOOR + 0.001
-    floor.receiveShadow = true
-    floor.visible = false
-    scene.add(floor)
-    scene.add(new THREE.HemisphereLight(0x000000, STAGE_LIGHT.floor, STAGE_LIGHT.bounce))
-    const fill = new THREE.DirectionalLight(0xffe6c8, STAGE_LIGHT.fill)
-    fill.position.set(0.6, 0.5, 3)
-    scene.add(fill)
-
-    const calm = matchMedia('(prefers-reduced-motion: reduce)')
-    // Each tab has a stage of its own, so this is once a tab opened, as its scene (or case) first shows.
-    const arriving = arrival(calm.matches)
-    let firstSeen = 0
-    const boxes: Box[] = []
-    let wanted = ''
-    let dirty = true
-
-    // The keep cases' reflections: a soft studio room, made the first time one's shown.
-    let room: THREE.Texture | null = null
-    const roomTexture = (): THREE.Texture => {
-      if (!room) {
-        const pmrem = new THREE.PMREMGenerator(renderer)
-        room = pmrem.fromScene(new RoomEnvironment(), 0.04).texture
-        pmrem.dispose()
-      }
-      return room
-    }
-
-    // The TVs, each loaded the first time a system wants it, hidden until the scene does.
-    let disposed = false
-    const tvs = new Map<TvKind, TvSet>()
-    // The system whose console the scene shows: the tab's (dev: window.__sceneAs, to try one with no games here).
-    const sceneSystem = (): string => (import.meta.env.DEV && (window as unknown as { __sceneAs?: string }).__sceneAs) || platformRef.current
-    // Each system's console for the scene, loaded the first time its tab's TV is.
-    const consoles = new Map<string, THREE.Object3D | null>()
-    const tvLoading = new Set<TvKind>()
-    const tvShadows: { dispose: () => void }[] = []
-    // Dev only: the stage's scene, to look into from the console.
-    if (import.meta.env.DEV) (window as unknown as { __stage: unknown }).__stage = { scene, tvs, consoles, camera, board: () => shown }
-    let tv: TvSet | null = null
-    /** Which sign the cabinet's marquee shows (its cabinet, board and logo). */
-    let marqueeKey = ''
-    let sceneWas = false
-    let tvSystemWas = platformRef.current
-    let tvMix = 0
-    const wantTv = (kind: TvKind): void => {
-      if (tvLoading.has(kind)) return
-      tvLoading.add(kind)
-      void loadTv(kind).then((model) => {
-        if (!model || disposed) return
-        const set = makeTv(kind, model, roomTexture())
-        // Its footprint in its own space, before it's placed.
-        const foot = new THREE.Box3().setFromObject(set.object)
-        const at = TV[kind]
-        const scale = at.width / set.width
-        set.object.scale.setScalar(scale)
-        set.object.position.set(at.x, TV_FLOOR - set.bottom * scale, at.z)
-        set.object.rotation.y = at.yaw
-        set.object.traverse((o) => (o.castShadow = true))
-        // A soft shadow lying on the floor under it (the case's upright one hid behind a TV's depth).
-        const handheld = HANDHELDS.has(kind)
-        const shadowMap = handheld ? footprintShadow() : shadowTexture()
-        // Now only the contact darkness right under it; the cast shadow comes from the key light.
-        // A handheld's fits its own footprint, darker (Henry: the GBA SP's barely showed under its base, the TV's
-        // size centred on its middle, which the open lid pulls back).
-        const shadowMaterial = new THREE.MeshBasicMaterial({ map: shadowMap, transparent: true, depthWrite: false, opacity: handheld ? 1 : 0.8 })
-        const shadow = new THREE.Mesh(
-          handheld
-            ? new THREE.PlaneGeometry((foot.max.x - foot.min.x) * 1.25, (foot.max.z - foot.min.z) * 1.2)
-            : new THREE.PlaneGeometry(set.width * 1.35, set.width * 1.1),
-          shadowMaterial
-        )
-        shadow.rotation.x = -Math.PI / 2
-        shadow.position.set(
-          handheld ? (foot.min.x + foot.max.x) / 2 : 0,
-          // Above the shadow-catching floor (TV_FLOOR + 0.001), which hid a handheld's (a small set's 0.002 widths fell under it).
-          set.bottom + Math.max(0.002 * set.width, 0.003 / scale),
-          handheld ? (foot.min.z + foot.max.z) / 2 : 0
-        )
-        set.object.add(shadow)
-        tvShadows.push(shadowMap, shadowMaterial, shadow.geometry)
-        set.object.visible = false
-        scene.add(set.object)
-        tvs.set(kind, set)
-        dirty = true
-      })
-    }
-
-    const wantConsole = (platform: string, kind: TvKind): void => {
-      const entry = SCENE_CONSOLES[platform]
-      const spot = CONSOLE_SPOT[kind]
-      const product = entry && PRODUCTS[entry.product]
-      if (!entry || !spot || !product || consoles.has(platform)) return
-      consoles.set(platform, null)
-      void loadConsole(product)
-        .then((model) => {
-          if (disposed) return
-          const foot = new THREE.Box3().setFromObject(model)
-          const size = foot.getSize(new THREE.Vector3())
-          const scale = ((entry.cm / spot.tvCm) * TV[kind].width) / size.x
-          const holder = new THREE.Group()
-          model.position.set(-(foot.min.x + foot.max.x) / 2, -foot.min.y, -(foot.min.z + foot.max.z) / 2)
-          holder.add(model)
-          // The contact darkness under it, as a handheld's: its own footprint.
-          const shadowMap = footprintShadow()
-          const shadowMaterial = new THREE.MeshBasicMaterial({ map: shadowMap, transparent: true, depthWrite: false })
-          const shadow = new THREE.Mesh(new THREE.PlaneGeometry(size.x * 1.25, size.z * 1.2), shadowMaterial)
-          shadow.rotation.x = -Math.PI / 2
-          shadow.position.y = Math.max(0.002 * size.x, 0.003 / scale)
-          holder.add(shadow)
-          tvShadows.push(shadowMap, shadowMaterial, shadow.geometry)
-          model.traverse((o) => (o.castShadow = true))
-          holder.scale.setScalar(scale)
-          const turn = spot.yaw + (entry.yaw ?? 0)
-          // Its left end at the spot: half its turned width across from it.
-          const half = ((Math.abs(Math.cos(turn)) * size.x + Math.abs(Math.sin(turn)) * size.z) / 2) * scale
-          holder.position.set(spot.x + half + (entry.dx ?? 0), TV_FLOOR, spot.z + (entry.dz ?? 0))
-          holder.rotation.y = turn
-          holder.visible = false
-          scene.add(holder)
-          consoles.set(platform, holder)
-          dirty = true
-        })
-        .catch((err) => console.warn(`scene console ${platform}:`, err))
-    }
-
-    let shownConsole: string | null = null
-    show.current = (url, console, title, blank) => {
-      const id = `${url ?? ''}|${console}|${title}|${blank}|${stickersRef.current}`
-      if (id === wanted) return
-      wanted = id
-      // One board at a time (fading ones overlapped and showed through each other when moving
-      // fast): the shown one stays until the new cover's ready, then they swap at once, as Alpha's
-      // instant fade. No cover: none.
-      const swap = (next: Box | null): void => {
-        for (const box of boxes.splice(0)) {
-          scene.remove(box.group)
-          dispose(box)
-        }
-        if (next) {
-          // Its system has a TV and a clip may be coming: wait for it, so the case doesn't show in the poster
-          // layout and then move (Henry).
-          if (fresh && tvFor(console) && !soloRef.current) {
-            next.hold = performance.now() + 1500
-            next.group.visible = false
-          }
-          // A tape and a record stand lower (Henry 2026-12-14), clear of the logo top right, nearer the floor.
-          const lower = console === 'music' || keepCaseFor(console)?.model === 'vhs' ? LOWERED : 0
-          next.group.position.set(BOX_RIGHT - next.width / 2, (next.centre ? SCREEN_MIDDLE : BOX_TOP - next.height / 2) - lower, 0)
-          next.home = next.group.position.clone()
-          boxes.push(next)
-          scene.add(next.group)
-        }
-        dirty = true
-      }
-      const look = keepCaseFor(console)
-      // No cover: a DVD or jewel case stands empty, a DVD case's under its clear sleeve (Henry 2026-12-12); anyone else's, none.
-      // A tape: in one of the stock blank sleeves.
-      const blankModel = look?.model === 'keep' || look?.model === 'jewel' || look?.model === 'vhs' ? look.model : null
-      if (!url && !(blank && (blankModel || console === 'music' || isCardboard(console) || isClamshell(console)))) return swap(null)
-      // Another system (a tab changed): the last one's case goes at once, not when the new cover's in (Henry:
-      // the previous scene showed first). Scrolling one list keeps the old case until the new one's ready.
-      const fresh = console !== shownConsole
-      if (fresh) swap(null)
-      shownConsole = console
-      // A Sega clamshell's: the black case under its clear sleeve.
-      // Every blank case with Henry's stickers on (stickers.ts), once they're on.
-      const stuck = (made: KeepCase, then: (made: KeepCase) => void, noBoxes = true): void => {
-        void withStickers(made, title, noBoxes).then((m) => (wanted === id ? then(m) : undefined))
-      }
-      // A game's own cover gets them too, a badge and its price, never a no-box sticker (Henry 2026-12-13).
-      const covered = (made: KeepCase, then: (made: KeepCase) => void): void => (stickersRef.current ? stuck(made, then, false) : then(made))
-      if (!url && isClamshell(console)) return stuck(makeClamshell(null, title, Math.min(1, 0.8 / CLAMSHELL_ASPECT), roomTexture()), (m) => swap({ ...makeKeepBox(m), yaw: CLAMSHELL_YAW }))
-      // An album's: a record with a white label in a worn black jacket.
-      if (!url && console === 'music') {
-        void blankJacket(title).then((jacket) => {
-          if (wanted !== id) return
-          if (!jacket) return swap(null)
-          stuck(makeRecord(jacket, title, 0.8 / (1 + DISC_OUT), roomTexture(), WHITE_LABEL), (m) => swap(makeKeepBox(m, true)))
-        })
-        return
-      }
-      if (!url && isCardboard(console)) {
-        // A cartridge game's: a plain box of black paper, the system and title down its side as ever.
-        const aspect = blankBoxAspect(console)
-        void Promise.all([blankPaper(title, aspect), loadCardboardLogo(console)]).then(([paper, logo]) => {
-          if (wanted !== id) return
-          if (!paper) return swap(null)
-          const height = Math.min(1, 0.8 / aspect)
-          stuck(makeCardboardBox(paper, console, title, height * aspect, height, height * (DEPTH[console] ?? DEFAULT_DEPTH), logo), (m) => swap(makeKeepBox(m, SHAPES[console]?.centre ?? false)))
-        })
-        return
-      }
-      if (!url) {
-        void Promise.all([loadKeepCase(blankModel ?? 'keep'), blankModel === 'vhs' ? blankSleeve(title) : undefined]).then(([model, stock]) => {
-          if (wanted !== id) return
-          if (blankModel === 'vhs' && !stock) return swap(null)
-          if (!model || !look) return swap(null)
-          stuck(makeKeepCase(model, look, null, title, roomTexture(), stock ?? undefined), (m) => swap(makeKeepBox(m)))
-        })
-        return
-      }
-      void Promise.all([loadCover(url), look ? loadKeepCase(look.model) : null, isCardboard(console) ? loadCardboardLogo(console) : null]).then(async ([loaded, model, logo]) => {
-        if (wanted !== id) return
-        // A clear spine bar's print (PlayStation's, Dreamcast's), chosen by the cover.
-        const print = await spinePrintFor(look, loaded?.image ?? null)
-        if (wanted !== id) return
-        if (!loaded) return swap(null)
-        // A disc system's case when the model's here; else (anyone else's build) the plain box.
-        // An album: its record, half out of its jacket, in a clear sleeve (as wide as the square sleeve was).
-        // Sega's plastic clamshell: its own proportions, the cover cropped to them.
-        if (isClamshell(console)) return covered(makeClamshell(loaded.image, title, Math.min(1, 0.8 / CLAMSHELL_ASPECT), roomTexture()), (m) => swap({ ...makeKeepBox(m), yaw: CLAMSHELL_YAW }))
-        // A cartridge system's cardboard box: today's size and depth, printed card.
-        if (isCardboard(console)) {
-          const height = Math.min(1, 0.8 / loaded.aspect)
-          return covered(makeCardboardBox(loaded.image, console, title, height * loaded.aspect, height, height * (DEPTH[console] ?? DEFAULT_DEPTH), logo), (m) => swap(makeKeepBox(m, SHAPES[console]?.centre ?? false)))
-        }
-        if (console === 'music') return swap(makeKeepBox(makeRecord(loaded.image, title, 0.8 / (1 + DISC_OUT), roomTexture()), true))
-        if (!look || !model) return swap(makeBox(loaded, console))
-        const made = makeKeepCase(model, look, loaded.image, title, roomTexture(), undefined, print)
-        // Games' cases only: a film's tape sleeve stays as printed.
-        if (look.model === 'vhs') return swap(makeKeepBox(made))
-        covered(made, (m) => swap(makeKeepBox(m)))
-      })
-    }
-
-    // The video board: a rounded case like the box (Henry: flat page panels couldn't round its
-    // corners), the still on its front until the clip plays, then the clip (a VideoTexture of a
-    // muted, looping <video> kept off the page).
-    const clip = document.createElement('video')
-    clip.muted = true
-    clip.loop = true
-    clip.playsInline = true
-    clip.crossOrigin = 'anonymous'
-    type Board = { group: THREE.Group; face: THREE.MeshBasicMaterial; side: THREE.Material; geometry: THREE.BufferGeometry; textures: THREE.Texture[] }
-    // The board shown, and the next one, built but kept out of sight until it has a picture (so
-    // the board never shows blank while the cursor moves).
-    let board: Board | null = null
-    let shown: Board | null = null
-    let boardWanted = ''
-    const drop = (b: Board | null): void => {
-      if (!b) return
-      scene.remove(b.group)
-      b.geometry.dispose()
-      b.face.dispose()
-      b.side.dispose()
-      for (const t of b.textures) t.dispose()
-    }
-    const dropBoard = (): void => {
-      if (board !== shown) drop(board)
-      drop(shown)
-      board = shown = null
-    }
-    const setFace = (texture: THREE.Texture, snap: boolean, w: number, h: number): void => {
-      if (!board) return
-      texture.colorSpace = THREE.SRGBColorSpace
-      // A DS's clip or still with both screens stacked (taller than wide): only the top screen shown (Henry), as
-      // the Cathode theme did; the board's 4:3 is the top screen's own shape.
-      if (DUAL_SCREEN.has(platformRef.current) && h > w) {
-        texture.repeat.set(1, 0.5)
-        texture.offset.set(0, 0.5)
-      }
-      if (snap) texture.magFilter = THREE.NearestFilter
-      board.textures.push(texture)
-      board.face.map = texture
-      board.face.color.set(0xffffff)
-      board.face.needsUpdate = true
-      // Its first picture: it takes the shown board's place.
-      if (shown !== board) {
-        drop(shown)
-        shown = board
-        board.group.visible = true
-      }
-      dirty = true
-    }
-    let clipFor = ''
-    // Game art: Screenshot's slideshow: the next picture every SHOT_MS.
-    let stepping: ReturnType<typeof setInterval> | undefined
-    /** When the clip may start: once its game's still has had its time (Infinity: still waiting for the still). */
-    let clipFrom = 0
-    const playClip = (): void => {
-      if (clip.getAttribute('src') && performance.now() >= clipFrom) void clip.play().catch(() => undefined)
-    }
-    let fade: { still: HTMLImageElement; canvas: HTMLCanvasElement; start: number } | null = null
-    const toClip = (): void => {
-      fade = null
-      const was = board?.face.map
-      setFace(new THREE.VideoTexture(clip), false, clip.videoWidth, clip.videoHeight)
-      if (board && was) {
-        was.dispose()
-        board.textures = board.textures.filter((t) => t !== was)
-      }
-    }
-    /** The fade's next picture: the clip, the still over it going. */
-    const drawFade = (now: number): void => {
-      if (!fade) return
-      const { still, canvas: c, start } = fade
-      const t = Math.min(1, (now - start) / FADE_MS)
-      if (t >= 1) return toClip()
-      const ctx = c.getContext('2d')!
-      const gone = t * t * (3 - 2 * t)
-      // Each where it's shown on its own: a screen that letterboxes keeps both at their own proportions, the rest of it
-      // clear (the glass as it is); one that doesn't fills with each.
-      const place = (w: number, h: number): [number, number, number, number] => {
-        if (!tv?.screenAspect) return [0, 0, c.width, c.height]
-        const k = Math.min(c.width / w, c.height / h)
-        return [(c.width - w * k) / 2, (c.height - h * k) / 2, w * k, h * k]
-      }
-      const clipAt = place(clip.videoWidth, clip.videoHeight)
-      const stillAt = place(still.naturalWidth, still.naturalHeight)
-      ctx.clearRect(0, 0, c.width, c.height)
-      // Beside the still the clip comes up as the still goes; under it, it's whole, so the two never dim between them.
-      ctx.globalAlpha = gone
-      ctx.drawImage(clip, ...clipAt)
-      ctx.save()
-      ctx.beginPath()
-      ctx.rect(...stillAt)
-      ctx.clip()
-      ctx.globalAlpha = 1
-      ctx.drawImage(clip, ...clipAt)
-      ctx.restore()
-      ctx.globalAlpha = 1 - gone
-      ctx.drawImage(still, ...stillAt)
-    }
-    const onPlaying = (): void => {
-      if (!board || fade || clipFor !== boardWanted || board.face.map instanceof THREE.VideoTexture) return
-      const still = board.face.map?.image as HTMLImageElement | undefined
-      if (!still?.naturalWidth || !clip.videoWidth || calm.matches) return toClip()
-      // As sharp as the sharper of the two, in the shape of the screen (a letterboxing one) or else the clip.
-      const width = Math.min(1280, Math.max(clip.videoWidth, still.naturalWidth))
-      const c = document.createElement('canvas')
-      c.width = width
-      c.height = Math.round(width / (tv?.screenAspect ?? clip.videoWidth / clip.videoHeight))
-      fade = { still, canvas: c, start: performance.now() }
-      drawFade(fade.start)
-      setFace(new FadeTexture(c), false, c.width, c.height)
-    }
-    clip.addEventListener('playing', onPlaying)
-    showMedia.current = (next) => {
-      const id = next ? `${next.still ?? ''}|${next.video ?? ''}` : ''
-      if (id === boardWanted) return
-      boardWanted = id
-      fade = null
-      clearInterval(stepping)
-      // The one waiting for a picture goes; the shown one stays until the new one has its own, but black (Henry):
-      // the last game's clip mustn't linger while the list scrolls on.
-      if (board && board !== shown) drop(board)
-      board = null
-      if (shown?.face.map) {
-        shown.face.map = null
-        shown.face.color.set(0x000000)
-        shown.face.needsUpdate = true
-        dirty = true
-      }
-      clip.pause()
-      clip.removeAttribute('src')
-      if (!next || (!next.still && !next.video)) {
-        dropBoard()
-        return void (dirty = true)
-      }
-      // A flat, see-through pane, square-cornered (Henry: trying it on the DS first); else the rounded board.
-      const flat = FLAT_BOARD.has(platformRef.current)
-      const face = new THREE.MeshBasicMaterial(flat ? { color: 0x000000, transparent: true, opacity: FLAT_OPACITY, depthWrite: false } : { color: 0x000000 })
-      const side = new THREE.MeshStandardMaterial({ color: 0x1c1c1c, roughness: 0.45, metalness: 0 })
-      const geometry = flat ? new THREE.PlaneGeometry(BOARD.w, BOARD.h) : roundedCase(BOARD.w, BOARD.h, BOARD.d)
-      const mesh = new THREE.Mesh(geometry, flat ? face : [face, side])
-      if (flat) mesh.renderOrder = 4
-      const group = new THREE.Group()
-      group.add(mesh)
-      group.position.set(BOARD.x, BOARD.y, BOARD.z)
-      group.rotation.set(TILT, YAW, 0)
-      group.visible = false
-      board = { group, face, side, geometry, textures: [] }
-      scene.add(group)
-      if (next.still) {
-        void loadCover(next.still).then((loaded) => {
-          if (boardWanted !== id || !board) return
-          clipFrom = loaded ? performance.now() + STILL_MS : 0
-          if (!loaded) return playClip()
-          // Not over the clip if that's already playing.
-          if (board.face.map instanceof THREE.VideoTexture) return
-          const texture = new THREE.Texture(loaded.image)
-          texture.needsUpdate = true
-          setFace(texture, next.snap, loaded.image.naturalWidth, loaded.image.naturalHeight)
-        })
-      }
-      const stills = next.stills
-      if (stills && stills.length > 1) {
-        let at = 0
-        stepping = setInterval(() => {
-          at = (at + 1) % stills.length
-          void loadCover(stills[at]).then((loaded) => {
-            if (!loaded || boardWanted !== id || !board || board !== shown) return
-            const was = board.face.map
-            const texture = new THREE.Texture(loaded.image)
-            texture.needsUpdate = true
-            setFace(texture, next.snap, loaded.image.naturalWidth, loaded.image.naturalHeight)
-            // The last one's freed: the board would otherwise hold every picture it had shown.
-            if (was && was !== texture) {
-              was.dispose()
-              board.textures = board.textures.filter((t) => t !== was)
-            }
-          })
-        }, SHOT_MS)
-      }
-      if (next.video) {
-        clipFor = id
-        // Loaded now, started once its still has had its second, so its opening isn't missed under it.
-        clipFrom = next.still ? Infinity : 0
-        clip.preload = 'auto'
-        clip.src = next.video
-        if (!hiddenRef.current && !paused) playClip()
-      }
-    }
-
-    redraw.current = () => {
-      dirty = true
-    }
-
-    const due = pacer(30)
-    let frame = 0
-    let paused = document.hidden
-    const draw = (now: number): void => {
-      frame = requestAnimationFrame(draw)
-      // Put away (a panel out): the clip waits too; back, it plays on.
-      if (hiddenRef.current) {
-        canvas.style.opacity = ''
-        if (!clip.paused) clip.pause()
-        return
-      }
-      if (!paused && clip.paused) playClip()
-      if (paused || !due(now)) return
-      const moving = !calm.matches
-      let animating = false
-      // The TV scene coming in or going: eased, quickly (at once with reduced motion).
-      const kind = tvRef.current
-      // The system's TV loads as its tab opens, not only once a game with a clip comes up (the first may have none).
-      const era = soloRef.current ? null : tvFor(platformRef.current, yearRef.current)
-      if (era) wantTv(era)
-      if (kind) wantTv(kind)
-      // On the Arcade tab, both cabinets from the start: neither is waited for when the list moves between eras.
-      if (era && NO_CASE.has(era)) for (const cabinet of NO_CASE) wantTv(cabinet)
-      if (era) wantConsole(sceneSystem(), era)
-      // The set changes only once the scene's out (or straight away when it isn't in).
-      // Another system (a tab changed) wanting another TV, or none: the old one goes at once rather than fading
-      // out first. The same system's art choice changing still eases it out.
-      const tvSystem = platformRef.current
-      if (tv && tv.kind !== kind && tvSystem !== tvSystemWas) {
-        tv.object.visible = false
-        tv = null
-        tvMix = 0
-        dirty = true
-      }
-      tvSystemWas = tvSystem
-      // One cabinet for another (an older game, a newer one): straight across, the scene staying in.
-      if (tv && kind && tv.kind !== kind && NO_CASE.has(tv.kind) && NO_CASE.has(kind) && tvs.has(kind)) {
-        tv.object.visible = false
-        tv = tvs.get(kind)!
-        dirty = true
-      }
-      if (kind && tvs.has(kind) && (tvMix === 0 || !tv)) tv = tvs.get(kind)!
-      const tvWant = kind && tv?.kind === kind ? 1 : 0
-      if (tvMix !== tvWant) {
-        tvMix = moving ? Math.max(0, Math.min(1, tvMix + (tvWant ? 0.09 : -0.09))) : tvWant
-        animating = true
-      }
-      // A held case: straight into the TV scene once its TV's in, or out as it is when the clip doesn't come.
-      let holding = false
-      for (const box of boxes) {
-        if (box.hold === undefined) continue
-        if (tvWant) tvMix = 1
-        // Its TV still loading (the first time): a while longer.
-        const loading = kind !== null && tvLoading.has(kind) && now < box.hold + 2500
-        if (tvWant || (now > box.hold && !loading)) {
-          box.hold = undefined
-          box.group.visible = true
-        } else holding = true
-        animating = true
-      }
-      const ease = tvMix * tvMix * (3 - 2 * tvMix)
-      for (const box of [...boxes]) {
-        const mesh = box.group.getObjectByName('box')!
-        const shadow = box.group.getObjectByName('shadow')!
-        // Floating: a slow bob and a gentle sway, the shadow under it growing as it sinks; still in the TV scene,
-        // where it stands on the floor (Henry).
-        const bob = moving ? Math.sin(now / 1300) * 0.018 * (1 - ease) : 0
-        const sway = moving ? Math.sin(now / 2600) * 0.025 * (1 - ease) : 0
-        mesh.position.y = bob
-        mesh.rotation.set(TILT, (box.yaw ?? YAW) + (TV_CASE.yaw + (TV_CASE_YAW[tv?.kind ?? 'flat'] ?? 0)) * ease + sway, 0)
-        // In the TV scene: smaller, in front of the TV to the right, its bottom on the floor.
-        if (box.home) {
-          // As tall as a tall case, no wider than one (a wide box, an SNES's, smaller).
-          const size = Math.min(TV_CASE.height / box.height, TV_CASE.width / box.width) * (TV_CASE_SCALE[tv?.kind ?? 'flat'] ?? 1) * (TV_CASE_BY_SYSTEM[platformRef.current]?.scale ?? 1)
-          // An arcade cabinet: the case shrinks away as it comes in.
-          const gone = NO_CASE.has(tv?.kind ?? 'flat') ? ease : 0
-          const k = (1 + (size - 1) * ease) * (1 - gone)
-          box.group.scale.setScalar(Math.max(k, 1e-4))
-          if (gone > 0.999) box.group.visible = false
-          else if (box.hold === undefined) box.group.visible = true
-          box.group.position.set(
-            box.home.x + (TV_CASE.x + (TV_CASE_DX[tv?.kind ?? 'flat'] ?? 0) + (TV_CASE_BY_SYSTEM[platformRef.current]?.dx ?? 0) - box.home.x) * ease,
-            box.home.y + (TV_FLOOR + (box.height * size) / 2 - box.home.y) * ease,
-            box.home.z + (TV_CASE.z + (TV_CASE_DZ[tv?.kind ?? 'flat'] ?? 0) - box.home.z) * ease
-          )
-        }
-        shadow.scale.set(1 - bob * 4, 1, 1)
-        if (!box.group.userData.casts) {
-          mesh.traverse((o) => (o.castShadow = true))
-          box.group.userData.casts = true
-        }
-        if (moving) animating = true
-      }
-      if (fade) {
-        drawFade(now)
-        animating = true
-      }
-      // The board where it belongs: beside the box, or alone in the middle, larger.
-      if (shown) {
-        const solo = soloRef.current
-        shown.group.position.set(solo ? SOLO.x : BOARD.x, solo ? SOLO.y : BOARD.y, solo ? SOLO.z : BOARD.z)
-        shown.group.scale.setScalar(solo ? SOLO.scale : 1)
-      }
-      // The TV: in when the scene's more than half in; the board's picture on its screen, the board itself away.
-      for (const set of tvs.values()) if (set !== tv) set.object.visible = false
-      if (tv) {
-        tv.object.visible = ease > 0.5
-        const map = ease > 0.5 ? (shown?.face.map ?? null) : null
-        if (map !== tv.picture.material.map) {
-          tv.picture.material.map = map
-          tv.picture.material.color.set(map ? 0xffffff : 0x000000)
-          // Clear round the pictures while they fade (drawFade).
-          tv.picture.material.transparent = map instanceof FadeTexture
-          tv.picture.material.needsUpdate = true
-          const image = map?.image as (HTMLVideoElement & HTMLImageElement) | undefined
-          const w = image?.videoWidth || image?.naturalWidth || image?.width
-          const h = image?.videoHeight || image?.naturalHeight || image?.height
-          if (w && h) tv.fit(w / h)
-        }
-      }
-      // The board on its own only when it's asked for (Game art: Video), or where there's no TV for it: a system with
-      // a TV shows its clip on the TV, never the old case-and-board scene while the TV comes in (Henry 2026-12-13).
-      if (shown) shown.group.visible = ease <= 0.5 && !holding && (soloRef.current || !tvFor(platformRef.current, yearRef.current))
-      // An arcade cabinet's sign: the game's marquee, drawn once it changes (the cabinet's own until then).
-      if (tv?.marquee) {
-        const want = `${tv.kind}|${platformRef.current}|${marqueeRef.current ?? ''}`
-        if (want !== marqueeKey) {
-          marqueeKey = want
-          const sign = tv.marquee
-          void marqueeTexture(marqueeRef.current, platformRef.current, tv.marqueeAspect).then((texture) => {
-            if (marqueeKey !== want) return texture.dispose()
-            sign.map?.dispose()
-            sign.map = texture
-            sign.color.set(0xffffff)
-            sign.needsUpdate = true
-            dirty = true
-          })
-        }
-      }
-      // Its console beside it, with it.
-      for (const [platform, holder] of consoles) {
-        const was = holder?.visible
-        if (holder) holder.visible = !!tv && tv.object.visible && platform === sceneSystem() && !noConsoleRef.current
-        if (holder && holder.visible !== was) dirty = true
-      }
-      const sceneIn = !!tv && tv.object.visible
-      if (sceneIn !== sceneWas) {
-        sceneWas = sceneIn
-        onSceneRef.current?.(sceneIn)
-      }
-      floor.visible = ease > 0
-      floorMaterial.opacity = 0.55 * ease
-      // The still's second counts from when it can be seen: not while its TV's still loading, as a tab opens.
-      if (Number.isFinite(clipFrom) && clipFrom > now && !sceneIn && !shown?.group.visible) clipFrom = now + STILL_MS
-      // The camera comes in on it once there's something to see; its console, if it's still loading, waited for a moment
-      // so it comes in with the rest.
-      if (!arriving.done()) {
-        const seen = sceneIn || !!shown?.group.visible || boxes.some((b) => b.group.visible && b.hold === undefined)
-        if (seen && !firstSeen) {
-          firstSeen = now
-          // A scene: a quarter of the tilt, half as far (Henry).
-          arriveAbove = sceneIn ? ARRIVE_ABOVE / 4 : ARRIVE_ABOVE
-          arriveBack = sceneIn ? ARRIVE_BACK / 2 : ARRIVE_BACK
-        }
-        const consoleDue = sceneIn && !noConsoleRef.current && consoles.get(sceneSystem()) === null && now < firstSeen + 700
-        const left = arriving.step(now, !seen || consoleDue)
-        placeCamera(left)
-        // Faded up with its first steps: often the page is all in by now, and it popped. By its progress, not the
-        // clock: a scene's first frame can take long enough to draw to miss a timed fade.
-        canvas.style.opacity = left > 0.5 ? String((1 - left) * 2) : ''
-        animating = true
-      }
-      // A clip playing: every frame drawn (its texture updates as it plays).
-      if (board?.face.map instanceof THREE.VideoTexture && !clip.paused) animating = true
-      if (!animating && !dirty) return
-      dirty = false
-      renderer.render(scene, camera)
-    }
-    frame = requestAnimationFrame(draw)
-
-    // Not while the window's hidden or a game is in front of it.
-    const pause = (): void => {
-      paused = true
-      clip.pause()
-    }
-    const resume = (): void => {
-      paused = document.hidden
-      dirty = true
-      if (!paused && !hiddenRef.current) playClip()
-    }
-    window.addEventListener('blur', pause)
-    window.addEventListener('focus', resume)
-    document.addEventListener('visibilitychange', resume)
-
+    const taken = takeStage()
+    taken.set(liveRef.current)
+    taken.attach(host.current!)
+    stage.current = onPage = taken
     return () => {
-      disposed = true
-      for (const set of tvs.values()) set.dispose()
-      for (const d of tvShadows) d.dispose()
-      for (const holder of consoles.values()) holder?.traverse((o) => (o as THREE.Mesh).geometry?.dispose())
-      onSceneRef.current?.(false)
-      cancelAnimationFrame(frame)
-      window.removeEventListener('blur', pause)
-      window.removeEventListener('focus', resume)
-      document.removeEventListener('visibilitychange', resume)
-      for (const box of boxes) dispose(box)
-      room?.dispose()
-      dropBoard()
-      clearInterval(stepping)
-      clip.removeEventListener('playing', onPlaying)
-      clip.pause()
-      clip.removeAttribute('src')
-      floor.geometry.dispose()
-      floorMaterial.dispose()
-      renderer.dispose()
-      markReleased(canvas)
-      renderer.forceContextLoss()
-      show.current = () => undefined
-      showMedia.current = () => undefined
+      stage.current = null
+      if (onPage === taken) onPage = null
+      leaveStage(taken)
     }
   }, [])
-
   useEffect(() => {
-    show.current(cover, platform, title, blankCase)
+    stage.current!.canvas.className = `list-box${hidden ? ' away' : ''}`
+  }, [hidden])
+  useEffect(() => {
+    stage.current!.show(cover, platform, title, blankCase)
   }, [cover, platform, title, blankCase, stickers])
   useEffect(() => {
-    showMedia.current(media)
+    stage.current!.showMedia(media)
   }, [media])
   // The art choice changed: drawn again (a still alone doesn't redraw by itself).
   useEffect(() => {
-    redraw.current()
+    stage.current!.redraw()
   }, [soloBoard])
 
+  return <div ref={host} style={{ display: 'contents' }} />
+}
 
-  return <canvas ref={canvasRef} className={`list-box${hidden ? ' away' : ''}`} aria-hidden="true" />
+function makeStage(): Stage {
+  let live: Live = { stickers: true, noConsole: false, solo: false, platform: '', tv: null, hidden: false }
+  const canvas = document.createElement('canvas')
+  canvas.className = 'list-box'
+  canvas.setAttribute('aria-hidden', 'true')
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'low-power' })
+  renderer.setPixelRatio(1)
+  renderer.setClearColor(0x000000, 0)
+  renderer.outputColorSpace = THREE.SRGBColorSpace
+  // Real soft shadows in the TV scene, as the Studio set's (its VSM, radius 4).
+  renderer.shadowMap.enabled = true
+  renderer.shadowMap.type = THREE.VSMShadowMap
+  let gone = false
+  // Never carried over a GPU reset (sleep), whether or not it heard of its own loss.
+  const made = gpuGeneration()
+  canvas.addEventListener('webglcontextlost', () => (gone = true))
+  // three drops a shader once nothing in the scene uses it, and builds it again for the next game's case: kept instead
+  // (there are only so many kinds).
+  const pinned = new WeakSet<object>()
+  const pinPrograms = (): void => {
+    for (const program of renderer.info.programs ?? []) {
+      if (pinned.has(program)) continue
+      pinned.add(program)
+      program.usedTimes++
+    }
+  }
+  const scene = new THREE.Scene()
+  // Framed for the 930×960 the scene was laid out in; the canvas bleeds past it left and down (CSS .list-box),
+  // drawn as more of the same view rather than a wider one, so nothing moves.
+  const camera = new THREE.PerspectiveCamera(30, 930 / 960, 0.1, 20)
+  const fitPage = (): void => {
+    const [w, h] = [canvas.clientWidth, canvas.clientHeight]
+    const frameW = w - BLEED.left
+    const frameH = h - BLEED.bottom
+    if (canvas.width !== w || canvas.height !== h) renderer.setSize(w, h, false)
+    camera.aspect = frameW / frameH
+    camera.setViewOffset(frameW, frameH, -BLEED.left, 0, w, h)
+  }
+  // A little to the right of and above the board, looking at it: the cover faces left (towards
+  // the list), its right and top edges just show.
+  const rest = new THREE.Spherical().setFromVector3(new THREE.Vector3(0.22, 0.3, 2.55))
+  /**
+   * Where it looks from, `left` of its arrival still to go (arrival.ts): further off, then in. From higher up too,
+   * coming down; only just for a TV scene (Henry 2026-12-15: all the way, the whole scene looked to turn).
+   */
+  let arriveAbove = 0
+  let arriveBack = ARRIVE_BACK
+  const placeCamera = (left: number): void => {
+    camera.position.setFromSphericalCoords(rest.radius * (1 + arriveBack * left), rest.phi - THREE.MathUtils.degToRad(arriveAbove) * left, rest.theta)
+    camera.lookAt(0, 0, 0)
+  }
+  placeCamera(0)
+  // Lit as the Studio set is (its Mark's lights, Henry 2026-12-12: the objects looked pasted on): a strong
+  // light from overhead, a touch right and behind; little ambient; the amber floor's warmth bounced up from
+  // below; a soft warm fill from the front so faces still read. The same for every backdrop.
+  scene.add(new THREE.AmbientLight(0xffffff, STAGE_LIGHT.ambient))
+  const key = new THREE.DirectionalLight(0xffffff, STAGE_LIGHT.key)
+  key.position.set(0.5, 3, -0.55)
+  key.target.position.set(0, TV_FLOOR, 0)
+  key.castShadow = true
+  key.shadow.mapSize.set(1024, 1024)
+  Object.assign(key.shadow.camera, { left: -1.3, right: 1.3, top: 1.3, bottom: -1.3, near: 1, far: 6 })
+  key.shadow.radius = 4
+  key.shadow.blurSamples = 16
+  key.shadow.bias = -0.0005
+  scene.add(key, key.target)
+  // The floor the TV and the case stand on: shows only their shadows (the Studio set's way).
+  const floorMaterial = new THREE.ShadowMaterial({ opacity: 0 })
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(6, 6), floorMaterial)
+  floor.rotation.x = -Math.PI / 2
+  floor.position.y = TV_FLOOR + 0.001
+  floor.receiveShadow = true
+  floor.visible = false
+  scene.add(floor)
+  scene.add(new THREE.HemisphereLight(0x000000, STAGE_LIGHT.floor, STAGE_LIGHT.bounce))
+  const fill = new THREE.DirectionalLight(0xffe6c8, STAGE_LIGHT.fill)
+  fill.position.set(0.6, 0.5, 3)
+  scene.add(fill)
+
+  const calm = matchMedia('(prefers-reduced-motion: reduce)')
+  // Once a tab opened (attach), as its scene (or case) first shows.
+  let arriving = arrival(calm.matches)
+  let firstSeen = 0
+  const boxes: Box[] = []
+  let wanted = ''
+  let dirty = true
+
+  // The keep cases' reflections: a soft studio room, made the first time one's shown.
+  let room: THREE.Texture | null = null
+  const roomTexture = (): THREE.Texture => {
+    if (!room) {
+      const pmrem = new THREE.PMREMGenerator(renderer)
+      room = pmrem.fromScene(new RoomEnvironment(), 0.04).texture
+      pmrem.dispose()
+    }
+    return room
+  }
+
+  // The TVs, each loaded the first time a system wants it, hidden until the scene does.
+  let disposed = false
+  const tvs = new Map<TvKind, TvSet>()
+  // The system whose console the scene shows: the tab's (dev: window.__sceneAs, to try one with no games here).
+  const sceneSystem = (): string => (import.meta.env.DEV && (window as unknown as { __sceneAs?: string }).__sceneAs) || live.platform
+  // Each system's console for the scene, loaded the first time its tab's TV is.
+  const consoles = new Map<string, THREE.Object3D | null>()
+  const tvLoading = new Set<TvKind>()
+  const tvShadows: { dispose: () => void }[] = []
+  // Dev only: the stage's scene, to look into from the console.
+  if (import.meta.env.DEV) (window as unknown as { __stage: unknown }).__stage = { scene, tvs, consoles, camera, board: () => shown }
+  let tv: TvSet | null = null
+  /** Which sign the cabinet's marquee shows (its cabinet, board and logo). */
+  let marqueeKey = ''
+  let sceneWas = false
+  let tvSystemWas = live.platform
+  let tvMix = 0
+  /**
+   * An object's shaders built and its pictures put on the GPU before it's shown, a little each frame: all in its first
+   * frame, they froze the page.
+   */
+  const prepare = async (object: THREE.Object3D): Promise<void> => {
+    await compileScene(renderer, object, camera, () => disposed || gone, scene)
+    pinPrograms()
+    await uploadTextures(renderer, object, () => disposed || gone)
+  }
+  const wantTv = (kind: TvKind): Promise<void> => {
+    if (tvLoading.has(kind)) return Promise.resolve()
+    tvLoading.add(kind)
+    return loadTv(kind).then((model) => {
+      if (!model || disposed) return
+      const set = makeTv(kind, model, roomTexture())
+      // Its footprint in its own space, before it's placed.
+      const foot = new THREE.Box3().setFromObject(set.object)
+      const at = TV[kind]
+      const scale = at.width / set.width
+      set.object.scale.setScalar(scale)
+      set.object.position.set(at.x, TV_FLOOR - set.bottom * scale, at.z)
+      set.object.rotation.y = at.yaw
+      set.object.traverse((o) => (o.castShadow = true))
+      // A soft shadow lying on the floor under it (the case's upright one hid behind a TV's depth).
+      const handheld = HANDHELDS.has(kind)
+      const shadowMap = handheld ? footprintShadow() : shadowTexture()
+      // Now only the contact darkness right under it; the cast shadow comes from the key light.
+      // A handheld's fits its own footprint, darker (Henry: the GBA SP's barely showed under its base, the TV's
+      // size centred on its middle, which the open lid pulls back).
+      const shadowMaterial = new THREE.MeshBasicMaterial({ map: shadowMap, transparent: true, depthWrite: false, opacity: handheld ? 1 : 0.8 })
+      const shadow = new THREE.Mesh(
+        handheld
+          ? new THREE.PlaneGeometry((foot.max.x - foot.min.x) * 1.25, (foot.max.z - foot.min.z) * 1.2)
+          : new THREE.PlaneGeometry(set.width * 1.35, set.width * 1.1),
+        shadowMaterial
+      )
+      shadow.rotation.x = -Math.PI / 2
+      shadow.position.set(
+        handheld ? (foot.min.x + foot.max.x) / 2 : 0,
+        // Above the shadow-catching floor (TV_FLOOR + 0.001), which hid a handheld's (a small set's 0.002 widths fell under it).
+        set.bottom + Math.max(0.002 * set.width, 0.003 / scale),
+        handheld ? (foot.min.z + foot.max.z) / 2 : 0
+      )
+      set.object.add(shadow)
+      tvShadows.push(shadowMap, shadowMaterial, shadow.geometry)
+      set.object.visible = false
+      scene.add(set.object)
+      return prepare(set.object).then(() => {
+        if (disposed) return
+        tvs.set(kind, set)
+        dirty = true
+      })
+    })
+  }
+
+  const wantConsole = (platform: string, kind: TvKind): Promise<void> => {
+    const entry = SCENE_CONSOLES[platform]
+    const spot = CONSOLE_SPOT[kind]
+    const product = entry && PRODUCTS[entry.product]
+    if (!entry || !spot || !product || consoles.has(platform)) return Promise.resolve()
+    consoles.set(platform, null)
+    return loadConsole(product)
+      .then((model) => {
+        if (disposed) return
+        const foot = new THREE.Box3().setFromObject(model)
+        const size = foot.getSize(new THREE.Vector3())
+        const scale = ((entry.cm / spot.tvCm) * TV[kind].width) / size.x
+        const holder = new THREE.Group()
+        model.position.set(-(foot.min.x + foot.max.x) / 2, -foot.min.y, -(foot.min.z + foot.max.z) / 2)
+        holder.add(model)
+        // The contact darkness under it, as a handheld's: its own footprint.
+        const shadowMap = footprintShadow()
+        const shadowMaterial = new THREE.MeshBasicMaterial({ map: shadowMap, transparent: true, depthWrite: false })
+        const shadow = new THREE.Mesh(new THREE.PlaneGeometry(size.x * 1.25, size.z * 1.2), shadowMaterial)
+        shadow.rotation.x = -Math.PI / 2
+        shadow.position.y = Math.max(0.002 * size.x, 0.003 / scale)
+        holder.add(shadow)
+        tvShadows.push(shadowMap, shadowMaterial, shadow.geometry)
+        model.traverse((o) => (o.castShadow = true))
+        holder.scale.setScalar(scale)
+        const turn = spot.yaw + (entry.yaw ?? 0)
+        // Its left end at the spot: half its turned width across from it.
+        const half = ((Math.abs(Math.cos(turn)) * size.x + Math.abs(Math.sin(turn)) * size.z) / 2) * scale
+        holder.position.set(spot.x + half + (entry.dx ?? 0), TV_FLOOR, spot.z + (entry.dz ?? 0))
+        holder.rotation.y = turn
+        holder.visible = false
+        scene.add(holder)
+        return prepare(holder).then(() => {
+          if (disposed) return
+          consoles.set(platform, holder)
+          dirty = true
+        })
+      })
+      .catch((err) => console.warn(`scene console ${platform}:`, err))
+  }
+
+  let shownConsole: string | null = null
+  const show: Stage['show'] = (url, console, title, blank) => {
+    const id = `${url ?? ''}|${console}|${title}|${blank}|${live.stickers}`
+    if (id === wanted) return
+    wanted = id
+    // One board at a time (fading ones overlapped and showed through each other when moving
+    // fast): the shown one stays until the new cover's ready, then they swap at once, as Alpha's
+    // instant fade. No cover: none.
+    const swap = (next: Box | null): void => {
+      for (const box of boxes.splice(0)) {
+        scene.remove(box.group)
+        dispose(box)
+      }
+      if (next) {
+        // Its system has a TV and a clip may be coming: wait for it, so the case doesn't show in the poster
+        // layout and then move (Henry).
+        if (fresh && tvFor(console) && !live.solo) {
+          next.hold = performance.now() + 1500
+          next.group.visible = false
+        }
+        // A tape and a record stand lower (Henry 2026-12-14), clear of the logo top right, nearer the floor.
+        const lower = console === 'music' || keepCaseFor(console)?.model === 'vhs' ? LOWERED : 0
+        next.group.position.set(BOX_RIGHT - next.width / 2, (next.centre ? SCREEN_MIDDLE : BOX_TOP - next.height / 2) - lower, 0)
+        next.home = next.group.position.clone()
+        boxes.push(next)
+        scene.add(next.group)
+      }
+      dirty = true
+    }
+    const look = keepCaseFor(console)
+    // No cover: a DVD or jewel case stands empty, a DVD case's under its clear sleeve (Henry 2026-12-12); anyone else's, none.
+    // A tape: in one of the stock blank sleeves.
+    const blankModel = look?.model === 'keep' || look?.model === 'jewel' || look?.model === 'vhs' ? look.model : null
+    if (!url && !(blank && (blankModel || console === 'music' || isCardboard(console) || isClamshell(console)))) return swap(null)
+    // Another system (a tab changed): the last one's case goes at once, not when the new cover's in (Henry:
+    // the previous scene showed first). Scrolling one list keeps the old case until the new one's ready.
+    const fresh = console !== shownConsole
+    if (fresh) swap(null)
+    shownConsole = console
+    // A Sega clamshell's: the black case under its clear sleeve.
+    // Every blank case with Henry's stickers on (stickers.ts), once they're on.
+    const stuck = (made: KeepCase, then: (made: KeepCase) => void, noBoxes = true): void => {
+      void withStickers(made, title, noBoxes).then((m) => (wanted === id ? then(m) : undefined))
+    }
+    // A game's own cover gets them too, a badge and its price, never a no-box sticker (Henry 2026-12-13).
+    const covered = (made: KeepCase, then: (made: KeepCase) => void): void => (live.stickers ? stuck(made, then, false) : then(made))
+    if (!url && isClamshell(console)) return stuck(makeClamshell(null, title, Math.min(1, 0.8 / CLAMSHELL_ASPECT), roomTexture()), (m) => swap({ ...makeKeepBox(m), yaw: CLAMSHELL_YAW }))
+    // An album's: a record with a white label in a worn black jacket.
+    if (!url && console === 'music') {
+      void blankJacket(title).then((jacket) => {
+        if (wanted !== id) return
+        if (!jacket) return swap(null)
+        stuck(makeRecord(jacket, title, 0.8 / (1 + DISC_OUT), roomTexture(), WHITE_LABEL), (m) => swap(makeKeepBox(m, true)))
+      })
+      return
+    }
+    if (!url && isCardboard(console)) {
+      // A cartridge game's: a plain box of black paper, the system and title down its side as ever.
+      const aspect = blankBoxAspect(console)
+      void Promise.all([blankPaper(title, aspect), loadCardboardLogo(console)]).then(([paper, logo]) => {
+        if (wanted !== id) return
+        if (!paper) return swap(null)
+        const height = Math.min(1, 0.8 / aspect)
+        stuck(makeCardboardBox(paper, console, title, height * aspect, height, height * (DEPTH[console] ?? DEFAULT_DEPTH), logo), (m) => swap(makeKeepBox(m, SHAPES[console]?.centre ?? false)))
+      })
+      return
+    }
+    if (!url) {
+      void Promise.all([loadKeepCase(blankModel ?? 'keep'), blankModel === 'vhs' ? blankSleeve(title) : undefined]).then(([model, stock]) => {
+        if (wanted !== id) return
+        if (blankModel === 'vhs' && !stock) return swap(null)
+        if (!model || !look) return swap(null)
+        stuck(makeKeepCase(model, look, null, title, roomTexture(), stock ?? undefined), (m) => swap(makeKeepBox(m)))
+      })
+      return
+    }
+    void Promise.all([loadCover(url), look ? loadKeepCase(look.model) : null, isCardboard(console) ? loadCardboardLogo(console) : null]).then(async ([loaded, model, logo]) => {
+      if (wanted !== id) return
+      // A clear spine bar's print (PlayStation's, Dreamcast's), chosen by the cover.
+      const print = await spinePrintFor(look, loaded?.image ?? null)
+      if (wanted !== id) return
+      if (!loaded) return swap(null)
+      // A disc system's case when the model's here; else (anyone else's build) the plain box.
+      // An album: its record, half out of its jacket, in a clear sleeve (as wide as the square sleeve was).
+      // Sega's plastic clamshell: its own proportions, the cover cropped to them.
+      if (isClamshell(console)) return covered(makeClamshell(loaded.image, title, Math.min(1, 0.8 / CLAMSHELL_ASPECT), roomTexture()), (m) => swap({ ...makeKeepBox(m), yaw: CLAMSHELL_YAW }))
+      // A cartridge system's cardboard box: today's size and depth, printed card.
+      if (isCardboard(console)) {
+        const height = Math.min(1, 0.8 / loaded.aspect)
+        return covered(makeCardboardBox(loaded.image, console, title, height * loaded.aspect, height, height * (DEPTH[console] ?? DEFAULT_DEPTH), logo), (m) => swap(makeKeepBox(m, SHAPES[console]?.centre ?? false)))
+      }
+      if (console === 'music') return swap(makeKeepBox(makeRecord(loaded.image, title, 0.8 / (1 + DISC_OUT), roomTexture()), true))
+      if (!look || !model) return swap(makeBox(loaded, console))
+      const made = makeKeepCase(model, look, loaded.image, title, roomTexture(), undefined, print)
+      // Games' cases only: a film's tape sleeve stays as printed.
+      if (look.model === 'vhs') return swap(makeKeepBox(made))
+      covered(made, (m) => swap(makeKeepBox(m)))
+    })
+  }
+
+  // The video board: a rounded case like the box (Henry: flat page panels couldn't round its
+  // corners), the still on its front until the clip plays, then the clip (a VideoTexture of a
+  // muted, looping <video> kept off the page).
+  const clip = document.createElement('video')
+  clip.muted = true
+  clip.loop = true
+  clip.playsInline = true
+  clip.crossOrigin = 'anonymous'
+  type Board = { group: THREE.Group; face: THREE.MeshBasicMaterial; side: THREE.Material; geometry: THREE.BufferGeometry; textures: THREE.Texture[] }
+  // The board shown, and the next one, built but kept out of sight until it has a picture (so
+  // the board never shows blank while the cursor moves).
+  let board: Board | null = null
+  let shown: Board | null = null
+  let boardWanted = ''
+  const drop = (b: Board | null): void => {
+    if (!b) return
+    scene.remove(b.group)
+    b.geometry.dispose()
+    b.face.dispose()
+    b.side.dispose()
+    for (const t of b.textures) t.dispose()
+  }
+  const dropBoard = (): void => {
+    if (board !== shown) drop(board)
+    drop(shown)
+    board = shown = null
+  }
+  const setFace = (texture: THREE.Texture, snap: boolean, w: number, h: number): void => {
+    if (!board) return
+    texture.colorSpace = THREE.SRGBColorSpace
+    // A DS's clip or still with both screens stacked (taller than wide): only the top screen shown (Henry), as
+    // the Cathode theme did; the board's 4:3 is the top screen's own shape.
+    if (DUAL_SCREEN.has(live.platform) && h > w) {
+      texture.repeat.set(1, 0.5)
+      texture.offset.set(0, 0.5)
+    }
+    if (snap) texture.magFilter = THREE.NearestFilter
+    board.textures.push(texture)
+    board.face.map = texture
+    board.face.color.set(0xffffff)
+    board.face.needsUpdate = true
+    // Its first picture: it takes the shown board's place.
+    if (shown !== board) {
+      drop(shown)
+      shown = board
+      board.group.visible = true
+    }
+    dirty = true
+  }
+  let clipFor = ''
+  // Game art: Screenshot's slideshow: the next picture every SHOT_MS.
+  let stepping: ReturnType<typeof setInterval> | undefined
+  /** When the clip may start: once its game's still has had its time (Infinity: still waiting for the still). */
+  let clipFrom = 0
+  const playClip = (): void => {
+    if (clip.getAttribute('src') && performance.now() >= clipFrom) void clip.play().catch(() => undefined)
+  }
+  let fade: { still: HTMLImageElement; canvas: HTMLCanvasElement; start: number } | null = null
+  const toClip = (): void => {
+    fade = null
+    const was = board?.face.map
+    setFace(new THREE.VideoTexture(clip), false, clip.videoWidth, clip.videoHeight)
+    if (board && was) {
+      was.dispose()
+      board.textures = board.textures.filter((t) => t !== was)
+    }
+  }
+  /** The fade's next picture: the clip, the still over it going. */
+  const drawFade = (now: number): void => {
+    if (!fade) return
+    const { still, canvas: c, start } = fade
+    const t = Math.min(1, (now - start) / FADE_MS)
+    if (t >= 1) return toClip()
+    const ctx = c.getContext('2d')!
+    const gone = t * t * (3 - 2 * t)
+    // Each where it's shown on its own: a screen that letterboxes keeps both at their own proportions, the rest of it
+    // clear (the glass as it is); one that doesn't fills with each.
+    const place = (w: number, h: number): [number, number, number, number] => {
+      if (!tv?.screenAspect) return [0, 0, c.width, c.height]
+      const k = Math.min(c.width / w, c.height / h)
+      return [(c.width - w * k) / 2, (c.height - h * k) / 2, w * k, h * k]
+    }
+    const clipAt = place(clip.videoWidth, clip.videoHeight)
+    const stillAt = place(still.naturalWidth, still.naturalHeight)
+    ctx.clearRect(0, 0, c.width, c.height)
+    // Beside the still the clip comes up as the still goes; under it, it's whole, so the two never dim between them.
+    ctx.globalAlpha = gone
+    ctx.drawImage(clip, ...clipAt)
+    ctx.save()
+    ctx.beginPath()
+    ctx.rect(...stillAt)
+    ctx.clip()
+    ctx.globalAlpha = 1
+    ctx.drawImage(clip, ...clipAt)
+    ctx.restore()
+    ctx.globalAlpha = 1 - gone
+    ctx.drawImage(still, ...stillAt)
+  }
+  const onPlaying = (): void => {
+    if (!board || fade || clipFor !== boardWanted || board.face.map instanceof THREE.VideoTexture) return
+    const still = board.face.map?.image as HTMLImageElement | undefined
+    if (!still?.naturalWidth || !clip.videoWidth || calm.matches) return toClip()
+    // As sharp as the sharper of the two, in the shape of the screen (a letterboxing one) or else the clip.
+    const width = Math.min(1280, Math.max(clip.videoWidth, still.naturalWidth))
+    const c = document.createElement('canvas')
+    c.width = width
+    c.height = Math.round(width / (tv?.screenAspect ?? clip.videoWidth / clip.videoHeight))
+    fade = { still, canvas: c, start: performance.now() }
+    drawFade(fade.start)
+    setFace(new FadeTexture(c), false, c.width, c.height)
+  }
+  clip.addEventListener('playing', onPlaying)
+  const showMedia: Stage['showMedia'] = (next) => {
+    const id = next ? `${next.still ?? ''}|${next.video ?? ''}` : ''
+    if (id === boardWanted) return
+    boardWanted = id
+    fade = null
+    clearInterval(stepping)
+    // The one waiting for a picture goes; the shown one stays until the new one has its own, but black (Henry):
+    // the last game's clip mustn't linger while the list scrolls on.
+    if (board && board !== shown) drop(board)
+    board = null
+    if (shown?.face.map) {
+      shown.face.map = null
+      shown.face.color.set(0x000000)
+      shown.face.needsUpdate = true
+      dirty = true
+    }
+    clip.pause()
+    clip.removeAttribute('src')
+    if (!next || (!next.still && !next.video)) {
+      dropBoard()
+      return void (dirty = true)
+    }
+    // A flat, see-through pane, square-cornered (Henry: trying it on the DS first); else the rounded board.
+    const flat = FLAT_BOARD.has(live.platform)
+    const face = new THREE.MeshBasicMaterial(flat ? { color: 0x000000, transparent: true, opacity: FLAT_OPACITY, depthWrite: false } : { color: 0x000000 })
+    const side = new THREE.MeshStandardMaterial({ color: 0x1c1c1c, roughness: 0.45, metalness: 0 })
+    const geometry = flat ? new THREE.PlaneGeometry(BOARD.w, BOARD.h) : roundedCase(BOARD.w, BOARD.h, BOARD.d)
+    const mesh = new THREE.Mesh(geometry, flat ? face : [face, side])
+    if (flat) mesh.renderOrder = 4
+    const group = new THREE.Group()
+    group.add(mesh)
+    group.position.set(BOARD.x, BOARD.y, BOARD.z)
+    group.rotation.set(TILT, YAW, 0)
+    group.visible = false
+    board = { group, face, side, geometry, textures: [] }
+    scene.add(group)
+    if (next.still) {
+      void loadCover(next.still).then((loaded) => {
+        if (boardWanted !== id || !board) return
+        clipFrom = loaded ? performance.now() + STILL_MS : 0
+        if (!loaded) return playClip()
+        // Not over the clip if that's already playing.
+        if (board.face.map instanceof THREE.VideoTexture) return
+        const texture = new THREE.Texture(loaded.image)
+        texture.needsUpdate = true
+        setFace(texture, next.snap, loaded.image.naturalWidth, loaded.image.naturalHeight)
+      })
+    }
+    const stills = next.stills
+    if (stills && stills.length > 1) {
+      let at = 0
+      stepping = setInterval(() => {
+        at = (at + 1) % stills.length
+        void loadCover(stills[at]).then((loaded) => {
+          if (!loaded || boardWanted !== id || !board || board !== shown) return
+          const was = board.face.map
+          const texture = new THREE.Texture(loaded.image)
+          texture.needsUpdate = true
+          setFace(texture, next.snap, loaded.image.naturalWidth, loaded.image.naturalHeight)
+          // The last one's freed: the board would otherwise hold every picture it had shown.
+          if (was && was !== texture) {
+            was.dispose()
+            board.textures = board.textures.filter((t) => t !== was)
+          }
+        })
+      }, SHOT_MS)
+    }
+    if (next.video) {
+      clipFor = id
+      // Loaded now, started once its still has had its second, so its opening isn't missed under it.
+      clipFrom = next.still ? Infinity : 0
+      clip.preload = 'auto'
+      clip.src = next.video
+      if (!live.hidden && !paused) playClip()
+    }
+  }
+
+  const due = pacer(30)
+  let frame = 0
+  let paused = document.hidden
+  const draw = (now: number): void => {
+    frame = requestAnimationFrame(draw)
+    // Put away (a panel out): the clip waits too; back, it plays on.
+    if (live.hidden) {
+      canvas.style.opacity = ''
+      if (!clip.paused) clip.pause()
+      return
+    }
+    if (!paused && clip.paused) playClip()
+    if (paused || !due(now)) return
+    const moving = !calm.matches
+    let animating = false
+    // The TV scene coming in or going: eased, quickly (at once with reduced motion).
+    const kind = live.tv
+    // The system's TV loads as its tab opens, not only once a game with a clip comes up (the first may have none).
+    const era = live.solo ? null : tvFor(live.platform, live.year)
+    if (era) void wantTv(era)
+    if (kind) void wantTv(kind)
+    // On the Arcade tab, both cabinets from the start: neither is waited for when the list moves between eras.
+    if (era && NO_CASE.has(era)) for (const cabinet of NO_CASE) void wantTv(cabinet)
+    if (era) void wantConsole(sceneSystem(), era)
+    // The set changes only once the scene's out (or straight away when it isn't in).
+    // Another system (a tab changed) wanting another TV, or none: the old one goes at once rather than fading
+    // out first. The same system's art choice changing still eases it out.
+    const tvSystem = live.platform
+    if (tv && tv.kind !== kind && tvSystem !== tvSystemWas) {
+      tv.object.visible = false
+      tv = null
+      tvMix = 0
+      dirty = true
+    }
+    tvSystemWas = tvSystem
+    // One cabinet for another (an older game, a newer one): straight across, the scene staying in.
+    if (tv && kind && tv.kind !== kind && NO_CASE.has(tv.kind) && NO_CASE.has(kind) && tvs.has(kind)) {
+      tv.object.visible = false
+      tv = tvs.get(kind)!
+      dirty = true
+    }
+    if (kind && tvs.has(kind) && (tvMix === 0 || !tv)) tv = tvs.get(kind)!
+    const tvWant = kind && tv?.kind === kind ? 1 : 0
+    if (tvMix !== tvWant) {
+      tvMix = moving ? Math.max(0, Math.min(1, tvMix + (tvWant ? 0.09 : -0.09))) : tvWant
+      animating = true
+    }
+    // A held case: straight into the TV scene once its TV's in, or out as it is when the clip doesn't come.
+    let holding = false
+    for (const box of boxes) {
+      if (box.hold === undefined) continue
+      if (tvWant) tvMix = 1
+      // Its TV still loading (the first time): a while longer.
+      const loading = kind !== null && tvLoading.has(kind) && now < box.hold + 2500
+      if (tvWant || (now > box.hold && !loading)) {
+        box.hold = undefined
+        box.group.visible = true
+      } else holding = true
+      animating = true
+    }
+    const ease = tvMix * tvMix * (3 - 2 * tvMix)
+    for (const box of [...boxes]) {
+      const mesh = box.group.getObjectByName('box')!
+      const shadow = box.group.getObjectByName('shadow')!
+      // Floating: a slow bob and a gentle sway, the shadow under it growing as it sinks; still in the TV scene,
+      // where it stands on the floor (Henry).
+      const bob = moving ? Math.sin(now / 1300) * 0.018 * (1 - ease) : 0
+      const sway = moving ? Math.sin(now / 2600) * 0.025 * (1 - ease) : 0
+      mesh.position.y = bob
+      mesh.rotation.set(TILT, (box.yaw ?? YAW) + (TV_CASE.yaw + (TV_CASE_YAW[tv?.kind ?? 'flat'] ?? 0)) * ease + sway, 0)
+      // In the TV scene: smaller, in front of the TV to the right, its bottom on the floor.
+      if (box.home) {
+        // As tall as a tall case, no wider than one (a wide box, an SNES's, smaller).
+        const size = Math.min(TV_CASE.height / box.height, TV_CASE.width / box.width) * (TV_CASE_SCALE[tv?.kind ?? 'flat'] ?? 1) * (TV_CASE_BY_SYSTEM[live.platform]?.scale ?? 1)
+        // An arcade cabinet: the case shrinks away as it comes in.
+        const gone = NO_CASE.has(tv?.kind ?? 'flat') ? ease : 0
+        const k = (1 + (size - 1) * ease) * (1 - gone)
+        box.group.scale.setScalar(Math.max(k, 1e-4))
+        if (gone > 0.999) box.group.visible = false
+        else if (box.hold === undefined) box.group.visible = true
+        box.group.position.set(
+          box.home.x + (TV_CASE.x + (TV_CASE_DX[tv?.kind ?? 'flat'] ?? 0) + (TV_CASE_BY_SYSTEM[live.platform]?.dx ?? 0) - box.home.x) * ease,
+          box.home.y + (TV_FLOOR + (box.height * size) / 2 - box.home.y) * ease,
+          box.home.z + (TV_CASE.z + (TV_CASE_DZ[tv?.kind ?? 'flat'] ?? 0) - box.home.z) * ease
+        )
+      }
+      shadow.scale.set(1 - bob * 4, 1, 1)
+      if (!box.group.userData.casts) {
+        mesh.traverse((o) => (o.castShadow = true))
+        box.group.userData.casts = true
+      }
+      if (moving) animating = true
+    }
+    if (fade) {
+      drawFade(now)
+      animating = true
+    }
+    // The board where it belongs: beside the box, or alone in the middle, larger.
+    if (shown) {
+      const solo = live.solo
+      shown.group.position.set(solo ? SOLO.x : BOARD.x, solo ? SOLO.y : BOARD.y, solo ? SOLO.z : BOARD.z)
+      shown.group.scale.setScalar(solo ? SOLO.scale : 1)
+    }
+    // The TV: in when the scene's more than half in; the board's picture on its screen, the board itself away.
+    for (const set of tvs.values()) if (set !== tv) set.object.visible = false
+    if (tv) {
+      tv.object.visible = ease > 0.5
+      const map = ease > 0.5 ? (shown?.face.map ?? null) : null
+      if (map !== tv.picture.material.map) {
+        tv.picture.material.map = map
+        tv.picture.material.color.set(map ? 0xffffff : 0x000000)
+        // Clear round the pictures while they fade (drawFade).
+        tv.picture.material.transparent = map instanceof FadeTexture
+        tv.picture.material.needsUpdate = true
+        const image = map?.image as (HTMLVideoElement & HTMLImageElement) | undefined
+        const w = image?.videoWidth || image?.naturalWidth || image?.width
+        const h = image?.videoHeight || image?.naturalHeight || image?.height
+        if (w && h) tv.fit(w / h)
+      }
+    }
+    // The board on its own only when it's asked for (Game art: Video), or where there's no TV for it: a system with
+    // a TV shows its clip on the TV, never the old case-and-board scene while the TV comes in (Henry 2026-12-13).
+    if (shown) shown.group.visible = ease <= 0.5 && !holding && (live.solo || !tvFor(live.platform, live.year))
+    // An arcade cabinet's sign: the game's marquee, drawn once it changes (the cabinet's own until then).
+    if (tv?.marquee) {
+      const want = `${tv.kind}|${live.platform}|${live.marquee ?? ''}`
+      if (want !== marqueeKey) {
+        marqueeKey = want
+        const sign = tv.marquee
+        void marqueeTexture(live.marquee, live.platform, tv.marqueeAspect).then((texture) => {
+          if (marqueeKey !== want) return texture.dispose()
+          sign.map?.dispose()
+          sign.map = texture
+          sign.color.set(0xffffff)
+          sign.needsUpdate = true
+          dirty = true
+        })
+      }
+    }
+    // Its console beside it, with it.
+    for (const [platform, holder] of consoles) {
+      const was = holder?.visible
+      if (holder) holder.visible = !!tv && tv.object.visible && platform === sceneSystem() && !live.noConsole
+      if (holder && holder.visible !== was) dirty = true
+    }
+    const sceneIn = !!tv && tv.object.visible
+    if (sceneIn !== sceneWas) {
+      sceneWas = sceneIn
+      live.onScene?.(sceneIn)
+    }
+    floor.visible = ease > 0
+    floorMaterial.opacity = 0.55 * ease
+    // The still's second counts from when it can be seen: not while its TV's still loading, as a tab opens.
+    if (Number.isFinite(clipFrom) && clipFrom > now && !sceneIn && !shown?.group.visible) clipFrom = now + STILL_MS
+    // The camera comes in on it once there's something to see; its console, if it's still loading, waited for a moment
+    // so it comes in with the rest.
+    if (!arriving.done()) {
+      const seen = sceneIn || !!shown?.group.visible || boxes.some((b) => b.group.visible && b.hold === undefined)
+      if (seen && !firstSeen) {
+        firstSeen = now
+        // A scene: a quarter of the tilt, half as far (Henry).
+        arriveAbove = sceneIn ? ARRIVE_ABOVE / 4 : ARRIVE_ABOVE
+        arriveBack = sceneIn ? ARRIVE_BACK / 2 : ARRIVE_BACK
+      }
+      const consoleDue = sceneIn && !live.noConsole && consoles.get(sceneSystem()) === null && now < firstSeen + 700
+      const left = arriving.step(now, !seen || consoleDue)
+      placeCamera(left)
+      // Faded up with its first steps: often the page is all in by now, and it popped. By its progress, not the
+      // clock: a scene's first frame can take long enough to draw to miss a timed fade.
+      canvas.style.opacity = left > 0.5 ? String((1 - left) * 2) : ''
+      animating = true
+    }
+    // A clip playing: every frame drawn (its texture updates as it plays).
+    if (board?.face.map instanceof THREE.VideoTexture && !clip.paused) animating = true
+    if (!animating && !dirty) return
+    dirty = false
+    renderer.render(scene, camera)
+    pinPrograms()
+  }
+
+  // Not while the window's hidden or a game is in front of it.
+  const pause = (): void => {
+    paused = true
+    clip.pause()
+  }
+  const resume = (): void => {
+    paused = document.hidden
+    dirty = true
+    if (!paused && !live.hidden) playClip()
+  }
+
+  /** The last systems' TVs and consoles kept (the one just shown last in line), the oldest let go. */
+  const trim = (): void => {
+    const platform = sceneSystem()
+    const last = consoles.get(platform)
+    if (last) {
+      consoles.delete(platform)
+      consoles.set(platform, last)
+    }
+    if (tv) {
+      tvs.delete(tv.kind)
+      tvs.set(tv.kind, tv)
+    }
+    for (const [system, holder] of [...consoles].slice(0, -KEEP_SYSTEMS)) {
+      if (!holder) continue
+      scene.remove(holder)
+      freeFromGpu(holder)
+      consoles.delete(system)
+    }
+    for (const [kind, set] of [...tvs].slice(0, -KEEP_SYSTEMS)) {
+      scene.remove(set.object)
+      freeFromGpu(set.object)
+      set.dispose()
+      tvs.delete(kind)
+      tvLoading.delete(kind)
+      if (set.marquee) marqueeKey = ''
+    }
+  }
+
+  const emptyCases = (): void => {
+    wanted = ''
+    shownConsole = null
+    for (const box of boxes.splice(0)) {
+      scene.remove(box.group)
+      dispose(box)
+    }
+  }
+  const warm = async (platform: string): Promise<void> => {
+    const kind = tvFor(platform)
+    if (!kind) return
+    await Promise.all([...(NO_CASE.has(kind) ? [...NO_CASE] : [kind]).map(wantTv), wantConsole(platform, kind)])
+    // Its case too, a blank one: as many shaders again.
+    if (!canvas.isConnected && !NO_CASE.has(kind)) {
+      show(undefined, platform, 'Warm', true)
+      for (let i = 0; i < 40 && !boxes.length && !canvas.isConnected; i++) await new Promise((resolve) => setTimeout(resolve, 50))
+      if (boxes[0] && !canvas.isConnected) await prepare(boxes[0].group)
+    }
+    // Its screen with a picture on, as it is and as it fades (they're shaders of their own).
+    const set = tvs.get(kind)
+    if (set && set !== tv && !canvas.isConnected) {
+      const blank = new THREE.DataTexture(new Uint8Array(4), 1, 1)
+      for (const transparent of [true, false]) {
+        Object.assign(set.picture.material, { map: blank, transparent, needsUpdate: true })
+        await prepare(set.picture)
+      }
+      if (set.picture.material.map === blank) Object.assign(set.picture.material, { map: null, needsUpdate: true })
+      blank.dispose()
+    }
+    // Drawn once unseen while no tab has the stage: the driver finishes a shader only as it's first used.
+    if (canvas.isConnected || disposed || gone) return
+    const shown = [tvs.get(kind)?.object, consoles.get(platform), boxes[0]?.group].filter((o) => !!o)
+    for (const o of shown) o.visible = true
+    floor.visible = true
+    renderer.render(scene, camera)
+    pinPrograms()
+    for (const o of shown) o.visible = false
+    emptyCases()
+    renderer.clear()
+  }
+
+  const attach = (host: HTMLElement): void => {
+    // A warming one's blank case, if it was caught at it.
+    emptyCases()
+    host.append(canvas)
+    fitPage()
+    placeCamera(0)
+    arriving = arrival(calm.matches)
+    firstSeen = 0
+    tvSystemWas = live.platform
+    paused = document.hidden
+    dirty = true
+    window.addEventListener('blur', pause)
+    window.addEventListener('focus', resume)
+    document.addEventListener('visibilitychange', resume)
+    frame = requestAnimationFrame(draw)
+  }
+  const detach = (): void => {
+    cancelAnimationFrame(frame)
+    window.removeEventListener('blur', pause)
+    window.removeEventListener('focus', resume)
+    document.removeEventListener('visibilitychange', resume)
+    live.onScene?.(false)
+    live = { ...live, onScene: undefined }
+    emptyCases()
+    showMedia(null)
+    trim()
+    for (const set of tvs.values()) {
+      set.object.visible = false
+      set.picture.material.map = null
+      set.picture.material.color.set(0x000000)
+      set.picture.material.needsUpdate = true
+    }
+    for (const holder of consoles.values()) if (holder) holder.visible = false
+    tv = null
+    tvMix = 0
+    sceneWas = false
+    // Wiped: the next tab mustn't open on this one's last frame.
+    renderer.clear()
+    canvas.style.opacity = ''
+    canvas.remove()
+  }
+  const disposeStage = (): void => {
+    disposed = true
+    for (const set of tvs.values()) set.dispose()
+    for (const d of tvShadows) d.dispose()
+    for (const holder of consoles.values()) holder?.traverse((o) => (o as THREE.Mesh).geometry?.dispose())
+    room?.dispose()
+    clip.removeEventListener('playing', onPlaying)
+    floor.geometry.dispose()
+    floorMaterial.dispose()
+    renderer.dispose()
+    markReleased(canvas)
+    renderer.forceContextLoss()
+  }
+  return {
+    canvas,
+    set: (next) => (live = next),
+    show,
+    showMedia,
+    redraw: () => (dirty = true),
+    attach,
+    detach,
+    lost: () => gone || made !== gpuGeneration() || renderer.getContext().isContextLost(),
+    dispose: disposeStage,
+    warm
+  }
 }

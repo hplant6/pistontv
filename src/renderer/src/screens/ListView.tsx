@@ -13,6 +13,7 @@ import { flipTabView, hasGrid, type TabLayout, useCoverStickers, useListArt } fr
 import { useDetailsState } from '../components/Spotlight'
 import { shelfFactsOf } from '../components/spotlightParts'
 import { ConsoleSpin } from '../background/ConsoleSpin'
+import { tvFor } from '../components/tvSet'
 
 // List view (Settings → Theme → Layout → List; docs/list-view-plan.md), after ES-DE's Alpha
 // theme: the selected entry is always the big title, with nothing above it and no highlight
@@ -157,6 +158,15 @@ export function ListView<T extends Entry>({ placeKey, tab, items, logo, consoleN
   const [jumped, setJumped] = useState<{ letter: string; n: number } | null>(null)
   // The TV scene in (BoxStage): the console's in it, so its turning model here goes.
   const [inScene, setInScene] = useState(false)
+  // Made only once it's to be seen (it loaded, hidden, as every tab with a TV scene opened): at once where there's no
+  // scene coming, else if the scene's still out after a while.
+  const [spinning, setSpinning] = useState(false)
+  const sceneComing = !selected.soloBoard && !!tvFor(selected.caseKind, selected.year) && !!(selected.tvScene || selected.media)
+  useEffect(() => {
+    if (spinning || inScene) return
+    const timer = setTimeout(() => setSpinning(true), sceneComing ? 1200 : 0)
+    return () => clearTimeout(timer)
+  }, [spinning, inScene, sceneComing])
   /** The panel out: the lists (left) or the filters (right). */
   const [panel, setPanel] = useState<'lists' | 'filters' | null>(null)
   const openPanel = (which: 'lists' | 'filters'): void => {
@@ -361,7 +371,7 @@ export function ListView<T extends Entry>({ placeKey, tab, items, logo, consoleN
         {!grid && (
           <div className="list-console list-console-left">
             {logo ? <img src={logo} alt={consoleName} /> : <span className="display">{consoleName}</span>}
-            <ConsoleSpin tab={tab} className={`side-bar-model list-model${inScene ? ' in-scene' : ''}`} />
+            {spinning && <ConsoleSpin tab={tab} className={`side-bar-model list-model${inScene ? ' in-scene' : ''}`} />}
           </div>
         )}
         <div className="list-head">
@@ -453,7 +463,7 @@ export function ListView<T extends Entry>({ placeKey, tab, items, logo, consoleN
           left, to make room for the list's name over the title); put away while a panel's out, as the box is. */}
       {grid && (
         <div className="list-console">
-          <ConsoleSpin tab={tab} className={`side-bar-model list-model${inScene ? ' in-scene' : ''}`} />
+          {spinning && <ConsoleSpin tab={tab} className={`side-bar-model list-model${inScene ? ' in-scene' : ''}`} />}
           {logo ? <img src={logo} alt={consoleName} /> : <span className="display">{consoleName}</span>}
         </div>
       )}
