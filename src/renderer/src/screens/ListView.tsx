@@ -371,9 +371,14 @@ export function ListView<T extends Entry>({ placeKey, tab, items, logo, consoleN
     <div className={`list-view${grid ? ' list-grid' : ''}${panel ? ` with-${panel}` : ''}`} {...(owning ? { 'data-own-directions': '' } : {})}>
       {/* Everything on the left, as one: the lists' column pushes it over as it comes out. */}
       <div className="list-main">
-        {/* List (Henry 2026-12-14): the console's model stays on the left, in the space over the title; Cover grid's
-            two-line titles need that space, so there it turns beside the logo. */}
-        {!grid && <ConsoleSpin tab={tab} className={`side-bar-model list-model list-model-left${inScene ? ' in-scene' : ''}`} />}
+        {/* List (Henry 2026-12-14): the console's logo and its model turning beside it stay top left, over the title, as
+            they were; Cover grid's two-line titles need that space, so there they go top right. */}
+        {!grid && (
+          <div className="list-console list-console-left">
+            {logo ? <img src={logo} alt={consoleName} /> : <span className="display">{consoleName}</span>}
+            <ConsoleSpin tab={tab} className={`side-bar-model list-model${inScene ? ' in-scene' : ''}`} />
+          </div>
+        )}
         <div className="list-head">
           {/* Which list or playlist this is (Henry 2026-12-14), over the title where the console's logo was. */}
           {place && (
@@ -461,10 +466,12 @@ export function ListView<T extends Entry>({ placeKey, tab, items, logo, consoleN
       </div>
       {/* The console's logo top right, its model turning slowly beside it (Henry 2026-12-14: moved from the top
           left, to make room for the list's name over the title); put away while a panel's out, as the box is. */}
-      <div className="list-console">
-        {grid && <ConsoleSpin tab={tab} className={`side-bar-model list-model${inScene ? ' in-scene' : ''}`} />}
-        {logo ? <img src={logo} alt={consoleName} /> : <span className="display">{consoleName}</span>}
-      </div>
+      {grid && (
+        <div className="list-console">
+          <ConsoleSpin tab={tab} className={`side-bar-model list-model${inScene ? ' in-scene' : ''}`} />
+          {logo ? <img src={logo} alt={consoleName} /> : <span className="display">{consoleName}</span>}
+        </div>
+      )}
       {/* The box and the video board, floating in 3D (BoxStage): put away while a panel's out. */}
       <div className="list-art">
         {art ? art(item, !!panel) : (
