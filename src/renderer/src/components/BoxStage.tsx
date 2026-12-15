@@ -448,9 +448,13 @@ function BoxCanvas({ cover, blankCase = false, title = '', platform, year, media
     // A little to the right of and above the board, looking at it: the cover faces left (towards
     // the list), its right and top edges just show.
     const rest = new THREE.Spherical().setFromVector3(new THREE.Vector3(0.22, 0.3, 2.55))
-    /** Where it looks from, `left` of its arrival still to go (arrival.ts): further off and higher, then in and down. */
+    /**
+     * Where it looks from, `left` of its arrival still to go (arrival.ts): further off, then in. From higher up too,
+     * coming down, for a case on its own; a TV scene only zooms (Henry 2026-12-15: coming down, it looked to turn).
+     */
+    let arriveAbove = 0
     const placeCamera = (left: number): void => {
-      camera.position.setFromSphericalCoords(rest.radius * (1 + ARRIVE_BACK * left), rest.phi - THREE.MathUtils.degToRad(ARRIVE_ABOVE) * left, rest.theta)
+      camera.position.setFromSphericalCoords(rest.radius * (1 + ARRIVE_BACK * left), rest.phi - THREE.MathUtils.degToRad(arriveAbove) * left, rest.theta)
       camera.lookAt(0, 0, 0)
     }
     placeCamera(0)
@@ -979,7 +983,10 @@ function BoxCanvas({ cover, blankCase = false, title = '', platform, year, media
       // so it comes in with the rest.
       if (!arriving.done()) {
         const seen = sceneIn || !!shown?.group.visible || boxes.some((b) => b.group.visible && b.hold === undefined)
-        if (seen && !firstSeen) firstSeen = now
+        if (seen && !firstSeen) {
+          firstSeen = now
+          arriveAbove = sceneIn ? 0 : ARRIVE_ABOVE
+        }
         const consoleDue = sceneIn && !noConsoleRef.current && consoles.get(sceneSystem()) === null && now < firstSeen + 700
         const left = arriving.step(now, !seen || consoleDue)
         placeCamera(left)

@@ -1,6 +1,7 @@
 // The camera's arrival on a 3D model as its tab opens (Henry 2026-12-15): a crane shot. It starts further off and
 // higher, looking down, then pushes in as it sinks to where it stays. Once, as the model first shows; never while
-// moving through a list. The list stage's (BoxStage) and the turning consoles' (spin.ts), so they arrive as one.
+// moving through a list. The list stage's (BoxStage; its TV
+// scenes only push in) and the turning consoles' (spin.ts), so they arrive as one.
 
 /** How long it takes. Most of the way there in the first half, then settling. */
 const ARRIVAL_SECONDS = 1.7
