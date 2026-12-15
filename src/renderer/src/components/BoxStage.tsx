@@ -228,6 +228,25 @@ function dispose(box: Box): void {
 
 /** Game art: Screenshot: each of a game's pictures in play on the screen this long. */
 const SHOT_MS = 5000
+/** A game's screenshot before its clip: held this long, then faded into it (Henry 2026-12-15: it flashed by). */
+const STILL_MS = 1000
+const FADE_MS = 600
+
+/**
+ * The still fading into the clip, as one picture any of the screens can show: drawn afresh each frame, as a
+ * VideoTexture is (and so are the copies a DS's two screens make of it).
+ */
+class FadeTexture extends THREE.CanvasTexture {
+  isVideoTexture = true
+  constructor(canvas?: HTMLCanvasElement) {
+    super(canvas as HTMLCanvasElement)
+    this.generateMipmaps = false
+    this.minFilter = THREE.LinearFilter
+  }
+  update(): void {
+    this.needsUpdate = true
+  }
+}
 
 /** The video board's picture: a still (pixel art kept sharp when `snap`), and the clip that replaces it once it plays. */
 export interface BoardMedia {
@@ -755,14 +774,71 @@ function BoxCanvas({ cover, blankCase = false, title = '', platform, year, media
     let clipFor = ''
     // Game art: Screenshot's slideshow: the next picture every SHOT_MS.
     let stepping: ReturnType<typeof setInterval> | undefined
+    /** When the clip may start: once its game's still has had its time (Infinity: still waiting for the still). */
+    let clipFrom = 0
+    const playClip = (): void => {
+      if (clip.getAttribute('src') && performance.now() >= clipFrom) void clip.play().catch(() => undefined)
+    }
+    let fade: { still: HTMLImageElement; canvas: HTMLCanvasElement; start: number } | null = null
+    const toClip = (): void => {
+      fade = null
+      const was = board?.face.map
+      setFace(new THREE.VideoTexture(clip), false, clip.videoWidth, clip.videoHeight)
+      if (board && was) {
+        was.dispose()
+        board.textures = board.textures.filter((t) => t !== was)
+      }
+    }
+    /** The fade's next picture: the clip, the still over it going. */
+    const drawFade = (now: number): void => {
+      if (!fade) return
+      const { still, canvas: c, start } = fade
+      const t = Math.min(1, (now - start) / FADE_MS)
+      if (t >= 1) return toClip()
+      const ctx = c.getContext('2d')!
+      const gone = t * t * (3 - 2 * t)
+      // Each where it's shown on its own: a screen that letterboxes keeps both at their own proportions, the rest of it
+      // clear (the glass as it is); one that doesn't fills with each.
+      const place = (w: number, h: number): [number, number, number, number] => {
+        if (!tv?.screenAspect) return [0, 0, c.width, c.height]
+        const k = Math.min(c.width / w, c.height / h)
+        return [(c.width - w * k) / 2, (c.height - h * k) / 2, w * k, h * k]
+      }
+      const clipAt = place(clip.videoWidth, clip.videoHeight)
+      const stillAt = place(still.naturalWidth, still.naturalHeight)
+      ctx.clearRect(0, 0, c.width, c.height)
+      // Beside the still the clip comes up as the still goes; under it, it's whole, so the two never dim between them.
+      ctx.globalAlpha = gone
+      ctx.drawImage(clip, ...clipAt)
+      ctx.save()
+      ctx.beginPath()
+      ctx.rect(...stillAt)
+      ctx.clip()
+      ctx.globalAlpha = 1
+      ctx.drawImage(clip, ...clipAt)
+      ctx.restore()
+      ctx.globalAlpha = 1 - gone
+      ctx.drawImage(still, ...stillAt)
+    }
     const onPlaying = (): void => {
-      if (board && clipFor === boardWanted && !(board.face.map instanceof THREE.VideoTexture)) setFace(new THREE.VideoTexture(clip), false, clip.videoWidth, clip.videoHeight)
+      if (!board || fade || clipFor !== boardWanted || board.face.map instanceof THREE.VideoTexture) return
+      const still = board.face.map?.image as HTMLImageElement | undefined
+      if (!still?.naturalWidth || !clip.videoWidth || calm.matches) return toClip()
+      // As sharp as the sharper of the two, in the shape of the screen (a letterboxing one) or else the clip.
+      const width = Math.min(1280, Math.max(clip.videoWidth, still.naturalWidth))
+      const c = document.createElement('canvas')
+      c.width = width
+      c.height = Math.round(width / (tv?.screenAspect ?? clip.videoWidth / clip.videoHeight))
+      fade = { still, canvas: c, start: performance.now() }
+      drawFade(fade.start)
+      setFace(new FadeTexture(c), false, c.width, c.height)
     }
     clip.addEventListener('playing', onPlaying)
     showMedia.current = (next) => {
       const id = next ? `${next.still ?? ''}|${next.video ?? ''}` : ''
       if (id === boardWanted) return
       boardWanted = id
+      fade = null
       clearInterval(stepping)
       // The one waiting for a picture goes; the shown one stays until the new one has its own, but black (Henry):
       // the last game's clip mustn't linger while the list scrolls on.
@@ -796,7 +872,9 @@ function BoxCanvas({ cover, blankCase = false, title = '', platform, year, media
       scene.add(group)
       if (next.still) {
         void loadCover(next.still).then((loaded) => {
-          if (!loaded || boardWanted !== id || !board) return
+          if (boardWanted !== id || !board) return
+          clipFrom = loaded ? performance.now() + STILL_MS : 0
+          if (!loaded) return playClip()
           // Not over the clip if that's already playing.
           if (board.face.map instanceof THREE.VideoTexture) return
           const texture = new THREE.Texture(loaded.image)
@@ -825,8 +903,11 @@ function BoxCanvas({ cover, blankCase = false, title = '', platform, year, media
       }
       if (next.video) {
         clipFor = id
+        // Loaded now, started once its still has had its second, so its opening isn't missed under it.
+        clipFrom = next.still ? Infinity : 0
+        clip.preload = 'auto'
         clip.src = next.video
-        if (!hiddenRef.current && !paused) void clip.play().catch(() => undefined)
+        if (!hiddenRef.current && !paused) playClip()
       }
     }
 
@@ -845,7 +926,7 @@ function BoxCanvas({ cover, blankCase = false, title = '', platform, year, media
         if (!clip.paused) clip.pause()
         return
       }
-      if (!paused && clip.paused && clip.getAttribute('src')) void clip.play().catch(() => undefined)
+      if (!paused && clip.paused) playClip()
       if (paused || !due(now)) return
       const moving = !calm.matches
       let animating = false
@@ -927,6 +1008,10 @@ function BoxCanvas({ cover, blankCase = false, title = '', platform, year, media
         }
         if (moving) animating = true
       }
+      if (fade) {
+        drawFade(now)
+        animating = true
+      }
       // The board where it belongs: beside the box, or alone in the middle, larger.
       if (shown) {
         const solo = soloRef.current
@@ -941,10 +1026,12 @@ function BoxCanvas({ cover, blankCase = false, title = '', platform, year, media
         if (map !== tv.picture.material.map) {
           tv.picture.material.map = map
           tv.picture.material.color.set(map ? 0xffffff : 0x000000)
+          // Clear round the pictures while they fade (drawFade).
+          tv.picture.material.transparent = map instanceof FadeTexture
           tv.picture.material.needsUpdate = true
           const image = map?.image as (HTMLVideoElement & HTMLImageElement) | undefined
-          const w = image?.videoWidth || image?.naturalWidth
-          const h = image?.videoHeight || image?.naturalHeight
+          const w = image?.videoWidth || image?.naturalWidth || image?.width
+          const h = image?.videoHeight || image?.naturalHeight || image?.height
           if (w && h) tv.fit(w / h)
         }
       }
@@ -980,6 +1067,8 @@ function BoxCanvas({ cover, blankCase = false, title = '', platform, year, media
       }
       floor.visible = ease > 0
       floorMaterial.opacity = 0.55 * ease
+      // The still's second counts from when it can be seen: not while its TV's still loading, as a tab opens.
+      if (Number.isFinite(clipFrom) && clipFrom > now && !sceneIn && !shown?.group.visible) clipFrom = now + STILL_MS
       // The camera comes in on it once there's something to see; its console, if it's still loading, waited for a moment
       // so it comes in with the rest.
       if (!arriving.done()) {
@@ -1014,7 +1103,7 @@ function BoxCanvas({ cover, blankCase = false, title = '', platform, year, media
     const resume = (): void => {
       paused = document.hidden
       dirty = true
-      if (!paused && !hiddenRef.current && clip.src) void clip.play().catch(() => undefined)
+      if (!paused && !hiddenRef.current) playClip()
     }
     window.addEventListener('blur', pause)
     window.addEventListener('focus', resume)

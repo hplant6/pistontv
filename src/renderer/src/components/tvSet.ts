@@ -347,6 +347,8 @@ export interface TvSet {
   picture: THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial>
   /** Sized to a picture's proportions (a plane only; a CRT's fills its glass). */
   fit: (aspect: number) => void
+  /** The screen's proportions, where a picture's shown at its own (bars round it); null: it fills the glass. */
+  screenAspect: number | null
   width: number
   bottom: number
   /** An arcade cabinet's lit sign: its map is the game's marquee (marquee.ts), its proportions `marqueeAspect`. */
@@ -651,6 +653,7 @@ export function makeTv(kind: TvKind, model: THREE.Group, envMap: THREE.Texture |
   let plane: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial> | null = null
   // A quad: the picture's four corners found inside the screen's (bilinear), so it lies on the tilted glass.
   let fitQuad: ((aspect: number) => void) | null = null
+  let quadAspect = 1
   if (screens.length) {
     own.push(dualMaterial, screenMaterial)
     const standIn = new THREE.BufferGeometry()
@@ -677,6 +680,7 @@ export function makeTv(kind: TvKind, model: THREE.Group, envMap: THREE.Texture |
       new THREE.Vector3().lerpVectors(bl, br, u).lerp(new THREE.Vector3().lerpVectors(tl, tr, u), v)
     const across = tl.distanceTo(tr)
     const up = bl.distanceTo(tl)
+    quadAspect = across / up
     fitQuad = (aspect) => {
       const screen = across / up
       const w = aspect >= screen ? 1 : aspect / screen
@@ -747,5 +751,5 @@ export function makeTv(kind: TvKind, model: THREE.Group, envMap: THREE.Texture |
       plane.material.dispose()
     }
   }
-  return { kind, object, picture, fit, width, bottom, marquee, marqueeAspect: spec.marquee ? spec.marquee.w / spec.marquee.h : 1, dispose }
+  return { kind, object, picture, fit, screenAspect: fitQuad ? quadAspect : plane ? s.w / s.h : null, width, bottom, marquee, marqueeAspect: spec.marquee ? spec.marquee.w / spec.marquee.h : 1, dispose }
 }
