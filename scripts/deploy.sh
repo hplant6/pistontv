@@ -1,11 +1,12 @@
 #!/bin/bash
 # Builds the AppImage, installs it on the box and restarts steamtv there so the
 # new version is what's on screen. Also refreshes the auto-start script.
+# --no-build: installs the AppImage already in dist/.
 set -euo pipefail
 HOST=${STEAMTV_HOST:-steamos}
 cd "$(dirname "$0")/.."
 
-npm run dist >/tmp/steamtv-dist.log 2>&1 || { tail -20 /tmp/steamtv-dist.log; exit 1; }
+if [ "${1:-}" != --no-build ]; then npm run dist >/tmp/steamtv-dist.log 2>&1 || { tail -20 /tmp/steamtv-dist.log; exit 1; }; fi
 # The box keeps its original file name: its Steam shortcut points there.
 scp -q dist/vaporTV.AppImage "$HOST:Applications/steamtv.AppImage.new"
 scp -q session/steamtv-autostart.sh "$HOST:.local/bin/steamtv-autostart"
@@ -22,7 +23,7 @@ fi
 # Don't pull steamtv out from under someone: restart only if it's what's on screen
 # (its own processes are steamtv / vaportv and the AppImage launcher, steamtv.AppImag)
 # and it hasn't launched an emulator (which runs inside steamtv's Steam session).
-reaper=$( [ -n "$APPID" ] && pgrep -f "^$HOME/.local/share/Steam/ubuntu12_32/reaper SteamLaunch AppId=$APPID" || true)
+reaper=$( [ -n "$APPID" ] && pgrep -of "^$HOME/.local/share/Steam/[a-z0-9_]+/reaper SteamLaunch AppId=$APPID" || true)
 if [ -n "$reaper" ] && pgrep -P "$reaper" | xargs -r ps -o comm= -p | grep -qviE '^(steamtv|vaportv)'; then
   echo "Installed. An emulator is running inside steamtv; the update applies next time steamtv starts."
   exit 0
