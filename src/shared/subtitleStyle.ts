@@ -1,8 +1,9 @@
 // How subtitles look in the mpv player (Henry, 2026-12-11): a font, and what's behind the words. Picked in
-// the player's Audio & subtitles menu (its Style column) and remembered for every film. Pure: the mpv
+// the player's Subtitle style menu (the T button) and remembered for every film. Pure: the mpv
 // properties come back for externalPlayer.ts to set.
 
-export type SubtitleBackground = 'bar' | 'shadow' | 'outline'
+/** A black bar behind the words, or without it a shadow (Henry 2026-12-15: one switch; an outline was a third choice before). */
+export type SubtitleBackground = 'bar' | 'shadow'
 
 export interface SubtitleStyle {
   /** An id from SUBTITLE_FONTS. */
@@ -19,7 +20,7 @@ export const DEFAULT_SUBTITLE_STYLE: SubtitleStyle = { font: 'theme', background
  */
 export const SUBTITLE_FONTS: { id: string; name: string; family?: string; file?: string }[] = [
   { id: 'theme', name: 'pistonTV' },
-  { id: 'atkinson', name: 'Atkinson Hyperlegible', family: 'Atkinson Hyperlegible Next SemiBold', file: 'atkinson-hyperlegible-next-600.ttf' },
+  { id: 'atkinson', name: 'Atkinson', family: 'Atkinson Hyperlegible Next SemiBold', file: 'atkinson-hyperlegible-next-600.ttf' },
   { id: 'inter', name: 'Inter', family: 'Inter SemiBold', file: 'inter-600.ttf' },
   { id: 'lexend', name: 'Lexend', family: 'Lexend Medium', file: 'lexend-500.ttf' },
   { id: 'merriweather', name: 'Merriweather', family: 'Merriweather Light 18pt SemiBold', file: 'merriweather-600.ttf' },
@@ -27,17 +28,12 @@ export const SUBTITLE_FONTS: { id: string; name: string; family?: string; file?:
   { id: 'literata', name: 'Literata', family: 'Literata SemiBold', file: 'literata-600.ttf' }
 ]
 
-export const SUBTITLE_BACKGROUNDS: { id: SubtitleBackground; name: string }[] = [
-  { id: 'bar', name: 'Black bar' },
-  { id: 'shadow', name: 'Shadow' },
-  { id: 'outline', name: 'Outline only' }
-]
-
 /** A saved style, made safe: an unknown font or background (a removed one, a hand edit) falls back to the default. */
-export function subtitleStyleOf(saved: Partial<SubtitleStyle> | undefined): SubtitleStyle {
+export function subtitleStyleOf(saved: { font?: string; background?: string } | undefined): SubtitleStyle {
   return {
     font: SUBTITLE_FONTS.some((f) => f.id === saved?.font) ? saved!.font! : DEFAULT_SUBTITLE_STYLE.font,
-    background: SUBTITLE_BACKGROUNDS.some((b) => b.id === saved?.background) ? saved!.background! : DEFAULT_SUBTITLE_STYLE.background
+    // Saved as 'outline' before: the bar was off then too.
+    background: ['shadow', 'outline'].includes(saved?.background ?? '') ? 'shadow' : 'bar'
   }
 }
 
@@ -60,7 +56,5 @@ export function subtitleProperties(style: SubtitleStyle, themeFamily: string): [
       return [font, ['sub-border-style', 'background-box'], ['sub-back-color', '#9E000000'], ['sub-outline-size', '10'], ['sub-outline-color', '#00000000'], ['sub-shadow-offset', '0']]
     case 'shadow':
       return [font, ['sub-border-style', 'outline-and-shadow'], ['sub-outline-size', '0.6'], ['sub-outline-color', '#80000000'], ['sub-back-color', '#D0000000'], ['sub-shadow-offset', '3']]
-    case 'outline':
-      return [font, ['sub-border-style', 'outline-and-shadow'], ['sub-outline-size', '2.4'], ['sub-outline-color', '#FF000000'], ['sub-shadow-offset', '0']]
   }
 }

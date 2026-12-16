@@ -2,7 +2,7 @@ import { type CSSProperties, useCallback, useEffect, useRef, useState } from 're
 import type Hls from 'hls.js'
 import { DEFAULT_CONTROLS, type Controls } from '../../../shared/controls'
 import type { MediaChoice, MediaPlayback } from '../../../shared/types'
-import { DEFAULT_SUBTITLE_STYLE, SUBTITLE_BACKGROUNDS, SUBTITLE_FONTS, subtitleFamily, type SubtitleStyle } from '../../../shared/subtitleStyle'
+import { DEFAULT_SUBTITLE_STYLE, SUBTITLE_FONTS, subtitleFamily, type SubtitleStyle } from '../../../shared/subtitleStyle'
 import { type Direction, focus, OWN_DIRECTION_EVENT, PLAYER_SKIP_EVENT, PLAYER_TRACKS_EVENT, useTrapClose } from '../input/focus'
 import { keepAwake } from '../input/idle'
 import { play as playSound } from '../input/sounds'
@@ -12,6 +12,7 @@ import { Spinner } from './LaunchOverlay'
 import { MUSIC_HOLD_EVENT } from '../music/musicEvents'
 import { ICONS, PlayerButton, ShortcutsPanel, stepAlong } from './PlayerControls'
 import { toast } from './Toast'
+import { ToggleRow } from './ToggleRow'
 import { SOUND_HOLD_EVENT } from '../soundHold'
 
 // Plays a film or episode from a media server (Emby, Jellyfin) full screen, from where it was
@@ -132,11 +133,15 @@ function MediaPlayer({ source, itemId, fromStart, onClose }: { source: string; i
   const scrubbing = useRef<{ to: number; at: number; streak: number; timer?: ReturnType<typeof setTimeout> }>({ to: 0, at: 0, streak: 0 })
   // Audio & subtitles: the tracks picked (unset: the server's defaults), the menu, and where to pick up after a change.
   const [choice, setChoice] = useState<MediaChoice>({})
-  const [menu, setMenu] = useState(false)
+  /** The menu open: Audio & subtitles, or Subtitle style (the T button). */
+  const [menu, setMenu] = useState<'tracks' | 'style' | null>(null)
   /** The subtitles' font and background, shared with the mpv player. */
   const [subStyle, setSubStyle] = useState<SubtitleStyle>(DEFAULT_SUBTITLE_STYLE)
   const resumeAt = useRef<number | null>(null)
   const [cues, setCues] = useState<string | null>(null)
+  const cueTrack = useRef<HTMLTrackElement>(null)
+  /** The subtitles to show now. */
+  const [lines, setLines] = useState<VTTCue[]>([])
   /** Text subtitles on their way (the server can take a while the first time): said in the corner. */
   const [cuesLoading, setCuesLoading] = useState(false)
   /** The cursor on the buttons row (not the seek bar), and the shortcuts panel. */
@@ -236,7 +241,7 @@ function MediaPlayer({ source, itemId, fromStart, onClose }: { source: string; i
     }
   }, [source, itemId, choice])
 
-  // Text subtitles: fetched as WebVTT and handed to the video as a track it draws.
+  // Text subtitles: fetched as WebVTT and handed to the video as a track, which says when each line is due.
   const subtitleUrl = playback?.subtitleUrl
   useEffect(() => {
     setCues(null)
@@ -264,9 +269,22 @@ function MediaPlayer({ source, itemId, fromStart, onClose }: { source: string; i
     }
   }, [subtitleUrl])
 
+  // Read here and drawn by the page, not by the video (a metadata track is never drawn): Chromium paints a line twice when its style changes (2026-12-15).
+  useEffect(() => {
+    const track = cueTrack.current?.track
+    if (!track) return
+    track.mode = 'hidden'
+    const onCue = (): void => setLines([...(track.activeCues ?? [])] as VTTCue[])
+    track.addEventListener('cuechange', onCue)
+    return () => {
+      track.removeEventListener('cuechange', onCue)
+      setLines([])
+    }
+  }, [cues])
+
   /** Another audio track or subtitles: the server's told this play stopped here, and it plays again with them from here. */
   const pick = (next: MediaChoice): void => {
-    setMenu(false)
+    setMenu(null)
     if (!playback) return
     const same = (next.audio ?? playback.audio) === playback.audio && (next.subtitle ?? playback.subtitleIndex) === playback.subtitleIndex
     setTimeout(toSeekBar)
@@ -304,7 +322,7 @@ function MediaPlayer({ source, itemId, fromStart, onClose }: { source: string; i
   useTrapClose(() => {
     if (keysShown) return setKeysShown(false)
     if (!menu) return stop()
-    setMenu(false)
+    setMenu(null)
     setTimeout(toSeekBar)
   })
   useEffect(() => {
@@ -395,14 +413,20 @@ function MediaPlayer({ source, itemId, fromStart, onClose }: { source: string; i
     },
     [showBar, playback]
   )
+  const openMenu = useCallback(
+    (which: 'tracks' | 'style'): void => {
+      setKeysShown(false)
+      setMenu((open) => {
+        if (open) setTimeout(toSeekBar)
+        return open ? null : which
+      })
+    },
+    [toSeekBar]
+  )
   const tracks = useCallback((): void => {
     if (!hasTracks) return toast('This has no other audio or subtitles')
-    setKeysShown(false)
-    setMenu((open) => {
-      if (open) setTimeout(toSeekBar)
-      return !open
-    })
-  }, [hasTracks, toSeekBar])
+    openMenu('tracks')
+  }, [hasTracks, openMenu])
   useEffect(() => {
     const onSkip = (event: Event): void => skip((event as CustomEvent<number>).detail)
     const onTracks = (): void => tracks()
@@ -418,7 +442,7 @@ function MediaPlayer({ source, itemId, fromStart, onClose }: { source: string; i
   useEffect(() => {
     if (!menu) return
     // The menu's drawn by now (effects run after it is).
-    const el = document.querySelector<HTMLElement>('.media-tracks [aria-checked="true"], .media-tracks [data-focusable]')
+    const el = document.querySelector<HTMLElement>('.media-tracks [role="menuitemradio"][aria-checked="true"], .media-tracks [data-focusable]')
     if (el) focus(el)
   }, [menu])
 
@@ -483,12 +507,9 @@ function MediaPlayer({ source, itemId, fromStart, onClose }: { source: string; i
           {cues && (
             <track
               key={cues}
-              kind="subtitles"
+              kind="metadata"
               src={cues}
-              default
-              onLoad={(event) => {
-                event.currentTarget.track.mode = 'showing'
-              }}
+              ref={cueTrack}
             />
           )}
         </video>
@@ -548,6 +569,11 @@ function MediaPlayer({ source, itemId, fromStart, onClose }: { source: string; i
                   {ICONS.subtitles}
                 </PlayerButton>
               )}
+              {!!playback?.subtitleTracks.length && (
+                <PlayerButton label="Subtitle style" pressed={menu === 'style'} onClick={() => openMenu('style')}>
+                  {ICONS.typography}
+                </PlayerButton>
+              )}
               <PlayerButton
                 label="Controller shortcuts"
                 pressed={keysShown}
@@ -587,10 +613,18 @@ function MediaPlayer({ source, itemId, fromStart, onClose }: { source: string; i
           </ShortcutsPanel>
         )}
       </div>
-      {menu && playback && (
-        <TrackMenu
-          playback={playback}
-          onPick={pick}
+      {lines.length > 0 && (
+        <div className="media-subs">
+          {lines.map((cue, i) => (
+            <p key={i}>
+              <span ref={(el) => el?.replaceChildren(cue.getCueAsHTML())} />
+            </p>
+          ))}
+        </div>
+      )}
+      {menu === 'tracks' && playback && <TrackMenu playback={playback} onPick={pick} />}
+      {menu === 'style' && (
+        <StyleMenu
           style={subStyle}
           onStyle={(style) => {
             setSubStyle(style)
@@ -602,21 +636,16 @@ function MediaPlayer({ source, itemId, fromStart, onClose }: { source: string; i
   )
 }
 
-/**
- * Audio & subtitles: a list of each, the ones playing ticked, and Style (the subtitles' font, each shown
- * in itself, and what's behind the words), as the mpv player has. A picks one; a style changes with the menu still open.
- */
-function TrackMenu({ playback, onPick, style, onStyle }: { playback: MediaPlayback; onPick: (choice: MediaChoice) => void; style: SubtitleStyle; onStyle: (style: SubtitleStyle) => void }) {
-  const row = (key: string, name: string, checked: boolean, onClick: () => void, font?: string) => (
+/** Audio & subtitles: a list of each, the ones playing ticked. A picks one. */
+function TrackMenu({ playback, onPick }: { playback: MediaPlayback; onPick: (choice: MediaChoice) => void }) {
+  const row = (key: string, name: string, checked: boolean, onClick: () => void) => (
     <button key={key} className="setting-row media-track" role="menuitemradio" aria-checked={checked} tabIndex={-1} data-focusable="" data-select-sound="move" onClick={onClick}>
-      <span className="setting-name" style={font ? { fontFamily: font, fontWeight: 400 } : undefined}>
-        {name}
-      </span>
+      <span className="setting-name">{name}</span>
       {checked && <span className="media-track-check">✓</span>}
     </button>
   )
   return (
-    <div className="media-tracks" role="menu" onFocus={(e) => e.target.scrollIntoView({ block: 'nearest' })}>
+    <div className="media-tracks" role="menu" data-focus-trap="" onFocus={(e) => e.target.scrollIntoView({ block: 'nearest' })}>
       {playback.audioTracks.length > 0 && (
         <div className="media-tracks-column" data-nav-scope="">
           <h3 className="settings-heading display">Audio</h3>
@@ -628,19 +657,43 @@ function TrackMenu({ playback, onPick, style, onStyle }: { playback: MediaPlayba
         {row('s-off', 'Off', playback.subtitleIndex === -1, () => onPick({ subtitle: -1 }))}
         {playback.subtitleTracks.map((t) => row(`s${t.index}`, t.name, t.index === playback.subtitleIndex, () => onPick({ subtitle: t.index })))}
       </div>
-      {playback.subtitleTracks.length > 0 && (
-        <div className="media-tracks-column" data-nav-scope="">
-          <h3 className="settings-heading display">
-            <svg className="media-tracks-type" viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M4 6V3h16v3M12 3v18M9 21h6" />
-            </svg>
-            Style
-          </h3>
-          {SUBTITLE_FONTS.map((f) => row(`f-${f.id}`, f.name, style.font === f.id, () => onStyle({ ...style, font: f.id }), cssFont(f.id)))}
-          <hr className="media-tracks-line" />
-          {SUBTITLE_BACKGROUNDS.map((b) => row(`b-${b.id}`, b.name, style.background === b.id, () => onStyle({ ...style, background: b.id })))}
-        </div>
-      )}
+    </div>
+  )
+}
+
+/**
+ * Subtitle style, as the mpv player has: the fonts, each shown in itself (pistonTV's across the top), and the black
+ * bar behind the words; without it they have a shadow. Applied as it's picked, with the menu still open.
+ */
+function StyleMenu({ style, onStyle }: { style: SubtitleStyle; onStyle: (style: SubtitleStyle) => void }) {
+  return (
+    <div className="media-tracks media-style" role="menu" aria-label="Subtitle style" data-focus-trap="">
+      <h3 className="settings-heading display">
+        <svg className="media-tracks-type" viewBox="0 0 24 24" aria-hidden="true">
+          {ICONS.typography}
+        </svg>
+        Subtitle style
+      </h3>
+      {SUBTITLE_FONTS.map((f) => (
+        <button
+          key={f.id}
+          className="setting-row media-track media-font"
+          role="menuitemradio"
+          aria-checked={style.font === f.id}
+          tabIndex={-1}
+          data-focusable=""
+          data-select-sound="move"
+          style={{ fontFamily: cssFont(f.id) }}
+          onClick={() => onStyle({ ...style, font: f.id })}
+        >
+          <span className="media-font-sample" aria-hidden="true">
+            Aa
+          </span>
+          <span className="media-font-name">{f.name}</span>
+          {style.font === f.id && <span className="media-track-check">✓</span>}
+        </button>
+      ))}
+      <ToggleRow label="Black bar" on={style.background === 'bar'} onToggle={() => onStyle({ ...style, background: style.background === 'bar' ? 'shadow' : 'bar' })} />
     </div>
   )
 }

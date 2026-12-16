@@ -81,13 +81,13 @@ pistonTV draws its own controls over the picture:
 |---|---|
 | **A** | Play / pause |
 | **D-pad left / right** | Scrub along the seek bar (faster the longer you hold); it jumps there when you let go |
-| **D-pad down** | The buttons under the bar: Stop, back 10 seconds, play/pause, on 10 seconds, Audio & subtitles, Controller shortcuts |
+| **D-pad down** | The buttons under the bar: Stop, back 10 seconds, play/pause, on 10 seconds, Audio & subtitles, Subtitle style (the T), Controller shortcuts |
 | **L2 / R2** | 10 seconds back / on |
 | **Y** | Audio & subtitles |
-| **B** | Stop (or close Audio & subtitles) |
+| **B** | Stop (or close an open menu) |
 | **Hold Select + Start** | Stop, and back to pistonTV |
 
-**Audio & subtitles** picks another language or turns subtitles on, carrying on from the same moment. **Controller shortcuts** shows this list with your own controller's buttons.
+**Audio & subtitles** picks another language or turns subtitles on, carrying on from the same moment. **Subtitle style** (the T button) has seven fonts, each shown as itself, and **Black bar**: switched off, the words have a shadow instead. They change on the film as you pick, and stay that way for every film. **Controller shortcuts** shows this list with your own controller's buttons.
 
 A TV remote works too: OK plays and pauses, left and right scrub, Back stops, and a remote's play, pause, stop, rewind and fast-forward keys do what they say.
 

@@ -43,6 +43,8 @@ export const ICONS = {
       <path d="M7 14.5h4M13 14.5h4M7 11h2M11 11h6" />
     </>
   ),
+  /** Subtitle style: Henry's typography icon. */
+  typography: <path d="M4 6V3h16v3M12 3v18M9 21h6" />,
   controller: (
     <>
       <path d="M7 8.5h10a4 4 0 0 1 3.9 4.9l-.8 3.4a2.2 2.2 0 0 1-3.8 1L14.6 16H9.4l-1.7 1.8a2.2 2.2 0 0 1-3.8-1l-.8-3.4A4 4 0 0 1 7 8.5z" />

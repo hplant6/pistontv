@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { handle, initialState, menuColumns, menuRows, type PlayerState } from './playerUi'
-import { renderOsd } from './playerOsd'
+import { buttonsOf, handle, initialState, menuColumns, menuRows, type PlayerState } from './playerUi'
+import { renderOsd, subtitleMargin } from './playerOsd'
 import { DEFAULT_SUBTITLE_STYLE, SUBTITLE_FONTS, subtitleProperties, subtitleStyleOf } from '../../shared/subtitleStyle'
 
 const fonts = { display: 'Tilt Warp', body: 'Bricolage Grotesque 96pt ExtraBold', bodyBold: 'Bricolage Grotesque 96pt ExtraBold ExtraBold' }
@@ -18,37 +18,64 @@ function withSubtitles(over: Partial<PlayerState> = {}): PlayerState {
 }
 
 describe('subtitle style', () => {
-  it('has a Style column only when there are subtitles to style', () => {
-    expect(menuColumns(withSubtitles())).toEqual(['audio', 'subtitles', 'style'])
-    expect(menuColumns(withSubtitles({ subtitles: [], audio: [{ id: 1, name: 'a' }, { id: 2, name: 'b' }] }))).toEqual(['audio', 'subtitles'])
+  const open = (over: Partial<PlayerState> = {}): PlayerState => handle({ ...withSubtitles(over), row: 'buttons', button: 'style', barUntil: 1000 }, 'select', 100)[0]
+
+  it('has a T button of its own only when there are subtitles to style', () => {
+    expect(buttonsOf(withSubtitles())).toEqual(['stop', 'back', 'playPause', 'on', 'tracks', 'style', 'keys'])
+    expect(buttonsOf(withSubtitles({ subtitles: [], audio: [{ id: 1, name: 'a' }, { id: 2, name: 'b' }] }))).not.toContain('style')
+    expect(menuColumns(withSubtitles())).toEqual(['audio', 'subtitles'])
+    expect(menuColumns(open())).toEqual(['style'])
   })
 
-  it('lists the fonts, then the backgrounds, the current ones ticked', () => {
+  it('lists the fonts, then the black bar', () => {
     const rows = menuRows(withSubtitles(), 'style')
-    expect(rows.map((r) => r.name)).toEqual([...SUBTITLE_FONTS.map((f) => f.name), 'Black bar', 'Shadow', 'Outline only'])
-    expect(rows.filter((r) => r.checked).map((r) => r.id)).toEqual(['font:theme', 'background:bar'])
-    expect(rows.find((r) => r.id === 'background:bar')?.groupStart).toBe(true)
+    expect(rows.map((r) => r.name)).toEqual([...SUBTITLE_FONTS.map((f) => f.name), 'Black bar'])
+    expect(rows.filter((r) => r.checked).map((r) => r.id)).toEqual(['font:theme', 'bar'])
   })
 
-  it('applies a pick at once and leaves the menu open', () => {
-    let [state] = handle(withSubtitles(), 'tracks', 100)
-    ;[state] = handle(state, 'right', 110)
-    ;[state] = handle(state, 'right', 120)
-    expect(state.menu?.column).toBe('style')
-    ;[state] = handle(state, 'down', 130)
+  it('moves over the first font, the pairs under it and the switch', () => {
+    let state = open()
+    const go = (...inputs: ('up' | 'down' | 'left' | 'right')[]): number => {
+      for (const input of inputs) [state] = handle(state, input, 110)
+      return state.menu!.row
+    }
+    expect(go('left')).toBe(0)
+    expect(go('down')).toBe(1)
+    expect(go('right')).toBe(2)
+    expect(go('right')).toBe(2)
+    expect(go('down', 'down')).toBe(6)
+    expect(go('down')).toBe(7)
+    expect(go('down')).toBe(7)
+    expect(go('up')).toBe(5)
+    expect(go('up', 'up', 'up')).toBe(0)
+  })
+
+  it('applies a pick at once and leaves the menu open; B goes back to the T button', () => {
+    let [state] = handle(open(), 'down', 130)
     const [picked, commands] = handle(state, 'select', 140)
     expect(picked.menu).not.toBeNull()
-    expect(picked.subStyle.font).toBe(SUBTITLE_FONTS[1].id)
     expect(commands).toEqual([{ subtitleStyle: { ...DEFAULT_SUBTITLE_STYLE, font: SUBTITLE_FONTS[1].id } }])
     // The one already picked: nothing to do.
     expect(handle(picked, 'select', 150)[1]).toEqual([])
+    // The bar, off (a shadow instead) and on again.
+    state = { ...picked, menu: { column: 'style', row: SUBTITLE_FONTS.length } }
+    ;[state] = handle(state, 'select', 160)
+    expect(state.subStyle.background).toBe('shadow')
+    expect(handle(state, 'select', 170)[0].subStyle.background).toBe('bar')
+    expect(handle(state, 'back', 180)[0]).toMatchObject({ menu: null, button: 'style' })
   })
 
-  it('draws the Style column with the typography icon and each font in itself', () => {
-    const [open] = handle(withSubtitles(), 'tracks', 100)
-    const ass = renderOsd({ ...open, menu: { column: 'style', row: 0 } }, 100, fonts)
-    expect(ass).toContain('Style')
-    expect(ass).toContain('\\fnAtkinson Hyperlegible Next SemiBold')
+  it('draws each font in itself', () => {
+    const ass = renderOsd(open(), 100, fonts)
+    expect(ass).toContain('Subtitle style')
+    for (const f of SUBTITLE_FONTS) if (f.family) expect(ass).toContain(`\\fn${f.family}`)
+  })
+
+  it('lifts the subtitles clear of the bar, and further for a menu', () => {
+    const playing = withSubtitles({ barUntil: 1000 })
+    expect(subtitleMargin(playing, 2000)).toBe(40)
+    expect(subtitleMargin(playing, 500)).toBeGreaterThan(40)
+    expect(subtitleMargin(open(), 500)).toBeGreaterThan(subtitleMargin(playing, 500))
   })
 
   it('pads the bar, and makes the shadow and the bar one choice', () => {
@@ -64,6 +91,7 @@ describe('subtitle style', () => {
 
   it('falls back to the default for a style it no longer knows', () => {
     expect(subtitleStyleOf({ font: 'comic-sans', background: 'neon' as never })).toEqual(DEFAULT_SUBTITLE_STYLE)
+    expect(subtitleStyleOf({ font: 'inter', background: 'outline' as never })).toEqual({ font: 'inter', background: 'shadow' })
     expect(subtitleStyleOf(undefined)).toEqual(DEFAULT_SUBTITLE_STYLE)
   })
 })

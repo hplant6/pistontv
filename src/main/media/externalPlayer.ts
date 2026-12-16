@@ -13,7 +13,7 @@ import { readFile } from 'node:fs/promises'
 import { MpvIpc, type MpvEvent } from './mpvIpc'
 import { padId, readPads, type PadDirection } from './padInput'
 import { handle, initialState, tick, type PlayerCommand, type PlayerInput, type PlayerShortcut, type PlayerState, type PlayerTrack } from './playerUi'
-import { OSD_H, OSD_W, renderOsd, type OsdFonts } from './playerOsd'
+import { OSD_H, OSD_W, renderOsd, subtitleMargin, type OsdFonts } from './playerOsd'
 import { SUBTITLE_FONTS, subtitleProperties, subtitleStyleOf } from '../../shared/subtitleStyle'
 import { app } from 'electron'
 import { loadConfig, saveConfig } from '../config'
@@ -284,7 +284,7 @@ export async function playInMpv(play: ExternalPlay, hooks: PlayerHooks): Promise
     '--network-timeout=30',
     `--osd-fonts-dir=${FONTS_DIR}`,
     `--sub-fonts-dir=${FONTS_DIR}`,
-    // The saved font and background (subtitleStyle.ts; the menu's Style column changes them as it plays).
+    // The saved font and background (subtitleStyle.ts; the Subtitle style menu changes them as it plays).
     ...subtitleProperties(subStyle, fonts.body).map(([name, value]) => `--${name}=${value}`),
     '--sub-bold=no',
     // The page's 46 px subtitles: mpv's size is in 720p units, of the font's whole line height (Bricolage's is 1.56 em).
@@ -324,6 +324,7 @@ export async function playInMpv(play: ExternalPlay, hooks: PlayerHooks): Promise
   let started = false
   let lastReport = 0
   let shown = ''
+  let margin = 40
   let tracksPicked = false
   /** mpv's track ids → the server's stream indexes (where the two lists line up). */
   let audioToServer = new Map<number, number>()
@@ -337,6 +338,8 @@ export async function playInMpv(play: ExternalPlay, hooks: PlayerHooks): Promise
   )
 
   const draw = (): void => {
+    const raised = subtitleMargin(state, Date.now())
+    if (raised !== margin) ipc.send('set_property', 'sub-margin-y', (margin = raised))
     const ass = renderOsd(state, Date.now(), fonts)
     if (ass === shown) return
     shown = ass
