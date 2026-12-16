@@ -1,5 +1,5 @@
 import { contextBridge, ipcRenderer } from 'electron'
-import type { ClaudeEvent, ClaudeLoginState, GooglePhotosProgress, MusicIndexStatus, SteamTvApi, TranslatorEvent, UpdateState, VoicePurpose, VoiceState, ArtProgress } from '../shared/types'
+import type { ClaudeEvent, SpokenLine, ClaudeLoginState, GooglePhotosProgress, MusicIndexStatus, SteamTvApi, TranslatorEvent, UpdateState, VoicePurpose, VoiceState, ArtProgress } from '../shared/types'
 
 const api: SteamTvApi = {
   isSteamDeck: ipcRenderer.sendSync('device:isSteamDeck') === true,
@@ -466,6 +466,11 @@ const api: SteamTvApi = {
       const listener = (_event: unknown, speaking: boolean): void => callback(speaking)
       ipcRenderer.on('claude:speaking', listener)
       return () => ipcRenderer.removeListener('claude:speaking', listener)
+    },
+    onSaying: (callback) => {
+      const listener = (_event: unknown, line: SpokenLine): void => callback(line)
+      ipcRenderer.on('claude:saying', listener)
+      return () => ipcRenderer.removeListener('claude:saying', listener)
     },
     onTalk: (callback) => {
       const listener = (): void => callback()

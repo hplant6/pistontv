@@ -35,6 +35,8 @@ The TV says **Signed in.** and starts listening. The page is only on your home n
 
 **Apps → Claude** opens a conversation. It starts listening straight away: wait for **Listening · talk now**, then talk. Pause, or press the button, to send. Claude answers in a sentence or two, out loud and in large type.
 
+The ring round the button rises and falls with the voice, yours and Claude's, and the conversation runs down the right. On a slower box it's drawn more simply, or not at all, as **Settings → Performance** has the music visualizer.
+
 When it's done, it listens again, so you can carry on talking. If you say nothing for a while, it stops and shows **Press to talk**.
 
 | Button | What it does |
@@ -42,7 +44,7 @@ When it's done, it listens again, so you can carry on talking. If you say nothin
 | **A** on the big button, **R3**, or a remote's **Menu** | Talk. While it's listening, send. While it answers, talk over it |
 | **X** | Stop speaking this reply (it's still written out) |
 | **D-pad up / down** | Scroll the conversation |
-| **D-pad left / right** | Move between the speaker button, the stop button, the talk button and **New chat** |
+| **D-pad left / right** | Move between the talk button, the speaker button, the stop button, **Type** and **New chat** |
 | **B** | Close (or **Deny**, when Claude is asking) |
 
 - The **speaker button** turns speaking on and off. Off, replies are only written. pistonTV remembers your choice.

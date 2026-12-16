@@ -41,7 +41,7 @@ import { stopHelpers } from './helpers'
 import { startRemoteKeys } from './remoteKeys'
 import { listen, microphone, setVoiceHints, finishListening, stopListening, type ListenOptions } from './voice'
 import { answerPermission, claudeBin, claudeStatus, endClaude, interruptClaude, quietClaude, sendToClaude, setClaudeListeners, setClaudeVoice } from './claude'
-import { setJapaneseVoice, setSpeechListeners } from './speech'
+import { setJapaneseVoice, setSayingListener, setSpeechListeners } from './speech'
 import { spotlightDetails } from './spotlight'
 import { onSteamTrailer, STEAM_TRAILERS, stopSteamTrailers } from './library/steamTrailers'
 import { defaultMediaRoot, hasEsdeData, mediaDir as esdeMediaDir } from './library/esde'
@@ -234,6 +234,7 @@ const toWindow = (channel: string, ...args: unknown[]): void => {
 }
 setClaudeListeners((event) => toWindow('claude:event', event), logInput)
 setSpeechListeners((speaking) => toWindow('claude:speaking', speaking), logInput)
+setSayingListener((line) => toWindow('claude:saying', line))
 ipcMain.handle('search:smart', (_event, heard: string, library: string[], context?: SearchContext) =>
   smartSearch(String(heard), Array.isArray(library) ? library.map(String) : [], {
     playlists: Array.isArray(context?.playlists) ? context.playlists.map(String) : undefined,

@@ -90,6 +90,9 @@ const ASSETS = [
   { from: 'models/tg16.glb', to: 'tg16.vtm', name: 'TurboGrafx-16 model' },
   { from: 'models/mastersystem.glb', to: 'mastersystem.vtm', name: 'Master System model' },
   { from: 'models/jaguar.glb', to: 'jaguar.vtm', name: 'Atari Jaguar model' },
+  // The Claude app's talking head (Beacon's; claude_talking.blend, exported with its eyes' and mouth's shape keys). Henry's
+  // builds only (`mine`): it's a likeness of a film character, so it's never in the public release, which shows the ring.
+  { from: 'models/claude-head.glb', to: 'claude-head.vtm', name: 'Claude talking head', keepAttributes: true, mine: true },
   { from: 'models/apps.glb', to: 'apps.vtm', name: 'VHS tapes model' },
   { from: 'models/music.glb', to: 'music.vtm', name: 'Turntable model' },
   // What the handhelds' screens show (their home screens), laid on the models' screens.
@@ -166,7 +169,7 @@ async function optimiseModel(from, keepAttributes = false, textureSize = 0) {
 }
 
 await rm(OUT, { recursive: true, force: true })
-const found = ASSETS.filter((asset) => existsSync(join(SOURCE, asset.from)))
+const found = ASSETS.filter((asset) => existsSync(join(SOURCE, asset.from)) && !(asset.mine && process.env.VAPORTV_PUBLIC === '1'))
 if (found.length) await mkdir(OUT, { recursive: true })
 const key = found.some((asset) => asset.to.endsWith('.vtm')) ? await modelKey() : null
 for (const asset of found) {

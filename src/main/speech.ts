@@ -1,13 +1,15 @@
 import { app } from 'electron'
 import { spawn, type ChildProcess } from 'node:child_process'
 import { createWriteStream, existsSync } from 'node:fs'
-import { mkdir, mkdtemp, rename, rm } from 'node:fs/promises'
+import { mkdir, mkdtemp, readFile, rename, rm } from 'node:fs/promises'
 import { homedir, tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { createInterface } from 'node:readline'
 import { Readable } from 'node:stream'
 import { pipeline } from 'node:stream/promises'
 import { ownHelper } from './helpers'
+import { wavLevels } from './wavLevels'
+import type { SpokenLine } from '../shared/types'
 
 // Speaking aloud, for the Claude app: Kokoro (a small, natural-sounding neural voice, run by
 // sherpa-onnx) turns each sentence into a WAV as soon as it's written, and they play one after
@@ -32,12 +34,16 @@ type Log = (line: string) => void
 
 /** Speaking started (true) or everything queued has been said (false). */
 export type SpeakingListener = (speaking: boolean) => void
+/** A sentence has begun playing. */
+export type SayingListener = (line: SpokenLine) => void
 
 let worker: ChildProcess | null = null
 let outDir: string | null = null
 /** A sentence to say: its WAV once it's made (none if it couldn't be), in the order they were given. */
 interface Slot {
   file?: string
+  /** Its words (not for a WAV made elsewhere). */
+  text?: string
   ready: boolean
 }
 /** Everything to be said, in order: a sentence plays once it's made and those before it have played. */
@@ -53,6 +59,7 @@ let speaking = false
 /** Counts stopSpeaking calls: a sentence still on its way from before one is dropped. */
 let stops = 0
 let onSpeaking: SpeakingListener = () => {}
+let onSaying: SayingListener = () => {}
 let log: Log = () => {}
 let downloading: Promise<void> | null = null
 
@@ -67,6 +74,11 @@ export function speechReady(): boolean {
 export function setSpeechListeners(listener: SpeakingListener, logger: Log): void {
   onSpeaking = listener
   log = logger
+}
+
+/** Told of each sentence as it begins, with how loud it is through time (the Claude app's head moves its mouth by it). */
+export function setSayingListener(listener: SayingListener): void {
+  onSaying = listener
 }
 
 /** Downloads the model and unpacks it beside the other voice files, if it isn't here yet. */
@@ -153,10 +165,21 @@ function playNext(): void {
   while (slots[0]?.ready && !slots[0].file) slots.shift()
   if (!slots.length) return settle()
   if (!slots[0].ready) return
-  const file = slots.shift()!.file!
+  const { file: wav, text } = slots.shift()!
+  const file = wav!
   const child = spawn('paplay', [file], { stdio: 'ignore' })
   ownHelper(child)
   player = child
+  if (text) {
+    const at = Date.now()
+    readFile(file).then(
+      (data) => {
+        const heard = wavLevels(data)
+        if (heard && player === child) onSaying({ text, at, ...heard })
+      },
+      () => {}
+    )
+  }
   const done = (): void => {
     if (player !== child) return
     player = null
@@ -170,8 +193,16 @@ function playNext(): void {
   child.on('close', done)
 }
 
+let starting: Promise<ChildProcess> | null = null
+
+/** The worker, started if it isn't running: once, however many sentences arrive together (two workers lost the first and stuck on the last). */
 async function startWorker(): Promise<ChildProcess> {
   if (worker) return worker
+  starting ??= launchWorker().finally(() => (starting = null))
+  return starting
+}
+
+async function launchWorker(): Promise<ChildProcess> {
   outDir = await mkdtemp(join(tmpdir(), 'vaportv-speech-'))
   // pistonTV's own Electron, as plain Node: reads a sentence a line, writes each as a WAV in outDir
   // and prints its path (an empty line for one it couldn't say).
@@ -221,7 +252,7 @@ export async function speak(text: string): Promise<void> {
   const line = speakable(text)
   if (!/[\p{L}\p{N}]/u.test(line)) return
   // Its place is taken at once (speaking has begun even while a voice downloads), so sentences keep their order.
-  const slot: Slot = { ready: false }
+  const slot: Slot = { ready: false, text: line }
   slots.push(slot)
   setSpeaking(true)
   const generation = stops

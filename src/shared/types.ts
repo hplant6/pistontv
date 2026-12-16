@@ -563,6 +563,14 @@ export type ClaudeEvent =
   | { type: 'error'; message: string; signIn?: boolean }
   | { type: 'speechError'; message: string }
 
+/** A sentence being said aloud: its words, when it began (Date.now()), how long it lasts, and its loudness (0 to 1, 50 a second). */
+export interface SpokenLine {
+  text: string
+  at: number
+  seconds: number
+  levels: number[]
+}
+
 /** Voice search, as it goes: the model downloading (first use), listening, working out the words, then the words or why not. */
 export type VoiceState =
   | { phase: 'starting' }
@@ -1487,6 +1495,8 @@ export interface SteamTvApi {
     onEvent(callback: (event: ClaudeEvent) => void): () => void
     /** Speaking started (true) or finished (false). */
     onSpeaking(callback: (speaking: boolean) => void): () => void
+    /** A sentence has begun: its words and loudness, for the mouth. */
+    onSaying(callback: (line: SpokenLine) => void): () => void
     /** A remote's Menu tapped while the screen is open: talk. */
     onTalk(callback: () => void): () => void
     /** Starts signing in from a phone; progress comes through onLogin. */

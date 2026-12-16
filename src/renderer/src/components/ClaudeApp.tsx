@@ -1,6 +1,6 @@
 import QRCode from 'qrcode'
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
-import type { ClaudeEvent, ClaudeLoginState, VoiceState } from '../../../shared/types'
+import type { ClaudeEvent, ClaudeLoginState, VisualizerPower, VoiceState } from '../../../shared/types'
 import { DEFAULT_CONTROLS, type Controls } from '../../../shared/controls'
 import { CLAUDE_QUIET_EVENT, CLAUDE_TALK_EVENT, type Direction, focus, OWN_DIRECTION_EVENT, useTrapCloseSlot } from '../input/focus'
 import { keepAwake } from '../input/idle'
@@ -10,6 +10,9 @@ import { errorText } from './GooglePhotos'
 import { OnScreenKeyboard } from './Keyboard'
 import { Spinner } from './LaunchOverlay'
 import { useSoundHold } from '../soundHold'
+import { useGpuGeneration } from '../background/gpuRecovery'
+import { startVoiceStage, type VoiceStage } from '../voice/stage'
+import type { HeadMood } from '../voice/head'
 
 // The Claude app (its tile is in Apps): a spoken conversation with Claude Code. It listens,
 // Claude answers aloud and in large type, then it listens again, until nothing is said. A
@@ -17,6 +20,8 @@ import { useSoundHold } from '../soundHold'
 // The conversation is kept while pistonTV runs; New chat starts another. While Claude works
 // (reading files, running commands) the spinner and a line say what it's doing; anything that
 // changes or runs something waits for Allow or Deny here (B denies).
+// Down the left is the stage (voice/stage.ts, after Beacon, the phone app): a ring round the talk button that follows your
+// voice, and a talking head that slides up in its place while Claude works and speaks. The conversation's on the right.
 
 /** AppTile fires this for the Claude tile (detail: the tile, to come back to). */
 export const CLAUDE_EVENT = 'steamtv:claude'
@@ -42,6 +47,12 @@ interface Request {
 
 /** Kept while the screen is closed, as the conversation is. */
 let saved: Message[] = []
+
+/** How the head holds itself in each phase. */
+const MOODS: Record<Phase, HeadMood> = { checking: 'resting', setup: 'resting', idle: 'resting', listening: 'listening', hearing: 'listening', thinking: 'working', speaking: 'speaking', approving: 'asking' }
+/** The ring's hum while it isn't following a voice. */
+const HUM: Partial<Record<Phase, number>> = { hearing: 0.22, thinking: 0.2, approving: 0.1 }
+const QUIET = 0.05
 
 const SOFT_MISSES = /didn['’]t hear anything|didn['’]t catch that/i
 
@@ -100,6 +111,12 @@ function Conversation({ onClose }: { onClose: () => void }) {
   const requestRef = useRef<Request | null>(null)
   const allowButton = useRef<HTMLButtonElement>(null)
   const family = useControllerFamily()
+  // The stage: the ring and the head. `stageOn` is null until Settings says how well this box draws.
+  const stageHost = useRef<HTMLDivElement>(null)
+  const stage = useRef<VoiceStage | null>(null)
+  const [stageOn, setStageOn] = useState<VisualizerPower | null>(null)
+  const [headReady, setHeadReady] = useState(false)
+  const gpu = useGpuGeneration()
   // Read by the IPC listeners, which are set up once.
   const phaseRef = useRef<Phase>('checking')
   const replyDone = useRef(true)
@@ -259,7 +276,10 @@ function Conversation({ onClose }: { onClose: () => void }) {
     window.steamtv.claude.setOpen(true)
     const holder = {}
     keepAwake(holder, true)
-    window.steamtv.getSettings().then((s) => setControls(s.controls))
+    window.steamtv.getSettings().then((s) => {
+      setControls(s.controls)
+      setStageOn(s.musicVisualizerPower ?? 'fast')
+    })
     window.steamtv.claude.status().then((status) => {
       setSpeakOn(status.speak)
       setNoMic(!status.mic)
@@ -284,6 +304,28 @@ function Conversation({ onClose }: { onClose: () => void }) {
   useEffect(() => {
     if (talkButton.current) focus(talkButton.current)
   }, [])
+
+  // The stage, at the visualizer's setting (Settings → Performance; None: just the button), and not while signing in.
+  const staged = phase !== 'setup'
+  useEffect(() => {
+    if (!staged || !stageOn || stageOn === 'off' || !stageHost.current) return
+    const made = startVoiceStage(stageHost.current, {
+      slow: stageOn === 'slow',
+      calm: matchMedia('(prefers-reduced-motion: reduce)').matches,
+      onHead: () => setHeadReady(true)
+    })
+    stage.current = made
+    return () => {
+      stage.current = null
+      setHeadReady(false)
+      made.dispose()
+    }
+  }, [staged, stageOn, gpu])
+  const headUp = headReady && (phase === 'thinking' || phase === 'speaking' || phase === 'approving')
+  useEffect(() => {
+    stage.current?.mood(MOODS[phase], headUp)
+    stage.current?.ring(HUM[phase] ?? QUIET)
+  }, [phase, headUp, staged, stageOn, gpu])
 
   useEffect(() => {
     const offVoice = window.steamtv.onVoice((state: VoiceState, purpose) => {
@@ -315,6 +357,7 @@ function Conversation({ onClose }: { onClose: () => void }) {
     const offLevel = window.steamtv.onVoiceLevel((level, speech) => {
       if (phaseRef.current !== 'listening') return
       talkButton.current?.style.setProperty('--level', level.toFixed(3))
+      stage.current?.ring(Math.max(QUIET, level * 0.8))
       setHeardSpeech(speech)
     })
     const offEvent = window.steamtv.claude.onEvent((event: ClaudeEvent) => {
@@ -363,9 +406,11 @@ function Conversation({ onClose }: { onClose: () => void }) {
     const offSpeaking = window.steamtv.claude.onSpeaking((on) => {
       speaking.current = on
       setIsSpeaking(on)
+      if (!on) stage.current?.say(null)
       if (on && phaseRef.current === 'thinking' && !requestRef.current) setPhase('speaking')
       if (!on) afterReply()
     })
+    const offSaying = window.steamtv.claude.onSaying((line) => stage.current?.say(line))
     const offLogin = window.steamtv.claude.onLogin((state) => {
       setLogin(state)
       if (state.phase === 'waiting')
@@ -388,6 +433,7 @@ function Conversation({ onClose }: { onClose: () => void }) {
       offLevel()
       offEvent()
       offSpeaking()
+      offSaying()
       offTalk()
       offLogin()
       window.removeEventListener(CLAUDE_TALK_EVENT, talk)
@@ -443,8 +489,9 @@ function Conversation({ onClose }: { onClose: () => void }) {
   }
 
   return (
-    <div className={`claude-app${phase === 'setup' ? ' signing-in' : ''}`} ref={root} data-focus-trap="" data-own-directions="">
+    <div className={`claude-app${staged ? ' staged' : ' signing-in'}${headUp ? ' head-up' : ''}`} ref={root} data-focus-trap="" data-own-directions="">
       <div className="settings-scrim" aria-hidden="true" />
+      {staged && <div className="claude-stage" ref={stageHost} aria-hidden="true" />}
       <h2 className="claude-title display">Claude</h2>
 
       <div className="claude-log" ref={log}>
@@ -515,6 +562,32 @@ function Conversation({ onClose }: { onClose: () => void }) {
       </div>
 
       <div className="claude-controls">
+        <button
+          ref={talkButton}
+          className={`claude-talk phase-${phase}${phase === 'listening' && !micReady ? ' mic-starting' : ''}${phase === 'listening' && heardSpeech ? ' heard-speech' : ''}`}
+          tabIndex={-1}
+          data-focusable={request ? undefined : ''}
+          // talk() plays Henry's voice-click itself, for R3 and a remote's Menu too.
+          data-select-sound="none"
+          aria-label={status[phase]}
+          onClick={talk}
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            {phase === 'listening' && heardSpeech ? (
+              // Send: an arrow up.
+              <path d="M12 19V5M5.5 11.5 12 5l6.5 6.5" />
+            ) : noMic && phase === 'idle' ? (
+              // No microphone: a keyboard.
+              <path d="M3 7h18v10H3zM6.5 10h1M10 10h1M13.5 10h1M17 10h.5M6.5 13.5h1M9 13.5h6M17 13.5h.5" />
+            ) : (
+              <path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7" />
+            )}
+          </svg>
+        </button>
+        <p className="claude-status display" aria-live="polite">
+          {noMic && phase === 'idle' ? 'Press to type' : phase === 'setup' && !setupText ? 'Waiting for your phone' : phase === 'listening' && !micReady ? 'Starting the mic… wait a moment' : phase === 'listening' && heardSpeech ? 'Hearing you · pause or press to send' : status[phase]}
+        </p>
+        {note && <p className="claude-note">{note}</p>}
         {phase !== 'setup' && !request && (
           <div className="claude-options">
             {/* Speak replies, on or off (kept): a speaker, struck through when off. */}
@@ -554,32 +627,6 @@ function Conversation({ onClose }: { onClose: () => void }) {
             </button>
           </div>
         )}
-        <button
-          ref={talkButton}
-          className={`claude-talk phase-${phase}${phase === 'listening' && !micReady ? ' mic-starting' : ''}${phase === 'listening' && heardSpeech ? ' heard-speech' : ''}`}
-          tabIndex={-1}
-          data-focusable={request ? undefined : ''}
-          // talk() plays Henry's voice-click itself, for R3 and a remote's Menu too.
-          data-select-sound="none"
-          aria-label={status[phase]}
-          onClick={talk}
-        >
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            {phase === 'listening' && heardSpeech ? (
-              // Send: an arrow up.
-              <path d="M12 19V5M5.5 11.5 12 5l6.5 6.5" />
-            ) : noMic && phase === 'idle' ? (
-              // No microphone: a keyboard.
-              <path d="M3 7h18v10H3zM6.5 10h1M10 10h1M13.5 10h1M17 10h.5M6.5 13.5h1M9 13.5h6M17 13.5h.5" />
-            ) : (
-              <path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7" />
-            )}
-          </svg>
-        </button>
-        <p className="claude-status display" aria-live="polite">
-          {noMic && phase === 'idle' ? 'Press to type' : phase === 'setup' && !setupText ? 'Waiting for your phone' : phase === 'listening' && !micReady ? 'Starting the mic… wait a moment' : phase === 'listening' && heardSpeech ? 'Hearing you · pause or press to send' : status[phase]}
-        </p>
-        {note && <p className="claude-note">{note}</p>}
         <div className="claude-side">
           {login?.phase === 'failed' ? (
             <button className="claude-new display" tabIndex={-1} data-focusable="" onClick={signIn}>

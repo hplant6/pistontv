@@ -478,7 +478,8 @@ void main() {
 }
 `
 
-function makeRing(): Look {
+/** Also the Claude app's, round its talk button (voice/stage.ts). */
+export function makeRing(): Look {
   const scene = new THREE.Scene()
   const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 50)
   const history = new Uint8Array(SPECTRUM_BANDS * RING_ROWS)

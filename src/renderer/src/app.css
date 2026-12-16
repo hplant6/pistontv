@@ -6446,6 +6446,108 @@ button {
   color: rgba(255, 255, 255, 0.6);
 }
 
+/* The Claude app's stage (not the translator's): the ring round the talk button, or the talking head, down the left of the
+   screen; the conversation on the right, its buttons along its foot. voice/stage.ts draws the canvas, its middle 60 px
+   above the screen's, where the button sits. */
+.claude-app.staged {
+  --stage-middle: calc(var(--stage-h) / 2 - 60px);
+}
+
+.claude-stage {
+  position: absolute;
+  /* Wider than its half of the screen, about the same middle (480 px), so the glow isn't cut off. */
+  left: -120px;
+  top: 0;
+  width: 1200px;
+  height: var(--stage-h);
+  pointer-events: none;
+}
+
+.claude-stage canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.claude-app.staged .claude-log {
+  align-self: flex-end;
+  width: 828px;
+  margin-right: 96px;
+}
+
+.claude-app.staged .claude-user {
+  max-width: 680px;
+}
+
+.claude-app.staged .claude-controls {
+  position: static;
+  width: auto;
+  /* Room for the row of buttons under the conversation. */
+  height: 148px;
+  padding: 0;
+}
+
+.claude-app.staged .claude-talk {
+  position: absolute;
+  left: 416px;
+  top: calc(var(--stage-middle) - 64px);
+  transition:
+    translate 480ms cubic-bezier(0.22, 1, 0.36, 1),
+    scale 480ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform var(--dur-focus) var(--ease-focus),
+    border-color var(--dur-focus) var(--ease-focus),
+    background var(--dur-focus) var(--ease-focus),
+    box-shadow 70ms linear;
+}
+
+/* The head's up: the button makes way, down under its chin. */
+.claude-app.staged.head-up .claude-talk {
+  translate: 0 378px;
+  scale: 0.7;
+}
+
+.claude-app.staged .claude-status,
+.claude-app.staged .claude-note {
+  position: absolute;
+  left: 60px;
+  width: 840px;
+  text-align: center;
+}
+
+.claude-app.staged .claude-status {
+  top: calc(var(--stage-middle) + 436px);
+}
+
+.claude-app.staged .claude-note {
+  top: calc(var(--stage-middle) + 474px);
+}
+
+.claude-app.staged .claude-options,
+.claude-app.staged .claude-side {
+  top: auto;
+  bottom: 48px;
+}
+
+.claude-app.staged .claude-options {
+  left: 996px;
+}
+
+.claude-app.staged .claude-side {
+  right: 96px;
+  align-items: center;
+  height: 64px;
+}
+
+.claude-app.staged .claude-empty {
+  margin: auto 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .claude-app.staged .claude-talk {
+    transition: none;
+  }
+}
+
 /* The translator (an extra): the Claude app's screen, with who's speaking, each line and its translation. */
 .translator-app .claude-stop svg {
   fill: none;
