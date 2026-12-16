@@ -1,14 +1,16 @@
+import barUrl from '../assets/sounds/bar.wav'
 import clearedUrl from '../assets/sounds/cleared.wav'
 import favoriteUrl from '../assets/sounds/favorite.wav'
 import launchUrl from '../assets/sounds/launch.wav'
 import moveUrl from '../assets/sounds/move.wav'
 import sentUrl from '../assets/sounds/sent.wav'
+import tabUrl from '../assets/sounds/tab.wav'
 import talkUrl from '../assets/sounds/voice-click.wav'
 
-/** talk: the Claude app's talk button (Henry's voice-click). sent: what you said is on its way. cleared: it's been forgotten. */
-export type Sound = 'move' | 'launch' | 'favorite' | 'talk' | 'sent' | 'cleared'
+/** bar: the cursor moving along the top bar. tab: L1/R1 to the previous or next tab. talk: the Claude app's talk button (Henry's voice-click). sent: what you said is on its way. cleared: it's been forgotten. */
+export type Sound = 'move' | 'bar' | 'tab' | 'launch' | 'favorite' | 'talk' | 'sent' | 'cleared'
 
-const URLS: Record<Sound, string> = { move: moveUrl, launch: launchUrl, favorite: favoriteUrl, talk: talkUrl, sent: sentUrl, cleared: clearedUrl }
+const URLS: Record<Sound, string> = { move: moveUrl, bar: barUrl, tab: tabUrl, launch: launchUrl, favorite: favoriteUrl, talk: talkUrl, sent: sentUrl, cleared: clearedUrl }
 
 // Web Audio rather than <audio>: decoded buffers start without the element's
 // latency, which matters for a sound on every focus move.
@@ -26,8 +28,8 @@ for (const [name, url] of Object.entries(URLS) as [Sound, string][]) {
 
 export function play(name: Sound): void {
   const buffer = buffers.get(name)
-  // The launch and talk sounds in the input log, to tell which one a press made (move is too frequent to log).
-  if (name !== 'move') window.steamtv.logInput(`sound: ${name}${buffer ? '' : ' (not loaded)'}`)
+  // The launch and talk sounds in the input log, to tell which one a press made (the cursor's and the tabs' are too frequent to log).
+  if (name !== 'move' && name !== 'bar' && name !== 'tab') window.steamtv.logInput(`sound: ${name}${buffer ? '' : ' (not loaded)'}`)
   if (!buffer) return
   if (context.state === 'suspended') context.resume()
   // Restart rather than layer, so holding a direction doesn't pile sounds up.

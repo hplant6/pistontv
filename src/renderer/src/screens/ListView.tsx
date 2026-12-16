@@ -308,12 +308,15 @@ export function ListView<T extends Entry>({ placeKey, tab, items, logo, consoleN
         footer={
           onCustomize && (
             <button
-              className="filter-option filter-customize display"
+              className="side-bar-customize filter-customize display"
               tabIndex={-1}
               {...(panel === 'lists' ? { 'data-focusable': '' } : {})}
               data-select-sound="move"
               onClick={() => {
                 setPanel(null)
+                // On the game first: this button's gone with the panel when Customize closes, and the
+                // cursor goes back to where it was opened from.
+                if (title.current) focus(title.current)
                 onCustomize()
               }}
             >
@@ -561,7 +564,7 @@ function SidePanel({ side, heading, open, onClose, children, footer }: { side: '
       const direction = (event as CustomEvent<Direction>).detail
       if ((side === 'left' && direction === 'right') || (side === 'right' && direction === 'left')) return onClose()
       if (direction !== 'up' && direction !== 'down') return
-      const options = [...(root.current?.querySelectorAll<HTMLElement>('.filter-option') ?? [])]
+      const options = [...(root.current?.querySelectorAll<HTMLElement>('.filter-option, .filter-customize') ?? [])]
       const at = options.indexOf(document.activeElement as HTMLElement)
       const next = options[Math.max(0, Math.min(options.length - 1, at + (direction === 'down' ? 1 : -1)))]
       if (next && next !== document.activeElement) {

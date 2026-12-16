@@ -343,6 +343,19 @@ export function TabCustomize({
   };
   useEffect(refresh, []);
 
+  // Closing: the cursor back where Customize was opened from, or the first press after it was lost
+  // (unless the tab has put it somewhere itself, as after a change of layout).
+  const [openedFrom] = useState(() => document.activeElement);
+  useEffect(
+    () => () => {
+      requestAnimationFrame(() => {
+        const lost = !document.activeElement || document.activeElement === document.body;
+        if (lost && openedFrom instanceof HTMLElement && openedFrom.isConnected) focus(openedFrom);
+      });
+    },
+    [],
+  );
+
   // Opening: the cursor on the first row's name (or, opened on another page, on that page's name).
   useEffect(() => {
     if (naming) return;

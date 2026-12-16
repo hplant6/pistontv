@@ -3,7 +3,7 @@ import { inMore, useTabArrangement } from '../availableTabs'
 import { GearIcon, PowerIcon } from './icons'
 import { ClockCorner } from './ClockCorner'
 import { PowerMenu } from './PowerMenu'
-import { focus, keepCursorInBar, takeBarCursor } from '../input/focus'
+import { barCursorComing, focus, keepCursorInBar, takeBarCursor } from '../input/focus'
 import { MUSIC_BAR_EVENT } from '../input/songs'
 import { MORE_LABEL, TAB_LIST } from '../../../shared/tabs'
 import { NowPlayingRow, useNowPlayingOpen } from './NowPlayingRow'
@@ -134,7 +134,14 @@ export function NavBar({ active, onNavigate }: { active: Screen; onNavigate: (sc
     }
   }, [])
   // Picked from the bar, a screen keeps the cursor on its tab (before the screen's own default focus runs).
+  // The bar's drawn grown (app.css) from its first frame then, until the cursor's there to keep it so.
+  const [arriving, setArriving] = useState(barCursorComing)
   useEffect(takeBarCursor, [])
+  useEffect(() => {
+    if (!arriving) return
+    const timer = setTimeout(() => setArriving(false), 100)
+    return () => clearTimeout(timer)
+  }, [arriving])
   const pick = (id: Screen): void => {
     keepCursorInBar()
     onNavigate(id)
@@ -159,7 +166,7 @@ export function NavBar({ active, onNavigate }: { active: Screen; onNavigate: (sc
     <>
       <ClockCorner side="left" />
       {/* Up from the second row goes to the tab above it. */}
-      <nav ref={navRef} className={`nav${open ? ' more-open' : ''}${rowFocused ? ' music-selecting' : ''}`} data-focus-direct="">
+      <nav ref={navRef} className={`nav${open ? ' more-open' : ''}${rowFocused ? ' music-selecting' : ''}${arriving ? ' cursor-arriving' : ''}`} data-focus-direct="">
         {/* The bar's shade (Henry's design): lighter than the cards, filled from the top of the screen down
             to the upper curve, a soft shadow under it and a 1px edge. Under it a second, fainter layer that
             peeks out below and slides down to hold the second row (the music). */}

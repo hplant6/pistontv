@@ -60,6 +60,11 @@ export function keepCursorInBar(): void {
   stayInBar = true
 }
 
+/** Whether the new screen's bar is about to take the cursor (takeBarCursor), so it can be drawn that way from the start. */
+export function barCursorComing(): boolean {
+  return stayInBar
+}
+
 /**
  * The new screen's bar: if the last screen was left from the bar, the cursor goes to the tab you're on and stays,
  * however the screen's content loads. It's moved on like any other focus.
@@ -238,7 +243,8 @@ export function move(direction: Direction, source: InputSource): void {
   // has loaded: the cursor's still there on purpose, so the content doesn't take it when it comes.
   if (from.hasAttribute('data-stay') && target.closest('.nav')) markStay(target)
   focus(target)
-  play('move')
+  // Onto anything in the top bar (its tabs, Settings, power, the music row): the bar's own sound.
+  play(target.closest('.nav') ? 'bar' : 'move')
 }
 
 /** B on a controller; Escape, Backspace or Back (a remote's) on a keyboard. Screens listen for this. */
@@ -332,7 +338,7 @@ export function switchTab(step: -1 | 1): void {
     return
   }
   window.steamtv.logInput(`tab ${step > 0 ? 'next' : 'previous'}`)
-  play('move')
+  play('tab')
   window.dispatchEvent(new CustomEvent(TAB_EVENT, { detail: step }))
 }
 

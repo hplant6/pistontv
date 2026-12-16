@@ -471,6 +471,60 @@ button {
   transition-delay: 0ms;
 }
 
+/* The cursor in the bar (its tabs, Settings, power): the bar grows down 14px, more solid, and its lower line
+   clears, so it's plain the cursor has left the page, even on the tab you're already on, which looks the same
+   either way (Henry 2026-12-16). The music row, if it's out, goes down with it. Slate's bars have no shade and
+   mark the cursor themselves. The same curves as above, stretched down from their tops. A screen opened
+   from the bar starts with it grown (.cursor-arriving), rather than growing again. */
+.nav-shade-fill {
+  transition:
+    d var(--dur-more) var(--ease-focus),
+    fill-opacity var(--dur-more) var(--ease-focus);
+}
+
+.nav:is(.cursor-arriving, :has(.nav-tabs :focus)) .nav-shade-fill {
+  d: path('M-36 -21H1.04V2H242.8C255.47 2 267.72 7.91 277.33 18.67L301.38 45.58C311 56.34 323.25 62.25 335.92 62.25H1506.71C1519.49 62.25 1531.85 56.23 1541.49 45.3L1564.76 18.95C1574.4 8.02 1586.75 2 1599.54 2H1890V-21Z');
+  fill-opacity: 0.5;
+}
+
+.nav:is(.cursor-arriving, :has(.nav-tabs :focus)) .nav-shade-lower {
+  d: path('M1.04 8H242.8C255.47 8 267.72 13.91 277.33 24.66L301.38 51.58C311 62.34 323.25 68.25 335.92 68.25H1506.71C1519.49 68.25 1531.85 62.23 1541.49 51.3L1564.76 24.95C1574.4 14.02 1586.75 8 1599.54 8H1847.47L1847.47 2H1599.54C1586.75 2 1574.4 8.02 1564.76 18.95L1541.49 45.3C1531.85 56.23 1519.49 62.25 1506.71 62.25H335.92C323.25 62.25 311 56.34 301.38 45.58L277.33 18.67C267.72 7.91 255.47 2 242.8 2H1.04Z');
+  transition-delay: 0ms;
+}
+
+.nav:is(.cursor-arriving, :has(.nav-tabs :focus)) .nav-line-lower {
+  d: path('M1.04 8H242.8C255.47 8 267.72 13.91 277.33 24.66L301.38 51.58C311 62.34 323.25 68.25 335.92 68.25H1506.71C1519.49 68.25 1531.85 62.23 1541.49 51.3L1564.76 24.95C1574.4 14.02 1586.75 8 1599.54 8H1847.47');
+  transition-delay: 0ms;
+}
+
+.nav.more-open:is(.cursor-arriving, :has(.nav-tabs :focus)) .nav-shade-lower {
+  d: path('M1.04 8H256C269.61 8 282.77 16.18 293.09 31.06L318.92 68.29C329.24 83.17 342.4 91.35 356.01 91.35H1486.33C1499.94 91.35 1513.1 83.17 1523.42 68.29L1549.25 31.06C1559.57 16.18 1572.73 8 1586.34 8H1847.47L1847.47 2H1599.54C1586.75 2 1574.4 8.02 1564.76 18.95L1541.49 45.3C1531.85 56.23 1519.49 62.25 1506.71 62.25H335.92C323.25 62.25 311 56.34 301.38 45.58L277.33 18.67C267.72 7.91 255.47 2 242.8 2H1.04Z');
+}
+
+.nav.more-open:is(.cursor-arriving, :has(.nav-tabs :focus)) .nav-line-lower {
+  d: path('M1.04 8H256C269.61 8 282.77 16.18 293.09 31.06L318.92 68.29C329.24 83.17 342.4 91.35 356.01 91.35H1486.33C1499.94 91.35 1513.1 83.17 1523.42 68.29L1549.25 31.06C1559.57 16.18 1572.73 8 1586.34 8H1847.47');
+}
+
+/* Its line in the bar's own warm taupe, a little clearer than its shade (Henry 2026-12-16; the accent orange, with a glow, at first). */
+.nav:is(.cursor-arriving, :has(.nav-tabs :focus)) .nav-line-lower:not(.nav-line-glow) {
+  stroke: url(#nav-shade-paint);
+  stroke-opacity: 0.8;
+}
+
+:root:not([data-nav]) :is(.nav-tabs, .nav-more-list) {
+  transition:
+    translate var(--dur-more) var(--ease-focus),
+    opacity var(--dur-more-fade) ease;
+}
+
+:root:not([data-nav]) .nav:is(.cursor-arriving, :has(.nav-tabs :focus)) .nav-tabs {
+  translate: 0 7px;
+}
+
+:root:not([data-nav]) .nav:is(.cursor-arriving, :has(.nav-tabs :focus)) .nav-more-list {
+  translate: 0 14px;
+}
+
 /* Closed, the row is see-through and untouchable. */
 .nav-more-list {
   opacity: 0;
@@ -9967,8 +10021,9 @@ button {
   height: 24px;
 }
 
-/* Customize, at the foot of the Lists panel (as at the foot of Sections' left bar), under a line: the
-   panel's a column, so it sits at the bottom, or under the last list when there are more than fit. */
+/* Customize, at the foot of the Lists panel: the left bar's own button (.side-bar-customize: its font,
+   rounded fill and no border), as wide as the lists above it, under the same line. The panel's a column,
+   so it sits at the bottom, or under the last list when there are more than fit. */
 .filter-panel.left {
   display: flex;
   flex-direction: column;
@@ -9979,21 +10034,25 @@ button {
 }
 
 .filter-customize {
+  width: 100%;
   margin-top: auto;
-  border-top: 1px solid var(--panel-line);
-  border-radius: 0 0 var(--card-radius) var(--card-radius);
-  height: 72px;
-  font-size: var(--text-label);
-  text-transform: uppercase;
+  padding: 0 18px;
 }
 
-.filter-customize svg {
-  width: 28px;
-  height: 28px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2;
-  stroke-linecap: round;
+/* The line, as far above the button as in the left bar; room for it is kept when the lists run long. */
+.filter-customize::before {
+  content: '';
+  position: absolute;
+  top: -26px;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: var(--panel-line);
+  pointer-events: none;
+}
+
+.filter-panel.left > :nth-last-child(2) {
+  margin-bottom: 52px;
 }
 
 .filter-option.on .radio {

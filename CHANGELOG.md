@@ -6,6 +6,18 @@ so write for the people using it: what's new, what's fixed. Start a version's se
 as `## <version>` (as in package.json), then `### Added`, `### Fixed` or `### Changed`
 groups of `- ` points. Collect changes under `## Unreleased` until then.
 
+## 1.1.1
+
+### Added
+- **The top bar shows when you're in it**: it grows down a little and turns more solid while the cursor is on its tabs, Settings or power, so you don't lose your place going up from the top of a list.
+- **New sounds in the top bar**: one for moving along it, and one for changing tabs with L1 and R1.
+
+### Changed
+- Customize, in the Lists panel of List and Cover grid, looks the same as it does in the other views' left bar.
+
+### Fixed
+- After closing Customize the cursor was on nothing, and the next press was lost; it goes back to where you were.
+
 ## 1.1.0
 
 ### Added
