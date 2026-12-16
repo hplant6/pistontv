@@ -14,7 +14,7 @@ import { MpvIpc, type MpvEvent } from './mpvIpc'
 import { padId, readPads, type PadDirection } from './padInput'
 import { handle, initialState, tick, type PlayerCommand, type PlayerInput, type PlayerShortcut, type PlayerState, type PlayerTrack } from './playerUi'
 import { OSD_H, OSD_W, renderOsd, type OsdFonts } from './playerOsd'
-import { SUBTITLE_FONTS, subtitleProperties, subtitleStyleOf } from './subtitleStyle'
+import { SUBTITLE_FONTS, subtitleProperties, subtitleStyleOf } from '../../shared/subtitleStyle'
 import { app } from 'electron'
 import { loadConfig, saveConfig } from '../config'
 

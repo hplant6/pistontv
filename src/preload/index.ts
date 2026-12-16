@@ -141,6 +141,7 @@ const api: SteamTvApi = {
   },
   toggleFavoriteApp: (id) => ipcRenderer.invoke('apps:favorite', id),
   setControls: (controls) => ipcRenderer.invoke('settings:controls', controls),
+  setSubtitleStyle: (style) => ipcRenderer.invoke('settings:subtitleStyle', style),
   setCombos: (combos) => ipcRenderer.invoke('settings:combos', combos),
   setKeys: (keys) => ipcRenderer.invoke('settings:keys', keys),
   setSleepWarning: (on) => ipcRenderer.invoke('settings:sleepWarning', on),

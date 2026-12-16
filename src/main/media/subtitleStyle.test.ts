@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { handle, initialState, menuColumns, menuRows, type PlayerState } from './playerUi'
 import { renderOsd } from './playerOsd'
-import { DEFAULT_SUBTITLE_STYLE, SUBTITLE_FONTS, subtitleProperties, subtitleStyleOf } from './subtitleStyle'
+import { DEFAULT_SUBTITLE_STYLE, SUBTITLE_FONTS, subtitleProperties, subtitleStyleOf } from '../../shared/subtitleStyle'
 
 const fonts = { display: 'Tilt Warp', body: 'Bricolage Grotesque 96pt ExtraBold', bodyBold: 'Bricolage Grotesque 96pt ExtraBold ExtraBold' }
 

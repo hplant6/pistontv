@@ -1,7 +1,8 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { type CSSProperties, useCallback, useEffect, useRef, useState } from 'react'
 import type Hls from 'hls.js'
 import { DEFAULT_CONTROLS, type Controls } from '../../../shared/controls'
 import type { MediaChoice, MediaPlayback } from '../../../shared/types'
+import { DEFAULT_SUBTITLE_STYLE, SUBTITLE_BACKGROUNDS, SUBTITLE_FONTS, subtitleFamily, type SubtitleStyle } from '../../../shared/subtitleStyle'
 import { type Direction, focus, OWN_DIRECTION_EVENT, PLAYER_SKIP_EVENT, PLAYER_TRACKS_EVENT, useTrapClose } from '../input/focus'
 import { keepAwake } from '../input/idle'
 import { play as playSound } from '../input/sounds'
@@ -132,6 +133,8 @@ function MediaPlayer({ source, itemId, fromStart, onClose }: { source: string; i
   // Audio & subtitles: the tracks picked (unset: the server's defaults), the menu, and where to pick up after a change.
   const [choice, setChoice] = useState<MediaChoice>({})
   const [menu, setMenu] = useState(false)
+  /** The subtitles' font and background, shared with the mpv player. */
+  const [subStyle, setSubStyle] = useState<SubtitleStyle>(DEFAULT_SUBTITLE_STYLE)
   const resumeAt = useRef<number | null>(null)
   const [cues, setCues] = useState<string | null>(null)
   /** Text subtitles on their way (the server can take a while the first time): said in the corner. */
@@ -169,7 +172,10 @@ function MediaPlayer({ source, itemId, fromStart, onClose }: { source: string; i
   useEffect(() => () => clearTimeout(barTimer.current), [])
 
   useEffect(() => {
-    window.steamtv.getSettings().then((s) => setControls(s.controls))
+    window.steamtv.getSettings().then((s) => {
+      setControls(s.controls)
+      setSubStyle(s.subtitleStyle)
+    })
     if (self.current) focus(self.current)
   }, [])
 
@@ -179,10 +185,13 @@ function MediaPlayer({ source, itemId, fromStart, onClose }: { source: string; i
     showBar()
     let hls: Hls | null = null
     let cancelled = false
+    let asked: MediaPlayback | null = null
     window.steamtv.media
       .playback(source, itemId, choice, decodableCodecs())
       .then(async (info) => {
-        if (cancelled || !video.current) return
+        // Closed already: the server may have started converting it.
+        if (cancelled || !video.current) return void window.steamtv.media.report('cancel', info, 0, true)
+        asked = info
         // Where it was left, unless asked to start over (Play from the start); a new track: where it had got to.
         const from = resumeAt.current ?? (!fromStart && info.startSeconds > 5 ? info.startSeconds : 0)
         resumeAt.current = null
@@ -222,6 +231,8 @@ function MediaPlayer({ source, itemId, fromStart, onClose }: { source: string; i
     return () => {
       cancelled = true
       hls?.destroy()
+      // However it ended (stopped, failed, another track, closed before it had started), the server stops converting it.
+      if (asked) void window.steamtv.media.report('cancel', asked, 0, true)
     }
   }, [source, itemId, choice])
 
@@ -431,7 +442,7 @@ function MediaPlayer({ source, itemId, fromStart, onClose }: { source: string; i
 
   const length = (Number.isFinite(time.length) && time.length) || playback?.durationSeconds || 0
   return (
-    <div className="media-player" data-focus-trap="" {...(menu ? {} : { 'data-own-directions': '' })}>
+    <div className="media-player" data-focus-trap="" data-sub-background={subStyle.background} style={{ '--sub-font': cssFont(subStyle.font) } as CSSProperties} {...(menu ? {} : { 'data-own-directions': '' })}>
       <div className={`files-viewer${barShown || paused ? ' bar-shown' : ''}${onButtons ? ' on-buttons' : ''}`}>
         {/* Its picture while it loads. */}
         {!playing && playback?.backdrop && <img className="files-viewer-media media-player-poster" src={playback.backdrop} alt="" />}
@@ -576,16 +587,31 @@ function MediaPlayer({ source, itemId, fromStart, onClose }: { source: string; i
           </ShortcutsPanel>
         )}
       </div>
-      {menu && playback && <TrackMenu playback={playback} onPick={pick} />}
+      {menu && playback && (
+        <TrackMenu
+          playback={playback}
+          onPick={pick}
+          style={subStyle}
+          onStyle={(style) => {
+            setSubStyle(style)
+            void window.steamtv.setSubtitleStyle(style)
+          }}
+        />
+      )}
     </div>
   )
 }
 
-/** Audio & subtitles: a list of each, the ones playing ticked. A picks one. */
-function TrackMenu({ playback, onPick }: { playback: MediaPlayback; onPick: (choice: MediaChoice) => void }) {
-  const row = (key: string, name: string, checked: boolean, onClick: () => void) => (
+/**
+ * Audio & subtitles: a list of each, the ones playing ticked, and Style (the subtitles' font, each shown
+ * in itself, and what's behind the words), as the mpv player has. A picks one; a style changes with the menu still open.
+ */
+function TrackMenu({ playback, onPick, style, onStyle }: { playback: MediaPlayback; onPick: (choice: MediaChoice) => void; style: SubtitleStyle; onStyle: (style: SubtitleStyle) => void }) {
+  const row = (key: string, name: string, checked: boolean, onClick: () => void, font?: string) => (
     <button key={key} className="setting-row media-track" role="menuitemradio" aria-checked={checked} tabIndex={-1} data-focusable="" data-select-sound="move" onClick={onClick}>
-      <span className="setting-name">{name}</span>
+      <span className="setting-name" style={font ? { fontFamily: font, fontWeight: 400 } : undefined}>
+        {name}
+      </span>
       {checked && <span className="media-track-check">✓</span>}
     </button>
   )
@@ -602,8 +628,27 @@ function TrackMenu({ playback, onPick }: { playback: MediaPlayback; onPick: (cho
         {row('s-off', 'Off', playback.subtitleIndex === -1, () => onPick({ subtitle: -1 }))}
         {playback.subtitleTracks.map((t) => row(`s${t.index}`, t.name, t.index === playback.subtitleIndex, () => onPick({ subtitle: t.index })))}
       </div>
+      {playback.subtitleTracks.length > 0 && (
+        <div className="media-tracks-column" data-nav-scope="">
+          <h3 className="settings-heading display">
+            <svg className="media-tracks-type" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 6V3h16v3M12 3v18M9 21h6" />
+            </svg>
+            Style
+          </h3>
+          {SUBTITLE_FONTS.map((f) => row(`f-${f.id}`, f.name, style.font === f.id, () => onStyle({ ...style, font: f.id }), cssFont(f.id)))}
+          <hr className="media-tracks-line" />
+          {SUBTITLE_BACKGROUNDS.map((b) => row(`b-${b.id}`, b.name, style.background === b.id, () => onStyle({ ...style, background: b.id })))}
+        </div>
+      )}
     </div>
   )
+}
+
+/** A subtitle font's CSS family: quoted, as some have numbers in them; the theme's own is the body font. */
+function cssFont(id: string): string {
+  const family = subtitleFamily(id, '')
+  return family ? `'${family}'` : 'var(--font-body)'
 }
 
 /** "1:02:05", "4:09". */

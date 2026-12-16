@@ -354,8 +354,8 @@ async function playLocal(itemId: string, fromStart: boolean, hooks: Pick<PlayerH
   return stoppedAt !== null
 }
 
-export async function report(event: 'start' | 'progress' | 'stop', play: MediaPlayback, positionSeconds: number, paused: boolean): Promise<void> {
-  if (play.source === local.LOCAL) return local.report(play.itemId, event, positionSeconds, play.durationSeconds)
+export async function report(event: 'start' | 'progress' | 'stop' | 'cancel', play: MediaPlayback, positionSeconds: number, paused: boolean): Promise<void> {
+  if (play.source === local.LOCAL) return event === 'cancel' ? undefined : local.report(play.itemId, event, positionSeconds, play.durationSeconds)
   const a = await account(play.source)
   await mediaBrowser.report(a, event, play, positionSeconds, paused, await device(), version())
 }

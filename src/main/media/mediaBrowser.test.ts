@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { authHeaders, card, kindOf, playback, serverUrl } from './mediaBrowser'
+import { authHeaders, card, kindOf, playback, report, serverUrl } from './mediaBrowser'
 
 const BASE = 'steamtv-media://abc123'
 
@@ -109,6 +109,17 @@ describe('playback subtitles', () => {
     await new Promise((resolve) => setTimeout(resolve, 0))
     expect(asked).toContain('http://server:8096/emby/Videos/34/ms1/Subtitles/2/Stream.vtt')
     expect(asked.some((u) => u.includes('/Subtitles/3/'))).toBe(false)
+    vi.unstubAllGlobals()
+  })
+
+  it('cancelled before it started: only the conversion ends, and its place is left alone', async () => {
+    asked.length = 0
+    vi.stubGlobal('fetch', fakeFetch)
+    const play = { itemId: '33', mediaSourceId: 'ms1', playSessionId: 'ps', method: 'Transcode' as const }
+    await report(account, 'cancel', play, 0, true, 'dev', '1.0')
+    expect(asked).toEqual(['http://server:8096/emby/Videos/ActiveEncodings?DeviceId=dev&PlaySessionId=ps'])
+    await report(account, 'cancel', { ...play, method: 'DirectPlay' }, 0, true, 'dev', '1.0')
+    expect(asked).toHaveLength(1)
     vi.unstubAllGlobals()
   })
 })

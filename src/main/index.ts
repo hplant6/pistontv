@@ -1,4 +1,5 @@
 import { app, BrowserWindow, ipcMain, powerMonitor } from 'electron'
+import { subtitleStyleOf, type SubtitleStyle } from '../shared/subtitleStyle'
 import { pauseExternal } from './media/externalPlayer'
 import { appendFile, chmod, mkdir, rename, writeFile } from 'node:fs/promises'
 import { existsSync } from 'node:fs'
@@ -991,6 +992,7 @@ ipcMain.handle('settings:get', async (): Promise<Settings> => {
     sleepWarning: config.sleepWarning ?? true,
     steamTrailers: config.steamTrailers ?? true,
     controls: resolveControls(config.controls),
+    subtitleStyle: subtitleStyleOf(config.subtitleStyle),
     combos: resolveCombos(config.combos),
     keys: resolveKeys(config.keys),
     screensaverDelay: config.screensaverDelay ?? DEFAULT_SCREENSAVER_DELAY,
@@ -1041,6 +1043,7 @@ ipcMain.handle('settings:playlists', async (_event, lists: Playlist[]) => {
     return { playlists: lists, builtinPlaylists: BUILT_IN_PLAYLIST_IDS, ...(playing ? { music: undefined } : {}) }
   })
 })
+ipcMain.handle('settings:subtitleStyle', (_event, style: SubtitleStyle) => saveConfig({ subtitleStyle: subtitleStyleOf(style) }))
 ipcMain.handle('settings:musicVisualizer', (_event, look: VisualizerLook) => saveConfig({ musicVisualizer: look }))
 ipcMain.handle('settings:musicCoverMotion', (_event, motion: CoverMotion) => saveConfig({ musicCoverMotion: motion }))
 ipcMain.handle('settings:musicVisualizerPower', (_event, power: VisualizerPower) => saveConfig({ musicVisualizerPower: power }))
@@ -1372,7 +1375,7 @@ ipcMain.handle('media:playback', (_event, source: string, itemId: string, choice
 ipcMain.handle('media:playExternal', async (_event, source: string, itemId: string, fromStart?: boolean) =>
   media.playExternal(source, itemId, !!fromStart, { controls: resolveControls((await loadConfig()).controls), combos: resolveCombos((await loadConfig()).combos), log: logInput })
 )
-ipcMain.handle('media:report', (_event, kind: 'start' | 'progress' | 'stop', playback: MediaPlayback, position: number, paused: boolean) =>
+ipcMain.handle('media:report', (_event, kind: 'start' | 'progress' | 'stop' | 'cancel', playback: MediaPlayback, position: number, paused: boolean) =>
   media.report(kind, playback, position, paused).catch((err) => logInput(`media: report ${kind} failed: ${err}`))
 )
 ipcMain.handle('gamePlaylists:forTab', async (_event, tab: LayoutTab) =>

@@ -665,10 +665,14 @@ function warmSubtitles(base: string, indexes: number[], headers: Record<string, 
   })()
 }
 
-/** Tells the server where playback is (started, every few seconds, stopped), so it can resume there. */
+/**
+ * Tells the server where playback is (started, every few seconds, stopped), so it can resume there.
+ * 'cancel' only ends the conversion it was running for this, leaving its place alone: a film closed before it
+ * had started left the server converting it, and a few of those kept it too busy to play anything (2026-12-15).
+ */
 export async function report(
   account: MediaAccount,
-  event: 'start' | 'progress' | 'stop',
+  event: 'start' | 'progress' | 'stop' | 'cancel',
   play: Pick<MediaPlayback, 'itemId' | 'mediaSourceId' | 'playSessionId' | 'method'>,
   positionSeconds: number,
   paused: boolean,
@@ -676,6 +680,12 @@ export async function report(
   version: string
 ): Promise<void> {
   const root = `${account.url}${prefix(account.kind)}`
+  const headers = authHeaders(account.kind, device, version, account.token)
+  const endConversion = async (): Promise<void> => {
+    if (play.method !== 'Transcode') return
+    await request(`${root}/Videos/ActiveEncodings?DeviceId=${device}&PlaySessionId=${play.playSessionId}`, { method: 'DELETE', headers }).catch(() => {})
+  }
+  if (event === 'cancel') return endConversion()
   const path = { start: 'Sessions/Playing', progress: 'Sessions/Playing/Progress', stop: 'Sessions/Playing/Stopped' }[event]
   const body = {
     ItemId: play.itemId,
@@ -687,12 +697,9 @@ export async function report(
     CanSeek: true,
     ...(event === 'progress' ? { EventName: 'timeupdate' } : {})
   }
-  const headers = authHeaders(account.kind, device, version, account.token)
   await request(`${root}/${path}`, { method: 'POST', headers: { ...headers, 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
   // Stopped: the conversion it was running for this can stop too.
-  if (event === 'stop' && play.method === 'Transcode') {
-    await request(`${root}/Videos/ActiveEncodings?DeviceId=${device}&PlaySessionId=${play.playSessionId}`, { method: 'DELETE', headers }).catch(() => {})
-  }
+  if (event === 'stop') await endConversion()
 }
 
 /** A song on a media server, as its API lists it. */

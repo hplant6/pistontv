@@ -1,6 +1,6 @@
 import { barShown, buttonsOf, menuColumns, menuRows, SKIP_S, type PlayerButtonId, type PlayerShortcut, type PlayerState } from './playerUi'
 import { glyphDrawing } from './buttonGlyphs'
-import { subtitleFamily } from './subtitleStyle'
+import { subtitleFamily } from '../../shared/subtitleStyle'
 
 // Draws the mpv player's controls (playerUi.ts) as ASS for mpv's osd-overlay, on a 1920×1080
 // canvas mpv scales to the screen: the page player's look (MediaPlayer.tsx and app.css) redrawn

@@ -1,3 +1,4 @@
+import type { SubtitleStyle } from './subtitleStyle'
 import type { ThemeId, ThemeOptions } from './theme'
 import type { BackdropQuality, PanelEffects, PerformanceTier } from './performance'
 import type { SectionStyle } from './tabSections'
@@ -899,6 +900,8 @@ export interface Settings {
   steamTrailers: boolean
   /** What each controller button does. */
   controls: Controls
+  /** The films' subtitles: font and what's behind the words (both players). */
+  subtitleStyle: SubtitleStyle
   /** The two-button presses: close, sound off, Report a problem. */
   combos: Combos
   /** Keyboard keys for the actions and two-button presses ('' = none). */
@@ -1228,7 +1231,8 @@ export interface SteamTvApi {
     /** Pauses the film or show playing in mpv, if one is. */
     pauseExternal(): Promise<void>
     playExternal(source: string, itemId: string, fromStart?: boolean): Promise<boolean>
-    report(event: 'start' | 'progress' | 'stop', playback: MediaPlayback, positionSeconds: number, paused: boolean): Promise<void>
+    /** 'cancel': it's not being played after all (closed before it started); only ends the server's conversion. */
+    report(event: 'start' | 'progress' | 'stop' | 'cancel', playback: MediaPlayback, positionSeconds: number, paused: boolean): Promise<void>
   }
   gamePlaylists: {
     /** Every playlist, its games as cards, for Settings. */
@@ -1644,6 +1648,7 @@ export interface SteamTvApi {
   setSleepOnControllerOff(on: boolean): Promise<void>
   /** Saves the button for each action (Settings → Controller). */
   setControls(controls: Controls): Promise<void>
+  setSubtitleStyle(style: SubtitleStyle): Promise<void>
   setCombos(combos: Combos): Promise<void>
   setKeys(keys: KeyBinds): Promise<void>
   /** Saves which Arcade tab carousels are turned off. */

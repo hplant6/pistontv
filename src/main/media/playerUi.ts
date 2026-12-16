@@ -1,5 +1,5 @@
 import type { ButtonIconName } from '../../shared/buttonIcons'
-import { DEFAULT_SUBTITLE_STYLE, SUBTITLE_BACKGROUNDS, SUBTITLE_FONTS, type SubtitleStyle } from './subtitleStyle'
+import { DEFAULT_SUBTITLE_STYLE, SUBTITLE_BACKGROUNDS, SUBTITLE_FONTS, type SubtitleStyle } from '../../shared/subtitleStyle'
 
 // What the mpv player's on-screen controls do, apart from drawing them (playerOsd.ts) and from mpv
 // (externalPlayer.ts): the same controls as the page's player (MediaPlayer.tsx). The bar has two
