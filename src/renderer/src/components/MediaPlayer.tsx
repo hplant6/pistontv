@@ -530,21 +530,24 @@ function MediaPlayer({ source, itemId, fromStart, onClose }: { source: string; i
                 {ICONS.on(SKIP_S)}
               </PlayerButton>
             </div>
-            {hasTracks && (
-              <PlayerButton label="Audio & subtitles" onClick={tracks}>
-                {ICONS.subtitles}
+            {/* Together: the row has three columns, and a fourth item wraps to a second line. */}
+            <div className="media-buttons-side end">
+              {hasTracks && (
+                <PlayerButton label="Audio & subtitles" onClick={tracks}>
+                  {ICONS.subtitles}
+                </PlayerButton>
+              )}
+              <PlayerButton
+                label="Controller shortcuts"
+                pressed={keysShown}
+                onClick={() => {
+                  showBar()
+                  setKeysShown((shown) => !shown)
+                }}
+              >
+                {ICONS.controller}
               </PlayerButton>
-            )}
-            <PlayerButton
-              label="Controller shortcuts"
-              pressed={keysShown}
-              onClick={() => {
-                showBar()
-                setKeysShown((shown) => !shown)
-              }}
-            >
-              {ICONS.controller}
-            </PlayerButton>
+            </div>
           </div>
         </div>
         {keysShown && (
