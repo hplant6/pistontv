@@ -1,3 +1,4 @@
+import { closingBody } from './closingBody'
 import { createHash, randomUUID } from 'node:crypto'
 import { app, net, protocol } from 'electron'
 import { loadConfig, saveConfig, type Config, type MediaAccount } from '../config'
@@ -402,11 +403,13 @@ export function handleMediaScheme(): void {
       if (image) return new Response(new Uint8Array(image.body), { headers: { 'Content-Type': image.type, 'Access-Control-Allow-Origin': '*', 'Cache-Control': 'max-age=31536000, immutable' } })
     }
     const { url, headers } = mediaBrowser.proxied(a, `${from.pathname}${from.search}`, await device(), version())
-    const reply = await net.fetch(url, { method: request.method, headers: { ...headers, ...(range ? { Range: range } : {}) } })
+    const download = new AbortController()
+    const reply = await net.fetch(url, { method: request.method, headers: { ...headers, ...(range ? { Range: range } : {}) }, signal: download.signal })
     // The Music player reads songs through Web Audio (its visualizer), which needs the page allowed to.
     const allowed = new Headers(reply.headers)
     allowed.set('Access-Control-Allow-Origin', '*')
-    return new Response(reply.body, { status: reply.status, statusText: reply.statusText, headers: allowed })
+    const body = reply.body && closingBody(reply.body, () => download.abort())
+    return new Response(body, { status: reply.status, statusText: reply.statusText, headers: allowed })
   })
 }
 
