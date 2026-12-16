@@ -39,9 +39,11 @@ import { ensureSteamtvInFront, startHotkey, STEAMTV_APPID } from './hotkey'
 import { watchSteamFocus } from './steamFocus'
 import { stopHelpers } from './helpers'
 import { startRemoteKeys } from './remoteKeys'
-import { listen, microphone, setVoiceHints, finishListening, stopListening, type ListenOptions } from './voice'
+import { listen, microphone, setVoiceHints, clearListening, finishListening, stopListening, type ListenOptions } from './voice'
 import { answerPermission, claudeBin, claudeStatus, endClaude, interruptClaude, quietClaude, sendToClaude, setClaudeListeners, setClaudeVoice } from './claude'
-import { setJapaneseVoice, setSayingListener, setSpeechListeners } from './speech'
+import { setJapaneseVoice, setSayingListener, setSpeechListeners, setVoice, speak } from './speech'
+import { ownVoices } from './ownVoices'
+import { claudeLook, isRobot, voiceName, type ClaudeLook } from '../shared/claudeVoices'
 import { spotlightDetails } from './spotlight'
 import { onSteamTrailer, STEAM_TRAILERS, stopSteamTrailers } from './library/steamTrailers'
 import { defaultMediaRoot, hasEsdeData, mediaDir as esdeMediaDir } from './library/esde'
@@ -214,6 +216,7 @@ ipcMain.on('voice:start', (event, purpose: VoicePurpose, options?: ListenOptions
 )
 ipcMain.on('voice:stop', () => stopListening())
 ipcMain.on('voice:finish', () => finishListening())
+ipcMain.on('voice:clear', () => clearListening())
 
 // The Claude app. While its screen is open, replies are spoken and a remote's Menu talks to it.
 let claudeOpen = false
@@ -232,24 +235,43 @@ ipcMain.on('music:open', (_event, open: boolean) => {
 const toWindow = (channel: string, ...args: unknown[]): void => {
   if (win && !win.isDestroyed()) win.webContents.send(channel, ...args)
 }
-setClaudeListeners((event) => toWindow('claude:event', event), logInput)
+setClaudeListeners((event) => toWindow('claude:event', event), logInput, () => toWindow('gamePlaylists:changed'))
 setSpeechListeners((speaking) => toWindow('claude:speaking', speaking), logInput)
 setSayingListener((line) => toWindow('claude:saying', line))
-ipcMain.handle('search:smart', (_event, heard: string, library: string[], context?: SearchContext) =>
-  smartSearch(String(heard), Array.isArray(library) ? library.map(String) : [], {
+// Only once Claude's been allowed to see the library (asked on the search screen, or by the Claude app).
+ipcMain.handle('search:smart', async (_event, heard: string, library: string[], context?: SearchContext) =>
+  (await loadConfig()).claudeLibrary !== true ? null : smartSearch(String(heard), Array.isArray(library) ? library.map(String) : [], {
     playlists: Array.isArray(context?.playlists) ? context.playlists.map(String) : undefined,
     selected: Number.isInteger(context?.selected) ? context!.selected : undefined
   })
 )
-ipcMain.handle('claude:status', async () => ({ ...(await claudeStatus()), speak: (await loadConfig()).claudeSpeak !== false, mic: (await microphone()) !== null }))
+ipcMain.handle('claude:status', async () => ({ ...(await claudeStatus()), speak: (await loadConfig()).claudeSpeak !== false, look: claudeLook(await loadConfig(), await ownVoices()), library: (await loadConfig()).claudeLibrary ?? null, ownVoices: await ownVoices(), mic: (await microphone()) !== null }))
 // Speak replies on or off: kept, and in effect at once (off stops what's being said).
 ipcMain.handle('claude:speak', async (_event, on: boolean) => {
   await saveConfig({ claudeSpeak: on === true })
   setClaudeVoice(claudeOpen && on === true)
 })
+// Looking through the library, for voice search and suggestions: allowed or not, from the next question.
+ipcMain.handle('claude:library', (_event, on: boolean) => saveConfig({ claudeLibrary: on === true }))
+// Its settings: kept, and in effect from the next sentence. A voice just picked says hello.
+ipcMain.handle('claude:look', async (_event, changes: Partial<ClaudeLook>) => {
+  const own = await ownVoices()
+  const now = claudeLook(await loadConfig(), own)
+  const next = claudeLook({ claudeVoice: changes?.voice ?? now.voice, claudeHead: changes?.head ?? now.head, claudeVisual: changes?.visual ?? now.visual }, own)
+  await saveConfig({ claudeVoice: next.voice, claudeHead: next.head, claudeVisual: next.visual })
+  setVoice(next.voice)
+  if (changes?.voice !== undefined && claudeOpen) {
+    quietClaude()
+    const mine = own.find((v) => v.id === next.voice)
+    const hello = mine?.hello ?? (isRobot(next.voice) ? 'Hello. I am a robot. What would you like to do?' : `Hi, I'm ${mine?.name ?? voiceName(next.voice)}. What would you like to do?`)
+    void speak(hello).catch((err) => toWindow('claude:event', { type: 'speechError', message: err instanceof Error ? err.message : String(err) }))
+  }
+  return next
+})
 ipcMain.on('claude:quiet', () => quietClaude())
 ipcMain.on('claude:open', async (_event, open: boolean) => {
   claudeOpen = open
+  if (open) setVoice(claudeLook(await loadConfig(), await ownVoices()).voice)
   // Its Japanese voice (VOICEVOX, an extra) starts when it's first needed; it stops when the screen closes.
   if (!open && !translatorOpen) stopJapaneseVoice()
   setClaudeVoice(open && (await loadConfig()).claudeSpeak !== false)
@@ -1604,7 +1626,7 @@ function settingsSummary(c: Config): Record<string, unknown> {
   const CHOICES = [
     'theme', 'backdrop', 'homeBackdrop', 'tabBackdrops', 'backdropTime', 'driftSpeed', 'tunnelColors', 'dotWaveColor', 'dotWaveSpeed', 'hexFieldColor', 'diamondColor', 'consoleBackdropQuality', 'spinningConsoles', 'studioMotion', 'backdropQuality', 'panelEffects', 'performanceDetected',
     'music', 'musicVolume', 'musicLevel', 'musicBar', 'musicVisualizer', 'musicCoverMotion', 'musicVisualizerPower', 'ambience', 'ambienceVolume', 'ambienceLevel', 'screensaverDelay', 'screensaverStyle', 'screensaverClock', 'introVideo',
-    'claudeModel', 'claudeSpeak', 'sleepOnControllerOff', 'sleepWarning', 'steamTrailers', 'recentDays', 'recentLimit', 'welcomeSeen', 'favoritesLayout'
+    'claudeModel', 'claudeSpeak', 'claudeLibrary', 'claudeVoice', 'claudeHead', 'claudeVisual', 'sleepOnControllerOff', 'sleepWarning', 'steamTrailers', 'recentDays', 'recentLimit', 'welcomeSeen', 'favoritesLayout'
   ]
   for (const key of CHOICES) if (key in record) out[key] = choice(record[key])
   for (const [key, value] of Object.entries(record)) if (key.endsWith('Layout') && !(key in out)) out[key] = choice(value)

@@ -1,0 +1,269 @@
+import { randomBytes, timingSafeEqual } from 'node:crypto'
+import { mkdir, rm, writeFile } from 'node:fs/promises'
+import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http'
+import type { AddressInfo } from 'node:net'
+import { homedir } from 'node:os'
+import { dirname, join } from 'node:path'
+import type { ClaudeEvent } from '../shared/types'
+import { findInLibrary, libraryOverview, pickCards, readLibrary, type LibraryEntry, type LibraryQuery } from './claudeLibrary'
+import { loadConfig, saveConfig } from './config'
+import { createPlaylistFrom } from './playlists'
+
+// What the Claude app can do with pistonTV itself: look through your games, films and shows, show
+// picks as cards, start one, and save a playlist. They're tools on an MCP server of pistonTV's own
+// (the protocol Claude Code takes extra tools by), on this machine only, at a port and with a key
+// made up each time pistonTV starts. Looking through the library asks on the TV first, once.
+
+const CONFIG_FILE = join(homedir(), '.cache', 'steamtv', 'claude-tools.json')
+/** The library's read again when it's older than this. */
+const LIBRARY_MS = 5 * 60_000
+/** Cards at once: more won't be read from a sofa. */
+const MOST_PICKS = 5
+
+export type Answer = 'allow' | 'deny' | 'dropped'
+interface Host {
+  send: (event: ClaudeEvent) => void
+  log: (line: string) => void
+  /** Asks on the TV (Allow or Deny). */
+  ask: (description: string, detail: string) => Promise<Answer>
+  playlistsChanged: () => void
+}
+
+/** The voice prompt's part about them. */
+export const LIBRARY_PROMPT = `You can see and use the pistonTV library (the user's games, films and shows) with the pistontv tools.
+- Asked what to play or watch, for something like another game, or about what they have or have played: call library, then show_picks. Never recommend from memory of what they might own.
+- Work from what they said (how long they have, their mood, how many are playing) and from what they've played most and lately. If they said nothing to go on, don't ask: choose a varied three. Favour things they've never tried or haven't touched for a while over what they're in the middle of, unless they want to carry on.
+- A missing genre, rating or number of players only means it isn't recorded: use what you know of the game.
+- Show three picks, best first (fewer if fewer truly fit). Each reason is under 15 words and about them or tonight, not a description from the box.
+- The cards show the titles and reasons, so after show_picks say one or two sentences: which you'd choose and why. Don't read out the list.
+- Only call start when they ask to play, start or open something, or say yes to your offer to. Only call make_playlist when they ask for a playlist.
+- If library says they said no, don't look for the same information in files. Suggest in general terms instead.`
+
+const TOOLS = [
+  {
+    name: 'library',
+    description:
+      'Looks through the user\'s games, films and shows. With no arguments: an overview (how many of each, what was played lately and most). With any: matching lines, "number | title | facts | what they\'ve done with it". The numbers are what show_picks, start and make_playlist take.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        text: { type: 'string', description: 'Part of a title' },
+        kind: { type: 'string', enum: ['game', 'film', 'show'] },
+        platform: { type: 'string', description: 'As the overview names it: Steam, SNES, PS2…' },
+        genre: { type: 'string', description: 'One of the overview\'s genres. Things with no genre recorded are listed after the matches' },
+        players: { type: 'integer', description: 'At least this many can play. Things with no number recorded are listed after the matches' },
+        played: { type: 'string', enum: ['never', 'recent', 'before'], description: 'never played or watched; in the last month; not for three months' },
+        favorites: { type: 'boolean' },
+        sort: { type: 'string', enum: ['random', 'rating', 'recent', 'most_played'], description: 'Default random, a fair mix' },
+        limit: { type: 'integer', description: 'Default 100, at most 400' }
+      }
+    }
+  },
+  {
+    name: 'show_picks',
+    description: 'Shows recommendations on the TV as cards the user can start with one press.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        picks: {
+          type: 'array',
+          maxItems: MOST_PICKS,
+          items: { type: 'object', properties: { number: { type: 'integer' }, reason: { type: 'string', description: 'Why this one for them, under 15 words' } }, required: ['number', 'reason'] }
+        }
+      },
+      required: ['picks']
+    }
+  },
+  {
+    name: 'start',
+    description: 'Starts a game or film (a show opens its seasons) and closes this conversation. Only when the user asked for it.',
+    inputSchema: { type: 'object', properties: { number: { type: 'integer' } }, required: ['number'] }
+  },
+  {
+    name: 'make_playlist',
+    description: 'Saves a playlist of games, films and shows as a row on Home. Only when the user asked for one.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        name: { type: 'string', description: 'Two to five words' },
+        numbers: { type: 'array', items: { type: 'integer' }, description: 'In order' },
+        request: { type: 'string', description: 'What was asked for, as "Make a playlist of …"' }
+      },
+      required: ['name', 'numbers', 'request']
+    }
+  }
+]
+
+let host: Host | null = null
+let server: Server | null = null
+let ready: Promise<string> | null = null
+const key = randomBytes(24).toString('hex')
+
+let entries: LibraryEntry[] = []
+let readAt = 0
+/**
+ * A fresh reading of the library with everything keeping the number it had, so a number Claude
+ * was given earlier in the conversation still means the same thing. New things go on the end.
+ */
+export function renumber(before: LibraryEntry[], now: LibraryEntry[]): LibraryEntry[] {
+  const fresh = new Map(now.map((e) => [e.id, e]))
+  const kept = before.map((e) => fresh.get(e.id) ?? e)
+  const had = new Set(before.map((e) => e.id))
+  return [...kept, ...now.filter((e) => !had.has(e.id))]
+}
+
+async function library(): Promise<LibraryEntry[]> {
+  if (Date.now() - readAt > LIBRARY_MS) {
+    entries = renumber(entries, await readLibrary(await loadConfig()))
+    readAt = Date.now()
+  }
+  return entries
+}
+
+const SAID_NO = 'The user said no to you looking through their library. Suggest in general terms, and mention that the Claude app\'s settings can turn it on.'
+
+/** Whether Claude may look through the library: as set, or asked on the TV the first time. */
+async function allowed(): Promise<string | null> {
+  const setting = (await loadConfig()).claudeLibrary
+  if (setting === true) return null
+  if (setting === false) return SAID_NO
+  const answer = await host!.ask('Look through your games, films and shows, and what you’ve played', 'To find and suggest things you have, here and in voice search. What it reads goes to Anthropic with your question. You can change this in Claude’s settings.')
+  if (answer === 'dropped') return 'The question was cut short before they answered.'
+  // One answer for the Claude app and voice search, asked once; its settings change it.
+  await saveConfig({ claudeLibrary: answer === 'allow' })
+  return answer === 'allow' ? null : SAID_NO
+}
+
+class ToolError extends Error {}
+
+const named = (list: LibraryEntry[], n: unknown): LibraryEntry => {
+  const entry = typeof n === 'number' && Number.isInteger(n) ? list[n] : undefined
+  if (!entry) throw new ToolError(`There's nothing numbered ${String(n)}. Use the numbers library gives.`)
+  return entry
+}
+
+/** Runs a tool; what it returns is for Claude to read. */
+export async function callTool(name: string, args: Record<string, unknown>): Promise<string> {
+  const no = await allowed()
+  if (no) return no
+  const all = await library()
+  switch (name) {
+    case 'library': {
+      const query = args as LibraryQuery
+      if (!all.length) return 'The library is empty: no games, films or shows were found.'
+      if (!Object.keys(query).length) return libraryOverview(all)
+      const { lines, total, unsure } = findInLibrary(all, query)
+      if (!lines.length) return 'Nothing matches. Try fewer filters.'
+      return `${lines.length < total ? `${lines.length} of ${total} shown` : `${total} in all`}${unsure ? ` (${unsure} matched without a recorded genre or number of players, listed last)` : ''}\n${lines.join('\n')}`
+    }
+    case 'show_picks': {
+      const asked = (Array.isArray(args.picks) ? args.picks : []).slice(0, MOST_PICKS) as { number?: unknown; reason?: unknown }[]
+      const picks = asked.map((p) => ({ entry: named(all, p.number), reason: String(p.reason ?? '').trim().slice(0, 160) }))
+      const cards = await pickCards(await loadConfig(), picks)
+      if (!cards.length) throw new ToolError('None of those can be found right now. Pick others.')
+      host!.send({ type: 'picks', picks: cards })
+      return `On screen: ${cards.map((c) => c.item.title).join('; ')}`
+    }
+    case 'start': {
+      const [card] = await pickCards(await loadConfig(), [{ entry: named(all, args.number), reason: '' }])
+      if (!card) throw new ToolError('That can\'t be found right now.')
+      host!.send({ type: 'start', item: card.item })
+      return `Starting ${card.item.title}. This conversation closes now; say nothing more.`
+    }
+    case 'make_playlist': {
+      const items = [...new Set((Array.isArray(args.numbers) ? args.numbers : []).map((n) => named(all, n).id))]
+      const title = String(args.name ?? '').replace(/["“”]/g, '').trim().slice(0, 60)
+      if (!items.length || !title) throw new ToolError('A playlist needs a name and at least one number.')
+      await createPlaylistFrom(title, items, String(args.request ?? '').trim())
+      host!.playlistsChanged()
+      return `Saved “${title}” to Home with ${items.length} in it.`
+    }
+    default:
+      throw new ToolError(`No tool called ${name}`)
+  }
+}
+
+type Rpc = { id?: string | number | null; method?: string; params?: Record<string, unknown> }
+
+/** The answer to one message; null for a notification, which has none. */
+export async function answerRpc(message: Rpc): Promise<Record<string, unknown> | null> {
+  if (message.id === undefined || message.id === null) return null
+  const reply = (body: Record<string, unknown>): Record<string, unknown> => ({ jsonrpc: '2.0', id: message.id, ...body })
+  switch (message.method) {
+    case 'initialize':
+      return reply({ result: { protocolVersion: message.params?.protocolVersion ?? '2025-06-18', capabilities: { tools: {} }, serverInfo: { name: 'pistontv', version: '1' } } })
+    case 'ping':
+      return reply({ result: {} })
+    case 'tools/list':
+      return reply({ result: { tools: TOOLS } })
+    case 'tools/call': {
+      const name = String(message.params?.name ?? '')
+      try {
+        const text = await callTool(name, (message.params?.arguments ?? {}) as Record<string, unknown>)
+        host?.log(`claude: tool ${name}: ${text.length} characters`)
+        return reply({ result: { content: [{ type: 'text', text }] } })
+      } catch (err) {
+        host?.log(`claude: tool ${name} failed: ${err}`)
+        return reply({ result: { isError: true, content: [{ type: 'text', text: err instanceof ToolError ? err.message : 'That failed inside pistonTV.' }] } })
+      }
+    }
+    default:
+      return reply({ error: { code: -32601, message: `No method ${message.method}` } })
+  }
+}
+
+function hasKey(request: IncomingMessage): boolean {
+  const given = Buffer.from(request.headers.authorization ?? '')
+  const wanted = Buffer.from(`Bearer ${key}`)
+  return given.length === wanted.length && timingSafeEqual(given, wanted)
+}
+
+async function onRequest(request: IncomingMessage, response: ServerResponse): Promise<void> {
+  if (!hasKey(request)) return void response.writeHead(401).end()
+  if (request.method !== 'POST') return void response.writeHead(405).end()
+  const chunks: Buffer[] = []
+  for await (const chunk of request) chunks.push(chunk as Buffer)
+  let message: Rpc
+  try {
+    message = JSON.parse(Buffer.concat(chunks).toString()) as Rpc
+  } catch {
+    return void response.writeHead(400).end()
+  }
+  if (message.id === undefined || message.id === null) return void response.writeHead(202).end()
+  // As an event stream, begun at once: the question on the TV can take a while to be answered.
+  response.writeHead(200, { 'content-type': 'text/event-stream', 'cache-control': 'no-store' })
+  response.flushHeaders()
+  const waiting = setInterval(() => response.write(': waiting\n\n'), 15_000)
+  try {
+    response.end(`event: message\ndata: ${JSON.stringify(await answerRpc(message))}\n\n`)
+  } finally {
+    clearInterval(waiting)
+  }
+}
+
+/** Starts the tools (once) and gives the file that tells Claude Code where they are. */
+export function claudeTools(with_: Host): Promise<string> {
+  host = with_
+  ready ??= (async () => {
+    const http = createServer((request, response) => {
+      onRequest(request, response).catch((err) => {
+        host?.log(`claude: tools: ${err}`)
+        response.destroy()
+      })
+    })
+    await new Promise<void>((resolve, reject) => http.once('error', reject).listen(0, '127.0.0.1', resolve))
+    http.unref()
+    server = http
+    const { port } = http.address() as AddressInfo
+    // The key's in a file only this user can read, not on the command line. Made anew, so its mode is ours.
+    await mkdir(dirname(CONFIG_FILE), { recursive: true })
+    await rm(CONFIG_FILE, { force: true })
+    await writeFile(CONFIG_FILE, JSON.stringify({ mcpServers: { pistontv: { type: 'http', url: `http://127.0.0.1:${port}/`, headers: { Authorization: `Bearer ${key}` } } } }), { mode: 0o600 })
+    return CONFIG_FILE
+  })()
+  ready.catch(() => (ready = null))
+  return ready
+}
+
+/** For tests: where it's listening. */
+export const toolsPort = (): number | undefined => (server?.address() as AddressInfo | null)?.port

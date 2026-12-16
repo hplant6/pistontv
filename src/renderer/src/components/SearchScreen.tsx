@@ -2,12 +2,13 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import type { AppItem, LibraryTab, MediaItem, PlaylistRow, RecentItem, VoiceState } from '../../../shared/types'
 import { mediaKey } from '../../../shared/mediaKey'
 import { mediaLine } from '../../../shared/playlistLines'
-import { clearWinner, parseQuery, search } from '../../../shared/search'
+import { asksClaude, clearWinner, parseQuery, search } from '../../../shared/search'
 import { useTabArrangement } from '../availableTabs'
 import { focus, openSettings, SEARCH_PICK_EVENT, useTrapClose } from '../input/focus'
 import { play } from '../input/sounds'
 import { startLaunch } from '../launch'
 import { AppTile } from './AppTile'
+import { askClaudeApp } from './ClaudeApp'
 import { MUSIC_HOLD_EVENT } from '../music/musicEvents'
 import { CollectionGrid } from './CollectionGrid'
 import { Spinner } from './LaunchOverlay'
@@ -25,6 +26,9 @@ import { HOME_CHANGED_EVENT } from '../screens/Settings'
 // pick games, films and shows for one and name it; X takes a pick out, Save playlist puts it on
 // Home. Claude's also told their playlists and what was selected when search opened, so "add
 // this to Co-op Night", "take Halo out of Racing" or "show my Saturday playlist" work.
+// It's one voice button for Claude too: a question, or asking for a suggestion ("what should I
+// play?"), opens the Claude app with it already asked. Claude sees the library only once that's
+// been allowed, asked here the first time it would help (one answer for here and the Claude app).
 
 /** Opens the search screen (detail: the element to come back to). */
 export const SEARCH_EVENT = 'steamtv:search'
@@ -175,6 +179,16 @@ function Search({
   selected: HTMLElement | null
   onClose: () => void
 }) {
+  // Whether Claude's connected, and may see the library: looked up as search opens, waited for when it matters.
+  const [claude] = useState(() => window.steamtv.claude.status().catch(() => null))
+  const [connected, setConnected] = useState(false)
+  useEffect(() => void claude.then((s) => setConnected(!!s?.signedIn)), [claude])
+  /** Allowed or not since search opened. */
+  const allowedNow = useRef<boolean | null>(null)
+  /** Waiting for Allow or Not now; what to do with the answer. */
+  const [consent, setConsent] = useState<{ answer: (allow: boolean) => void } | null>(null)
+  /** All that was said, "play" and such kept. */
+  const said = useRef('')
   // Read once: the card's id (the element itself goes when the screen behind changes).
   const [selectedId] = useState(() => cardId(selected))
   const [playlists, setPlaylists] = useState<PlaylistRow[]>([])
@@ -217,7 +231,9 @@ function Search({
     const heard = parseQuery(voice.text)
     startWhenFound.current = heard.start
     askClaude.current = true
+    said.current = voice.text.trim()
     asked.current++
+    setConsent(null)
     setSmart(null)
     setAsking(false)
     setNote('')
@@ -280,6 +296,13 @@ function Search({
   const startApp = (app: AppItem): void => startLaunch('app', app.id, app.name, `${app.name} isn't set up yet`)
   const startGame = (game: RecentItem): void => startLaunch('recent', game.id, game.title, `Can't launch ${game.title}`)
 
+  /** A question, not a search: the Claude app opens with it asked. */
+  const toClaude = (text: string): void => {
+    onClose()
+    // Once this screen's gone and the cursor's back where it was.
+    setTimeout(() => askClaudeApp(text, selected), 60)
+  }
+
   // Once the library's in: asked to start something, the best name match if nothing else comes
   // close. Spoken and not settled that way: Claude's turn (when it's set up on the box).
   useEffect(() => {
@@ -299,13 +322,40 @@ function Search({
     }
     if (!askClaude.current) return
     askClaude.current = false
+    void lookFurther(query, said.current, start)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [games, films, query])
+
+  /** Beyond the names: a question goes to the Claude app, the rest to Claude's search. */
+  const lookFurther = async (spoken: string, whole: string, start: boolean): Promise<void> => {
+    if (!games || !films) return
     const ask = ++asked.current
-    const spoken = query
+    const wantsPlaylist = PLAYLIST_ASK.test(spoken)
+    const needsClaude = (): void => {
+      if (wantsPlaylist) setNote('Playlists by voice need Claude connected, and allowed to see your library')
+    }
+    setAsking(true)
+    const status = await claude
+    if (ask !== asked.current) return
+    setAsking(false)
+    if (!status?.signedIn) return needsClaude()
+    // A title that's what was said comes first ("Where's Waldo?").
+    const best = Math.max(0, nameApps[0]?.score ?? 0, nameGames[0]?.score ?? 0, nameFilms[0]?.score ?? 0)
+    if (best < 75 && !wantsPlaylist && asksClaude(whole)) return toClaude(whole)
+    const allowed = allowedNow.current ?? status.library
+    if (allowed === false) return needsClaude()
+    if (allowed === null) {
+      const yes = await new Promise<boolean>((answer) => setConsent({ answer }))
+      if (ask !== asked.current) return
+      setConsent(null)
+      allowedNow.current = yes
+      await window.steamtv.claude.setLibrary(yes)
+      if (!yes) return needsClaude()
+    }
     // One line each, apps, games, then films and shows, in a steady order (so Claude's prompt cache serves the next search).
     const library = [...apps.map((a) => `${a.name} (app)`), ...games.map((g) => `${g.title} (${g.platform})`), ...films.map((f) => mediaLine(f.media!))]
     const gamesFrom = apps.length
     const filmsFrom = apps.length + games.length
-    const wantsPlaylist = PLAYLIST_ASK.test(spoken)
     // The selected card's line, if it's a game, film or show in the list.
     const selectedLine = selectedId ? [...games, ...films].findIndex((i) => i.id === selectedId) : -1
     const context = { playlists: playlists.map((p) => p.name), selected: selectedLine >= 0 ? gamesFrom + selectedLine : undefined }
@@ -316,8 +366,9 @@ function Search({
       .then((found) => {
         if (ask !== asked.current) return
         setAsking(false)
-        // No Claude Code here (or no answer): a playlist can't be made from names alone.
-        if (!found && wantsPlaylist) return setNote('Playlists by voice need Claude Code set up on this device')
+        // No answer: a playlist can't be made from names alone.
+        if (!found && wantsPlaylist) return setNote('Claude didn’t answer. Try again in a moment')
+        if (found?.ask) return toClaude(whole)
         // "Show my Saturday playlist": its games, films and shows as the results.
         if (found && found.open !== undefined) {
           const p = playlists[found.open]
@@ -356,25 +407,25 @@ function Search({
         // A playlist is games, films and shows: apps aren't kept in one.
         setSmart({ query: spoken, apps: found.playlist ? [] : pickedApps, games: pickedGames, films: pickedFilms, playlist: found.playlist })
       })
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [games, films, query])
+  }
 
   // The cursor goes to the best result when results change, or the mic when there are none.
   const resultKey = [proposal?.playlist ?? '', ...appResults.map((r) => r.thing.id), ...gameResults.map((r) => r.thing.id), ...filmResults.map((r) => r.thing.id)].join('|')
   useEffect(() => {
     if (typing) return
-    // A playlist offered: the cursor starts on Save playlist.
+    // A question: on Allow. A playlist offered: on Save playlist.
     const first =
+      root.current?.querySelector<HTMLElement>('.search-allow') ??
       root.current?.querySelector<HTMLElement>('.search-save-playlist') ??
       root.current?.querySelector<HTMLElement>('.search-results [data-focusable]') ??
       root.current?.querySelector<HTMLElement>('.search-mic')
     if (first) focus(first)
-  }, [resultKey, typing])
+  }, [resultKey, typing, consent])
 
   const listening = voice && (voice.phase === 'starting' || voice.phase === 'preparing' || voice.phase === 'listening' || voice.phase === 'thinking')
   const status = voice?.phase === 'error' ? voice.message : voice ? STATUS[voice.phase] : ''
   // While Claude looks, nothing found by name isn't "nothing" yet.
-  const empty = query && games && !asking && !note && !appResults.length && !gameResults.length && !filmResults.length
+  const empty = query && games && !asking && !consent && !note && !appResults.length && !gameResults.length && !filmResults.length
   const found = appResults.length + gameResults.length + filmResults.length
   // Working it out (what was said, the library, or Claude): the loading animation, mid-screen.
   const loading = voice?.phase === 'thinking' || (!!query && (!games || asking))
@@ -423,13 +474,27 @@ function Search({
           </button>
           <div className={`search-field${query ? '' : ' empty'}`}>
             {/* Its own line, so a long one ends in "…" (a flex box's bare text won't). */}
-            <span className="search-field-text">{query || (listening ? status : 'Say or type a game or app')}</span>
+            <span className="search-field-text">{query || (listening ? status : connected ? 'Say a game or app, or ask for something to play' : 'Say or type a game or app')}</span>
           </div>
           <button className="search-type display" tabIndex={-1} data-focusable="" data-select-sound="move" onClick={() => setTyping(true)}>
             Type
           </button>
         </div>
         <p className="search-status">{statusLine}</p>
+        {consent && (
+          <div className="search-consent">
+            <p className="search-consent-what display">Let Claude see your library?</p>
+            <p className="search-consent-why">It finds games you describe or half remember, and suggests what to play. The names of your games, films, shows and apps, and what you’ve played, go to Anthropic when you ask. You can change this in Claude’s settings.</p>
+            <div className="search-consent-buttons">
+              <button className="search-type search-allow display" tabIndex={-1} data-focusable="" onClick={() => consent.answer(true)}>
+                Allow
+              </button>
+              <button className="search-type display" tabIndex={-1} data-focusable="" onClick={() => consent.answer(false)}>
+                No, just names
+              </button>
+            </div>
+          </div>
+        )}
         {proposal && (
           <div className="search-playlist">
             <button className="search-type search-save-playlist display" tabIndex={-1} data-focusable="" disabled={saving} onClick={savePlaylist}>
@@ -470,7 +535,14 @@ function Search({
           onChange={setQuery}
           onDone={(text) => {
             setTyping(false)
-            setQuery(text.trim())
+            const typed = text.trim()
+            setQuery(typed)
+            // Typed, it goes as spoken does, once it's finished: a question to Claude, what no name matches to its search.
+            if (typed && (asksClaude(typed) || !found)) {
+              said.current = typed
+              if (typed === query) void lookFurther(typed, typed, false)
+              else askClaude.current = true
+            }
           }}
           onCancel={() => setTyping(false)}
         />

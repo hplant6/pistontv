@@ -457,6 +457,8 @@ const api: SteamTvApi = {
     answer: (id, allow) => ipcRenderer.send('claude:answer', id, allow),
     quiet: () => ipcRenderer.send('claude:quiet'),
     setSpeak: (on) => ipcRenderer.invoke('claude:speak', on),
+    setLibrary: (on) => ipcRenderer.invoke('claude:library', on),
+    setLook: (changes) => ipcRenderer.invoke('claude:look', changes),
     onEvent: (callback) => {
       const listener = (_event: unknown, event: ClaudeEvent): void => callback(event)
       ipcRenderer.on('claude:event', listener)
@@ -488,6 +490,7 @@ const api: SteamTvApi = {
   startVoice: (purpose, options) => ipcRenderer.send('voice:start', purpose ?? 'search', options ?? {}),
   stopVoice: () => ipcRenderer.send('voice:stop'),
   finishVoice: () => ipcRenderer.send('voice:finish'),
+  clearVoice: () => ipcRenderer.send('voice:clear'),
   makeBugReport: (input) => ipcRenderer.invoke('bugReport:make', input),
   closeBugReport: () => ipcRenderer.send('bugReport:close'),
   captureForReport: () => ipcRenderer.invoke('bugReport:capture'),

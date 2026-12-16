@@ -22,11 +22,12 @@ import { openTerminal, TERMINAL_CLOSED_EVENT, TERMINAL_CLOSE_EVENT } from './Ter
 import { toast } from './Toast'
 
 // Onboarding (Henry, 2026-12-09; docs/onboarding-plan.md): pistonTV's first run, and Settings → Help
-// → Set up pistonTV after. Six slides, each one working rather than describing: Welcome (getting
+// → Welcome tour after. Six slides, each one working rather than describing: Welcome (getting
 // around, the weather's place), art for your games (SteamGridDB), your consoles (the games folder, EmuDeck), your videos (a share, a folder, a
 // media server), your music (a share, your phone, a drive) and Claude (installed in the Terminal,
 // in front of you, then signed in with your phone). Each says whether it's connected, checked as
-// it shows. Next (Skip while it isn't), Back, or Set up later to leave; B goes back a slide.
+// it shows. The whole screen: what the slide's about, large, on the left, what to do on the right.
+// Next (Skip while it isn't), Back, or Set up later to leave; B goes back a slide.
 
 /** Settings fires this to open it again. */
 export const OPEN_ONBOARDING_EVENT = 'steamtv:open-onboarding'
@@ -113,8 +114,20 @@ function Slides({ onClose }: { onClose: () => void }) {
   // The cursor on the slide's first button, as it shows and when a window over it closes.
   useEffect(() => {
     if (over) return
-    const first = panel.current?.querySelector<HTMLElement>('.onboarding-body [data-focusable], .onboarding-nav [data-focusable]')
+    const body = panel.current?.querySelector<HTMLElement>('.onboarding-body')
+    const choice = (): HTMLElement | null => body?.querySelector<HTMLElement>('[data-focusable]') ?? null
+    const first = choice() ?? panel.current?.querySelector<HTMLElement>('.onboarding-nav [data-focusable]')
     if (first) requestAnimationFrame(() => focus(first))
+    if (!body || choice()) return
+    // Its choices are still being looked up (the consoles): to the first as it comes, unless the cursor's been moved.
+    const late = new MutationObserver(() => {
+      const found = choice()
+      if (!found) return
+      late.disconnect()
+      if (document.activeElement === first || document.activeElement === document.body) focus(found)
+    })
+    late.observe(body, { childList: true, subtree: true })
+    return () => late.disconnect()
   }, [at, over])
 
   const back = useCallback(() => {
@@ -127,7 +140,7 @@ function Slides({ onClose }: { onClose: () => void }) {
   return (
     <>
       <div className={`dialog-backdrop onboarding${over === 'terminal' ? ' behind' : ''}`}>
-        <div className="dialog-panel onboarding-panel" ref={panel} {...(over ? {} : { 'data-focus-trap': '' })}>
+        <div className="dialog-panel full-screen onboarding-panel" ref={panel} {...(over ? {} : { 'data-focus-trap': '' })}>
           <div className="onboarding-head">
             <ol className="onboarding-dots" aria-label={`${at + 1} of ${SLIDES.length}`}>
               {SLIDES.map((s, i) => (
@@ -226,11 +239,15 @@ function Row({ label, detail, onSelect }: { label: string; detail?: string; onSe
   )
 }
 
-function Heading({ title, children }: { title: string; children: ReactNode }) {
+/** A slide: its title and what it's for on the left, `children` (what to do) on the right. */
+function Page({ title, intro, children }: { title: string; intro: ReactNode; children?: ReactNode }) {
   return (
     <>
-      <h2 className="onboarding-title display">{title}</h2>
-      <p className="dialog-message onboarding-message">{children}</p>
+      <div className="onboarding-intro">
+        <h2 className="onboarding-title display">{title}</h2>
+        <p className="onboarding-message">{intro}</p>
+      </div>
+      <div className="onboarding-choices">{children}</div>
     </>
   )
 }
@@ -255,10 +272,10 @@ function WelcomeSlide({ onPlace }: { onPlace: () => void }) {
     </li>
   )
   return (
-    <>
-      <Heading title="Welcome to pistonTV">
-        Your games, consoles, films and music, together on the TV and all run from the controller. A few minutes here sets up the rest.
-      </Heading>
+    <Page
+      title="Welcome to pistonTV"
+      intro="Your games, consoles, films and music, together on the TV and all run from the controller. A few minutes here sets up the rest."
+    >
       <ul className="welcome-list onboarding-controls">
         {row(<DpadIcon />, 'Move (the left stick works too)')}
         {row(key('select'), 'Open what’s highlighted')}
@@ -273,7 +290,7 @@ function WelcomeSlide({ onPlace }: { onPlace: () => void }) {
           onSelect={onPlace}
         />
       </div>
-    </>
+    </Page>
   )
 }
 
@@ -281,15 +298,15 @@ function WelcomeSlide({ onPlace }: { onPlace: () => void }) {
 function ArtSlide({ connected, onKey }: { connected: boolean; onKey: () => void }) {
   const { url, steps } = KEY_SERVICES.steamgriddb
   return (
-    <>
-      <Heading title="Art for your games">
-        pistonTV gets covers, logos and wide banners for your games and apps from SteamGridDB. Its key is free and takes a minute: get it on your phone, then type it in here.
-      </Heading>
+    <Page
+      title="Art for your games"
+      intro="pistonTV gets covers, logos and wide banners for your games and apps from SteamGridDB. Its key is free and takes a minute: get it on your phone, then type it in here."
+    >
       <KeyHelp url={url} steps={steps} />
       <div className="setting-list">
         <Row label={connected ? 'Change the API key' : 'Add API key'} detail="Free from SteamGridDB" onSelect={onKey} />
       </div>
-    </>
+    </Page>
   )
 }
 
@@ -315,12 +332,12 @@ function KeyWindow({ onClose }: { onClose: () => void }) {
 /** 3. Your consoles (Henry 2026-12-13): the games folder EmuDeck made (or one chosen), what's in it, and EmuDeck if it isn't here. */
 function ConsolesSlide({ onChoose }: { onChoose: () => void }) {
   return (
-    <>
-      <Heading title="Your consoles">
-        Each console gets its own tab once it has games and its emulator. EmuDeck sets both up; pistonTV finds its folder, or choose your own.
-      </Heading>
+    <Page
+      title="Your consoles"
+      intro="Each console gets its own tab once it has games and its emulator. EmuDeck sets both up; pistonTV finds its folder, or choose your own."
+    >
       <ConsoleSetup onChoose={onChoose} list={false} />
-    </>
+    </Page>
   )
 }
 
@@ -332,10 +349,10 @@ function VideoSlide({ onShare, onFolder, onChange }: { onShare: () => void; onFo
     return () => window.removeEventListener(HOME_CHANGED_EVENT, onChange)
   }, [onChange])
   return (
-    <>
-      <Heading title="Your videos">
-        Films and shows from another computer or a NAS, a drive, or your Emby or Jellyfin server: they all show up in the Video tab.
-      </Heading>
+    <Page
+      title="Your videos"
+      intro="Films and shows from another computer or a NAS, a drive, or your Emby or Jellyfin server: they all show up in the Video tab."
+    >
       <div className="setting-list">
         <Row label="Add a network share" detail="Sign in to a computer or NAS on your network" onSelect={onShare} />
         <Row label="Add a folder" detail="On this TV, a USB drive or SD card" onSelect={onFolder} />
@@ -344,23 +361,23 @@ function VideoSlide({ onShare, onFolder, onChange }: { onShare: () => void; onFo
         heading="Emby & Jellyfin"
         help={<p className="settings-help">Have a media server? Sign in and its films and shows are in the Video tab, with what you’ve watched remembered.</p>}
       />
-    </>
+    </Page>
   )
 }
 
 /** 5. Your music: a network share, songs sent from a phone, or copied from a drive. */
 function MusicSlide({ onShare, onPhone, onCopy }: { onShare: () => void; onPhone: () => void; onCopy: () => void }) {
   return (
-    <>
-      <Heading title="Your music">
-        Your own music, in the Music tab and playing behind everything. Point pistonTV at where it lives, or bring some over.
-      </Heading>
+    <Page
+      title="Your music"
+      intro="Your own music, in the Music tab and playing behind everything. Point pistonTV at where it lives, or bring some over."
+    >
       <div className="setting-list">
         <Row label="Add a network share" detail="Music on another computer or a NAS" onSelect={onShare} />
         <Row label="Send from your phone" detail="Scan a code, then pick songs on your phone" onSelect={onPhone} />
         <Row label="Copy from a USB drive or SD card" detail="A song, an album or a whole folder" onSelect={onCopy} />
       </div>
-    </>
+    </Page>
   )
 }
 
@@ -442,15 +459,14 @@ function ClaudeSlide({ onInstall, onInstalled, onReady, closing }: { onInstall: 
     openTerminal(event.currentTarget, INSTALL_RUN)
   }
 
-  if (!claude) return <Heading title="Claude">Checking whether Claude Code is on this TV…</Heading>
+  if (!claude) return <Page title="Claude" intro="Checking whether Claude Code is on this TV…" />
 
   if (!claude.installed)
     return (
-      <>
-        <Heading title="Talk to Claude">
-          Claude Code on this TV: ask it anything out loud, let it search your library by what you mean, and have it fix pistonTV for you. It runs Anthropic’s
-          installer in the Terminal, where you can watch it work:
-        </Heading>
+      <Page
+        title="Talk to Claude"
+        intro="Claude Code on this TV: ask it anything out loud, let it search your library by what you mean, and have it fix pistonTV for you. It runs Anthropic’s installer in the Terminal, where you can watch it work:"
+      >
         <code className="onboarding-command">{INSTALL_CLAUDE}</code>
         {installing === 'failed' && <p className="add-share-error">The installer didn’t finish. Its message is in the Terminal: try again, or check the TV’s internet connection.</p>}
         <div className="setting-list">
@@ -459,13 +475,15 @@ function ClaudeSlide({ onInstall, onInstalled, onReady, closing }: { onInstall: 
             <span className="setting-detail">Needs a Claude account whose plan includes Claude Code</span>
           </button>
         </div>
-      </>
+      </Page>
     )
 
   if (!claude.signedIn)
     return (
-      <>
-        <Heading title="Sign in to Claude">Claude Code is installed. Sign in once with your phone and it’s ready.</Heading>
+      <Page
+        title="Sign in to Claude"
+        intro="Claude Code is installed. Sign in once with your phone and it’s ready."
+      >
         {login && login.phase !== 'done' ? (
           <div className="claude-signin onboarding-signin">
             <div className="claude-qr">{qr && login.phase !== 'failed' ? <img src={qr} alt="" /> : <span className="claude-dots" />}</div>
@@ -495,12 +513,14 @@ function ClaudeSlide({ onInstall, onInstalled, onReady, closing }: { onInstall: 
             }}
           />
         </div>
-      </>
+      </Page>
     )
 
   return (
-    <>
-      <Heading title="Claude’s ready">Open Claude from the Apps tab any time, or say what you’re looking for in voice search.</Heading>
+    <Page
+      title="Claude’s ready"
+      intro="Open Claude from the Apps tab any time, or say what you’re looking for in voice search."
+    >
       <div className="setting-list">
         <button
           ref={talk}
@@ -518,6 +538,6 @@ function ClaudeSlide({ onInstall, onInstalled, onReady, closing }: { onInstall: 
           <span className="setting-detail">Finishes setting up, and opens Claude</span>
         </button>
       </div>
-    </>
+    </Page>
   )
 }

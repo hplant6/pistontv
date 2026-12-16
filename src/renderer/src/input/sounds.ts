@@ -1,12 +1,14 @@
+import clearedUrl from '../assets/sounds/cleared.wav'
 import favoriteUrl from '../assets/sounds/favorite.wav'
 import launchUrl from '../assets/sounds/launch.wav'
 import moveUrl from '../assets/sounds/move.wav'
+import sentUrl from '../assets/sounds/sent.wav'
 import talkUrl from '../assets/sounds/voice-click.wav'
 
-/** talk: the Claude app's talk button (Henry's voice-click). */
-export type Sound = 'move' | 'launch' | 'favorite' | 'talk'
+/** talk: the Claude app's talk button (Henry's voice-click). sent: what you said is on its way. cleared: it's been forgotten. */
+export type Sound = 'move' | 'launch' | 'favorite' | 'talk' | 'sent' | 'cleared'
 
-const URLS: Record<Sound, string> = { move: moveUrl, launch: launchUrl, favorite: favoriteUrl, talk: talkUrl }
+const URLS: Record<Sound, string> = { move: moveUrl, launch: launchUrl, favorite: favoriteUrl, talk: talkUrl, sent: sentUrl, cleared: clearedUrl }
 
 // Web Audio rather than <audio>: decoded buffers start without the element's
 // latency, which matters for a sound on every focus move.

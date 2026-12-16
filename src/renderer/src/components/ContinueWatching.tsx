@@ -3,6 +3,7 @@ import type { MediaItem } from '../../../shared/types'
 import { useDrag } from '../input/drag'
 import { useScrollTilt } from '../scrollTilt'
 import { HOME_CHANGED_EVENT } from '../screens/Settings'
+import { reveal as revealCard, rowEnd } from '../rowReveal'
 
 // Home's Continue watching: the films and episodes part-watched on every media server signed
 // in to (Emby, Jellyfin), merged newest first, as wide cards with how far in they are. A plays
@@ -16,16 +17,11 @@ export const MEDIA_CHANGED_EVENT = 'steamtv:media-changed'
 /** The player closed: the row asks again (what was just watched moves to the front). */
 export const MEDIA_WATCHED_EVENT = 'steamtv:media-watched'
 
-const CARD_W = 426
-const CARD_GAP = 36
-const FOCUS_SCALE = 1.2
-const VIEWPORT_W = 1848
-
 export function ContinueWatching() {
   const [items, setItems] = useState<MediaItem[]>([])
   const [offset, setOffset] = useState(0)
   const track = useRef<HTMLDivElement>(null)
-  const drag = useDrag('x', offset, setOffset, () => Math.max(0, (track.current?.scrollWidth ?? 0) - VIEWPORT_W))
+  const drag = useDrag('x', offset, setOffset, () => rowEnd(track.current))
   useScrollTilt(track, 'x', offset, '--row-tilt')
 
   // Asked on opening Home, coming back to pistonTV, after watching, and after signing in or out.
@@ -52,9 +48,7 @@ export function ContinueWatching() {
   if (!items.length) return null
 
   const reveal = (index: number): void => {
-    const left = index * (CARD_W + CARD_GAP)
-    const grow = (CARD_W * (FOCUS_SCALE - 1)) / 2
-    setOffset((prev) => Math.max(0, Math.min(left - grow, Math.max(prev, left + CARD_W + grow - VIEWPORT_W))))
+    setOffset((was) => revealCard(track.current, index, was))
   }
 
   return (

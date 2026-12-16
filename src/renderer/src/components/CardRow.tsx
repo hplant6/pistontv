@@ -3,13 +3,7 @@ import type { RecentItem } from '../../../shared/types'
 import { RecentCard } from './RecentCard'
 import { useDrag } from '../input/drag'
 import { useScrollTilt } from '../scrollTilt'
-
-// Mirrors --card-w / --card-gap / --focus-scale in tokens.css.
-const CARD_W = 253.56
-const CARD_GAP = 36
-const FOCUS_SCALE = 1.2
-/** The row's visible width: from its left edge (36px in) to 36px short of the right. */
-const VIEWPORT_W = 1848
+import { reveal as revealCard, rowEnd } from '../rowReveal'
 
 interface Props {
   title: string
@@ -30,17 +24,11 @@ interface Props {
 export function CardRow({ title, items, logos, memoryKey, hasDefault, note, className = '', onItemFocus }: Props) {
   const [offset, setOffset] = useState(0)
   const track = useRef<HTMLDivElement>(null)
-  // Beside a tab's left bar (its sections), as wide as the row's own box there; elsewhere (Home) the screen's.
-  const viewportW = (): number => (track.current?.closest('.side-grid') ? track.current.parentElement?.clientWidth || VIEWPORT_W : VIEWPORT_W)
-  const drag = useDrag('x', offset, setOffset, () => Math.max(0, (track.current?.scrollWidth ?? 0) - viewportW()))
+  const drag = useDrag('x', offset, setOffset, () => rowEnd(track.current))
   useScrollTilt(track, 'x', offset, '--row-tilt')
 
   const reveal = (index: number): void => {
-    const left = index * (CARD_W + CARD_GAP)
-    const width = CARD_W
-    // Keep the enlarged card, not just its layout box, inside the viewport.
-    const grow = (width * (FOCUS_SCALE - 1)) / 2
-    setOffset((prev) => Math.max(0, Math.min(left - grow, Math.max(prev, left + width + grow - viewportW()))))
+    setOffset((was) => revealCard(track.current, index, was))
   }
 
   return (

@@ -3,19 +3,25 @@ import type { SpokenLine } from '../../../shared/types'
 import { compileScene } from '../background/compileScene'
 import { markReleased } from '../background/gpuRecovery'
 import { pacer } from '../background/pace'
-import { makeRing } from '../music/Visualizer'
+import type { ClaudeVisual } from '../../../shared/claudeVoices'
+import type { Look } from '../music/look'
+import { makeScope } from '../music/looks/scope'
+import { makeOrb, makeRing, makeWave } from '../music/Visualizer'
 import { makeHead, type Head, type HeadMood } from './head'
 import { mouthFor } from './lipSync'
 import { ringListener } from './ringLevels'
 
 // The Claude app's stage, on one canvas down the left of the screen: the music visualizer's Ring round the talk button,
-// following your voice, and the talking head, which slides up from below in its place while Claude works and speaks.
+// following your voice, and the talking head, which slides up from below in its place while Claude works and speaks. With the
+// head off (or not in this build), another of the visualizer's looks takes its place, moving with Claude's voice.
 
 export interface VoiceStage {
-  /** What the head is doing, and whether it's up (else the ring is). */
-  mood(mood: HeadMood, headUp: boolean): void
+  /** What Claude is doing, and whether the head (or what stands in for it) is up, else the ring is. */
+  mood(mood: HeadMood, faceUp: boolean): void
   /** How loud the ring is: the mic's level, 0 to 1 (or a steady hum while it works). */
   ring(level: number): void
+  /** One big pulse of the ring: what you said is sent. */
+  flare(): void
   /** A sentence has begun (null: speaking's stopped). */
   say(line: SpokenLine | null): void
   dispose(): void
@@ -31,12 +37,20 @@ const HEAD_DISTANCE = 0.653
 const BELOW = 760
 /** The ring, this much smaller than round an album cover. */
 const RING_SCALE = 0.84
+/** What can stand in for the head, its size and how far above the middle it sits: clear of the talk button, which moves down under it. */
+const VISUALS: Record<ClaudeVisual, { make: (slow: boolean) => Look; scale: number; lift: number }> = {
+  orb: { make: makeOrb, scale: 0.62, lift: LIFT },
+  wave: { make: makeWave, scale: 0.8, lift: LIFT + 110 },
+  scope: { make: makeScope, scale: 0.64, lift: LIFT }
+}
+/** How it moves while Claude thinks, with nothing said. */
+const THINKING = 0.16
 
 /**
  * Starts drawing into `host`. `slow`: half the pixels, 30 frames a second. `calm`: the system asks for less motion.
- * `onHead`: the head has loaded (never, in a build without it: the ring stays).
+ * `head`: the robot head, if this build has it; else `visual` shows Claude instead. `onFace`: whichever it is has loaded (and is it the head?).
  */
-export function startVoiceStage(host: HTMLElement, { slow, calm, onHead }: { slow: boolean; calm: boolean; onHead: () => void }): VoiceStage {
+export function startVoiceStage(host: HTMLElement, { slow, calm, head: wantHead, visual, onFace }: { slow: boolean; calm: boolean; head: boolean; visual: ClaudeVisual; onFace: (head: boolean) => void }): VoiceStage {
   const canvas = document.createElement('canvas')
   host.appendChild(canvas)
   const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'high-performance' })
@@ -46,11 +60,14 @@ export function startVoiceStage(host: HTMLElement, { slow, calm, onHead }: { slo
   const ring = makeRing()
   const listen = ringListener()
   let head: Head | null = null
+  let standIn: Look | null = null
+  const hear = ringListener()
   let stopped = false
   let mood: HeadMood = 'resting'
   let up = false
   let ringLevel = 0
   let ringFade = 0
+  let flare = 0
   /** Where the head is, 0 (below) to 1 (up), and its speed. */
   let rise = 0
   let riseSpeed = 0
@@ -68,6 +85,10 @@ export function startVoiceStage(host: HTMLElement, { slow, calm, onHead }: { slo
     renderer.setSize(width, height, false)
     ring.resize(width / height, height / RING_SCALE)
     ring.camera.setViewOffset(width, height, 0, LIFT, width, height)
+    if (standIn) {
+      standIn.resize(width / height, height / VISUALS[visual].scale)
+      standIn.camera.setViewOffset(width, height, 0, VISUALS[visual].lift, width, height)
+    }
   }
   fit()
   const observer = new ResizeObserver(fit)
@@ -81,7 +102,7 @@ export function startVoiceStage(host: HTMLElement, { slow, calm, onHead }: { slo
     if (!due(now) || !width) return
     const dt = Math.min((now - last) / 1000, 0.1)
     last = now
-    const showHead = up && head !== null
+    const showHead = up && (head !== null || standIn !== null)
     ringFade += ((showHead ? 0 : 1) - ringFade) * (1 - Math.exp(-dt * 7))
     // A spring with a touch of give, like Beacon's: in small steps, so a slow frame can't throw it.
     for (let left = dt; left > 0; left -= 1 / 120) {
@@ -93,11 +114,18 @@ export function startVoiceStage(host: HTMLElement, { slow, calm, onHead }: { slo
 
     renderer.clear()
     ring.setFade(ringFade)
-    // Without the head, the ring follows Claude's voice too.
+    // Until there's something to show Claude, the ring follows its voice too.
     const saying = mouth?.(Date.now()) ?? null
-    const loud = Math.max(ringLevel, (saying?.level ?? 0) * 0.7)
+    flare *= Math.exp(-dt * 3)
+    const loud = Math.max(ringLevel, (saying?.level ?? 0) * 0.7, flare)
     ring.update(listen(loud, calm ? dt * 0.3 : dt), calm ? dt * 0.3 : dt)
     if (ringFade > 0.004) renderer.render(ring.scene, ring.camera)
+    if (standIn && rise > 0.004) {
+      standIn.setFade(Math.min(1, rise))
+      const voice = saying?.level ?? (mood === 'speaking' ? 0.04 : THINKING)
+      standIn.update(hear(voice, calm ? dt * 0.3 : dt), calm ? dt * 0.3 : dt)
+      renderer.render(standIn.scene, standIn.camera)
+    }
     if (head && rise > 0.004) {
       head.update(mood, saying, dt)
       const { camera } = head
@@ -111,26 +139,41 @@ export function startVoiceStage(host: HTMLElement, { slow, calm, onHead }: { slo
     if (stopped) return
     last = performance.now()
     frame = requestAnimationFrame(tick)
+    const useVisual = async (): Promise<void> => {
+      const made = VISUALS[visual].make(slow)
+      await compileScene(renderer, made.scene, made.camera, () => stopped)
+      if (stopped) return made.dispose()
+      standIn = made
+      fit()
+      onFace(false)
+    }
+    if (!wantHead) return void useVisual()
     void makeHead(renderer, calm).then(
       async (made) => {
         if (stopped) return made.dispose()
         await compileScene(renderer, made.scene, made.camera, () => stopped)
         if (stopped) return made.dispose()
         head = made
-        onHead()
+        onFace(true)
       },
       // No such file: not in this build.
-      (err) => /: 404$|Failed to fetch/.test(String(err)) || console.error('steamtv: the talking head:', err)
+      (err) => {
+        if (!/: 404$|Failed to fetch/.test(String(err))) console.error('steamtv: the talking head:', err)
+        if (!stopped) void useVisual()
+      }
     )
   })
 
   return {
-    mood(next, headUp) {
+    mood(next, faceUp) {
       mood = next
-      up = headUp
+      up = faceUp
     },
     ring(level) {
       ringLevel = level
+    },
+    flare() {
+      flare = calm ? 0.4 : 1
     },
     say(line) {
       mouth = line && mouthFor(line)
@@ -141,6 +184,7 @@ export function startVoiceStage(host: HTMLElement, { slow, calm, onHead }: { slo
       observer.disconnect()
       ring.dispose()
       head?.dispose()
+      standIn?.dispose()
       markReleased(canvas)
       renderer.forceContextLoss()
       renderer.dispose()

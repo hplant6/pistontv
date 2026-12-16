@@ -3,30 +3,24 @@ import { useDrag } from '../input/drag'
 import { playNow, useMusicFavorites } from '../music/favorites'
 import { useMusicPlaylists } from '../music/playlists'
 import { useScrollTilt } from '../scrollTilt'
+import { reveal as revealCard, rowEnd } from '../rowReveal'
 
 // Home's Music row: Liked songs (a tile of four of their covers), the playlists set to Show on
 // Home, then the favorite albums, newest first. A plays at once: Liked songs shuffled, an album from its start; Now playing
 // opens. The Favorite button on an album takes it off the row. Not there until something's liked.
-
-const CARD_W = 253.56
-const CARD_GAP = 36
-const FOCUS_SCALE = 1.2
-const VIEWPORT_W = 1848
 
 export function MusicRow() {
   const favorites = useMusicFavorites()
   const onHome = useMusicPlaylists().filter((p) => p.home && p.songs.length)
   const [offset, setOffset] = useState(0)
   const track = useRef<HTMLDivElement>(null)
-  const drag = useDrag('x', offset, setOffset, () => Math.max(0, (track.current?.scrollWidth ?? 0) - VIEWPORT_W))
+  const drag = useDrag('x', offset, setOffset, () => rowEnd(track.current))
   useScrollTilt(track, 'x', offset, '--row-tilt')
 
   if (!favorites.songs.length && !favorites.albums.length && !onHome.length) return null
 
   const reveal = (index: number): void => {
-    const left = index * (CARD_W + CARD_GAP)
-    const grow = (CARD_W * (FOCUS_SCALE - 1)) / 2
-    setOffset((prev) => Math.max(0, Math.min(left - grow, Math.max(prev, left + CARD_W + grow - VIEWPORT_W))))
+    setOffset((was) => revealCard(track.current, index, was))
   }
   const covers = [...new Set(favorites.songs.map((s) => s.cover).filter((c): c is string => !!c))].slice(0, 4)
   const liked = favorites.songs.length > 0

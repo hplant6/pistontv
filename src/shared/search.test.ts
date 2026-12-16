@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { clearWinner, matchScore, parseQuery, search, searchWords } from './search'
+import { asksClaude, clearWinner, matchScore, parseQuery, search, searchWords } from './search'
 
 describe('search', () => {
   it('evens out numbers, numerals and symbols', () => {
@@ -34,5 +34,17 @@ describe('search', () => {
     expect(results[0].thing).toBe('Halo 2')
     expect(clearWinner(results)).toBe(true)
     expect(clearWinner(search('halo', titles, (t) => t))).toBe(false)
+  })
+})
+
+describe('asksClaude', () => {
+  it('knows a question or asking for a suggestion', () => {
+    for (const said of ['What should I play?', 'I’ve got half an hour', "what's good tonight", 'something for four of us', 'play something relaxing', 'Hey Claude, recommend a film', 'surprise me', 'why is the sound so quiet'])
+      expect(asksClaude(said), said).toBe(true)
+  })
+
+  it('leaves titles, kinds of thing and playlists to search', () => {
+    for (const said of ['play Hades', 'Halo 2', 'racing games', 'the blue hedgehog one', 'something co-op', 'Isle of Dogs', 'Doom', 'Immortals', 'make a playlist of co-op games', 'add this to Racing', 'Warcraft'])
+      expect(asksClaude(said), said).toBe(false)
   })
 })

@@ -30,7 +30,10 @@ export function freshenGamePlaylists(): Promise<boolean> {
     const now = Date.now()
     const list = (await readPlaylists()).filter((p) => due(p, now, tried.get(p.id)))
     if (!list.length) return false
-    const library = await playlistLibrary(await loadConfig())
+    const config = await loadConfig()
+    // Claude isn't to see the library (its settings): they keep what they have.
+    if (config.claudeLibrary === false) return false
+    const library = await playlistLibrary(config)
     if (!library.length) return false
     let changed = false
     for (const p of list) {

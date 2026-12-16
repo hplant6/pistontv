@@ -6,16 +6,36 @@ so write for the people using it: what's new, what's fixed. Start a version's se
 as `## <version>` (as in package.json), then `### Added`, `### Fixed` or `### Changed`
 groups of `- ` points. Collect changes under `## Unreleased` until then.
 
-## Unreleased
+## 1.1.0
 
 ### Added
-- **The Claude app has a new look**: a glowing ring round the talk button rises and falls with your voice and Claude's, with the conversation beside it.
+- **The Claude app has a new look**: a glowing ring round the talk button rises and falls with your voice and Claude's, with the conversation beside it. When you send, there's a chime, the button shows a tick with waves going out from it, and your message appears at once.
+- **Ask Claude what to play**: "I've got half an hour and I'm tired", "four of us, nothing too hard", "something we haven't watched". It looks through your own games, films and shows and what you've played, and puts up a few picks, each with a reason; press A to start one. It can start something you name, and save a playlist to Home. Settings in the Claude app turns it off.
+- **One voice button for everything**: voice search and Claude now work together. Name a game and it starts; describe one and you get results; ask a question ("what should I play?") and Claude opens with it already asked. Typing in search works the same way.
+- **Clear what you've said** to Claude with X while you're talking, and start again without sending it.
+- **The welcome tour fills the screen** (Settings → Help → Welcome tour, which was Set up pistonTV): each step has a large title and what it's for on the left, and what to do on the right, with what each choice does under its name.
+- **Settings in the Claude app** (the sliders button): choose from four robot voices and 28 human ones, each saying hello as you pick it, and what moves while Claude talks: Orb, Wave or Scope.
 - **Five more visualizers**, drawn in glowing neon: Arches, a tunnel of arches over a glossy floor, one passing on every beat; Corridor, a grid tunnel in the album's colours whose walls are an equalizer; Ribbon, wavy crimson ribs that breathe in on the bass; Lightspeed, streaks of light rushing past that stretch out into a jump when the song drops; and Storm, dark clouds with lightning on the kicks. The player's Background list now shows in two columns.
-- **Three new music visualizers**: Horizon, a neon landscape of the sound rolling towards you under a setting sun; Scope, the sound wave itself on an amber oscilloscope, rippling out round the cover; and Nebula, a slowly turning galaxy in the album's own colours. "All" (was Mix) takes turns through all six.
+- **Three new music visualizers**: Horizon, a neon landscape of the sound rolling towards you under a setting sun; Scope, the sound wave itself on an amber oscilloscope, rippling out round the cover; and Nebula, a slowly turning galaxy in the album's own colours. "All" (was Mix) takes turns through them all.
 - **Calmer ways to show the album** in Now playing (the gear → Album), for when the dance gets to be too much: Record (the record slides out of its sleeve and spins), Glow (the cover holds still with a light breathing behind it) and Drift (it floats slowly, ignoring the beat). The dance is now one choice, Dance (the old "A lot"), and there's a second, gentler one: Groove, which finds the song's tempo and rocks side to side in time, nodding on each beat. Or All, taking turns, a different one each song, or hide the album and just watch the visualizer.
 - **Pick the visualizer from the player**: the gear now has Performance (was Visualizer), Background (one look, or All, taking turns, starting on a different one each time) and Album. Both start on All.
+- **A subtitle menu of its own** (the T button) in the video player: each font shown as itself, and a switch for the black bar behind the words, with a shadow in its place.
+- **Remove from Recents**, in a game's options: it comes back when you next play it.
+- **Art from Steam's store** for Steam games that have none on this device.
+
+### Changed
+- **List and Cover grid**: the list's name sits over the title with the logo at the top right, up from the first game goes back to the list before, long titles in the grid take two lines, and Customize has Game art and Stickers on its View page.
+- The 3D scenes are kept ready between tabs, the camera comes in gently as a tab opens, and a game's screenshot holds for a second before fading into its clip.
+- Posters from media servers are kept on this device, so List view shows them sooner.
+- Voice search asks once, on the TV, before Claude sees the names in your library. Until you allow it, search goes by names only.
 
 ### Fixed
+- Posters and details from a media server could stop loading after a while.
+- Closing a film early now ends the server's conversion of it.
+- The video player's controls were too tall when a film had subtitles, and its menu could be cut off.
+- Launching something whose program is missing says so at once, instead of waiting.
+- The Claude app said a pause sends what you've said; only pressing the button does, and now it says so.
+- The Apps tab's sideways row slid over the panel on its left; and in long rows of games, films, music or apps, the selected card could drift off the edge of the screen.
 - Claude's first sentence could go unsaid, and the app stay on "Speaking", when its first two sentences came together.
 
 ## 1.0.0

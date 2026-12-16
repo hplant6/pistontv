@@ -32,6 +32,12 @@ export function ringListener(): (loud: number, dt: number) => Levels {
       const shape = 0.25 + 0.75 * (0.5 * (0.5 + 0.5 * Math.sin(m * 9 + t * 3.1)) + 0.3 * (0.5 + 0.5 * Math.sin(m * 17 - t * 2.3 + 1)) + 0.2 * (0.5 + 0.5 * Math.sin(m * 41 + t * 5.7)))
       spectrum[b] = Math.round(Math.min(1, level * 1.35 * shape * (1 - 0.3 * m)) * 255)
     }
+    // A made-up sound wave, as tall as the voice is loud, for the looks that draw one (Scope).
+    const { wave } = levels
+    for (let i = 0; i < WAVE_SAMPLES; i++) {
+      const x = (i / WAVE_SAMPLES) * 2 * Math.PI
+      wave[i] = 128 + 120 * Math.min(1, level * 1.1) * (0.5 * Math.sin(x * 9 + t * 11) * Math.sin(x * 2 + t * 1.7) + 0.3 * Math.sin(x * 23 - t * 17) * Math.sin(x * 3 - t * 2.1) + 0.2 * Math.sin(x * 47 + t * 23))
+    }
     return levels
   }
 }

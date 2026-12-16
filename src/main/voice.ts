@@ -142,6 +142,10 @@ export function roomLevel(frames: number[]): number {
 }
 
 /** Records until the speaker stops (or Send); resolves to the sound, or null if nothing was said. `onReady`: sound is coming in, so it's listening. */
+/** After a clear, this long isn't heard: pistonTV's own sound for it. */
+const CLEAR_DEAF_MS = 450
+let clearNow: (() => void) | null = null
+
 function record(log: Log, purpose: VoicePurpose, onReady: () => void, onLevel?: OnLevel): Promise<Buffer | null> {
   const { endSilenceMs, noSpeechMs, maxMs, overNoiseDb } = LIMITS[purpose]
   return new Promise((resolve, reject) => {
@@ -162,11 +166,14 @@ function record(log: Log, purpose: VoicePurpose, onReady: () => void, onLevel?: 
     let loudest = -Infinity
     /** When the wait for speech started: a press before any (talking to Claude) starts it again. */
     let waitFrom = 0
+    /** Nothing counts until then (just cleared). */
+    let deafUntil = 0
 
     const finish = (result: Buffer | null): void => {
       if (done) return
       done = true
       finishNow = null
+      clearNow = null
       child.kill()
       resolve(result)
     }
@@ -180,6 +187,17 @@ function record(log: Log, purpose: VoicePurpose, onReady: () => void, onLevel?: 
       log(`voice: sent (${heard ? 'speech heard' : `nothing over ${threshold.toFixed(1)} dB, loudest ${loudest.toFixed(1)} dB`})`)
       finish(elapsed > CALIBRATE_MS ? Buffer.concat(chunks) : null)
     }
+    // Clear: what's been said is forgotten, and it listens on. The moment after is dropped too, for the sound that says so.
+    clearNow = () => {
+      chunks.length = 0
+      speech = 0
+      quiet = 0
+      heard = false
+      loudest = -Infinity
+      waitFrom = elapsed
+      deafUntil = elapsed + CLEAR_DEAF_MS
+      log('voice: cleared, listening on')
+    }
     // Given up with nothing counted as speech: talking to Claude, something near it is still sent.
     const giveUp = (): void => {
       const maybe = talking(purpose) && loudest >= room + MAYBE_SPEECH_DB
@@ -188,7 +206,7 @@ function record(log: Log, purpose: VoicePurpose, onReady: () => void, onLevel?: 
     }
 
     child.stdout.on('data', (chunk: Buffer) => {
-      chunks.push(chunk)
+      if (elapsed >= deafUntil) chunks.push(chunk)
       pending = Buffer.concat([pending, chunk])
       while (pending.length >= frameBytes) {
         const frame = new Int16Array(pending.buffer.slice(pending.byteOffset, pending.byteOffset + frameBytes))
@@ -206,6 +224,7 @@ function record(log: Log, purpose: VoicePurpose, onReady: () => void, onLevel?: 
           }
           continue
         }
+        if (elapsed < deafUntil) continue
         loudest = Math.max(loudest, db)
         if (onLevel && elapsed % LEVEL_EVERY_MS < FRAME_MS) onLevel(Math.min(1, Math.max(0, (db - room) / 30)), heard)
         if (db > threshold) {
@@ -229,6 +248,7 @@ function record(log: Log, purpose: VoicePurpose, onReady: () => void, onLevel?: 
     child.on('close', () => {
       if (recorder === child) recorder = null
       finishNow = null
+      clearNow = null
       // Stopped from outside (cancelled), or parecord gave up.
       if (!done) finish(null)
     })
@@ -374,6 +394,11 @@ export async function listen(
 /** Send: stops listening and works out what was said so far. */
 export function finishListening(): void {
   finishNow?.()
+}
+
+/** Clear: forgets what's been said so far and goes on listening. */
+export function clearListening(): void {
+  clearNow?.()
 }
 
 /** Stops listening (the search screen closed); nothing is reported for it. */

@@ -1,14 +1,19 @@
 import QRCode from 'qrcode'
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
-import type { ClaudeEvent, ClaudeLoginState, VisualizerPower, VoiceState } from '../../../shared/types'
+import { Fragment, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import type { ClaudeEvent, ClaudeLoginState, ClaudePick, RecentItem, VisualizerPower, VoiceState } from '../../../shared/types'
 import { DEFAULT_CONTROLS, type Controls } from '../../../shared/controls'
 import { CLAUDE_QUIET_EVENT, CLAUDE_TALK_EVENT, type Direction, focus, OWN_DIRECTION_EVENT, useTrapCloseSlot } from '../input/focus'
 import { keepAwake } from '../input/idle'
 import { play } from '../input/sounds'
+import { claudeLook, type ClaudeLook, type OwnVoice } from '../../../shared/claudeVoices'
 import { ButtonIcon, useControllerFamily } from './ButtonIcon'
+import { ClaudePicks } from './ClaudePicks'
+import { ClaudeSettings, nextSetting } from './ClaudeSettings'
 import { errorText } from './GooglePhotos'
 import { OnScreenKeyboard } from './Keyboard'
 import { Spinner } from './LaunchOverlay'
+import { openMedia } from './MediaPoster'
+import { startLaunch } from '../launch'
 import { useSoundHold } from '../soundHold'
 import { useGpuGeneration } from '../background/gpuRecovery'
 import { startVoiceStage, type VoiceStage } from '../voice/stage'
@@ -21,10 +26,19 @@ import type { HeadMood } from '../voice/head'
 // (reading files, running commands) the spinner and a line say what it's doing; anything that
 // changes or runs something waits for Allow or Deny here (B denies).
 // Down the left is the stage (voice/stage.ts, after Beacon, the phone app): a ring round the talk button that follows your
-// voice, and a talking head that slides up in its place while Claude works and speaks. The conversation's on the right.
+// voice, and a talking head (or another visualizer: the gear) that comes up in its place while Claude works and speaks. The
+// conversation's on the right, or the settings (ClaudeSettings.tsx).
 
 /** AppTile fires this for the Claude tile (detail: the tile, to come back to). */
 export const CLAUDE_EVENT = 'steamtv:claude'
+
+/** Fired to open it with something asked already (detail: what, and where the cursor goes back to). */
+const CLAUDE_ASK_EVENT = 'steamtv:claude-ask'
+
+/** Opens Claude with this already asked: what was said to voice search was a question. `from`: where the cursor goes back to. */
+export function askClaudeApp(text: string, from: HTMLElement | null): void {
+  window.dispatchEvent(new CustomEvent(CLAUDE_ASK_EVENT, { detail: { text, from: from?.isConnected ? from : document.body } }))
+}
 
 /** Up and down scroll the conversation by this much. */
 const SCROLL_PX = 240
@@ -33,6 +47,8 @@ interface Message {
   role: 'user' | 'claude'
   text: string
   error?: boolean
+  /** Suggestions that came with the reply. */
+  picks?: ClaudePick[]
 }
 
 /** What the conversation is doing: the button and the line under it follow this. */
@@ -43,7 +59,13 @@ interface Request {
   id: string
   description: string
   detail: string
+  /** It's the question about looking through the library. */
+  library: boolean
 }
+
+/** Questions to start with, on an empty conversation; the last when there's something to watch. */
+const STARTERS = ['What should I play?', 'I’ve got half an hour. What’s good?', 'Surprise me with something I’ve never played']
+const WATCH_STARTER = 'What should we watch tonight?'
 
 /** Kept while the screen is closed, as the conversation is. */
 let saved: Message[] = []
@@ -53,15 +75,59 @@ const MOODS: Record<Phase, HeadMood> = { checking: 'resting', setup: 'resting', 
 /** The ring's hum while it isn't following a voice. */
 const HUM: Partial<Record<Phase, number>> = { hearing: 0.22, thinking: 0.2, approving: 0.1 }
 const QUIET = 0.05
+/** How long the button keeps its tick after sending, even if Claude's already thinking. */
+const SENT_MS = 1100
+const CLEARED_MS = 1600
+
+/** Nothing more of it below. */
+const atEnd = (log: HTMLElement): boolean => log.scrollHeight - log.clientHeight - log.scrollTop < 8
+
+/** The suggestion or question up or down from the cursor, if it's in sight or nearly; else the conversation scrolls towards it. */
+function nextInLog(log: HTMLElement, from: HTMLElement, direction: 'up' | 'down'): HTMLElement | null {
+  const all = [...log.querySelectorAll<HTMLElement>('.claude-pick, .claude-starter')]
+  const at = all.indexOf(from)
+  // From the buttons, which are below it all: up only.
+  if (at < 0 && direction === 'down') return null
+  const next = at < 0 ? all[all.length - 1] : all[at + (direction === 'up' ? -1 : 1)]
+  if (!next) return null
+  return near(log, next) ? next : null
+}
+
+/** In sight, or nearly. */
+function near(log: HTMLElement, el: HTMLElement): boolean {
+  const box = log.getBoundingClientRect()
+  const spot = el.getBoundingClientRect()
+  const reach = box.height / 3
+  return spot.bottom > box.top - reach && spot.top < box.bottom + reach
+}
+
+/** The first of the newest suggestions (or of the questions to start with), if they're in sight. */
+function firstInLog(log: HTMLElement): HTMLElement | null {
+  const first = [...log.querySelectorAll<HTMLElement>('.claude-picks, .claude-starters')].pop()?.querySelector<HTMLElement>('[data-focusable]')
+  return first && near(log, first) ? first : null
+}
 
 const SOFT_MISSES = /didn['’]t hear anything|didn['’]t catch that/i
 
 export function ClaudeApp() {
   const [from, setFrom] = useState<HTMLElement | null>(null)
+  const [question, setQuestion] = useState<string | null>(null)
   useEffect(() => {
-    const onOpen = (event: Event): void => setFrom((event as CustomEvent<HTMLElement>).detail)
+    const onOpen = (event: Event): void => {
+      setQuestion(null)
+      setFrom((event as CustomEvent<HTMLElement>).detail)
+    }
+    const onAsk = (event: Event): void => {
+      const { text, from } = (event as CustomEvent<{ text: string; from: HTMLElement }>).detail
+      setQuestion(text)
+      setFrom(from)
+    }
     window.addEventListener(CLAUDE_EVENT, onOpen)
-    return () => window.removeEventListener(CLAUDE_EVENT, onOpen)
+    window.addEventListener(CLAUDE_ASK_EVENT, onAsk)
+    return () => {
+      window.removeEventListener(CLAUDE_EVENT, onOpen)
+      window.removeEventListener(CLAUDE_ASK_EVENT, onAsk)
+    }
   }, [])
   const close = useCallback(() => {
     setFrom((tile) => {
@@ -69,10 +135,17 @@ export function ClaudeApp() {
       return null
     })
   }, [])
-  return from ? <Conversation onClose={close} /> : null
+  return from ? <Conversation onClose={close} question={question} /> : null
 }
 
-function Conversation({ onClose }: { onClose: () => void }) {
+function Conversation({ onClose, question }: { onClose: () => void; question: string | null }) {
+  /** What to ask as it opens, from voice search; null once it's asked. */
+  const toAsk = useRef(question)
+  const takeQuestion = (): string | null => {
+    const asked = toAsk.current
+    toAsk.current = null
+    return asked
+  }
   // Music well down, a film paused, while it's open.
   useSoundHold()
   const root = useRef<HTMLDivElement>(null)
@@ -115,7 +188,27 @@ function Conversation({ onClose }: { onClose: () => void }) {
   const stageHost = useRef<HTMLDivElement>(null)
   const stage = useRef<VoiceStage | null>(null)
   const [stageOn, setStageOn] = useState<VisualizerPower | null>(null)
-  const [headReady, setHeadReady] = useState(false)
+  /** What shows Claude has loaded: the head, or its stand-in. */
+  const [faceReady, setFaceReady] = useState(false)
+  /** This build has the robot head (known once it's loaded, or hasn't). */
+  const [hasHead, setHasHead] = useState(true)
+  const [look, setLook] = useState<ClaudeLook>(() => claudeLook({}))
+  const [ownVoices, setOwnVoices] = useState<OwnVoice[]>([])
+  const [lookKnown, setLookKnown] = useState(false)
+  const [library, setLibrary] = useState(false)
+  const [canWatch, setCanWatch] = useState(false)
+  useEffect(() => {
+    Promise.all([window.steamtv.media.accounts(), window.steamtv.media.localFolders()]).then(([accounts, folders]) => setCanWatch(accounts.length + folders.length > 0), () => {})
+  }, [])
+  const [settingsOpen, setSettingsOpenState] = useState(false)
+  const settingsRef = useRef(false)
+  /** What was said was just cleared: said for a moment under the button. */
+  const [cleared, setCleared] = useState(0)
+  useEffect(() => {
+    if (!cleared) return
+    const timer = setTimeout(() => setCleared(0), CLEARED_MS)
+    return () => clearTimeout(timer)
+  }, [cleared])
   const gpu = useGpuGeneration()
   // Read by the IPC listeners, which are set up once.
   const phaseRef = useRef<Phase>('checking')
@@ -143,13 +236,34 @@ function Conversation({ onClose }: { onClose: () => void }) {
     noMicRef.current = none
     setNoMicState(none)
   }
+  /** Sent just now: counts up (a new one restarts the burst), and back to 0 when the tick's had its time. */
+  const [sent, setSent] = useState(0)
+  useEffect(() => {
+    if (!sent) return
+    const timer = setTimeout(() => setSent(0), SENT_MS)
+    return () => clearTimeout(timer)
+  }, [sent])
+  /** What you said or typed is on its way: a chime, a burst from the button and a pulse of the ring. */
+  const showSent = useCallback((): void => {
+    play('sent')
+    stage.current?.flare()
+    setSent((n) => n + 1)
+  }, [])
+  /** The mic's stopped with something said (your press, or its ten minutes are up): sent, as far as you're concerned. Once. */
+  const takeIn = useCallback((): void => {
+    if (phaseRef.current === 'hearing') return
+    showSent()
+    setPhase('hearing')
+  }, [showSent])
+
   /** The last thing sent was typed: after the reply it waits for you, rather than listening. */
   const typedLast = useRef(false)
   /** pistonTV's keyboard is up, to type to Claude. */
   const [typing, setTyping] = useState(false)
 
   const listen = useCallback((): void => {
-    if (noMicRef.current) {
+    // Not while the settings are up: it listens when they close.
+    if (noMicRef.current || settingsRef.current) {
       setPhase('idle')
       return
     }
@@ -170,19 +284,39 @@ function Conversation({ onClose }: { onClose: () => void }) {
   }, [listen])
 
   /** Sends what was typed, as what was heard is sent. */
-  const sendTyped = useCallback((text: string): void => {
+  const sendTyped = useCallback((text: string, listenAfter = false): void => {
     if (!text.trim()) return
-    typedLast.current = true
+    typedLast.current = !listenAfter
     setNote(null)
     replyDone.current = false
     setMessages((m) => [...m, { role: 'user', text: text.trim() }, { role: 'claude', text: '' }])
     setPhase('thinking')
+    showSent()
     window.steamtv.claude.send(text.trim()).catch((err: unknown) => {
       replyDone.current = true
       setMessages((m) => [...m.slice(0, -1), { role: 'claude', text: errorText(err), error: true }])
       setPhase('idle')
     })
-  }, [])
+  }, [showSent])
+
+  /** A question picked rather than said: sent as it is, and it listens after the reply as it does for one spoken. */
+  const ask = (text: string): void => {
+    if (phaseRef.current !== 'idle' && phaseRef.current !== 'listening') return
+    window.steamtv.stopVoice()
+    setMicReady(false)
+    setHeardSpeech(false)
+    sendTyped(text, true)
+    if (talkButton.current) focus(talkButton.current)
+  }
+
+  /** One of Claude's suggestions, or what it was asked to start: the conversation closes and it opens. */
+  const open = useCallback((item: RecentItem): void => {
+    onClose()
+    // Once the screen's gone and the cursor's back, so the player has it from there.
+    const media = item.media
+    if (media) setTimeout(() => openMedia(media), 50)
+    else startLaunch('recent', item.id, item.title, `Can't launch ${item.title}`)
+  }, [onClose])
 
   /** Type instead of talking: listening stops while the keyboard's up. */
   const openKeyboard = useCallback((): void => {
@@ -194,12 +328,58 @@ function Conversation({ onClose }: { onClose: () => void }) {
     setTyping(true)
   }, [])
 
-  /** The stop button and X: no more speaking for this reply. It's still written out, and when it's done it listens as usual. */
+  /** Forget what's been said so far, and listen on. */
+  const clear = useCallback((): void => {
+    if (phaseRef.current !== 'listening' || !heardSpeechRef.current) return
+    window.steamtv.clearVoice()
+    play('cleared')
+    setHeardSpeech(false)
+    talkButton.current?.style.setProperty('--level', '0')
+    stage.current?.ring(QUIET)
+    setCleared((n) => n + 1)
+  }, [])
+
+  /** The stop button and X: while you're talking, clear what you've said; else no more speaking for this reply. It's still written out, and when it's done it listens as usual. */
   const quiet = useCallback((): void => {
+    if (phaseRef.current === 'listening') return clear()
     if (!speaking.current) return
     window.steamtv.claude.quiet()
     if (phaseRef.current === 'speaking') setPhase('thinking')
-  }, [])
+  }, [clear])
+
+  /** The gear: the settings in the conversation's place. A reply carries on; listening waits until they close. */
+  const openSettings = (): void => {
+    if (phaseRef.current === 'listening') {
+      window.steamtv.stopVoice()
+      setPhase('idle')
+    }
+    settingsRef.current = true
+    setSettingsOpenState(true)
+  }
+  const closeSettings = useCallback((): void => {
+    settingsRef.current = false
+    setSettingsOpenState(false)
+    // Whatever a new voice was saying.
+    if (phaseRef.current === 'idle') {
+      window.steamtv.claude.quiet()
+      if (!typedLast.current) listen()
+    }
+    requestAnimationFrame(() => talkButton.current && focus(talkButton.current))
+  }, [listen])
+  const changeLook = (changes: Partial<ClaudeLook>): void => {
+    setLook((l) => ({ ...l, ...changes }))
+    void window.steamtv.claude.setLook(changes)
+  }
+  const changeLibrary = (on: boolean): void => {
+    play('move')
+    setLibrary(on)
+    void window.steamtv.claude.setLibrary(on)
+  }
+  useEffect(() => {
+    if (!settingsOpen) return
+    const first = root.current?.querySelector<HTMLElement>('.claude-settings [data-focusable]')
+    if (first) focus(first)
+  }, [settingsOpen])
 
   /** Speak replies on or off; off also stops what's being said now. */
   const toggleSpeak = (): void => {
@@ -211,17 +391,18 @@ function Conversation({ onClose }: { onClose: () => void }) {
   /** The big button, R3 and a remote's Menu: talk, send what's been said, or talk over the reply. */
   const talk = useCallback((): void => {
     const now = phaseRef.current
-    if (now === 'checking' || now === 'setup' || now === 'hearing' || now === 'approving') return
+    if (now === 'checking' || now === 'setup' || now === 'hearing' || now === 'approving' || settingsRef.current) return
     // No microphone: the big button types.
     if (noMicRef.current && (now === 'idle' || now === 'listening')) return openKeyboard()
-    play('talk')
+    // A press that sends has the sent chime instead.
+    if (now !== 'listening' || !micReadyRef.current || !heardSpeechRef.current) play('talk')
     if (now === 'listening') {
       // Pressed to talk while it's already listening (it listens by itself after a reply, and the
       // mic takes a moment to start): it carries on listening, rather than stopping or sending nothing.
       if (!micReadyRef.current) return
       // Send: no waiting for the pause that ends it. (Before any speech, the voice side waits on.)
       window.steamtv.finishVoice()
-      if (heardSpeechRef.current) setPhase('hearing')
+      if (heardSpeechRef.current) takeIn()
       return
     }
     if (now === 'thinking' || now === 'speaking') {
@@ -229,12 +410,12 @@ function Conversation({ onClose }: { onClose: () => void }) {
       setWorking(null)
       replyDone.current = true
       speaking.current = false
-      setMessages((m) => (m.length && m[m.length - 1].role === 'claude' && !m[m.length - 1].text ? m.slice(0, -1) : m))
+      setMessages((m) => (m.length && m[m.length - 1].role === 'claude' && !m[m.length - 1].text && !m[m.length - 1].picks ? m.slice(0, -1) : m))
     }
     if (noMicRef.current) return setPhase('idle')
     typedLast.current = false
     listen()
-  }, [listen, openKeyboard])
+  }, [listen, openKeyboard, takeIn])
 
   /** Not signed in: show the QR code to sign in from a phone. */
   const signIn = useCallback((): void => {
@@ -252,6 +433,7 @@ function Conversation({ onClose }: { onClose: () => void }) {
     if (!asked) return
     play('move')
     window.steamtv.claude.answer(asked.id, allow)
+    if (allow && asked.library) setLibrary(true)
     setRequest(null)
     setWorking(allow ? asked.description : null)
     setPhase('thinking')
@@ -274,6 +456,7 @@ function Conversation({ onClose }: { onClose: () => void }) {
   // Open: speak replies, hold the screensaver (the music goes well down: useSoundHold), then start listening.
   useEffect(() => {
     window.steamtv.claude.setOpen(true)
+    let gone = false
     const holder = {}
     keepAwake(holder, true)
     window.steamtv.getSettings().then((s) => {
@@ -281,7 +464,12 @@ function Conversation({ onClose }: { onClose: () => void }) {
       setStageOn(s.musicVisualizerPower ?? 'fast')
     })
     window.steamtv.claude.status().then((status) => {
+      if (gone) return
       setSpeakOn(status.speak)
+      setLook(status.look)
+      setLibrary(status.library === true)
+      setOwnVoices(status.ownVoices)
+      setLookKnown(true)
       setNoMic(!status.mic)
       if (!status.installed) {
         setSetupText('Claude Code isn’t installed on this box. Install it from Desktop Mode or over SSH, sign in once, then open this again.')
@@ -289,6 +477,12 @@ function Conversation({ onClose }: { onClose: () => void }) {
       }
       if (!status.signedIn) return signIn()
       if (!status.speech) setNote('Speech isn’t in this build: replies are shown, not spoken.')
+      const asked = takeQuestion()
+      if (asked) {
+        // Over whatever it was still answering.
+        if (status.busy) window.steamtv.claude.interrupt()
+        return sendTyped(asked, true)
+      }
       replyDone.current = !status.busy
       if (status.busy) setPhase('thinking')
       else listen()
@@ -297,9 +491,10 @@ function Conversation({ onClose }: { onClose: () => void }) {
       window.steamtv.stopVoice()
       window.steamtv.claude.cancelSignIn()
       window.steamtv.claude.setOpen(false)
+      gone = true
       keepAwake(holder, false)
     }
-  }, [listen, signIn])
+  }, [listen, signIn, sendTyped])
 
   useEffect(() => {
     if (talkButton.current) focus(talkButton.current)
@@ -308,31 +503,44 @@ function Conversation({ onClose }: { onClose: () => void }) {
   // The stage, at the visualizer's setting (Settings → Performance; None: just the button), and not while signing in.
   const staged = phase !== 'setup'
   useEffect(() => {
-    if (!staged || !stageOn || stageOn === 'off' || !stageHost.current) return
-    const made = startVoiceStage(stageHost.current, {
-      slow: stageOn === 'slow',
-      calm: matchMedia('(prefers-reduced-motion: reduce)').matches,
-      onHead: () => setHeadReady(true)
-    })
+    if (!staged || !lookKnown || !stageOn || stageOn === 'off' || !stageHost.current) return
+    let made: ReturnType<typeof startVoiceStage>
+    try {
+      made = startVoiceStage(stageHost.current, {
+        slow: stageOn === 'slow',
+        calm: matchMedia('(prefers-reduced-motion: reduce)').matches,
+        head: look.head,
+        visual: look.visual,
+        onFace: (head) => {
+          setFaceReady(true)
+          if (look.head) setHasHead(head)
+        }
+      })
+    } catch (err) {
+      // No WebGL (the graphics driver's gone): just the button.
+      console.error('steamtv: claude stage:', err)
+      return
+    }
     stage.current = made
     return () => {
       stage.current = null
-      setHeadReady(false)
+      setFaceReady(false)
       made.dispose()
     }
-  }, [staged, stageOn, gpu])
-  const headUp = headReady && (phase === 'thinking' || phase === 'speaking' || phase === 'approving')
+  }, [staged, stageOn, gpu, lookKnown, look.head, look.visual])
+  // With the settings up it shows too, live, to see what's being chosen.
+  const headUp = faceReady && (settingsOpen || phase === 'thinking' || phase === 'speaking' || phase === 'approving')
   useEffect(() => {
-    stage.current?.mood(MOODS[phase], headUp)
+    stage.current?.mood(isSpeaking ? 'speaking' : MOODS[phase], headUp)
     stage.current?.ring(HUM[phase] ?? QUIET)
-  }, [phase, headUp, staged, stageOn, gpu])
+  }, [phase, headUp, isSpeaking, staged, stageOn, gpu])
 
   useEffect(() => {
     const offVoice = window.steamtv.onVoice((state: VoiceState, purpose) => {
       if (purpose !== 'conversation') return
       if (state.phase === 'preparing') setNote('Getting speech recognition ready (first time only)…')
       else if (state.phase === 'listening') setMicReady(true)
-      else if (state.phase === 'thinking') setPhase('hearing')
+      else if (state.phase === 'thinking') takeIn()
       else if (state.phase === 'heard') {
         typedLast.current = false
         setNote(null)
@@ -345,6 +553,8 @@ function Conversation({ onClose }: { onClose: () => void }) {
           setPhase('idle')
         })
       } else if (state.phase === 'error') {
+        // A picked question stopped the mic and is being answered: nothing to say about that.
+        if (phaseRef.current !== 'listening' && phaseRef.current !== 'hearing' && phaseRef.current !== 'idle') return
         setPhase('idle')
         // Unplugged since it opened: type from here on.
         if (/no microphone/i.test(state.message)) {
@@ -368,15 +578,24 @@ function Conversation({ onClose }: { onClose: () => void }) {
           const last = m[m.length - 1]
           return last?.role === 'claude' ? [...m.slice(0, -1), { ...last, text: last.text + event.text }] : [...m, { role: 'claude', text: event.text }]
         })
+      } else if (event.type === 'picks') {
+        setWorking(null)
+        setMessages((m) => {
+          const last = m[m.length - 1]
+          return last?.role === 'claude' ? [...m.slice(0, -1), { ...last, picks: event.picks }] : [...m, { role: 'claude', text: '', picks: event.picks }]
+        })
+      } else if (event.type === 'start') {
+        open(event.item)
       } else if (event.type === 'tool') {
         setWorking((now) => event.detail ?? now ?? 'Working')
       } else if (event.type === 'permission') {
-        // Nothing changes until it's answered: stop listening, put the cursor on Allow.
+        // Nothing changes until it's answered: stop listening, put the cursor on Allow (out of the settings).
+        settingsRef.current = false
+        setSettingsOpenState(false)
         window.steamtv.stopVoice()
         setWorking(null)
-        setRequest({ id: event.id, description: event.description, detail: event.detail })
+        setRequest({ id: event.id, description: event.description, detail: event.detail, library: event.tool === 'library' })
         setPhase('approving')
-        requestAnimationFrame(() => allowButton.current && focus(allowButton.current))
       } else if (event.type === 'permissionDone') {
         if (requestRef.current?.id === event.id) {
           setRequest(null)
@@ -394,7 +613,7 @@ function Conversation({ onClose }: { onClose: () => void }) {
         setRequest(null)
         setMessages((m) => {
           const last = m[m.length - 1]
-          const rest = last?.role === 'claude' && !last.text ? m.slice(0, -1) : m
+          const rest = last?.role === 'claude' && !last.text && !last.picks ? m.slice(0, -1) : m
           return event.signIn ? rest : [...rest, { role: 'claude', text: event.message, error: true }]
         })
         if (event.signIn) signIn()
@@ -421,7 +640,9 @@ function Conversation({ onClose }: { onClose: () => void }) {
         setLogin(null)
         setQr(null)
         setNote('Signed in.')
-        listen()
+        const asked = takeQuestion()
+        if (asked) sendTyped(asked, true)
+        else listen()
       }
     })
     const offTalk = window.steamtv.claude.onTalk(talk)
@@ -438,14 +659,44 @@ function Conversation({ onClose }: { onClose: () => void }) {
       offLogin()
       window.removeEventListener(CLAUDE_TALK_EVENT, talk)
     }
-  }, [afterReply, talk, quiet, signIn, listen])
+  }, [afterReply, talk, quiet, signIn, listen, takeIn, open, sendTyped])
 
   // B closes; up and down scroll the conversation, left and right move between the buttons.
   const closeSlot = useTrapCloseSlot()
   useEffect(() => {
-    const onBack = (): void => (requestRef.current ? answer(false) : onClose())
+    const onBack = (): void => (requestRef.current ? answer(false) : settingsRef.current ? closeSettings() : onClose())
     const onDirection = (event: Event): void => {
       const direction = (event as CustomEvent<Direction>).detail
+      const panel = root.current?.querySelector<HTMLElement>('.claude-settings')
+      if (panel) {
+        const next = nextSetting(panel, document.activeElement as HTMLElement, direction)
+        if (next) {
+          play('move')
+          focus(next)
+        }
+        return
+      }
+      const from = document.activeElement as HTMLElement
+      const go = (to: HTMLElement | null | undefined): boolean => {
+        if (!to) return false
+        play('move')
+        focus(to)
+        to.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
+        return true
+      }
+      const inLog = !!from.closest('.claude-pick, .claude-starter')
+      const onTalk = from === talkButton.current
+      if (log.current && !requestRef.current) {
+        // The suggestions are beside the talk button: anything but left goes to the first of them.
+        if (onTalk && direction !== 'left' && go(firstInLog(log.current))) return
+        if (inLog && direction === 'left') return void go(talkButton.current)
+        if (inLog && direction === 'right') return
+        if ((direction === 'up' || direction === 'down') && !onTalk) {
+          if (go(nextInLog(log.current, from, direction))) return
+          // Down from the last, with nothing more to read: the buttons under it.
+          if (inLog && direction === 'down' && atEnd(log.current)) return void go(root.current?.querySelector<HTMLElement>('.claude-options [data-focusable]') ?? talkButton.current)
+        }
+      }
       if (direction === 'up' || direction === 'down') {
         log.current?.scrollBy({ top: direction === 'up' ? -SCROLL_PX : SCROLL_PX, behavior: 'smooth' })
         return
@@ -464,7 +715,12 @@ function Conversation({ onClose }: { onClose: () => void }) {
       closeSlot.current = null
       window.removeEventListener(OWN_DIRECTION_EVENT, onDirection)
     }
-  }, [onClose, answer])
+  }, [onClose, answer, closeSettings])
+
+  // A question: the cursor on Allow, once it's there.
+  useEffect(() => {
+    if (request && allowButton.current) focus(allowButton.current)
+  }, [request])
 
   // A failed sign-in: the cursor on Try again.
   useEffect(() => {
@@ -475,26 +731,31 @@ function Conversation({ onClose }: { onClose: () => void }) {
   // The newest words stay in view as they arrive.
   useLayoutEffect(() => {
     if (log.current) log.current.scrollTop = log.current.scrollHeight
-  }, [messages, working, request])
+  }, [messages, working, request, phase === 'hearing'])
 
+  /** Something's been said that isn't sent yet. */
+  const clearable = phase === 'listening' && heardSpeech
+  /** The button's tick: from sending until it's had its time. */
+  const ticked = phase === 'hearing' || (sent > 0 && phase === 'thinking')
   const status: Record<Phase, string> = {
     checking: 'Starting…',
     setup: 'Not set up',
     idle: 'Press to talk',
     listening: 'Listening · talk now',
-    hearing: 'Got it…',
+    hearing: 'Sent',
     thinking: 'Thinking…',
     speaking: 'Speaking · press to talk over it',
     approving: 'Needs your OK'
   }
 
   return (
-    <div className={`claude-app${staged ? ' staged' : ' signing-in'}${headUp ? ' head-up' : ''}`} ref={root} data-focus-trap="" data-own-directions="">
+    <div className={`claude-app${staged ? ' staged' : ' signing-in'}${headUp ? ' head-up' : ''}${settingsOpen ? ' settings-open' : ''}`} ref={root} data-focus-trap="" data-own-directions="">
       <div className="settings-scrim" aria-hidden="true" />
       {staged && <div className="claude-stage" ref={stageHost} aria-hidden="true" />}
       <h2 className="claude-title display">Claude</h2>
 
-      <div className="claude-log" ref={log}>
+      {settingsOpen && <ClaudeSettings look={look} ownVoices={ownVoices} hasHead={hasHead} onChange={changeLook} library={library} onLibrary={changeLibrary} />}
+      <div className="claude-log" ref={log} hidden={settingsOpen}>
         {phase === 'setup' && setupText ? (
           <p className="claude-empty">{setupText}</p>
         ) : phase === 'setup' ? (
@@ -519,8 +780,15 @@ function Conversation({ onClose }: { onClose: () => void }) {
               )}
             </div>
           </div>
-        ) : messages.length === 0 ? (
-          <p className="claude-empty">{noMic ? `Type a question with the button below${speakOn ? ': answers are short and spoken aloud.' : '.'}` : speakOn ? 'Ask anything. Answers are short and spoken aloud.' : 'Ask anything. Answers are short and only written; the speaker button turns speaking back on.'}</p>
+        ) : messages.length === 0 && phase !== 'hearing' ? (
+          <div className="claude-starters">
+            <p className="claude-empty">{noMic ? `Type a question with the button below${speakOn ? ': answers are short and spoken aloud.' : '.'}` : speakOn ? 'Ask anything. Answers are short and spoken aloud.' : 'Ask anything. Answers are short and only written; the speaker button turns speaking back on.'}</p>
+            {[...STARTERS, ...(canWatch ? [WATCH_STARTER] : [])].map((question) => (
+              <button key={question} className="claude-starter" tabIndex={-1} data-focusable="" data-select-sound="none" onClick={() => ask(question)}>
+                {question}
+              </button>
+            ))}
+          </div>
         ) : (
           messages.map((m, i) =>
             m.role === 'user' ? (
@@ -528,13 +796,20 @@ function Conversation({ onClose }: { onClose: () => void }) {
                 {m.text}
               </p>
             ) : (
-              (m.text || (!working && !request)) && (
-                <p key={i} className={`claude-reply${m.error ? ' error' : ''}`}>
-                  {m.text || <span className="claude-dots" aria-label="Thinking" />}
-                </p>
-              )
+              <Fragment key={i}>
+                {(m.text || (!working && !request && !m.picks)) && (
+                  <p className={`claude-reply${m.error ? ' error' : ''}`}>{m.text || <span className="claude-dots" aria-label="Thinking" />}</p>
+                )}
+                {m.picks && <ClaudePicks picks={m.picks} onPick={open} />}
+              </Fragment>
             )
           )
+        )}
+        {phase === 'hearing' && (
+          // Your message, there at once; its words come when they've been worked out.
+          <p className="claude-user claude-user-coming">
+            <span className="claude-dots" aria-label="Working out what you said" />
+          </p>
         )}
         {working && !request && phase !== 'setup' && (
           <div className="claude-working" aria-live="polite">
@@ -548,7 +823,7 @@ function Conversation({ onClose }: { onClose: () => void }) {
           <div className="claude-approve">
             <p className="claude-approve-label">Claude wants to</p>
             <p className="claude-approve-what display">{request.description}</p>
-            {request.detail && <p className="claude-approve-detail">{request.detail}</p>}
+            {request.detail && <p className={`claude-approve-detail${request.library ? ' words' : ''}`}>{request.detail}</p>}
             <div className="claude-approve-buttons">
               <button ref={allowButton} className="claude-approve-btn allow display" tabIndex={-1} data-focusable="" onClick={() => answer(true)}>
                 Allow
@@ -564,7 +839,7 @@ function Conversation({ onClose }: { onClose: () => void }) {
       <div className="claude-controls">
         <button
           ref={talkButton}
-          className={`claude-talk phase-${phase}${phase === 'listening' && !micReady ? ' mic-starting' : ''}${phase === 'listening' && heardSpeech ? ' heard-speech' : ''}`}
+          className={`claude-talk phase-${phase}${phase === 'listening' && !micReady ? ' mic-starting' : ''}${phase === 'listening' && heardSpeech ? ' heard-speech' : ''}${ticked ? ' just-sent' : ''}`}
           tabIndex={-1}
           data-focusable={request ? undefined : ''}
           // talk() plays Henry's voice-click itself, for R3 and a remote's Menu too.
@@ -572,8 +847,11 @@ function Conversation({ onClose }: { onClose: () => void }) {
           aria-label={status[phase]}
           onClick={talk}
         >
+          {sent > 0 && <span key={sent} className="claude-burst" aria-hidden="true" />}
           <svg viewBox="0 0 24 24" aria-hidden="true">
-            {phase === 'listening' && heardSpeech ? (
+            {ticked ? (
+              <path d="M5 12.5 10 17.5 19.5 7" />
+            ) : phase === 'listening' && heardSpeech ? (
               // Send: an arrow up.
               <path d="M12 19V5M5.5 11.5 12 5l6.5 6.5" />
             ) : noMic && phase === 'idle' ? (
@@ -585,10 +863,10 @@ function Conversation({ onClose }: { onClose: () => void }) {
           </svg>
         </button>
         <p className="claude-status display" aria-live="polite">
-          {noMic && phase === 'idle' ? 'Press to type' : phase === 'setup' && !setupText ? 'Waiting for your phone' : phase === 'listening' && !micReady ? 'Starting the mic… wait a moment' : phase === 'listening' && heardSpeech ? 'Hearing you · pause or press to send' : status[phase]}
+          {noMic && phase === 'idle' ? 'Press to type' : phase === 'setup' && !setupText ? 'Waiting for your phone' : phase === 'listening' && !micReady ? 'Starting the mic… wait a moment' : phase === 'listening' && heardSpeech ? 'Hearing you · press to send' : cleared && phase === 'listening' && micReady ? 'Cleared · start again' : ticked ? 'Sent' : settingsOpen ? 'Settings' : status[phase]}
         </p>
         {note && <p className="claude-note">{note}</p>}
-        {phase !== 'setup' && !request && (
+        {phase !== 'setup' && !request && !settingsOpen && (
           <div className="claude-options">
             {/* Speak replies, on or off (kept): a speaker, struck through when off. */}
             <button
@@ -611,18 +889,26 @@ function Conversation({ onClose }: { onClose: () => void }) {
                 )}
               </svg>
             </button>
-            {/* Stop speaking (X): dimmed while nothing's being said. */}
+            {/* X: while you're talking, clear what you've said (a cross); else stop speaking (a square), dimmed while nothing's being said. */}
             <button
-              className={`claude-stop${isSpeaking ? '' : ' idle'}`}
+              className={`claude-stop${isSpeaking || clearable ? '' : ' idle'}${clearable ? ' claude-clear' : ''}`}
               tabIndex={-1}
               data-focusable=""
-              data-select-sound="move"
-              aria-label="Stop speaking"
-              title="Stop speaking"
+              data-select-sound={clearable ? 'none' : 'move'}
+              aria-label={clearable ? 'Clear what you said' : 'Stop speaking'}
+              title={clearable ? 'Clear what you said' : 'Stop speaking'}
               onClick={quiet}
             >
               <svg viewBox="0 0 24 24" aria-hidden="true">
-                <rect x="6" y="6" width="12" height="12" rx="1.5" />
+                {clearable ? <path d="M6.5 6.5l11 11M17.5 6.5l-11 11" /> : <rect x="6" y="6" width="12" height="12" rx="1.5" />}
+              </svg>
+            </button>
+            {/* The voice, and what shows Claude. */}
+            <button className="claude-stop claude-gear" tabIndex={-1} data-focusable="" data-select-sound="move" aria-label="Claude settings" title="Settings" onClick={openSettings}>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M4 7h9M19 7h1M4 17h1M11 17h9" />
+                <circle cx="16" cy="7" r="2.6" />
+                <circle cx="8" cy="17" r="2.6" />
               </svg>
             </button>
           </div>
@@ -634,6 +920,7 @@ function Conversation({ onClose }: { onClose: () => void }) {
             </button>
           ) : (
             phase !== 'setup' &&
+            !settingsOpen &&
             !request && (
               <>
                 {/* Type instead (the big button types already when there's no microphone). */}
@@ -669,7 +956,12 @@ function Conversation({ onClose }: { onClose: () => void }) {
       <div className="claude-hints">
         {phase !== 'setup' && (
           <span className="files-hint">
-            <ButtonIcon button={controls.select} family={family} /> {request ? 'Choose' : phase === 'listening' && heardSpeech ? 'Send' : phase === 'listening' ? 'Listening' : noMic ? 'Type' : 'Talk'}
+            <ButtonIcon button={controls.select} family={family} /> {request || settingsOpen ? 'Choose' : phase === 'listening' && heardSpeech ? 'Send' : phase === 'listening' ? 'Listening' : noMic ? 'Type' : 'Talk'}
+          </span>
+        )}
+        {clearable && (
+          <span className="files-hint">
+            <ButtonIcon button={controls.playlist} family={family} /> Clear
           </span>
         )}
         {isSpeaking && (
@@ -678,7 +970,7 @@ function Conversation({ onClose }: { onClose: () => void }) {
           </span>
         )}
         <span className="files-hint">
-          <ButtonIcon button={controls.back} family={family} /> {request ? 'Deny' : 'Close'}
+          <ButtonIcon button={controls.back} family={family} /> {request ? 'Deny' : settingsOpen ? 'Done' : 'Close'}
         </span>
       </div>
     </div>

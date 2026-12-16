@@ -16,6 +16,7 @@ OUT=build/voice/kokoro
 # The worker is ours: always the current one.
 mkdir -p "$OUT"
 cp scripts/kokoro-worker.cjs "$OUT/worker.cjs"
+cp scripts/robot-voice.cjs "$OUT/robot-voice.cjs"
 [ -f "$OUT/node_modules/sherpa-onnx-linux-x64/sherpa-onnx.node" ] && [ -f "$OUT/node_modules/sherpa-onnx-node/.version-$VERSION" ] && exit 0
 
 TMP=$(mktemp -d)

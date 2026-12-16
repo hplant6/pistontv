@@ -30,6 +30,12 @@ export interface Config {
   claudeModel?: string
   /** The Claude app speaks its replies (default on); off, they're only written. */
   claudeSpeak?: boolean
+  /** The Claude app may look through the library and what's been played, for voice search and to suggest things: asked on the TV the first time (until then, unset). */
+  claudeLibrary?: boolean
+  /** The Claude app's settings (shared/claudeVoices.ts): Kokoro's speaker or a voice of your own, the robot head (default on), and what stands in for it when it's off. */
+  claudeVoice?: number | string
+  claudeHead?: boolean
+  claudeVisual?: string
   /** Sleep when the controller is switched off (while pistonTV is on screen). */
   sleepOnControllerOff?: boolean
   /** Count down before that sleep (default on). */

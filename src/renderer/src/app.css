@@ -3573,11 +3573,33 @@ button {
   visibility: hidden;
 }
 
-.onboarding-panel {
-  width: 1120px;
-  height: 940px;
-  gap: 20px;
-  padding: 44px 56px;
+/* The whole screen (Henry 2026-12-16), so it isn't one of the drawn, tilting panels. */
+.dialog-backdrop .dialog-panel.onboarding-panel.full-screen {
+  width: var(--stage-w);
+  height: var(--stage-h);
+  gap: 0;
+  padding: 64px 96px 56px;
+  border-radius: 0;
+  background: var(--modal-fill), var(--color-base);
+  box-shadow: none;
+}
+
+/* Windows opened from it sit over it, not over the page behind. */
+.onboarding.covered:not(.behind) {
+  visibility: visible;
+}
+
+/* The panels' grid, only at the top. */
+.onboarding-panel::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 460px;
+  z-index: -1;
+  background: var(--panel-grid) 0 0 / 34px 34px;
+  opacity: 0.07;
+  mask-image: linear-gradient(to bottom, #000, transparent);
+  pointer-events: none;
 }
 
 .onboarding-head {
@@ -3617,7 +3639,7 @@ button {
 .onboarding-status {
   margin: 0;
   font-family: var(--font-body);
-  font-size: var(--text-small);
+  font-size: var(--text-label);
   opacity: 0.6;
 }
 
@@ -3630,62 +3652,129 @@ button {
   content: '✓ ';
 }
 
+/* Two columns: what the slide's about, and what to do. */
 .onboarding-body {
   flex: 1;
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: 760px 1fr;
+  gap: 104px;
   align-items: center;
-  gap: 20px;
   width: 100%;
   min-height: 0;
-  overflow-y: auto;
-  scrollbar-width: none;
-}
-
-.onboarding-body > .setting-list,
-.onboarding-body .settings-group {
-  width: 100%;
 }
 
 .onboarding-title {
   margin: 0;
-  font-size: var(--text-title);
+  font-size: 116px;
+  line-height: 1;
   /* Marvin Visions Bold, as the header bar (Henry 2026-12-09). */
   font-weight: 700;
+  text-wrap: balance;
 }
 
-/* Hairlines between a slide's parts, and between its rows (Henry 2026-12-09: they ran together). */
-.onboarding-body > .setting-list,
-.onboarding-body > .settings-group,
-.onboarding-body > .key-help {
-  padding-top: 20px;
-  border-top: 1px solid var(--color-panel-line);
+.onboarding-message {
+  margin: 36px 0 0;
+  max-width: 700px;
+  font-family: var(--font-body);
+  font-size: 28px;
+  line-height: 1.45;
+  opacity: 0.85;
 }
 
-.onboarding-body .setting-row {
+.onboarding-choices {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  min-width: 0;
+  max-height: 100%;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+
+.onboarding-choices > .setting-list,
+.onboarding-choices .settings-group {
+  width: 100%;
+  margin: 0;
+}
+
+.onboarding-choices .settings-heading {
+  font-size: var(--text-large);
+}
+
+.onboarding-choices .settings-help {
+  margin: 8px 0 16px;
+}
+
+.onboarding-choices .setting-list {
+  gap: 0;
+}
+
+/* A choice, with what it does under its name. */
+.onboarding-choices .setting-row {
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 6px;
   position: relative;
+  height: 112px;
+  padding: 0 32px;
 }
 
-.onboarding-body .setting-row + .setting-row::before {
+/* A straight line between two choices. */
+.onboarding-choices .setting-row + .setting-row::before {
   content: '';
   position: absolute;
-  left: 32px;
-  right: 32px;
-  top: -7px;
+  inset: 0 32px auto;
   height: 1px;
   background: var(--color-panel-line);
 }
 
-.onboarding-nav-gap {
-  flex: 1;
+.onboarding-choices .setting-name {
+  flex: none;
+  font-size: 28px;
 }
 
-.onboarding-message {
+.onboarding-choices .setting-detail {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: var(--text-body);
+  font-weight: 400;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  opacity: 0.75;
+}
+
+.onboarding-choices .key-help {
+  flex-direction: row-reverse;
   margin: 0;
 }
 
-.onboarding-controls {
-  max-width: 720px;
+.onboarding-choices .key-help-steps {
+  gap: 16px;
+  font-size: var(--text-label);
+}
+
+.onboarding-choices .key-help-qr {
+  width: 260px;
+  height: 260px;
+}
+
+.onboarding-choices .welcome-list {
+  gap: 24px;
+  font-size: 28px;
+}
+
+.onboarding-choices .welcome-row {
+  padding-left: 32px;
+}
+
+.onboarding-choices .welcome-keys {
+  justify-content: flex-start;
+  width: 150px;
+}
+
+.onboarding-nav-gap {
+  flex: 1;
 }
 
 .onboarding-command {
@@ -3713,16 +3802,11 @@ button {
 
 .dialog-panel .onboarding-nav .setting-row {
   height: 72px;
-  background: var(--color-card-footer);
+  background: rgb(255 255 255 / 0.08);
 }
 
 .dialog-panel .onboarding-nav .setting-row:focus {
   background: rgb(var(--accent-rgb) / 0.4);
-}
-
-/* Rows in a slide: a little shorter than a modal's, so a slide's choices fit. */
-.onboarding-body .setting-row {
-  height: 84px;
 }
 
 .welcome-step {
@@ -4144,6 +4228,7 @@ button {
 .search-app {
   position: absolute;
   inset: 0;
+  font-family: var(--font-body);
   height: var(--stage-h);
   z-index: 800;
 }
@@ -4278,6 +4363,36 @@ button {
   margin: 18px 0 8px 136px;
   font-size: var(--text-label);
   opacity: 0.75;
+}
+
+/* May Claude see the library? Asked once, the first time it would help. */
+.search-consent {
+  max-width: 1240px;
+  margin: 16px 0 8px 136px;
+  padding: 32px 40px;
+  border-radius: 24px;
+  border: 3px solid var(--color-accent-line);
+  background: var(--color-panel);
+}
+
+.search-consent p {
+  margin: 0;
+}
+
+.search-consent-what {
+  font-size: var(--text-title);
+}
+
+.search-consent .search-consent-why {
+  margin: 12px 0 28px;
+  font-size: var(--text-label);
+  line-height: 1.4;
+  opacity: 0.8;
+}
+
+.search-consent-buttons {
+  display: flex;
+  gap: 24px;
 }
 
 /* Claude's playlist, offered: Save playlist, and where it goes, under the status line. */
@@ -5947,6 +6062,79 @@ button {
   border-color: var(--color-accent-line);
 }
 
+/* Sent: the button fills and shows a tick, and two waves go out from it, to be seen from the sofa. */
+.claude-talk.just-sent {
+  position: relative;
+  background: var(--color-accent);
+  border-color: var(--color-accent-line);
+  color: var(--color-base);
+  animation: none;
+}
+
+.claude-talk.just-sent svg {
+  stroke-width: 2.6;
+  stroke-dasharray: 22;
+  animation: claude-tick 260ms ease-out both;
+}
+
+@keyframes claude-tick {
+  from {
+    stroke-dashoffset: 22;
+  }
+}
+
+.claude-burst {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.claude-burst::before,
+.claude-burst::after {
+  content: '';
+  position: absolute;
+  inset: -3px;
+  border-radius: 50%;
+  border: 6px solid rgb(var(--accent-rgb) / 0.95);
+  box-shadow: 0 0 36px rgb(var(--accent-rgb) / 0.7);
+  animation: claude-burst 850ms cubic-bezier(0.16, 0.8, 0.4, 1) both;
+}
+
+.claude-burst::after {
+  animation-delay: 130ms;
+}
+
+@keyframes claude-burst {
+  from {
+    transform: scale(1);
+    opacity: 1;
+  }
+  35% {
+    opacity: 0.9;
+  }
+  to {
+    transform: scale(4.4);
+    opacity: 0;
+  }
+}
+
+.claude-user-coming {
+  animation: claude-user-coming 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes claude-user-coming {
+  from {
+    transform: translateY(24px) scale(0.9);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .claude-burst {
+    display: none;
+  }
+}
+
 @keyframes claude-breathe {
   50% {
     border-color: var(--color-accent-line);
@@ -6095,6 +6283,125 @@ button {
 
 .claude-working-text {
   opacity: 0.8;
+}
+
+/* Claude's suggestions, and the questions an empty conversation offers. */
+.claude-picks,
+.claude-starters {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.claude-starters .claude-empty {
+  margin-bottom: 16px;
+}
+
+.claude-pick,
+.claude-starter {
+  width: 100%;
+  height: auto;
+  border: 2px solid var(--color-panel-line);
+  border-radius: 20px;
+  background: var(--color-panel);
+  color: var(--color-text);
+  text-align: left;
+  scroll-margin: 96px 0 24px;
+  transition:
+    border-color var(--dur-focus) var(--ease-focus),
+    background var(--dur-focus) var(--ease-focus);
+}
+
+.claude-pick:focus,
+.claude-starter:focus {
+  outline: none;
+  border-color: var(--color-accent-line);
+  background: var(--color-focus-tint);
+}
+
+.claude-starter {
+  padding: 20px 28px;
+  font-size: var(--text-label);
+}
+
+.claude-pick {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding: 12px 24px 12px 12px;
+}
+
+.claude-pick-art {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 92px;
+  height: 120px;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.claude-pick-art img {
+  max-width: 100%;
+  max-height: 100%;
+  border-radius: 10px;
+}
+
+.claude-pick-letter {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  background: var(--color-panel-line);
+  font-size: var(--text-title);
+}
+
+.claude-pick-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.claude-pick-title {
+  overflow: hidden;
+  font-size: var(--text-label);
+  line-height: 1.2;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.claude-pick-reason {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font-size: var(--text-label);
+  line-height: 1.25;
+}
+
+.claude-pick-about {
+  font-size: var(--text-label);
+  opacity: 0.65;
+}
+
+/* A question of pistonTV's own: words, not a command. */
+.claude-approve-detail.words {
+  font-family: inherit;
+}
+
+.claude-pick-play {
+  flex: none;
+  width: 48px;
+  height: 48px;
+  fill: var(--color-accent);
+  opacity: 0;
+  transition: opacity var(--dur-focus) var(--ease-focus);
+}
+
+.claude-pick:focus .claude-pick-play {
+  opacity: 1;
 }
 
 /* A request waiting for Allow or Deny. */
@@ -6464,6 +6771,8 @@ button {
 }
 
 .claude-stage canvas {
+  /* Wave is wider than its side of the screen: it fades out short of the conversation. */
+  mask-image: linear-gradient(to right, #000 86%, transparent 97%);
   display: block;
   width: 100%;
   height: 100%;
@@ -6498,6 +6807,49 @@ button {
     border-color var(--dur-focus) var(--ease-focus),
     background var(--dur-focus) var(--ease-focus),
     box-shadow 70ms linear;
+}
+
+/* Clear and the settings' sliders, drawn as lines. */
+.claude-clear svg,
+.claude-gear svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+}
+
+/* The settings, where the conversation is: Settings' rows on the right half, without its panels. They fade out at
+   both ends; the bar (the second mask) doesn't. */
+.claude-settings.settings-pane {
+  left: 960px;
+  top: 96px;
+  right: 64px;
+  height: calc(var(--stage-h) - 160px);
+  padding: 8px 36px 40px 0;
+  overflow: hidden auto;
+  mask-image: linear-gradient(to bottom, transparent 0, #000 28px, #000 calc(100% - 72px), transparent 100%), linear-gradient(#000, #000);
+  mask-size: 100% 100%, 8px 100%;
+  mask-position: 0 0, 100% 0;
+  mask-repeat: no-repeat;
+}
+
+.claude-settings .settings-group {
+  padding: 0 0 32px;
+  background: none;
+  border-radius: 0;
+}
+
+.claude-log[hidden] {
+  display: none;
+}
+
+/* No buttons under it, so it can sit lower. */
+.claude-app.staged.settings-open .claude-controls {
+  height: 48px;
+}
+
+.claude-app.settings-open .claude-talk {
+  visibility: hidden;
 }
 
 /* The head's up: the button makes way, down under its chin. */
@@ -8186,7 +8538,8 @@ button {
 
 /* A carousel beside the left bar is cut off at its own left edge as it scrolls, short of the bar
    (the focused card grows a little past it, and freely up, down and to the right). */
-.side-grid .card-row {
+.side-grid .card-row,
+.side-grid .apps-section.carousel {
   /* An overflow clip, not a clip-path: a clip-path would keep the cards' frosted glass from
      blurring the background. 34px past the edges: inside the 36px gap to the bar, out to the
      screen's right edge, and room up and down for the focused card (it grows ~16px). */

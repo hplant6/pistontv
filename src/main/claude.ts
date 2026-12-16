@@ -6,6 +6,7 @@ import { basename, delimiter, join } from 'node:path'
 import { createInterface } from 'node:readline'
 import type { ClaudeEvent, ClaudeStatus } from '../shared/types'
 import { claudeSignedIn } from './claudeLogin'
+import { claudeTools, LIBRARY_PROMPT, type Answer } from './claudeTools'
 import { ownHelper } from './helpers'
 import { japaneseReadsKanji, speak, speechReady, stopSpeaking } from './speech'
 
@@ -82,13 +83,17 @@ let requestId = 0
 /** Permission requests waiting for an answer on the TV, by request id. */
 const pending = new Map<string, Record<string, unknown>>()
 
+/** pistonTV's own questions waiting the same way (claudeTools.ts). */
+const questions = new Map<string, (answer: Answer) => void>()
+let playlistsChanged: () => void = () => {}
+
 export function claudeBin(): string | null {
   for (const file of CANDIDATES) if (existsSync(file)) return file
   for (const dir of (process.env.PATH ?? '').split(delimiter)) if (dir && existsSync(join(dir, 'claude'))) return join(dir, 'claude')
   return null
 }
 
-export async function claudeStatus(): Promise<Omit<ClaudeStatus, 'speak' | 'mic'>> {
+export async function claudeStatus(): Promise<Omit<ClaudeStatus, 'speak' | 'mic' | 'library' | 'look' | 'ownVoices'>> {
   const bin = claudeBin()
   return {
     installed: bin !== null,
@@ -99,7 +104,8 @@ export async function claudeStatus(): Promise<Omit<ClaudeStatus, 'speak' | 'mic'
   }
 }
 
-export function setClaudeListeners(sender: Send, logger: Log): void {
+export function setClaudeListeners(sender: Send, logger: Log, onPlaylists: () => void = () => {}): void {
+  playlistsChanged = onPlaylists
   send = sender
   log = logger
 }
@@ -220,6 +226,14 @@ export function describeTool(name: string, input: Record<string, unknown>): stri
     case 'WebFetch':
     case 'web_fetch':
       return 'Reading a web page'
+    case 'mcp__pistontv__library':
+      return 'Looking through your library'
+    case 'mcp__pistontv__show_picks':
+      return 'Choosing for you'
+    case 'mcp__pistontv__start':
+      return 'Starting it'
+    case 'mcp__pistontv__make_playlist':
+      return 'Making the playlist'
     default:
       return said || 'Working'
   }
@@ -253,8 +267,24 @@ function askPermission(msg: Record<string, unknown>): void {
   if (voiceOn && !quiet) void speak(`Can I go ahead? ${description}.`).catch(() => {})
 }
 
+/** A question of pistonTV's own, asked as Claude Code's are. */
+function askOnTv(description: string, detail: string): Promise<Answer> {
+  const id = `own-${++requestId}`
+  return new Promise((resolve) => {
+    questions.set(id, resolve)
+    send({ type: 'permission', id, tool: 'library', description, detail })
+    if (voiceOn && !quiet) void speak(`Can I ${description.charAt(0).toLowerCase()}${description.slice(1)}?`).catch(() => {})
+  })
+}
+
 /** The answer from the TV. A denied request tells Claude to stop and ask what to do instead. */
 export function answerPermission(id: string, allow: boolean): void {
+  const question = questions.get(id)
+  if (question) {
+    questions.delete(id)
+    log(`claude: ${allow ? 'allowed' : 'denied'} ${id}`)
+    return question(allow ? 'allow' : 'deny')
+  }
   const input = pending.get(id)
   if (!input) return
   pending.delete(id)
@@ -264,6 +294,11 @@ export function answerPermission(id: string, allow: boolean): void {
 
 /** Turns down whatever is waiting (the turn was cut short or the conversation ended). */
 function denyPending(): void {
+  for (const [id, resolve] of [...questions]) {
+    questions.delete(id)
+    resolve('dropped')
+    send({ type: 'permissionDone', id })
+  }
   for (const id of [...pending.keys()]) {
     answerPermission(id, false)
     send({ type: 'permissionDone', id })
@@ -287,6 +322,8 @@ async function start(model: string): Promise<ChildProcess> {
   send({ type: 'tool', name: 'git', detail: 'Getting the latest pistonTV code' })
   const source = await syncSource()
   log(`claude: source: ${source}`)
+  // Without them it still talks: it just can't see the library.
+  const tools = await claudeTools({ send, log, ask: askOnTv, playlistsChanged }).catch((err) => (log(`claude: tools: ${err}`), null))
   const args = [
     '-p',
     '--input-format',
@@ -310,16 +347,20 @@ async function start(model: string): Promise<ChildProcess> {
     'Read',
     'Glob',
     'Grep',
+    ...(tools ? ['mcp__pistontv'] : []),
     '--permission-prompt-tool',
     'stdio',
     // The box's own Claude Code settings (hooks, plugins) stay out of it.
     '--setting-sources',
     '',
+    ...(tools ? ['--mcp-config', tools] : []),
+    // Only pistonTV's tools: not the account's connectors, nor what else is set up on this machine.
+    '--strict-mcp-config',
     '--append-system-prompt',
-    `${voicePrompt(japaneseReadsKanji())}\n\n${workPrompt(source)}`
+    `${voicePrompt(japaneseReadsKanji())}\n\n${tools ? `${LIBRARY_PROMPT}\n\n` : ''}${workPrompt(source)}`
   ]
   log(`claude: starting ${bin} (${model})`)
-  const child = spawn(bin, args, { cwd: existsSync(SOURCE_DIR) ? SOURCE_DIR : WORKDIR, stdio: ['pipe', 'pipe', 'pipe'], env: { ...toolEnv(), CLAUDE_CODE_ENTRYPOINT: 'vaportv' } })
+  const child = spawn(bin, args, { cwd: existsSync(SOURCE_DIR) ? SOURCE_DIR : WORKDIR, stdio: ['pipe', 'pipe', 'pipe'], env: { ...toolEnv(), CLAUDE_CODE_ENTRYPOINT: 'vaportv', ENABLE_TOOL_SEARCH: 'false' } })
   ownHelper(child)
   proc = child
   createInterface({ input: child.stdout! }).on('line', (line) => {

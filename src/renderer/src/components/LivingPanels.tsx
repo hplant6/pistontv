@@ -115,7 +115,7 @@ export const FILES_PANELS: PanelSet[] = [
   { selector: '.files-group', card: true }
 ]
 
-export const DIALOG_PANELS: PanelSet[] = [{ selector: '.dialog-panel', card: 'modal', layer: 'panel-grid' }]
+export const DIALOG_PANELS: PanelSet[] = [{ selector: '.dialog-panel:not(.full-screen)', card: 'modal', layer: 'panel-grid' }]
 
 // A panel's `.living-blur` child (a backdrop-filter, say) is turned with it, by a CSS
 // transform matching the drawing, so what it blurs keeps the card's shape.

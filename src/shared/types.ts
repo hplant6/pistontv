@@ -4,6 +4,7 @@ import type { BackdropQuality, PanelEffects, PerformanceTier } from './performan
 import type { SectionStyle } from './tabSections'
 import type { Combos, Controls, KeyBinds } from './controls'
 import type { SunTimes } from './sun'
+import type { ClaudeLook, OwnVoice } from './claudeVoices'
 
 export interface RecentItem {
   id: string
@@ -398,6 +399,12 @@ export interface ClaudeStatus {
   busy: boolean
   /** Replies are spoken aloud (the Claude app's speaker button); off, only written. */
   speak: boolean
+  /** Its settings: the voice, and what shows Claude speaking. */
+  look: ClaudeLook
+  /** It may look through the library and what's been played, to find and suggest things; null until it's been asked. */
+  library: boolean | null
+  /** Voices of your own on this machine. */
+  ownVoices: OwnVoice[]
   /** A microphone's plugged in (most TVs have none): without one, the Claude screen types instead. */
   mic: boolean
 }
@@ -413,6 +420,8 @@ export interface SmartPicks {
   change?: { playlist: number; add: boolean }
   /** Asked to show one of their playlists (its number in the list sent). */
   open?: number
+  /** A question or a chat, not a search: for the Claude app. */
+  ask?: boolean
 }
 
 /** What voice search sends Claude beside what was heard: their playlists, and the line that was selected. */
@@ -554,7 +563,19 @@ export type ClaudeLoginState =
 
 /** A reply as it arrives: text so far, a tool in use (and what it's doing, in words), a request
  *  to approve on the TV (and that one withdrawn), the end of it, or why not. */
+/** One of Claude's suggestions, as a card: the game, film or show, why, and a line about it. */
+export interface ClaudePick {
+  item: RecentItem
+  reason: string
+  /** "SNES · 1995 · Never played". */
+  about: string
+}
+
 export type ClaudeEvent =
+  /** Suggestions to show with the reply. */
+  | { type: 'picks'; picks: ClaudePick[] }
+  /** Asked to start something: it opens, and the conversation closes. */
+  | { type: 'start'; item: RecentItem }
   | { type: 'delta'; text: string }
   | { type: 'tool'; name: string; detail?: string }
   | { type: 'permission'; id: string; tool: string; description: string; detail: string }
@@ -1391,6 +1412,8 @@ export interface SteamTvApi {
   stopVoice(): void
   /** Send: stops listening now and works out what was said so far. */
   finishVoice(): void
+  /** Clear: forgets what's been said so far and goes on listening. */
+  clearVoice(): void
   /** Titles to help speech recognition spell names. */
   setVoiceHints(titles: string[]): void
   /** Voice search's progress, whoever started it (a remote's Menu tap, or the search screen). */
@@ -1490,6 +1513,10 @@ export interface SteamTvApi {
     quiet(): void
     /** Speak replies on or off (kept). */
     setSpeak(on: boolean): Promise<void>
+    /** Whether it may look through the library and what's been played (kept). */
+    setLibrary(on: boolean): Promise<void>
+    /** Changes its settings (kept) and gives them all back; a new voice says hello. */
+    setLook(changes: Partial<ClaudeLook>): Promise<ClaudeLook>
     /** Approves (true) or turns down a permission request. */
     answer(id: string, allow: boolean): void
     onEvent(callback: (event: ClaudeEvent) => void): () => void

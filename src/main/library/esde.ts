@@ -152,6 +152,28 @@ export async function gameFacts(platform: string, games: Lookup[]): Promise<Map<
   return facts
 }
 
+/** Everything ES-DE's gamelists say about each of these games, by id; one it hasn't scraped isn't there. */
+export async function gameTexts(games: (Lookup & { platform: string })[]): Promise<Map<string, GameText>> {
+  const bySystems = new Map<string, (Lookup & { platform: string })[]>()
+  for (const game of games) {
+    const key = systemsFor(game).join('|')
+    const group = bySystems.get(key)
+    if (group) group.push(game)
+    else bySystems.set(key, [game])
+  }
+  const texts = new Map<string, GameText>()
+  for (const [systems, group] of bySystems) {
+    const entries = (await Promise.all(systems.split('|').map(readGamelist))).flat()
+    if (!entries.length) continue
+    const find = matcher(entries)
+    for (const game of group) {
+      const entry = find(game)
+      if (entry) texts.set(game.id, entry)
+    }
+  }
+  return texts
+}
+
 /** Everything ES-DE's gamelist says about one game (for the Spotlight and the details), or nothing. */
 export async function gameText(game: Lookup & { platform: string }): Promise<GameText | undefined> {
   const entries = (await Promise.all(systemsFor(game).map(readGamelist))).flat()

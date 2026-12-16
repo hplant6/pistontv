@@ -17,7 +17,7 @@ export function HelpSettings() {
             data-select-sound="move"
             onClick={() => window.dispatchEvent(new Event(OPEN_ONBOARDING_EVENT))}
           >
-            <span className="setting-name display">Set up pistonTV</span>
+            <span className="setting-name display">Welcome tour</span>
             <span className="setting-detail">Getting around, art, your videos and music, and Claude</span>
           </button>
           <button

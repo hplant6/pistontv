@@ -89,7 +89,7 @@ shell), and an exit code back to the page. Network down: say so before starting.
 
 Built: `components/Onboarding.tsx` replaces the welcome tour on new installs (the same `welcomeSeen` flag,
 so boxes that have seen the tour don't get it) and stands in for the first-launch SteamGridDB window.
-Settings → Help → **Set up pistonTV** opens it again. Terminal: `openTerminal(from, run)` types a command in,
+Settings → Help → **Welcome tour** opens it again. Terminal: `openTerminal(from, run)` types a command in,
 `TERMINAL_CLOSE_EVENT` / `TERMINAL_CLOSED_EVENT`. `shares:add` takes `video: true` to add the share as a
 Video folder too.
 

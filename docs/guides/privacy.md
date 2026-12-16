@@ -13,8 +13,9 @@ What pistonTV sends over the internet, what it keeps on the box, and how to clea
 | Artists' photos on the Music tab | Deezer | Each artist's name |
 | Updates | GitHub | A check for a newer release; GitHub sees your internet address, as any website does |
 | Voice search | Hugging Face, once | The speech model downloads the first time. What you say is turned into words on the box. Without Claude Code, those words go nowhere |
-| Voice search, with Claude Code | Anthropic, through Claude Code | The words voice search heard, and the names of your games and apps (with their console, or "app") |
+| Voice search, with Claude Code, once you've allowed it on the TV | Anthropic, through Claude Code | The words voice search heard or you typed there, the names of your games, films, shows and apps (with their console, or "app"), and of your playlists. A question goes to the Claude app instead (next row), allowed or not |
 | The Claude app | Anthropic, through Claude Code | What you say, as words, and whatever Claude reads or runs on the box to answer: files, logs, the output of commands. Its web searches go through Anthropic too |
+| The Claude app's suggestions, once you've allowed them on the TV | Anthropic, through Claude Code | Names of your games, films and shows, with their console, year, genre and rating; and when you last played or watched each, for how long, and your favourites. Only when you ask for something they're needed for |
 | The Claude app's voice | GitHub, once | The Kokoro voice downloads the first time Claude speaks. Replies are spoken on the box |
 | Music with Claude: asking for music, radio, playlists Claude makes, **Keep it fresh**, **A station from your likes** | Anthropic, through Claude Code | The albums in your music library (artist, album, year and genre, up to 5,000). For a playlist, also the songs on the albums it chose. For radio, also your 30 newest liked songs and thumbs down (artist and title) |
 | Signing in to Claude | Anthropic | Your sign-in, on your phone. The code you paste goes from your phone to a page on the box, over your home network |

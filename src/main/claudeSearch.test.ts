@@ -42,6 +42,11 @@ describe('readPicks', () => {
     expect(readPicks('{"picks":[],"change":{"playlist":0,"add":true}}', 10, 2)).toEqual({ picks: [], start: false })
   })
 
+  it('passes on a question, whatever else it says', () => {
+    expect(readPicks('{"picks":[3],"start":true,"ask":true}', 10)).toEqual({ picks: [], start: false, ask: true })
+    expect(readPicks('{"picks":[3],"start":false,"ask":false}', 10)).toEqual({ picks: [3], start: false })
+  })
+
   it('reads one of their playlists to show', () => {
     expect(readPicks('{"picks":[],"start":false,"open":1}', 10, 2)).toEqual({ picks: [], start: false, open: 1 })
     expect(readPicks('{"picks":[],"start":false,"open":3}', 10, 2)).toEqual({ picks: [], start: false })

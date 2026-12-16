@@ -28,6 +28,7 @@ import { toast } from '../components/Toast'
 import { remember, remembered, SideGrid, useSideBarOpen } from './sideLayout'
 import { ListView, type ListSelected } from './ListView'
 import { useTabLayout } from '../theme'
+import { reveal as revealCard, rowEnd } from '../rowReveal'
 
 // The Music tab, laid out as the game and Video tabs are: its lists stacked down the page as
 // sections, each in the style chosen in its Customize window (Spotlight, Carousel or a grid),
@@ -797,11 +798,6 @@ function MusicCard({
   )
 }
 
-// Mirrors --card-w, --card-gap and --focus-scale in the CSS.
-const MUSIC_CARD_W = 253.56
-const MUSIC_CARD_GAP = 36
-const MUSIC_FOCUS_SCALE = 1.2
-
 /** A carousel of cards, as wide as its own box beside the bar. */
 function MusicCardRow({
   title,
@@ -824,13 +820,10 @@ function MusicCardRow({
 }) {
   const [offset, setOffset] = useState(0)
   const track = useRef<HTMLDivElement>(null)
-  const viewportW = (): number => track.current?.parentElement?.clientWidth ?? 1380
-  const drag = useDrag('x', offset, setOffset, () => Math.max(0, (track.current?.scrollWidth ?? 0) - viewportW()))
+  const drag = useDrag('x', offset, setOffset, () => rowEnd(track.current))
   useScrollTilt(track, 'x', offset, '--row-tilt')
   const reveal = (index: number): void => {
-    const left = index * (MUSIC_CARD_W + MUSIC_CARD_GAP)
-    const grow = (MUSIC_CARD_W * (MUSIC_FOCUS_SCALE - 1)) / 2
-    setOffset((prev) => Math.max(0, Math.min(left - grow, Math.max(prev, left + MUSIC_CARD_W + grow - viewportW()))))
+    setOffset((was) => revealCard(track.current, index, was))
   }
   return (
     <section className={`card-row music-card-row ${className}`}>
@@ -854,7 +847,6 @@ function MusicCardRow({
     </section>
   )
 }
-
 
 /** "42 min", "1 hr 3 min": an album's length. */
 function minutes(seconds: number): string {

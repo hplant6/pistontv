@@ -26,7 +26,8 @@ const PROMPT_FILE = join(homedir(), '.cache', 'steamtv', 'claude-search.txt')
 const INSTRUCTIONS = `You are the voice search of pistonTV, a TV front end for games and apps. A spoken request arrives from speech recognition, so expect misheard words: match by sound and meaning, not only spelling. Pick what in the library below the person most likely means.
 - They may name a title loosely or partly, describe a game (a character, a series, a genre, "that racing one"), or ask for a kind of thing ("something co-op", "a fighting game").
 - Words like play, open, launch, start, find, show me are commands, not part of the title.
-- Reply with JSON only, nothing else: {"picks": [line numbers of every good match, best first, at most 60], "start": true or false, "playlist": null, "change": null, "open": null}
+- Reply with JSON only, nothing else: {"picks": [line numbers of every good match, best first, at most 60], "start": true or false, "playlist": null, "change": null, "open": null, "ask": false}
+- "ask": true, with "picks" [], when it isn't a search at all: a question, asking for advice or a recommendation that depends on them ("I'm tired, what's good?"), or wanting something done or fixed on this machine. A conversation takes it from there. A kind of thing ("racing games") is a search: "ask" is false.
 - "start": true only when they asked to play, open, start or launch one specific thing and your first pick is surely it.
 - Asked to make, create or build a playlist (or a list or collection) of something: "playlist" is a short name for it (2 to 5 words, no quotes or emoji), "start" is false, and "picks" is every line that belongs in it (games, films and shows alike, as they asked), in a good order. Otherwise "playlist" is null.
 - Their own playlists may follow the request, numbered. Asked to add something to one of them, or take something out of one: "change" is {"playlist": its number, "add": true to add or false to take out}, "picks" is the lines to add or take out, and "start" is false. "This", "it" or "that" means the selected line, when one is given. Otherwise "change" is null.
@@ -40,7 +41,8 @@ Library (line number, title, and in brackets its platform, "app", "film" or "sho
 export function readPicks(text: string, lines: number, playlists = 0): SmartPicks | null {
   const json = text.slice(text.indexOf('{'), text.lastIndexOf('}') + 1)
   try {
-    const parsed = JSON.parse(json) as { picks?: unknown; start?: unknown; playlist?: unknown; change?: { playlist?: unknown; add?: unknown } | null; open?: unknown }
+    const parsed = JSON.parse(json) as { picks?: unknown; start?: unknown; playlist?: unknown; change?: { playlist?: unknown; add?: unknown } | null; open?: unknown; ask?: unknown }
+    if (parsed.ask === true) return { picks: [], start: false, ask: true }
     if (!Array.isArray(parsed.picks)) return null
     const picks = [...new Set(parsed.picks.map(Number).filter((n) => Number.isInteger(n) && n >= 0 && n < lines))]
     const ofTheirs = (n: unknown): n is number => typeof n === 'number' && Number.isInteger(n) && n >= 0 && n < playlists

@@ -33,7 +33,7 @@ The TV says **Signed in.** and starts listening. The page is only on your home n
 
 ## The Claude app
 
-**Apps → Claude** opens a conversation. It starts listening straight away: wait for **Listening · talk now**, then talk. Pause, or press the button, to send. Claude answers in a sentence or two, out loud and in large type.
+**Apps → Claude** opens a conversation. It starts listening straight away: wait for **Listening · talk now**, then talk. Press the button to send: a chime, a tick and a burst from the button say it's gone. (Pausing doesn't send, so take your time.) Claude answers in a sentence or two, out loud and in large type.
 
 The ring round the button rises and falls with the voice, yours and Claude's, and the conversation runs down the right. On a slower box it's drawn more simply, or not at all, as **Settings → Performance** has the music visualizer.
 
@@ -42,14 +42,22 @@ When it's done, it listens again, so you can carry on talking. If you say nothin
 | Button | What it does |
 |---|---|
 | **A** on the big button, **R3**, or a remote's **Menu** | Talk. While it's listening, send. While it answers, talk over it |
-| **X** | Stop speaking this reply (it's still written out) |
-| **D-pad up / down** | Scroll the conversation |
-| **D-pad left / right** | Move between the talk button, the speaker button, the stop button, **Type** and **New chat** |
+| **X** | While you're talking, clear what you've said and start again. While Claude's talking, stop speaking this reply (it's still written out) |
+| **D-pad up / down** | Scroll the conversation, and move through suggestions |
+| **D-pad left / right** | Move between the talk button, the speaker button, the stop (or clear) button, the settings button, **Type** and **New chat** |
 | **B** | Close (or **Deny**, when Claude is asking) |
 
 - The **speaker button** turns speaking on and off. Off, replies are only written. pistonTV remembers your choice.
 - **New chat** starts a fresh conversation. Otherwise the conversation is kept while pistonTV runs, even if you close the app.
 - Background music pauses while the app is open, and the screensaver stays away.
+
+### Settings
+
+The button with two sliders opens the app's settings, in place of the conversation. Up and down move through it, left and right jump from one heading to the next. Choices are kept, and take effect at once:
+
+- **Voice**: four robots (Friendly, Evil, Chorus and Android) and 28 people, British and American. Pick one and it says hello.
+- **Your library**: whether Claude can see it, for voice search and suggestions.
+- **When Claude speaks**: what moves on the left while Claude thinks and talks: **Orb**, **Wave** or **Scope**.
 
 ### The voice
 
@@ -58,10 +66,28 @@ Claude speaks with **Kokoro**, a natural-sounding voice that runs on the box its
 ## What it can do
 
 - **Answer questions.** It searches the web when the answer depends on current or specific facts.
+- **Suggest what to play or watch.** See **What should I play?** below.
 - **Look into problems on the box.** It can read pistonTV's log and settings, check what's running, and fix things in your home folder.
 - **Change pistonTV itself.** See **Changing pistonTV** below.
 
 While it works, the launch spinner turns with a line saying what it's doing, such as **Searching the web…** or **Reading input.log…**.
+
+### What should I play?
+
+Ask Claude for something to play or watch, as you'd ask a friend: "I've got half an hour and I'm tired", "four of us, nothing too hard", "something like Hades", "a film we haven't seen". A new conversation also shows a few questions to pick instead of talking.
+
+You don't have to open the Claude app first: press the voice button (**L3**, or a remote's **Menu**) anywhere outside the Music tab and ask.
+
+The first time, it asks to look through your library (unless you've already answered in voice search: it's one answer for both). Choose **Allow**, and it picks from the games, films and shows you have, going by what you've played most and lately. Up to five cards come up, each with the reason. Press **down** or **right** to reach them, and **A** to start one (a show opens its seasons).
+
+You can also ask it to:
+
+- **Start something**: "play the second one", "put on Elf". The conversation closes and it opens.
+- **Make a playlist**: "make a playlist of short co-op games". It's saved as a row on Home.
+
+Games scraped with ES-DE have their genre and number of players, which helps. For the rest, Claude goes by what it knows of the game.
+
+To turn it off, open the app's settings and choose **Off** under **Your library**.
 
 ### When it asks first
 
@@ -85,7 +111,7 @@ Claude can fix and change pistonTV's own code. This is for tinkerers: it needs a
 
 Once Claude Code is installed and signed in, it helps in other places too:
 
-- **Voice search** (**R3**, or a remote's **Menu**) asks Claude which game or app you meant: a half-heard title, a game described ("the blue hedgehog one"), or a kind of thing ("something co-op"). If Claude doesn't answer within a few seconds, you get the usual results by name.
+- **Voice search** (**L3**, or a remote's **Menu**) is one button for both. Name a game and say "play", and it starts at once, without Claude. Ask a question or for a suggestion, and the Claude app opens with it already asked. For anything else, it asks Claude which game or app you meant: a half-heard title, a game described ("the blue hedgehog one"), or a kind of thing ("something co-op"). If Claude doesn't answer within a few seconds, you get the usual results by name.
 - **Music** voice search, on the Music tab: ask for music by kind as well as by name ("play all my vintage Japanese music").
 - **Radio:** **Start radio (Claude picks songs like it)** in a song's menu, or Now playing's radio button, plays a station of songs like it from your library. **Thumbs down** keeps a song off stations for good, and each new station hears what you've liked and turned down.
 - **Playlists** made from a spoken request: "make me a playlist of late-night city pop". Claude chooses the songs and names it.
@@ -95,7 +121,7 @@ The music guide, [The Music tab](music.md), has the details.
 
 ## What Claude sees
 
-What you say, and what Claude reads on the box to answer, goes to Anthropic through Claude Code, under your Claude account. For voice search and music, that includes the names of your games and apps and the albums in your music library. [Privacy](privacy.md) lists exactly what goes where.
+What you say, and what Claude reads on the box to answer, goes to Anthropic through Claude Code, under your Claude account. For voice search and music, that includes the names of your games and apps and the albums in your music library. Voice search sends those names only once you've allowed it. For suggestions, it also includes your games, films and shows, and when and how long you've played them. [Privacy](privacy.md) lists exactly what goes where.
 
 ## If something's wrong
 

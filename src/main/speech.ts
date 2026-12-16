@@ -9,6 +9,7 @@ import { Readable } from 'node:stream'
 import { pipeline } from 'node:stream/promises'
 import { ownHelper } from './helpers'
 import { wavLevels } from './wavLevels'
+import { DEFAULT_VOICE } from '../shared/claudeVoices'
 import type { SpokenLine } from '../shared/types'
 
 // Speaking aloud, for the Claude app: Kokoro (a small, natural-sounding neural voice, run by
@@ -22,8 +23,8 @@ const MODEL_NAME = 'kokoro-multi-lang-v1_0'
 const MODEL_URL = `https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/${MODEL_NAME}.tar.bz2`
 const VOICE_DIR = join(homedir(), '.local', 'share', 'steamtv', 'voice')
 const MODEL_DIR = join(VOICE_DIR, MODEL_NAME)
-/** The voice: George, a British man (speaker 26 of the model's 54). */
-const SPEAKER = 26
+/** The voice (the Claude app's settings): one of the model's English speakers, or a voice of your own (ownVoices.ts). */
+let speaker: number | string = DEFAULT_VOICE
 /** The voice for Japanese text: Alpha, a Japanese woman (speaker 37). */
 const JAPANESE_SPEAKER = 37
 const SPEED = 1
@@ -69,6 +70,11 @@ function kokoroDir(): string {
 
 export function speechReady(): boolean {
   return existsSync(join(kokoroDir(), 'worker.cjs')) && existsSync(join(kokoroDir(), 'node_modules', 'sherpa-onnx-node'))
+}
+
+/** Sentences from here on are said by this voice. */
+export function setVoice(id: number | string): void {
+  speaker = id
 }
 
 export function setSpeechListeners(listener: SpeakingListener, logger: Log): void {
@@ -206,7 +212,7 @@ async function launchWorker(): Promise<ChildProcess> {
   outDir = await mkdtemp(join(tmpdir(), 'vaportv-speech-'))
   // pistonTV's own Electron, as plain Node: reads a sentence a line, writes each as a WAV in outDir
   // and prints its path (an empty line for one it couldn't say).
-  const child = spawn(process.execPath, [join(kokoroDir(), 'worker.cjs'), MODEL_DIR, outDir, String(SPEAKER), String(SPEED), String(THREADS), String(JAPANESE_SPEAKER)], {
+  const child = spawn(process.execPath, [join(kokoroDir(), 'worker.cjs'), MODEL_DIR, outDir, String(speaker), String(SPEED), String(THREADS), String(JAPANESE_SPEAKER)], {
     stdio: ['pipe', 'pipe', 'pipe'],
     env: { ...process.env, ELECTRON_RUN_AS_NODE: '1' }
   })
@@ -272,7 +278,7 @@ export async function speak(text: string): Promise<void> {
     const child = await startWorker()
     if (generation !== stops) return
     workerSlots.push(slot)
-    child.stdin!.write(`${line}\n`)
+    child.stdin!.write(`@${speaker} ${line}\n`)
   } catch (err) {
     if (generation === stops) fill(slot)
     throw err

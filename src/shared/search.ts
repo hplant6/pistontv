@@ -68,6 +68,15 @@ export function parseQuery(text: string): { query: string; start: boolean } {
   return asked ? { query: asked[1].trim(), start: true } : { query: trimmed, start: false }
 }
 
+/** A question, or asking for a suggestion, going by how it starts or what it says: "what should I play", "I've got half an hour". */
+const QUESTION =
+  /^(?:(?:hey|ok|okay|hi|so|claude)\s+)*(?:what|whats|which|who|whos|when|where|why|how|hows|is|are|do|does|did|can you|could you|should|tell me|help me|recommend|suggest|surprise me|pick (?:me |us )?(?:something|a game|a film|a movie|a show)|(?:play|find|put on|watch) (?:me |us )?something|ive got|ive only got|i have|i feel|i want something|im|were|we have|we want something|something (?:for|like)|anything (?:for|like|good))\b|\b(?:should (?:i|we)|recommend|suggest|in the mood|feel like)\b/i
+
+/** Whether it's for a conversation with Claude rather than a search. (A title that matches what was said comes first: "Where's Waldo?") */
+export function asksClaude(text: string): boolean {
+  return QUESTION.test(text.replace(/['’]/g, '').replace(/[^\p{L}\p{N}\s]+/gu, ' ').replace(/\s+/g, ' ').trim())
+}
+
 /** Edits to turn one word into another, up to `max` (more is reported as max + 1). */
 function distance(a: string, b: string, max: number): number {
   if (Math.abs(a.length - b.length) > max) return max + 1

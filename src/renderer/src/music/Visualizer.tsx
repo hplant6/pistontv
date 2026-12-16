@@ -156,7 +156,7 @@ void main() {
 /** The orb's distance at SIZED_FOR: a halo round the cover, which sits in front of it. */
 const ORB_DISTANCE = 2.8
 
-function makeOrb(slow = false): Look {
+export function makeOrb(slow = false): Look {
   const scene = new THREE.Scene()
   const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 50)
   camera.position.set(0, 0, ORB_DISTANCE)
@@ -312,7 +312,7 @@ void main() {
 }
 `
 
-function makeWave(): Look {
+export function makeWave(): Look {
   const scene = new THREE.Scene()
   const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 50)
   const history = new Uint8Array(SPECTRUM_BANDS * WAVE_ROWS)

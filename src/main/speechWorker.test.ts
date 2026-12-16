@@ -28,7 +28,7 @@ vi.mock('node:child_process', async (original) => ({
       // The worker: a WAV named for each line it's given.
       workers++
       child.stdin.on('data', (d: Buffer) => {
-        for (const line of d.toString().split('\n').filter(Boolean)) child.stdout.write(`/nowhere/${line}.wav\n`)
+        for (const line of d.toString().split('\n').filter(Boolean)) child.stdout.write(`/nowhere/${line.replace(/^@\d+ /, '')}.wav\n`)
       })
     }
     return child
