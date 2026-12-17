@@ -6,6 +6,17 @@ so write for the people using it: what's new, what's fixed. Start a version's se
 as `## <version>` (as in package.json), then `### Added`, `### Fixed` or `### Changed`
 groups of `- ` points. Collect changes under `## Unreleased` until then.
 
+## 1.1.2
+
+### Changed
+- **Video, in a game's art (List and Cover grid), plays the game's clip on a TV**, as Screenshot shows its picture on one, instead of over the whole backdrop.
+
+### Fixed
+- Windows (Customize, Settings' choices and the rest) flickered as they opened and closed, worst on slower machines: the words showed before the window behind them, which then jumped in. They now fade in and out as one.
+- In Customize, moving a list down lost the cursor, so A couldn't put it down and only B got out; the cursor now stays with it.
+- A list picked up to move in Customize had its left edge cut off.
+- In Cover grid, a game's case no longer overlaps the console's logo above it.
+
 ## 1.1.1
 
 ### Added
