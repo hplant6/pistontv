@@ -7,6 +7,7 @@ import { pacer } from '../background/pace'
 import { focus, lastWindowFocus, noteWindowFocus } from '../input/focus'
 import { usePanelEffects } from '../performanceLook'
 import { STAGE_W, stageHeight } from '../stage'
+import { canRedraw } from '../modalExit'
 
 // Panels as flat cards in 3D: the tinted shapes behind a screen's lists (Settings' sidebar and
 // its panes, for a start) drawn instead by one WebGL canvas behind them. The one the cursor is
@@ -541,8 +542,16 @@ function startLivingPanels(canvas: HTMLCanvasElement, panels: PanelSet[]): () =>
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4)
   }
   raf = requestAnimationFrame(frame)
+  // A modal's leaving copy (modalExit.ts) takes a picture of the last drawing: the same again, as
+  // everything it was drawn with is still set.
+  canRedraw(canvas, () => {
+    if (gl.isContextLost() || previous === '') return
+    gl.clear(gl.COLOR_BUFFER_BIT)
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4)
+  })
 
   return () => {
+    canRedraw(canvas, null)
     cancelAnimationFrame(raf)
     for (const layer of blurs.values()) layer.remove()
     for (const rider of carried) rider.style.transform = ''
@@ -563,13 +572,18 @@ function Canvas({ panels }: { panels: PanelSet[] }) {
     try {
       const stop = startLivingPanels(canvas, panels)
       root.classList.add('living')
+      // A modal held at its start (DialogPanels) goes once its panel is drawn: this runs just after
+      // the first frame's drawing.
+      const raf = requestAnimationFrame(() => arrived(root))
       return () => {
+        cancelAnimationFrame(raf)
         root.classList.remove('living')
         stop()
       }
     } catch (err) {
       // The panels keep their flat backgrounds.
       console.error('steamtv: living panels unavailable:', err)
+      arrived(root)
       return undefined
     }
   }, [])
@@ -582,8 +596,29 @@ export function LivingPanels({ panels }: { panels: PanelSet[] }) {
   const theme = useTheme()
   // Simple panel effects (Settings → Performance): the panels keep their flat backgrounds, as when WebGL can't start.
   const effects = usePanelEffects()
-  if (effects === 'simple' || PANEL_LOOKS[theme].flat) return null
+  const drawn = !(effects === 'simple' || PANEL_LOOKS[theme].flat)
+  const mark = useRef<HTMLSpanElement>(null)
+  // Nothing to wait for: a modal held at its start (DialogPanels) goes now.
+  useEffect(() => {
+    const root = mark.current?.parentElement
+    if (!drawn && root) arrived(root)
+  }, [drawn])
+  if (!drawn) return <span ref={mark} hidden />
   return <Canvas key={`${generation}:${theme}`} panels={panels} />
+}
+
+/** How long a modal is held at its start at most, waiting for its panel's first drawing. */
+const ARRIVE_WAIT_MS = 600
+
+/** A new modal: held at its start (app.css, .dialog-backdrop.arriving) until its panel is drawn. */
+const seen = new WeakSet<Element>()
+function arriving(backdrop: Element): void {
+  backdrop.classList.add('arriving')
+  setTimeout(() => arrived(backdrop), ARRIVE_WAIT_MS)
+}
+
+function arrived(el: Element): void {
+  el.classList.remove('arriving')
 }
 
 /**
@@ -607,11 +642,16 @@ export function DialogPanels() {
     }
     document.addEventListener('focusin', onFocusIn, true)
     const update = (): void => {
-      const now = [...document.querySelectorAll('.dialog-backdrop')]
+      // Not a closed one's leaving copy (modalExit.ts): only a picture, it covers nothing and draws nothing.
+      const now = [...document.querySelectorAll('.dialog-backdrop:not(.leaving)')]
       // One window at a time: a window opened from another (Customize → Sources → Copy music)
       // covers it, and the one under it hides until it's on top again. The last in the page is
       // the newest (portals add to the end; a window drawn inside another comes after it too).
       now.forEach((el, i) => {
+        if (!seen.has(el)) {
+          seen.add(el)
+          arriving(el)
+        }
         const wasCovered = el.classList.contains('covered')
         el.classList.toggle('covered', i < now.length - 1)
         // On top again: the cursor back where it was in it, unless something's put it there already.

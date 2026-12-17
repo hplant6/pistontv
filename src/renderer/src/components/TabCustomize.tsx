@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import {
   isGrid,
   listOrder,
@@ -416,6 +416,17 @@ export function TabCustomize({
     )
       list.scrollTop = row.offsetTop + row.offsetHeight - list.clientHeight;
   };
+
+  // The picked-up row keeps the cursor as it moves, and the list follows it. Moving a row down,
+  // React moves the row's element itself, which takes the cursor off it: A then had nothing to
+  // put down, up and down still moved the row, and only B got out (the "freeze").
+  useLayoutEffect(() => {
+    if (!moving) return;
+    const name = panel.current?.querySelector<HTMLElement>(".customize-row.moving .customize-name");
+    if (!name) return;
+    if (document.activeElement !== name) focus(name);
+    reveal(name);
+  }, [moving, sections]);
 
   if (naming)
     return (

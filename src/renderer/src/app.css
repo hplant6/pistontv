@@ -2073,6 +2073,9 @@ button {
   box-shadow:
     0 2px 6px rgba(0, 0, 0, 0.18),
     0 30px 90px rgba(0, 0, 0, 0.38);
+  /* Rising in (modal-in): faded and lower by --modal-rise. */
+  opacity: var(--modal-rise);
+  top: calc((1 - var(--modal-rise)) * 32px);
   animation: modal-in var(--dur-more) var(--ease-focus);
 }
 
@@ -2090,11 +2093,29 @@ button {
   }
 }
 
+/* Rising in, by a number the panel's opacity and offset follow rather than by its opacity and
+   transform themselves: those the compositor runs on its own, ahead of the panel's drawing
+   (LivingPanels, on the page's frames), and while the page was busy the text faded in over no
+   panel, which then jumped in (the flicker on opening, worst on the box). This keeps them on the
+   page's frames, with the drawing. An offset (the panel is position: relative), not a transform: a
+   transform would hold a window opened inside this one's markup (position: fixed) to the panel. */
+@property --modal-rise {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 1;
+}
+
 @keyframes modal-in {
   from {
-    opacity: 0;
-    transform: translateY(32px) scale(0.96);
+    --modal-rise: 0;
   }
+}
+
+/* And held at its start, with the dim, until its panel has been drawn once (DialogPanels,
+   LivingPanels): so they start together, once the page has put the modal together. */
+.dialog-backdrop.arriving,
+.dialog-backdrop.arriving .dialog-panel {
+  animation-play-state: paused;
 }
 
 @keyframes modal-undim {
@@ -2108,6 +2129,12 @@ button {
     opacity: 0;
     transform: translateY(32px) scale(0.96);
   }
+}
+
+/* A closed modal's panel drawing, a still picture in its leaving copy (modalExit.ts), sinks with it
+   about the panel's middle (the copy sets the origin). */
+.dialog-backdrop.leaving > .living-panels.leaving-picture {
+  animation: modal-out 220ms ease-in forwards;
 }
 
 /* A modal's heading. */
@@ -8858,7 +8885,11 @@ button {
   display: flex;
   flex-direction: column;
   gap: 10px;
-  padding: 6px;
+  /* Room at the sides for a row picked up to move (.customize-row.moving grows 2%, about 12px each
+     side, and the list clips what it scrolls: its left edge was cut off), taken back out of the
+     margin so the rows stay where they were. */
+  padding: 6px 18px;
+  margin-inline: -12px;
 }
 
 .customize-list .settings-heading {
