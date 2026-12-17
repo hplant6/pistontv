@@ -645,12 +645,14 @@ export function useGameSelected(item: RecentItem | null, tab?: string): ListSele
     blankCase: !!item && (art === 'both' || art === 'poster'),
     caseKind: item?.platform ?? '',
     // A game without a clip: its screenshot on the TV (Game art: Box art and video), rather than a dark screen.
-    media: art === 'poster' ? null : art === 'screenshot' ? shotMedia : media?.video || art === 'both' ? media : null,
-    soloBoard: art === 'video',
-    tvScene: art === 'both',
+    // Video (Henry 2026-12-17): the clip on the TV or handheld alone, as Screenshot, not floating on its own board;
+    // a game without one shows its picture there rather than a dark screen.
+    media: art === 'poster' ? null : art === 'screenshot' ? shotMedia : media?.video || art === 'both' || art === 'video' ? media : null,
+    soloBoard: false,
+    tvScene: art === 'both' || art === 'video',
     year: item?.year,
     marquee: d.logo,
-    noConsole: art === 'screenshot',
+    noConsole: art === 'screenshot' || art === 'video',
     attrs: item ? { 'data-item-id': item.id } : {},
     open: () => item && startLaunch('recent', item.id, item.title, `Can't launch ${item.title}`)
   }
