@@ -475,6 +475,7 @@ export function ListView<T extends Entry>({ placeKey, tab, items, logo, consoleN
         {art ? art(item, !!panel) : (
           <BoxStage cover={selected.cover} blankCase={selected.blankCase} title={item?.title} platform={selected.caseKind} year={selected.year} marquee={selected.marquee} noConsole={selected.noConsole} stickers={stickers} media={selected.media} soloBoard={selected.soloBoard} tvScene={selected.tvScene}
             hidden={!!panel}
+            compact={grid}
             onScene={setInScene}
           />
         )}

@@ -284,6 +284,8 @@ interface Props {
   stickers?: boolean
   /** The TV scene even with no clip (yet): the screenshot or a dark screen, never the case alone (Henry 2026-12-13). */
   tvScene?: boolean
+  /** Cover grid: the case alone a little smaller, standing where it did, its top clear of the logo over it (Henry 2026-12-17). */
+  compact?: boolean
 }
 
 /** How far the canvas runs past the frame the scene is laid out in (CSS .list-box), so shadows aren't cut off. */
@@ -297,6 +299,8 @@ const BOX_RIGHT = BOX_X + 0.355
 const BOX_TOP = 0.5
 /** How much lower a film's tape and an album's record stand than the game boxes (world units; about 80px). */
 const LOWERED = 0.12
+/** Cover grid's case alone (compact), as a share of its size elsewhere; its bottom and right edge stay put. */
+const COMPACT_CASE = 0.84
 /** The stage's lights' strengths, and the floor colour bounced up (the Studio set's amber). */
 const STAGE_LIGHT = { ambient: 0.25, key: 3.2, bounce: 1.4, floor: 0x9a6a3c, fill: 0.9 }
 /** The two-screen handhelds: their clips and stills are both screens, one over the other. */
@@ -433,13 +437,14 @@ interface Live {
   /** The TV its scene is round; null: the case (and board) alone. */
   tv: TvKind | null
   hidden: boolean
+  compact?: boolean
 }
 
-function liveOf({ platform, year, media = null, hidden = false, soloBoard = false, onScene, marquee, noConsole = false, stickers = true, tvScene = false }: Props): Live {
+function liveOf({ platform, year, media = null, hidden = false, soloBoard = false, onScene, marquee, noConsole = false, stickers = true, tvScene = false, compact = false }: Props): Live {
   // The TV scene whether or not the game has a clip (yet), its screenshot or a dark screen instead, where the art asks for it
   // (tvScene) and always for the arcade cabinets: the old case-and-board scene never shows between games (Henry 2026-12-13).
   const era = soloBoard ? null : tvFor(platform, year)
-  return { stickers, noConsole, marquee, onScene, solo: soloBoard, platform, year, tv: era && (media || tvScene || NO_CASE.has(era)) ? era : null, hidden }
+  return { stickers, noConsole, marquee, onScene, solo: soloBoard, platform, year, tv: era && (media || tvScene || NO_CASE.has(era)) ? era : null, hidden, compact }
 }
 
 interface Stage {
@@ -1118,13 +1123,17 @@ function makeStage(): Stage {
         const size = Math.min(TV_CASE.height / box.height, TV_CASE.width / box.width) * (TV_CASE_SCALE[tv?.kind ?? 'flat'] ?? 1) * (TV_CASE_BY_SYSTEM[live.platform]?.scale ?? 1)
         // An arcade cabinet: the case shrinks away as it comes in.
         const gone = NO_CASE.has(tv?.kind ?? 'flat') ? ease : 0
-        const k = (1 + (size - 1) * ease) * (1 - gone)
+        // Cover grid: the case alone smaller (compact), from its bottom right corner.
+        const s = live.compact ? COMPACT_CASE : 1
+        const hx = box.home.x + (box.width * (1 - s)) / 2
+        const hy = box.home.y - (box.height * (1 - s)) / 2
+        const k = (s + (size - s) * ease) * (1 - gone)
         box.group.scale.setScalar(Math.max(k, 1e-4))
         if (gone > 0.999) box.group.visible = false
         else if (box.hold === undefined) box.group.visible = true
         box.group.position.set(
-          box.home.x + (TV_CASE.x + (TV_CASE_DX[tv?.kind ?? 'flat'] ?? 0) + (TV_CASE_BY_SYSTEM[live.platform]?.dx ?? 0) - box.home.x) * ease,
-          box.home.y + (TV_FLOOR + (box.height * size) / 2 - box.home.y) * ease,
+          hx + (TV_CASE.x + (TV_CASE_DX[tv?.kind ?? 'flat'] ?? 0) + (TV_CASE_BY_SYSTEM[live.platform]?.dx ?? 0) - hx) * ease,
+          hy + (TV_FLOOR + (box.height * size) / 2 - hy) * ease,
           box.home.z + (TV_CASE.z + (TV_CASE_DZ[tv?.kind ?? 'flat'] ?? 0) - box.home.z) * ease
         )
       }
@@ -1358,7 +1367,10 @@ function makeStage(): Stage {
   }
   return {
     canvas,
-    set: (next) => (live = next),
+    set: (next) => {
+      if (next.compact !== live.compact) dirty = true
+      live = next
+    },
     show,
     showMedia,
     redraw: () => (dirty = true),
