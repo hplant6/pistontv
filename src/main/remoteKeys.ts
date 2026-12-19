@@ -3,6 +3,7 @@ import { readKeys } from './evdev'
 import type { Foreground } from './hotkey'
 import { power, sleepBlocker } from './power'
 import { pressSteamButton } from './steamButton'
+import { type ClockReading, readClocks, sleptBetween } from './sleepClock'
 import { pressVirtualKey } from './virtualKeys'
 
 // Remotes' buttons that work whatever is on screen. Power puts the box to sleep (SteamOS
@@ -107,10 +108,9 @@ async function controllerNames(): Promise<string[]> {
 export function startRemoteKeys(log: Log, foreground: Foreground, backIsEscape: () => Promise<boolean>, menu: MenuActions): void {
   if (process.platform !== 'linux') return
   const watched = new Set<string>()
-  let lastTick = Date.now()
-  // The monotonic clock stops while the box sleeps; the wall clock doesn't. Their
-  // difference between ticks is time asleep, which a stalled process doesn't have.
-  let lastMono = performance.now()
+  // The monotonic clock stops while the box sleeps; the boot clock doesn't (sleepClock.ts: not the wall clock,
+  // which NTP steps after a wake). Their difference between ticks is time asleep, which a stalled process doesn't have.
+  let last: ClockReading | undefined // (the first tick's)
   let awokeAt = 0
   let sleepingUntil = 0
   /** Controllers on at the last tick, and at the last one before the box slept. */
@@ -136,11 +136,10 @@ export function startRemoteKeys(log: Log, foreground: Foreground, backIsEscape: 
 
   // The process is paused while the box sleeps, so time asleep between ticks is a wake.
   setInterval(async () => {
+    const reading = await readClocks()
+    const asleep = last ? sleptBetween(last, reading) : 0
+    last = reading
     const now = Date.now()
-    const mono = performance.now()
-    const asleep = now - lastTick - (mono - lastMono)
-    lastTick = now
-    lastMono = mono
     if (asleep >= ASLEEP_MS) {
       awokeAt = now
       controllersBeforeSleep = controllers
