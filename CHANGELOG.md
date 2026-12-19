@@ -6,6 +6,13 @@ so write for the people using it: what's new, what's fixed. Start a version's se
 as `## <version>` (as in package.json), then `### Added`, `### Fixed` or `### Changed`
 groups of `- ` points. Collect changes under `## Unreleased` until then.
 
+## 1.1.3
+
+### Fixed
+- The TV sometimes went back to sleep about half a minute after you woke it: the clock correcting itself on waking looked like a brief bounce out of sleep. pistonTV now times sleep by a clock that never jumps.
+- In the Consoles screensaver, the Steam Machine was too big for the screen and ran off its corner; it's now framed whole.
+- In the Consoles screensaver, the Wii U showed as a pale glowing blue block; it's now the black console it should be.
+
 ## 1.1.2
 
 ### Changed
