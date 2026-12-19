@@ -52,16 +52,16 @@ After that, pistonTV updates itself: it checks for new versions, shows what chan
 
 | | |
 |---|---|
-| ![The Arcade tab: Recently played and Atomiswave games over an arcade stick lit in neon](docs/screenshots/arcade.jpg) | ![Settings: categories on the left, the Home backdrop choices on the right](docs/screenshots/settings.jpg) |
+| ![The Arcade tab: Recents and Atomiswave games with their cover art, and its Sort and Genre menus](docs/screenshots/arcade.jpg) | ![Settings: categories on the left, the Home backdrop choices on the right](docs/screenshots/settings.jpg) |
 | **Arcade:** Atomiswave, NAOMI, CPS and MAME sets, named and with cover art | **Settings:** everything from the controller, in two columns |
 | ![Home](docs/screenshots/home-drift.jpg) | ![The welcome tour's button guide](docs/screenshots/welcome.jpg) |
 | **Home** | **A welcome tour** on the first start, showing the buttons |
-| ![Game options for Detroit: Become Human: its cover, playtime, last played and size, with Open in Steam and Verify files](docs/screenshots/game-options.jpg) | ![The Consoles screensaver: a PS3 lit in neon, with the time and date in the corner](docs/screenshots/screensaver-consoles.jpg) |
+| ![Game options for Ghost of Tsushima: its cover, playtime, achievements, last played and size, with Playlists, Open in Steam, Verify files and Remove from Recents](docs/screenshots/game-options.jpg) | ![The Consoles screensaver: a Super Nintendo lit in neon, with the time and date in the corner](docs/screenshots/screensaver-consoles.jpg) |
 | **Game options** (Start on any game): its cover, playtime and size. Steam games open in Steam or verify their files; console games can be renamed, moved to another emulator, given new art, or deleted | **The Consoles screensaver:** each of your consoles in turn, with the clock where you want it |
 
 ### Consoles in 3D
 
-Each console's tab shows that console turning slowly at the top of its list on the left (the Steam tab a Steam Deck, Arcade a Taito Egret 29 cabinet). The Consoles screensaver shows them full screen on a mirror floor, as below, and the Apps tab its pile of VHS tapes.
+Each console's tab shows that console turning slowly at the top of its list on the left (the Steam tab a Steam Machine, or a Steam Deck on a Deck, Arcade a Taito Egret 29 cabinet). The Consoles screensaver shows them full screen on a mirror floor, as below, and the Apps tab its pile of VHS tapes.
 
 | ![Steam Deck](docs/screenshots/console-steam.jpg) | ![Switch](docs/screenshots/console-switch.jpg) | ![PS3](docs/screenshots/console-ps3.jpg) | ![Xbox](docs/screenshots/console-xbox.jpg) | ![PS2](docs/screenshots/console-ps2.jpg) |
 |:--:|:--:|:--:|:--:|:--:|
