@@ -63,7 +63,7 @@ After that, pistonTV updates itself: it checks for new versions, shows what chan
 
 Each console's tab shows that console turning slowly at the top of its list on the left (the Steam tab a Steam Machine, or a Steam Deck on a Deck, Arcade a Taito Egret 29 cabinet). The Consoles screensaver shows them full screen on a mirror floor, as below, and the Apps tab its pile of VHS tapes.
 
-| ![Steam Deck](docs/screenshots/console-steam.jpg) | ![Switch](docs/screenshots/console-switch.jpg) | ![PS3](docs/screenshots/console-ps3.jpg) | ![Xbox](docs/screenshots/console-xbox.jpg) | ![PS2](docs/screenshots/console-ps2.jpg) |
+| ![Steam Machine](docs/screenshots/console-steam.jpg) | ![Switch](docs/screenshots/console-switch.jpg) | ![PS3](docs/screenshots/console-ps3.jpg) | ![Xbox](docs/screenshots/console-xbox.jpg) | ![PS2](docs/screenshots/console-ps2.jpg) |
 |:--:|:--:|:--:|:--:|:--:|
 | **Steam** | **Switch** | **PS3** | **Xbox** | **PS2** |
 | ![GameCube](docs/screenshots/console-gamecube.jpg) | ![Wii](docs/screenshots/console-wii.jpg) | ![Dreamcast](docs/screenshots/console-dreamcast.jpg) | ![Genesis](docs/screenshots/console-genesis.jpg) | ![Arcade stick](docs/screenshots/console-arcade.jpg) |
