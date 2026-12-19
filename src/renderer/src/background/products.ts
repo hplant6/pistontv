@@ -81,6 +81,10 @@ const STEAM_DECK: Product = {
 
 export const STEAM_MACHINE: Product = {
   model: 'private/steam-machine.vtm',
+  // A cube: framed by its footprint like the low consoles, it stood several times too tall for the screen and ran
+  // off its top-left corner. Further off, and looked at less steeply, as the GameCube is.
+  zoom: 0.5,
+  elevation: 22,
   fix: (material) => {
     // Its black plastics were procedural (noise into colour ramps), which glTF can't carry: it exported them white.
     if (/^(bodyplastic|backplastic|valveplastic)/.test(material.name)) {
@@ -178,8 +182,11 @@ export const PRODUCTS: Partial<Record<string, Product>> = {
     elevation: 15,
     shiftRight: 0.05,
     // Its top panel's normal map is a coarse pattern its mirror finish turns into blocks.
+    // A blue light strip by its disc slot, exported glowing at 6×, turned the whole black console a pale glowing
+    // blue (even at 0.6 it tinted all of it). The real one has no such light: off.
     fix: (material) => {
       if (material.name === 'Material.015' || material.name === 'Material.002') material.normalMap = null
+      if (material.name === 'Material.016') material.emissiveIntensity = 0
     }
   },
   wii: {
