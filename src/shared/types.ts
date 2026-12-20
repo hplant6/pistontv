@@ -582,6 +582,10 @@ export type ClaudeEvent =
   | { type: 'picks'; picks: ClaudePick[] }
   /** Asked to start something: it opens, and the conversation closes. */
   | { type: 'start'; item: RecentItem }
+  /** Songs to play now (play_music), in order. */
+  | { type: 'playMusic'; songs: MusicTags[]; shuffle: boolean }
+  /** A music playlist was made: the screens that list them load them again. */
+  | { type: 'musicPlaylists' }
   | { type: 'delta'; text: string }
   | { type: 'tool'; name: string; detail?: string }
   | { type: 'permission'; id: string; tool: string; description: string; detail: string }

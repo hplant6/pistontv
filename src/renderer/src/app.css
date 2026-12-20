@@ -10500,3 +10500,27 @@ button {
   background: var(--color-accent-line);
   transition: width 1s linear;
 }
+
+/* The cursor on the talk button, plain in every state: a light ring outside it (the button
+   itself is orange while it listens, so an orange border alone didn't show). */
+.claude-talk:focus {
+  outline: 5px solid var(--color-text);
+  outline-offset: 10px;
+}
+/* Every press shows: a quick squeeze (two names, so pressing again restarts it). */
+.claude-talk.pressed-a {
+  animation: claude-press-a 220ms ease-out;
+}
+.claude-talk.pressed-b {
+  animation: claude-press-b 220ms ease-out;
+}
+@keyframes claude-press-a {
+  40% {
+    scale: 0.9;
+  }
+}
+@keyframes claude-press-b {
+  40% {
+    scale: 0.9;
+  }
+}

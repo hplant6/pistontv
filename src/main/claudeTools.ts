@@ -4,13 +4,17 @@ import { createServer, type IncomingMessage, type Server, type ServerResponse } 
 import type { AddressInfo } from 'node:net'
 import { homedir } from 'node:os'
 import { dirname, join } from 'node:path'
-import type { ClaudeEvent } from '../shared/types'
+import type { ClaudeEvent, MusicTags } from '../shared/types'
 import { findInLibrary, libraryOverview, pickCards, readLibrary, type LibraryEntry, type LibraryQuery } from './claudeLibrary'
 import { loadConfig, saveConfig } from './config'
 import { createPlaylistFrom } from './playlists'
+import { findMusic, musicOverview, type MusicQuery } from './claudeMusicTool'
+import { librarySongs } from './musicIndex'
+import { createPlaylist as createMusicPlaylist } from './musicPlaylists'
 
 // What the Claude app can do with pistonTV itself: look through your games, films and shows, show
-// picks as cards, start one, and save a playlist. They're tools on an MCP server of pistonTV's own
+// picks as cards, start one, and save a playlist; and look through your music, play songs, and
+// save a music playlist. They're tools on an MCP server of pistonTV's own
 // (the protocol Claude Code takes extra tools by), on this machine only, at a port and with a key
 // made up each time pistonTV starts. Looking through the library asks on the TV first, once.
 
@@ -30,7 +34,8 @@ interface Host {
 }
 
 /** The voice prompt's part about them. */
-export const LIBRARY_PROMPT = `You can see and use the pistonTV library (the user's games, films and shows) with the pistontv tools.
+export const LIBRARY_PROMPT = `You can see and use the pistonTV library (the user's games, films, shows and music) with the pistontv tools.
+- For music (songs, albums, artists, a mood or genre to listen to), use the music tool, not library: library has no music in it. Start with its overview: genre tags are often missing or broad, so judge from the albums and artists what fits a kind of music (Aphex Twin's Selected Ambient Works is ambient whatever its tag says), then look those up by album or artist. Then play_music to play songs now, or make_music_playlist when they ask for a playlist of songs.
 - Asked what to play or watch, for something like another game, or about what they have or have played: call library, then show_picks. Never recommend from memory of what they might own.
 - Work from what they said (how long they have, their mood, how many are playing) and from what they've played most and lately. If they said nothing to go on, don't ask: choose a varied three. Favour things they've never tried or haven't touched for a while over what they're in the middle of, unless they want to carry on.
 - A missing genre, rating or number of players only means it isn't recorded: use what you know of the game.
@@ -80,8 +85,47 @@ const TOOLS = [
     inputSchema: { type: 'object', properties: { number: { type: 'integer' } }, required: ['number'] }
   },
   {
+    name: 'music',
+    description:
+      'Looks through the user\'s music. With no arguments: an overview (how many songs and albums, the genres and main artists). With any: matching songs, "number | title | artist | album | genre | year | feel". Feel is calm, steady or lively (how much it grooves; "?" when guessed from the genre). These numbers are for play_music and make_music_playlist only.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        text: { type: 'string', description: 'Part of a title, artist or album' },
+        artist: { type: 'string' },
+        album: { type: 'string' },
+        genre: { type: 'string', description: 'Part of a genre, as the overview names them (ambient matches Dark Ambient too)' },
+        feel: { type: 'string', enum: ['calm', 'steady', 'lively'] },
+        sort: { type: 'string', enum: ['random', 'album'], description: 'Default random; album keeps albums together in track order' },
+        limit: { type: 'integer', description: 'Default 150, at most 400' }
+      }
+    }
+  },
+  {
+    name: 'play_music',
+    description: 'Plays songs now, in the order given (or shuffled), in the music player. Only when the user asked to hear something.',
+    inputSchema: {
+      type: 'object',
+      properties: { numbers: { type: 'array', items: { type: 'integer' }, description: 'Song numbers from music' }, shuffle: { type: 'boolean' } },
+      required: ['numbers']
+    }
+  },
+  {
+    name: 'make_music_playlist',
+    description: 'Saves a playlist of songs on the Music tab. Only when the user asked for a playlist of music.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        name: { type: 'string', description: 'Two to five words' },
+        numbers: { type: 'array', items: { type: 'integer' }, description: 'Song numbers from music, in order' },
+        request: { type: 'string', description: 'What was asked for, as "Make a playlist of …"' }
+      },
+      required: ['name', 'numbers', 'request']
+    }
+  },
+  {
     name: 'make_playlist',
-    description: 'Saves a playlist of games, films and shows as a row on Home. Only when the user asked for one.',
+    description: 'Saves a playlist of games, films and shows as a row on Home (not music: make_music_playlist is for songs). Only when the user asked for one.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -127,7 +171,7 @@ async function allowed(): Promise<string | null> {
   const setting = (await loadConfig()).claudeLibrary
   if (setting === true) return null
   if (setting === false) return SAID_NO
-  const answer = await host!.ask('Look through your games, films and shows, and what you’ve played', 'To find and suggest things you have, here and in voice search. What it reads goes to Anthropic with your question. You can change this in Claude’s settings.')
+  const answer = await host!.ask('Look through your games, films, shows and music, and what you’ve played', 'To find and suggest things you have, here and in voice search. What it reads goes to Anthropic with your question. You can change this in Claude’s settings.')
   if (answer === 'dropped') return 'The question was cut short before they answered.'
   // One answer for the Claude app and voice search, asked once; its settings change it.
   await saveConfig({ claudeLibrary: answer === 'allow' })
@@ -146,6 +190,7 @@ const named = (list: LibraryEntry[], n: unknown): LibraryEntry => {
 export async function callTool(name: string, args: Record<string, unknown>): Promise<string> {
   const no = await allowed()
   if (no) return no
+  if (name === 'music' || name === 'play_music' || name === 'make_music_playlist') return musicTool(name, args)
   const all = await library()
   switch (name) {
     case 'library': {
@@ -181,6 +226,49 @@ export async function callTool(name: string, args: Record<string, unknown>): Pro
     default:
       throw new ToolError(`No tool called ${name}`)
   }
+}
+
+let songList: MusicTags[] = []
+let songsAt = 0
+/** The music, numbered; a song keeps its number for the conversation (new ones go on the end). */
+async function songs(): Promise<MusicTags[]> {
+  if (Date.now() - songsAt > LIBRARY_MS) {
+    const now = await librarySongs()
+    const fresh = new Map(now.map((s) => [s.path, s]))
+    const had = new Set(songList.map((s) => s.path))
+    songList = [...songList.filter((s) => fresh.has(s.path)).map((s) => fresh.get(s.path)!), ...now.filter((s) => !had.has(s.path))]
+    songsAt = Date.now()
+  }
+  return songList
+}
+
+const songNamed = (list: MusicTags[], n: unknown): MusicTags => {
+  const song = typeof n === 'number' && Number.isInteger(n) ? list[n] : undefined
+  if (!song) throw new ToolError(`There's no song numbered ${String(n)}. Use the numbers music gives.`)
+  return song
+}
+
+async function musicTool(name: string, args: Record<string, unknown>): Promise<string> {
+  const all = await songs()
+  if (name === 'music') {
+    if (!all.length) return 'There is no music in pistonTV yet: no songs were found (Music → Add music adds a folder or a media server).'
+    if (!Object.keys(args).length) return musicOverview(all)
+    const { lines, total } = findMusic(all, args as MusicQuery)
+    if (!lines.length) return 'No songs match. Try fewer filters, or the overview for the genres there are.'
+    return `${lines.length < total ? `${lines.length} of ${total} shown` : `${total} in all`}\n${lines.join('\n')}`
+  }
+  const picked = [...new Set((Array.isArray(args.numbers) ? args.numbers : []).map((n) => songNamed(all, n)))]
+  if (!picked.length) throw new ToolError('Give at least one song number.')
+  if (name === 'play_music') {
+    host!.send({ type: 'playMusic', songs: picked, shuffle: args.shuffle === true })
+    return `Playing ${picked.length === 1 ? picked[0].title : `${picked.length} songs`}.`
+  }
+  const title = String(args.name ?? '').replace(/["“”]/g, '').trim().slice(0, 60)
+  if (!title) throw new ToolError('A playlist needs a name.')
+  const request = String(args.request ?? '').trim()
+  await createMusicPlaylist(title, picked.map((s) => s.path), request ? { request } : undefined)
+  host!.send({ type: 'musicPlaylists' })
+  return `Saved “${title}” on the Music tab with ${picked.length} songs.`
 }
 
 type Rpc = { id?: string | number | null; method?: string; params?: Record<string, unknown> }

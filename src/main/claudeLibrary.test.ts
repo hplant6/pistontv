@@ -79,7 +79,7 @@ describe('answerRpc', () => {
     const hello = await answerRpc({ id: 1, method: 'initialize', params: { protocolVersion: '2025-06-18' } })
     expect(hello).toMatchObject({ id: 1, result: { protocolVersion: '2025-06-18', serverInfo: { name: 'pistontv' } } })
     const list = (await answerRpc({ id: 2, method: 'tools/list' })) as { result: { tools: { name: string }[] } }
-    expect(list.result.tools.map((t) => t.name)).toEqual(['library', 'show_picks', 'start', 'make_playlist'])
+    expect(list.result.tools.map((t) => t.name)).toEqual(['library', 'show_picks', 'start', 'music', 'play_music', 'make_music_playlist', 'make_playlist'])
   })
 
   it('says nothing back to a notification, and turns down what it does not know', async () => {

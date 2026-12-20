@@ -23,8 +23,8 @@ export interface OwnVoice {
   hello?: string
 }
 
-/** George, a British man. */
-export const DEFAULT_VOICE = 26
+/** Friendly, the cheerful robot (Henry 2026-12-19: the robots are the voice pistonTV ships with). */
+export const DEFAULT_VOICE = 'robot-friendly'
 
 /** What shows Claude thinking and speaking when it isn't the robot head (or that's not in this build): one of the music visualizers. */
 export type ClaudeVisual = 'orb' | 'wave' | 'scope'

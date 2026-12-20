@@ -1,4 +1,6 @@
 import QRCode from 'qrcode'
+import { playQueue } from '../music/player'
+import { reloadPlaylists } from '../music/playlists'
 import { Fragment, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { ClaudeEvent, ClaudeLoginState, ClaudePick, RecentItem, VisualizerPower, VoiceState } from '../../../shared/types'
 import { DEFAULT_CONTROLS, type Controls } from '../../../shared/controls'
@@ -71,6 +73,10 @@ const WATCH_STARTER = 'What should we watch tonight?'
 let saved: Message[] = []
 
 /** How the head holds itself in each phase. */
+/** How long after Allow/Deny the talk button ignores presses. */
+const ANSWER_GRACE_MS = 1000
+/** While Claude's working, a second press within this long stops it. */
+const STOP_CONFIRM_MS = 3000
 const MOODS: Record<Phase, HeadMood> = { checking: 'resting', setup: 'resting', idle: 'resting', listening: 'listening', hearing: 'listening', thinking: 'working', speaking: 'speaking', approving: 'asking' }
 /** The ring's hum while it isn't following a voice. */
 const HUM: Partial<Record<Phase, number>> = { hearing: 0.22, thinking: 0.2, approving: 0.1 }
@@ -212,6 +218,12 @@ function Conversation({ onClose, question }: { onClose: () => void; question: st
   const gpu = useGpuGeneration()
   // Read by the IPC listeners, which are set up once.
   const phaseRef = useRef<Phase>('checking')
+  /** When Allow or Deny was pressed: a second press of the same button (a remote that sends twice) mustn't land on the talk button. */
+  const answeredAt = useRef(0)
+  /** While Claude works, one press only asks; a second within STOP_CONFIRM_MS stops it (Henry 2026-12-19: one stray press lost a reply). */
+  const stopAskedAt = useRef(0)
+  /** The talk button's press flash, so every press shows, even one that only carries on listening. */
+  const [pressed, setPressed] = useState(0)
   const replyDone = useRef(true)
   const speaking = useRef(false)
 
@@ -392,6 +404,16 @@ function Conversation({ onClose, question }: { onClose: () => void; question: st
   const talk = useCallback((): void => {
     const now = phaseRef.current
     if (now === 'checking' || now === 'setup' || now === 'hearing' || now === 'approving' || settingsRef.current) return
+    // The press that answered Allow/Deny, or its echo: not a press of this button.
+    if (Date.now() - answeredAt.current < ANSWER_GRACE_MS) return
+    setPressed((n) => n + 1)
+    // Working on it: the first press only asks, so a stray one doesn't throw the reply away.
+    if (now === 'thinking' && Date.now() - stopAskedAt.current > STOP_CONFIRM_MS) {
+      stopAskedAt.current = Date.now()
+      play('move')
+      setNote('Still working on it · press again to stop')
+      return
+    }
     // No microphone: the big button types.
     if (noMicRef.current && (now === 'idle' || now === 'listening')) return openKeyboard()
     // A press that sends has the sent chime instead.
@@ -406,6 +428,9 @@ function Conversation({ onClose, question }: { onClose: () => void; question: st
       return
     }
     if (now === 'thinking' || now === 'speaking') {
+      // Stopped before a word of the reply: say so, rather than leave the question unanswered.
+      if (now === 'thinking') setNote('Stopped · ask again whenever you like')
+      stopAskedAt.current = 0
       window.steamtv.claude.interrupt()
       setWorking(null)
       replyDone.current = true
@@ -433,6 +458,7 @@ function Conversation({ onClose, question }: { onClose: () => void; question: st
     if (!asked) return
     play('move')
     window.steamtv.claude.answer(asked.id, allow)
+    answeredAt.current = Date.now()
     if (allow && asked.library) setLibrary(true)
     setRequest(null)
     setWorking(allow ? asked.description : null)
@@ -586,6 +612,12 @@ function Conversation({ onClose, question }: { onClose: () => void; question: st
         })
       } else if (event.type === 'start') {
         open(event.item)
+      } else if (event.type === 'playMusic') {
+        // Songs Claude was asked to play: the music player takes them (shuffled, if asked).
+        const songs = event.shuffle ? [...event.songs].sort(() => Math.random() - 0.5) : event.songs
+        playQueue(songs, 0)
+      } else if (event.type === 'musicPlaylists') {
+        void reloadPlaylists()
       } else if (event.type === 'tool') {
         setWorking((now) => event.detail ?? now ?? 'Working')
       } else if (event.type === 'permission') {
@@ -839,7 +871,7 @@ function Conversation({ onClose, question }: { onClose: () => void; question: st
       <div className="claude-controls">
         <button
           ref={talkButton}
-          className={`claude-talk phase-${phase}${phase === 'listening' && !micReady ? ' mic-starting' : ''}${phase === 'listening' && heardSpeech ? ' heard-speech' : ''}${ticked ? ' just-sent' : ''}`}
+          className={`claude-talk phase-${phase}${phase === 'listening' && !micReady ? ' mic-starting' : ''}${phase === 'listening' && heardSpeech ? ' heard-speech' : ''}${ticked ? ' just-sent' : ''}${pressed % 2 ? ' pressed-a' : pressed ? ' pressed-b' : ''}`}
           tabIndex={-1}
           data-focusable={request ? undefined : ''}
           // talk() plays Henry's voice-click itself, for R3 and a remote's Menu too.

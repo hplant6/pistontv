@@ -8,12 +8,12 @@ it('has every English voice once', () => {
   expect([voiceName(0), voiceName(10), voiceName(11), voiceName(19), voiceName(26)]).toEqual(['Alloy', 'Sky', 'Adam', 'Santa', 'George'])
 })
 it('falls back to the defaults for what is missing or unknown', () => {
-  expect(claudeLook({})).toEqual({ voice: 26, head: true, visual: 'orb' })
-  expect(claudeLook({ claudeVoice: 99, claudeHead: false, claudeVisual: 'x' })).toEqual({ voice: 26, head: false, visual: 'orb' })
+  expect(claudeLook({})).toEqual({ voice: 'robot-friendly', head: true, visual: 'orb' })
+  expect(claudeLook({ claudeVoice: 99, claudeHead: false, claudeVisual: 'x' })).toEqual({ voice: 'robot-friendly', head: false, visual: 'orb' })
   expect(claudeLook({ claudeVoice: 3, claudeVisual: 'wave' })).toEqual({ voice: 3, head: true, visual: 'wave' })
   // A voice of your own, while it's here.
   expect(claudeLook({ claudeVoice: 'zed' }, [{ id: 'zed', name: 'Zed' }]).voice).toBe('zed')
-  expect(claudeLook({ claudeVoice: 'zed' }).voice).toBe(26)
+  expect(claudeLook({ claudeVoice: 'zed' }).voice).toBe('robot-friendly')
 })
 
 const { ROBOTS, level } = createRequire(import.meta.url)('../../scripts/robot-voice.cjs') as {
