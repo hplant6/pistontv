@@ -10,6 +10,8 @@ groups of `- ` points. Collect changes under `## Unreleased` until then.
 
 ### Added
 - A new album movement in Now playing, Pulse: the cover grows as the song gets louder and throbs on every beat.
+- Play next: while music plays, an album, Liked songs or playlist page has a Play next button for all of it, and each song has its own (press right on the song). Songs you line up play straight after the one playing, in the order you picked them, then the rest carries on; over background music, it carries on afterwards with its next song.
+- Up next in Now playing: the songs to come, to jump to one or take one out.
 
 ### Changed
 - With both the visualizer and the album movement on All, the album now changes its movement at the same moment the visualizer changes, instead of once per song.

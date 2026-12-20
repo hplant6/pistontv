@@ -8012,6 +8012,29 @@ button {
   width: 100%;
 }
 
+/* A song and, while something plays, its Play next: shown on the song the cursor's on (or on itself). */
+.music-song-line {
+  display: flex;
+  align-items: center;
+  gap: 36px;
+}
+
+.music-page-songs .music-song-line .music-row {
+  flex: 1;
+  min-width: 0;
+  width: auto;
+}
+
+.music-play-next {
+  flex: none;
+  opacity: 0;
+  transition: opacity var(--dur-focus) var(--ease-focus);
+}
+
+.music-song-line:focus-within .music-play-next {
+  opacity: 1;
+}
+
 /* A drop-down besides Sort (Music's Genre): its name cut short with "…" when long, gold while one's chosen. */
 .side-bar-sort-label {
   min-width: 0;

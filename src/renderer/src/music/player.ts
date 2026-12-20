@@ -75,6 +75,11 @@ let state: PlayerState = {
   level: DEFAULT_MUSIC_LEVEL
 }
 const listeners = new Set<(s: PlayerState) => void>()
+/**
+ * Play next's songs line up after the one playing in the order they were picked: this is the play-order position just
+ * past the last of them (-1, or at or before `at`: none lined up, the next goes straight after the one playing).
+ */
+let lineEnd = -1
 
 function set(next: Partial<PlayerState>): void {
   state = { ...state, ...next }
@@ -331,6 +336,7 @@ function clear(): void {
   audio.pause()
   audio.removeAttribute('src')
   audio.load()
+  lineEnd = -1
   set({ queue: [], order: [], at: -1, playing: false, loading: false, time: 0, duration: 0, station: null, background: false })
 }
 
@@ -351,6 +357,8 @@ let backgroundList: { songs: MusicTags[]; shuffle: boolean } | null = null
 let backgroundAt: { path: string; time: number } | null = null
 /** Repeat as you last had it for what you play (background music always goes round). */
 let listenRepeat: Repeat = 'off'
+/** What's playing was background music until Play next lined songs up after it: its repeat isn't yours to keep. */
+let lentFromBackground = false
 
 /** What you play holds the ambience (as it always has); background music has it underneath. */
 let ambienceHeld = false
@@ -366,7 +374,8 @@ function holdAmbience(on: boolean): void {
 
 /** Background music again (after what you played, or a new choice), where it left off if it can. */
 function toBackground(): void {
-  if (!state.background && state.at >= 0) listenRepeat = state.repeat
+  if (!state.background && state.at >= 0 && !lentFromBackground) listenRepeat = state.repeat
+  lentFromBackground = false
   holdAmbience(false)
   const list = backgroundList
   if (!list || !list.songs.length) {
@@ -379,6 +388,7 @@ function toBackground(): void {
   backgroundAt = null
   trail(`music: background music (${list.songs.length} songs${list.shuffle ? ', shuffled' : ''}${back >= 0 ? ', carrying on' : ''})`)
   const order = list.shuffle ? shuffled(list.songs.length, first) : list.songs.map((_, i) => i)
+  lineEnd = -1
   state = { ...state, queue: list.songs, order, station: null, background: true, shuffle: list.shuffle, repeat: 'all' }
   fade = 0
   mix()
@@ -417,10 +427,12 @@ export function playQueue(songs: MusicTags[], start = 0, station: PlayerState['s
   if (state.background && current()) backgroundAt = { path: current()!.path, time: audio.currentTime }
   holdAmbience(true)
   const order = state.shuffle ? shuffled(songs.length, start) : songs.map((_, i) => i)
-  const repeat = state.background ? listenRepeat : state.repeat
+  const repeat = state.background || lentFromBackground ? listenRepeat : state.repeat
+  lentFromBackground = false
   userPaused = false
   failures = 0
   switchAway(() => {
+    lineEnd = -1
     state = { ...state, queue: songs, order, station, background: false, repeat }
     startAt = fromSeconds
     void load(state.shuffle ? 0 : start)
@@ -443,9 +455,71 @@ export function dropSong(path: string): void {
   const order = state.order.filter((i) => i !== index).map((i) => (i > index ? i - 1 : i))
   // Before the one playing: it moves up one. The one playing: the next takes its place.
   const at = Math.min(position < state.at ? state.at - 1 : state.at, order.length - 1)
+  if (position < lineEnd) lineEnd--
   state = { ...state, queue, order, at }
   if (playing) changeTo(at)
   else set({})
+}
+
+/**
+ * Play next: `songs` go after the one playing (and after any lined up before them, so several play in the order they
+ * were picked). Nothing playing: they play now. One already in the queue moves up rather than going in twice; the one
+ * playing is left where it is. Over background music, the song on carries on, these follow, and then background music
+ * picks up with its next song. Returns how many were lined up.
+ */
+export function playNext(songs: MusicTags[]): number {
+  const now = current()
+  const seen = new Set<string>()
+  const add = songs.filter((s) => s.path !== now?.path && !seen.has(s.path) && seen.add(s.path))
+  if (!add.length) return 0
+  if (state.at < 0 || !now) {
+    playQueue(add)
+    return add.length
+  }
+  if (state.background) fromBackground()
+  // Copies already in the queue come out (not the one playing); positions before the lined-up end move up.
+  const paths = new Set(add.map((s) => s.path))
+  const playingIndex = state.order[state.at]
+  const keep = state.queue.map((s, i) => !paths.has(s.path) || i === playingIndex)
+  const newIndex: number[] = []
+  const queue: MusicTags[] = []
+  state.queue.forEach((s, i) => {
+    if (keep[i]) {
+      newIndex[i] = queue.length
+      queue.push(s)
+    }
+  })
+  const order: number[] = []
+  let at = -1
+  let line = lineEnd
+  state.order.forEach((i, position) => {
+    if (keep[i]) {
+      if (position === state.at) at = order.length
+      order.push(newIndex[i])
+    } else if (position < lineEnd) line--
+  })
+  const into = line > at + 1 ? line : at + 1
+  order.splice(into, 0, ...add.map((_, k) => queue.length + k))
+  queue.push(...add)
+  lineEnd = into + add.length
+  trail(`music: ${add.length} lined up to play next`)
+  set({ queue, order, at })
+  return add.length
+}
+
+/**
+ * Background music becomes something picked (for Play next): just the song on, carrying on where it is, with
+ * background music to come back at its next song once what's been lined up has played.
+ */
+function fromBackground(): void {
+  const now = current()!
+  const following = state.order.length > 1 ? state.queue[state.order[(state.at + 1) % state.order.length]] : now
+  backgroundAt = { path: following.path, time: 0 }
+  holdAmbience(true)
+  lineEnd = -1
+  // Played once, then background music: repeat stays off for it, and your own repeat is kept for next time.
+  lentFromBackground = true
+  state = { ...state, queue: [now], order: [0], at: 0, station: null, background: false, repeat: 'off' }
 }
 
 /** Songs' tags read after they were queued (a request through Claude queues names first): the queue keeps its order. */
@@ -508,8 +582,13 @@ export const skipSeconds = SKIP_S
 export function toggleShuffle(): void {
   const playingIndex = state.at >= 0 ? state.order[state.at] : -1
   const shuffle = !state.shuffle
-  const order = shuffle ? shuffled(state.queue.length, playingIndex) : state.queue.map((_, i) => i)
-  set({ shuffle, order, at: playingIndex < 0 ? -1 : shuffle ? 0 : playingIndex })
+  // Songs lined up with Play next stay next, in their order; the rest is shuffled or put back in order.
+  const lined = lineEnd > state.at + 1 ? state.order.slice(state.at + 1, lineEnd) : []
+  const rest = (shuffle ? shuffled(state.queue.length, playingIndex) : state.queue.map((_, i) => i)).filter((i) => !lined.includes(i))
+  const at = playingIndex < 0 ? -1 : rest.indexOf(playingIndex)
+  const order = at < 0 ? rest : [...rest.slice(0, at + 1), ...lined, ...rest.slice(at + 1)]
+  lineEnd = lined.length ? at + 1 + lined.length : -1
+  set({ shuffle, order, at })
 }
 
 export function cycleRepeat(): void {

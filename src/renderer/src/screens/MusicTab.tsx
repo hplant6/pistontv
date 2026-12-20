@@ -4,7 +4,7 @@ import { listOrder, resolveSections, type TabSection } from '../../../shared/tab
 import { LibraryToolbar, type ToolbarMenu } from '../components/LibraryToolbar'
 import { MUSIC_EVENT, openMusicAt } from '../components/MusicApp'
 import { openNowPlaying } from '../music/nowPlaying'
-import { playerState, subscribe } from '../music/player'
+import { playerState, playNext, subscribe } from '../music/player'
 import { TabCustomize } from '../components/TabCustomize'
 import { useDrag } from '../input/drag'
 import { useScrollTilt } from '../scrollTilt'
@@ -1049,6 +1049,12 @@ function AlbumPage({ album, onPlay, onBack }: { album: MusicAlbum; onPlay: (at: 
   )
 }
 
+/** Play next (Henry 2026-12-19): lined up after what's playing, and said so. */
+function lineUp(songs: MusicTags[], name: string): void {
+  const lined = playNext(songs)
+  toast(lined ? `Playing next: ${name}` : `${name} is playing now`)
+}
+
 /** A 2×2 of the first four different covers among songs (one cover alone fills it). */
 /** Whether the Music player has something to show in Now playing (a queue, playing or paused). */
 function useSomethingPlaying(): boolean {
@@ -1075,9 +1081,9 @@ function Mosaic({ songs, className }: { songs: MusicTags[]; className?: string }
 }
 
 /**
- * Songs over the tab (an album, Liked songs): a cover and names, Play all and Shuffle (and
- * `extra`), then the songs. A plays from one; the Favorite button likes one (a heart shows);
- * the game-options button opens its menu (Like, Start radio).
+ * Songs over the tab (an album, Liked songs): a cover and names, Play all, Play next (while something plays) and
+ * Shuffle (and `extra`), then the songs. A plays from one; while something plays, right on a song reaches its Play
+ * next; the Favorite button likes one (a heart shows); the game-options button opens its menu (Like, Start radio).
  */
 function SongsPage({
   title,
@@ -1138,6 +1144,11 @@ function SongsPage({
             <button className="files-action display" tabIndex={-1} data-focusable="" data-select-sound="move" onClick={(e) => onPlay(0, false, e.currentTarget)}>
               Play all
             </button>
+            {playing && !!songs?.length && (
+              <button className="files-action display" tabIndex={-1} data-focusable="" data-select-sound="move" onClick={() => lineUp(songs, songs.length === 1 ? songs[0].title : `${title} (${songs.length} songs)`)}>
+                Play next
+              </button>
+            )}
             <button className="files-action display" tabIndex={-1} data-focusable="" data-select-sound="move" onClick={(e) => onPlay(0, true, e.currentTarget)}>
               Shuffle
             </button>
@@ -1156,45 +1167,64 @@ function SongsPage({
         {!songs && <p className="settings-help">Loading…</p>}
         {songs?.length === 0 && <p className="settings-help">No songs here.</p>}
         {songs?.map((s, i) => (
-          <button
-            key={s.path}
-            className={`setting-row files-row music-row${grabbed === s.path ? ' grabbed' : ''}`}
-            tabIndex={-1}
-            {...(playlistId ? { 'data-playlist-id': playlistId } : {})}
-            {...(grabbed === s.path ? { 'data-grabbed': '' } : {})}
-            data-focusable=""
-            data-select-sound="move"
-            data-song-path={s.path}
-            data-title={s.title}
-            {...(s.artist ? { 'data-artist': s.artist } : {})}
-            {...(s.album ? { 'data-album': s.album } : {})}
-            onFocus={(event) => {
-              const box = list.current
-              const row = event.currentTarget
-              if (box) box.scrollTop = row.offsetTop - (box.clientHeight - row.offsetHeight) / 2
-            }}
-            onClick={(e) => onPlay(i, false, e.currentTarget)}
-            aria-label={grabbed === s.path ? `${s.title}: up or down to move, A to put down, B to cancel` : undefined}
-          >
-            <span className="music-track-no">{showArtist ? i + 1 : discs && s.track ? `${s.disc ?? 1}.${s.track}` : (s.track ?? i + 1)}</span>
-            <span className="music-row-text">
-              <span className="setting-name display">{s.title}</span>
-              {s.credit ? (
-                // Included music: its licence's credit, as it asks.
-                <span className="music-row-sub">{s.credit}</span>
-              ) : showArtist && (s.artist || s.album) ? (
-                <span className="music-row-sub">{[s.artist, s.album].filter(Boolean).join(' · ')}</span>
-              ) : (
-                s.artist && s.artist !== albumArtist && <span className="music-row-sub">{s.artist}</span>
-              )}
-            </span>
-            {liked.has(s.path) && (
-              <span className="music-liked" aria-label="Liked">
-                ♥
+          <div key={s.path} className="music-song-line">
+            <button
+              className={`setting-row files-row music-row${grabbed === s.path ? ' grabbed' : ''}`}
+              tabIndex={-1}
+              {...(playlistId ? { 'data-playlist-id': playlistId } : {})}
+              {...(grabbed === s.path ? { 'data-grabbed': '' } : {})}
+              data-focusable=""
+              data-select-sound="move"
+              data-song-path={s.path}
+              data-title={s.title}
+              {...(s.artist ? { 'data-artist': s.artist } : {})}
+              {...(s.album ? { 'data-album': s.album } : {})}
+              onFocus={(event) => {
+                const box = list.current
+                const row = event.currentTarget
+                if (box) box.scrollTop = row.offsetTop - (box.clientHeight - row.offsetHeight) / 2
+              }}
+              onClick={(e) => onPlay(i, false, e.currentTarget)}
+              aria-label={grabbed === s.path ? `${s.title}: up or down to move, A to put down, B to cancel` : undefined}
+            >
+              <span className="music-track-no">{showArtist ? i + 1 : discs && s.track ? `${s.disc ?? 1}.${s.track}` : (s.track ?? i + 1)}</span>
+              <span className="music-row-text">
+                <span className="setting-name display">{s.title}</span>
+                {s.credit ? (
+                  // Included music: its licence's credit, as it asks.
+                  <span className="music-row-sub">{s.credit}</span>
+                ) : showArtist && (s.artist || s.album) ? (
+                  <span className="music-row-sub">{[s.artist, s.album].filter(Boolean).join(' · ')}</span>
+                ) : (
+                  s.artist && s.artist !== albumArtist && <span className="music-row-sub">{s.artist}</span>
+                )}
               </span>
+              {liked.has(s.path) && (
+                <span className="music-liked" aria-label="Liked">
+                  ♥
+                </span>
+              )}
+              {s.duration !== undefined && <span className="setting-detail">{clock(s.duration)}</span>}
+            </button>
+            {/* While something plays: right from the song, Play next (shown on the song the cursor's on). */}
+            {playing && !grabbed && (
+              <button
+                className="files-action display music-play-next"
+                tabIndex={-1}
+                data-focusable=""
+                data-select-sound="move"
+                aria-label={`Play ${s.title} next`}
+                onFocus={(event) => {
+                  const box = list.current
+                  const row = event.currentTarget.parentElement
+                  if (box && row) box.scrollTop = row.offsetTop - (box.clientHeight - row.offsetHeight) / 2
+                }}
+                onClick={() => lineUp([s], s.title)}
+              >
+                Play next
+              </button>
             )}
-            {s.duration !== undefined && <span className="setting-detail">{clock(s.duration)}</span>}
-          </button>
+          </div>
         ))}
       </div>
     </div>

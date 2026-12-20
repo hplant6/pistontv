@@ -212,6 +212,81 @@ describe('the one music player', () => {
     expect(player.current()?.title).toBe('bg2')
   })
 
+  describe('Play next', () => {
+    const upNext = (player: Awaited<ReturnType<typeof freshPlayer>>['player']): string[] => {
+      const s = player.playerState()
+      return s.order.slice(s.at + 1).map((i) => s.queue[i].title)
+    }
+
+    it('lines songs up after the one playing, in the order they were picked, before the rest', async () => {
+      const { player } = await freshPlayer()
+      player.playQueue([song('a1'), song('a2'), song('a3')])
+      await settle()
+      expect(player.playNext([song('x')])).toBe(1)
+      player.playNext([song('y'), song('z')])
+      expect(player.current()?.title).toBe('a1')
+      expect(upNext(player)).toEqual(['x', 'y', 'z', 'a2', 'a3'])
+      element.end()
+      await settle()
+      expect(player.current()?.title).toBe('x')
+      // Lined up while x plays: after y and z, which are still to come.
+      player.playNext([song('w')])
+      expect(upNext(player)).toEqual(['y', 'z', 'w', 'a2', 'a3'])
+    })
+
+    it('moves a song already coming up rather than adding it twice, and leaves the one playing alone', async () => {
+      const { player } = await freshPlayer()
+      player.playQueue([song('a1'), song('a2'), song('a3')])
+      await settle()
+      expect(player.playNext([song('a1')])).toBe(0)
+      player.playNext([song('a3')])
+      expect(upNext(player)).toEqual(['a3', 'a2'])
+      expect(player.playerState().queue).toHaveLength(3)
+    })
+
+    it('over background music: the song on carries on, these follow, then background music goes on', async () => {
+      const { player } = await freshPlayer()
+      element.currentTime = 30
+      player.playNext([song('x')])
+      await settle()
+      expect(player.playerState().background).toBe(false)
+      expect(player.current()?.title).toBe('bg1')
+      // Not started again.
+      expect(element.currentTime).toBe(30)
+      expect(upNext(player)).toEqual(['x'])
+      element.end()
+      await settle()
+      expect(player.current()?.title).toBe('x')
+      element.end()
+      await settle()
+      expect(player.playerState().background).toBe(true)
+      expect(player.current()?.title).toBe('bg2')
+      expect(element.currentTime).toBe(0)
+    })
+
+    it('keeps lined-up songs next when shuffle is turned on or off', async () => {
+      const { player } = await freshPlayer()
+      player.playQueue([song('a1'), song('a2'), song('a3'), song('a4')])
+      await settle()
+      player.playNext([song('x'), song('y')])
+      player.toggleShuffle()
+      expect(player.current()?.title).toBe('a1')
+      expect(upNext(player).slice(0, 2)).toEqual(['x', 'y'])
+      player.toggleShuffle()
+      expect(upNext(player)).toEqual(['x', 'y', 'a2', 'a3', 'a4'])
+    })
+
+    it('a song taken out before the lined-up ones keeps the next pick after them', async () => {
+      const { player } = await freshPlayer()
+      player.playQueue([song('a1'), song('a2')])
+      await settle()
+      player.playNext([song('x'), song('y')])
+      player.dropSong('/music/x.flac')
+      player.playNext([song('z')])
+      expect(upNext(player)).toEqual(['y', 'z', 'a2'])
+    })
+  })
+
   it('the volume is heard at once and saved when it settles', async () => {
     const { player, win } = await freshPlayer()
     player.setMusicLevel(100)

@@ -4,7 +4,7 @@ import { DEFAULT_CONTROLS, type Controls } from '../../../shared/controls'
 import { type Direction, focus, OWN_DIRECTION_EVENT, PLAYER_SKIP_EVENT, PLAYER_TRACKS_EVENT, trap, TRAP_SIDE_BAR_EVENT, TRAP_TAB_EVENT, useTrapClose, useTrapCloseSlot } from '../input/focus'
 import { keepAwake } from '../input/idle'
 import { play } from '../input/sounds'
-import { cycleRepeat, current, next, playAt, playerState, playQueue, previous, seekBy, skipSeconds, stopMusic, subscribe, toggle, toggleShuffle, updateTags, type PlayerState } from '../music/player'
+import { cycleRepeat, current, dropSong, next, playAt, playerState, playQueue, previous, seekBy, skipSeconds, stopMusic, subscribe, toggle, toggleShuffle, updateTags, type PlayerState } from '../music/player'
 import { FloatingCover } from '../music/FloatingCover'
 import { Visualizer } from '../music/Visualizer'
 import { COVER_MOTIONS, VISUALIZERS, VISUALIZER_POWERS } from '../music/choices'
@@ -931,11 +931,12 @@ function NowPlaying({ player, onBack }: { player: PlayerState; onBack: () => voi
   // The heart (liked or not) and radio (with Claude Code on the box).
   const favs = useMusicFavorites()
   const liked = isLiked(song?.path)
-  // A station's songs, over Now playing (the radio button again).
+  // What's coming, over Now playing: Up next, or a station's songs (the radio button again).
   const [stationOpen, setStationOpen] = useState(false)
+  const hasQueue = player.at >= 0 && player.order.length > 1
   useEffect(() => {
-    if (!player.station) setStationOpen(false)
-  }, [player.station])
+    if (!hasQueue) setStationOpen(false)
+  }, [hasQueue])
   const claudeReady = useClaudeReady()
   const tuning = useTuning()
   const like = useCallback((): void => {
@@ -1133,6 +1134,11 @@ function NowPlaying({ player, onBack }: { player: PlayerState; onBack: () => voi
               <PlayerButton label={player.repeat === 'off' ? 'Repeat: off' : player.repeat === 'all' ? 'Repeat: all' : 'Repeat: this song'} pressed={player.repeat !== 'off'} onClick={() => (showBar(), cycleRepeat())}>
                 {player.repeat === 'one' ? ICONS.repeatOne : ICONS.repeat}
               </PlayerButton>
+              {hasQueue && (
+                <PlayerButton label="Up next: the songs to come" pressed={stationOpen} onClick={() => (showBar(), setStationOpen(true))}>
+                  <path d="M4 6.5h12M4 11.5h12M4 16.5h7M15.5 14v6l5-3z" />
+                </PlayerButton>
+              )}
             </div>
             <div className="media-buttons-middle">
               <PlayerButton label="Previous" onClick={() => (showBar(), previous())}>
@@ -1199,7 +1205,7 @@ function NowPlaying({ player, onBack }: { player: PlayerState; onBack: () => voi
         </div>
         {player.loading && <p className="media-subs-loading">Loading…</p>}
       </div>
-      {stationOpen && player.station && <StationPanel player={player} disliked={favs.disliked} liked={favs.liked} />}
+      {stationOpen && hasQueue && <StationPanel player={player} disliked={favs.disliked} liked={favs.liked} />}
       {settingsOpen && (
         <PlayerSettings
           power={visualizerPower}
@@ -1327,18 +1333,35 @@ function PlayerSettings({
   )
 }
 
+/** Up next over background music (hundreds of songs): this many before the one playing and after it. */
+const UP_NEXT = { before: 3, after: 100 }
+
 /**
- * A radio station's songs, over Now playing (the radio button while one plays): in the order
- * they play, the one playing marked and the cursor on it. A plays one; right to its thumbs
- * down (it leaves the station, never on radio again); B closes the list.
+ * What's coming, over Now playing: a radio station's songs (the radio button while one plays), or Up next for anything
+ * else (Henry 2026-12-19, with Play next). In the order they play, the one playing marked and the cursor on it. A plays
+ * one; right to its thumbs down on a station (it leaves the station, never on radio again), else to take it out of the
+ * queue; B closes the list. Background music's long lists show from just before the one playing to a while after.
  */
 function StationPanel({ player, liked, disliked }: { player: PlayerState; liked: Set<string>; disliked: Set<string> }) {
   const list = useRef<HTMLDivElement>(null)
-  const songs = player.order.map((i) => player.queue[i])
+  const station = player.station
+  const all = player.order.map((i) => player.queue[i])
+  const from = station ? 0 : Math.max(0, player.at - UP_NEXT.before)
+  const songs = station ? all : all.slice(from, player.at + 1 + UP_NEXT.after)
   useEffect(() => {
     const now = list.current?.querySelector<HTMLElement>('.station-row.playing .station-song') ?? list.current?.querySelector<HTMLElement>('.station-song')
     if (now) focus(now)
   }, [])
+  // Taken out: the cursor goes to the same button on the song after it (or before, at the end), not off the list.
+  const takeOut = (button: HTMLElement, path: string): void => {
+    const row = button.closest('.station-row')
+    const near = (row?.nextElementSibling ?? row?.previousElementSibling) as HTMLElement | null
+    dropSong(path)
+    requestAnimationFrame(() => {
+      const to = near?.querySelector<HTMLElement>('.station-down') ?? near?.querySelector<HTMLElement>('.station-song')
+      if (to?.isConnected) focus(to)
+    })
+  }
   const centreRow = (event: React.FocusEvent<HTMLElement>): void => {
     const box = list.current
     const row = event.currentTarget.closest<HTMLElement>('.station-row')
@@ -1348,68 +1371,84 @@ function StationPanel({ player, liked, disliked }: { player: PlayerState; liked:
     <div className="station-panel" data-focus-trap="">
       <div className="station-head">
         <div className="station-head-text">
-          <h2 className="station-title display">{player.station?.seed.title} radio</h2>
-          <p className="station-facts">{songs.length} songs · Claude picked them · right for 👎 on a song you don't want</p>
+          <h2 className="station-title display">{station ? `${station.seed.title} radio` : 'Up next'}</h2>
+          <p className="station-facts">
+            {station
+              ? `${all.length} songs · Claude picked them · right for 👎 on a song you don't want`
+              : `${all.length - player.at - 1} to come${player.background ? ' · background music' : ''} · right to take one out`}
+          </p>
         </div>
-        <button
-          className="files-action display station-save"
-          tabIndex={-1}
-          data-focusable=""
-          data-select-sound="move"
-          onClick={() => {
-            const seed = player.station!.seed
-            void newPlaylist(`${seed.title} radio`, songs.map((s) => s.path), { seed: seed.path })
-          }}
-        >
-          Save as playlist
-        </button>
+        {station && (
+          <button
+            className="files-action display station-save"
+            tabIndex={-1}
+            data-focusable=""
+            data-select-sound="move"
+            onClick={() => void newPlaylist(`${station.seed.title} radio`, all.map((s) => s.path), { seed: station.seed.path })}
+          >
+            Save as playlist
+          </button>
+        )}
       </div>
       <div className="station-list" ref={list} data-nav-scope="">
-        {songs.map((s, position) => (
-          <div key={s.path} className={`station-row${position === player.at ? ' playing' : ''}${position < player.at ? ' played' : ''}`}>
-            <button
-              className="station-song"
-              tabIndex={-1}
-              data-focusable=""
-              data-select-sound="move"
-              data-song-path={s.path}
-              data-title={s.title}
-              onFocus={centreRow}
-              onClick={() => playAt(position)}
-            >
-              <span className="music-track-no">
-                {position === player.at ? (
-                  <span className="music-now-bars" aria-hidden="true">
-                    <i />
-                    <i />
-                    <i />
-                  </span>
-                ) : (
-                  position + 1
-                )}
-              </span>
-              {s.cover ? <img className="station-cover" src={s.cover} alt="" /> : <span className="station-cover music-no-cover">♪</span>}
-              <span className="music-row-text">
-                <span className="setting-name display">{s.title}</span>
-                <span className="music-row-sub">{[s.artist, s.album].filter(Boolean).join(' · ')}</span>
-              </span>
-              {liked.has(s.path) && <span className="music-liked">♥</span>}
-            </button>
-            <button
-              className={`station-down${disliked.has(s.path) ? ' on' : ''}`}
-              tabIndex={-1}
-              data-focusable=""
-              data-select-sound="move"
-              aria-label={`Thumbs down: ${s.title}`}
-              onFocus={centreRow}
-              onClick={() => void toggleDisliked(s.path, s.title)}
-            >
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M9.5 15.5v3.2a2 2 0 0 0 2 2l3.5-7.2V4.5H7.2a2 2 0 0 0-2 1.7l-1 6.3a2 2 0 0 0 2 2.3h3.3zM15 4.5h3.5v9H15" />
-              </svg>
-            </button>
-          </div>
-        ))}
+        {songs.map((s, shown) => {
+          const position = from + shown
+          return (
+            <div key={s.path} className={`station-row${position === player.at ? ' playing' : ''}${position < player.at ? ' played' : ''}`}>
+              <button
+                className="station-song"
+                tabIndex={-1}
+                data-focusable=""
+                data-select-sound="move"
+                data-song-path={s.path}
+                data-title={s.title}
+                onFocus={centreRow}
+                onClick={() => playAt(position)}
+              >
+                <span className="music-track-no">
+                  {position === player.at ? (
+                    <span className="music-now-bars" aria-hidden="true">
+                      <i />
+                      <i />
+                      <i />
+                    </span>
+                  ) : (
+                    position + 1
+                  )}
+                </span>
+                {s.cover ? <img className="station-cover" src={s.cover} alt="" /> : <span className="station-cover music-no-cover">♪</span>}
+                <span className="music-row-text">
+                  <span className="setting-name display">{s.title}</span>
+                  <span className="music-row-sub">{[s.artist, s.album].filter(Boolean).join(' · ')}</span>
+                </span>
+                {liked.has(s.path) && <span className="music-liked">♥</span>}
+              </button>
+              {station ? (
+                <button
+                  className={`station-down${disliked.has(s.path) ? ' on' : ''}`}
+                  tabIndex={-1}
+                  data-focusable=""
+                  data-select-sound="move"
+                  aria-label={`Thumbs down: ${s.title}`}
+                  onFocus={centreRow}
+                  onClick={() => void toggleDisliked(s.path, s.title)}
+                >
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M9.5 15.5v3.2a2 2 0 0 0 2 2l3.5-7.2V4.5H7.2a2 2 0 0 0-2 1.7l-1 6.3a2 2 0 0 0 2 2.3h3.3zM15 4.5h3.5v9H15" />
+                  </svg>
+                </button>
+              ) : (
+                position !== player.at && (
+                  <button className="station-down" tabIndex={-1} data-focusable="" data-select-sound="move" aria-label={`Take ${s.title} out of Up next`} onFocus={centreRow} onClick={(event) => takeOut(event.currentTarget, s.path)}>
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M7 7l10 10M17 7L7 17" />
+                    </svg>
+                  </button>
+                )
+              )}
+            </div>
+          )
+        })}
       </div>
     </div>
   )
