@@ -31,6 +31,9 @@ export function play(name: Sound): void {
   // The launch and talk sounds in the input log, to tell which one a press made (the cursor's and the tabs' are too frequent to log).
   if (name !== 'move' && name !== 'bar' && name !== 'tab') window.steamtv.logInput(`sound: ${name}${buffer ? '' : ' (not loaded)'}`)
   if (!buffer) return
+  // Over Now playing the music is the point: no jingle on liking a song (or saving a playlist) breaking into it
+  // (Henry 2026-12-19). The heart and the message still say it happened.
+  if (name === 'favorite' && document.querySelector('.music-playing')) return
   if (context.state === 'suspended') context.resume()
   // Restart rather than layer, so holding a direction doesn't pile sounds up.
   playing.get(name)?.stop()

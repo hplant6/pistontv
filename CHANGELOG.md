@@ -18,6 +18,7 @@ groups of `- ` points. Collect changes under `## Unreleased` until then.
 - The Corridor visualizer is gone; if it was your choice, All plays instead.
 
 ### Fixed
+- Liking a song in Now playing no longer plays the Favorites jingle over your music.
 - Albums could list every song twice after another copy of pistonTV shared the music index. Songs outside your music places are now cleared on the next scan.
 
 ## 1.1.3
