@@ -10441,3 +10441,62 @@ button {
     opacity: 0;
   }
 }
+
+/* A Steam game owned but not on the box: art dimmed, a download mark in its corner; a first download, a bar. */
+.not-installed .recent-art > img,
+.not-installed .wide-card-art > img {
+  filter: saturate(0.45) brightness(0.62);
+  transition: filter 0.2s;
+}
+.not-installed:focus .recent-art > img,
+.not-installed:focus .wide-card-art > img {
+  filter: saturate(0.8) brightness(0.85);
+}
+.install-mark {
+  position: absolute;
+  left: 10px;
+  bottom: 10px;
+  z-index: 1;
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: rgb(var(--footer-rgb) / 0.7);
+  color: var(--color-accent-line);
+}
+.wide-card .install-mark {
+  top: 10px;
+  bottom: auto;
+}
+.install-mark svg {
+  width: 26px;
+  height: 26px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.install-progress {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 12px;
+  z-index: 1;
+  height: 8px;
+  border-radius: 4px;
+  background: rgb(var(--footer-rgb) / 0.75);
+  overflow: hidden;
+}
+.wide-card .install-progress {
+  top: 12px;
+  bottom: auto;
+}
+.install-progress > span {
+  display: block;
+  height: 100%;
+  background: var(--color-accent-line);
+  transition: width 1s linear;
+}

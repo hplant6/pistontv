@@ -1,4 +1,4 @@
-import type { LaunchKind } from '../../shared/types'
+import type { LaunchKind, RecentItem } from '../../shared/types'
 import { toast } from './components/Toast'
 
 // The launch overlay: "Launching X" while Steam brings an app up, and "Closing X"
@@ -50,4 +50,25 @@ export function startLaunch(kind: LaunchKind, id: string, name: string, unavaila
     set(null)
     toast(unavailable)
   })
+}
+
+/** Sent when Steam's install window is asked for: the Steam tab watches for the download to start. */
+export const INSTALL_STARTED_EVENT = 'steamtv:install-started'
+
+/** Steam's install window for a game owned but not on the box. */
+export function installGame(id: string, title: string): void {
+  window.steamtv.game
+    .install(id)
+    .then(() => {
+      toast(`Steam is opening ${title}’s install`)
+      window.dispatchEvent(new Event(INSTALL_STARTED_EVENT))
+    })
+    .catch(() => toast(`Couldn’t open Steam to install ${title}`))
+}
+
+/** A on a game card: play it, or install it (not on the box), or say it's still downloading. */
+export function openGame(item: RecentItem): void {
+  if (item.installing !== undefined) toast(`${item.title} is still downloading (${Math.round(item.installing * 100)}%)`)
+  else if (item.notInstalled) installGame(item.id, item.title)
+  else startLaunch('recent', item.id, item.title, `Can't launch ${item.title}`)
 }

@@ -10,6 +10,7 @@ import { NewPlaylistButtons, NewPlaylistKeyboard, PlaylistChoices, usePlaylistCo
 import { OnScreenKeyboard } from './Keyboard'
 import { formatPlaytime } from './RecentCard'
 import { toast } from './Toast'
+import { installGame } from '../launch'
 
 // Start on a game or app: its cover and name, what's known of it (playtime, last play, size,
 // and a Steam game's achievements), beside its settings. A console game's: changing its name,
@@ -340,10 +341,15 @@ function SteamGame({ id, start, onClose }: { id: string; start: Start; onClose: 
           <PlaylistChoices gameId={id} gameTitle={details.title} />
         ) : (
           <>
+            {details.notInstalled &&
+              row('Install', 'Steam asks which drive, then downloads it', () => {
+                installGame(id, details.title)
+                onClose()
+              })}
             {playlistsRow(playlists, () => setStep('playlists'))}
             {row('Open in Steam', 'Its page in your library', () => hand('page'))}
-            {!details.shortcut && row('Verify files', 'Steam checks and repairs the install', () => hand('verify'))}
-            {recentsRow(id, details.title, details.lastPlayed, onClose)}
+            {!details.shortcut && !details.notInstalled && row('Verify files', 'Steam checks and repairs the install', () => hand('verify'))}
+            {!details.notInstalled && recentsRow(id, details.title, details.lastPlayed, onClose)}
           </>
         ))}
     </GamePanel>

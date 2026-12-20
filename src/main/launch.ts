@@ -656,6 +656,11 @@ export function openInSteam(appid: string, what: 'page' | 'verify'): void {
   void run('steam', [what === 'page' ? `steam://nav/games/details/${appid}` : `steam://validate/${appid}`])
 }
 
+/** Steam's own install window for a game owned but not installed (drive, size, confirm). */
+export function installInSteam(appid: string): void {
+  void run('steam', [`steam://install/${appid}`])
+}
+
 export async function launch(config: Config, kind: LaunchKind, id: string, name?: string): Promise<boolean> {
   const core = config.gameEmulators?.[id]
   if (core && (await launchInCore(config, id, core))) return true

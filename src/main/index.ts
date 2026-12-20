@@ -59,7 +59,7 @@ import { watchCrashes } from './crashes'
 import { addShortcutsWithRestart, appProgram, appState, flatpakFacts, inGamingMode, installForApp, updateFlatpak } from './appSetup'
 import { appCatalog, CUSTOM_TILES } from './customApps'
 import { install, installStatus, repairSetup, returnToGamingMode, setupDamage, uninstall } from './installer'
-import { directAppAge, launch, launchedIsGame, launchedName, launchUrl, openInSteam, shortcutGameId } from './launch'
+import { directAppAge, installInSteam, launch, launchedIsGame, launchedName, launchUrl, openInSteam, shortcutGameId } from './launch'
 import { EXTENSION_SITES, stageNetflixExtension } from './netflixExtension'
 import { ensureChromeFlags } from './chromeFlags'
 import { canUpdate, checkForUpdate, installUpdate, restartAfterUpdate } from './updater'
@@ -115,7 +115,8 @@ import { searchDuckDuckGo } from './library/duckduckgo'
 import { hasLibretroThumbnails, libretroCovers } from './library/libretroThumbnails'
 import { searchWebImages, webCover } from './library/webImages'
 import { fillSteamStoreArt } from './library/steamStoreArt'
-import { adoptSteamFavorites, fillShortcutArt, loadSteamTab, shortcutItem, shortcutTabGames } from './library/steamTab'
+import { adoptSteamFavorites, fillShortcutArt, loadSteamTab, ownedItem, shortcutItem, shortcutTabGames } from './library/steamTab'
+import { ownedGames } from './library/steamOwned'
 import { fillSwitchArt, loadSwitchTab, switchGames } from './library/switchTab'
 import { fillXbox360Art, loadXbox360Tab, xbox360Games } from './library/xbox360Tab'
 import { getLocation, locationSettings, searchPlaces, setPlace, setTemperatureUnit } from './location'
@@ -1449,7 +1450,13 @@ ipcMain.handle('game:steam', async (_event, id: string): Promise<SteamGameDetail
   const appid = /^steam:(\d+)$/.exec(id)?.[1]
   const userDir = appid && (await activeUserDir(steamRoot(config)))
   const facts = userDir ? await steamGameFacts(steamRoot(config), userDir, appid) : null
-  if (!facts) return null
+  if (!facts) {
+    // Owned but not on this box: its name and art, and Install.
+    const game = userDir ? (await ownedGames(steamRoot(config), userDir)).find((g) => g.appid === appid) : undefined
+    if (!userDir || !game) return null
+    const item = await ownedItem(steamRoot(config), userDir, game, [])
+    return { title: game.title, cover: item.cover ?? item.wide, notInstalled: true }
+  }
   const art = facts.art.portrait ?? facts.art.wide
   return {
     title: facts.title,
@@ -1513,6 +1520,14 @@ ipcMain.handle('game:openInSteam', (_event, id: string, what: 'page' | 'verify')
   const appid = /^(?:steam|shortcut):(\d+)$/.exec(id)?.[1]
   // Steam can't verify a shortcut's files: only its page opens.
   if (appid && (what === 'page' || id.startsWith('steam:'))) openInSteam(appid, what)
+})
+ipcMain.handle('game:install', (_event, id: string) => {
+  const appid = /^steam:(\d+)$/.exec(id)?.[1]
+  if (appid) installInSteam(appid)
+})
+ipcMain.handle('game:setSteamSwitch', async (_event, id: string, on: boolean) => {
+  if (id === 'free') await saveConfig(() => ({ steamFree: !!on }))
+  else if (id === 'notInstalled') await saveConfig(() => ({ steamNotInstalled: !!on }))
 })
 ipcMain.handle('game:rename', async (_event, id: string, name: string | null) => {
   const config = await loadConfig()

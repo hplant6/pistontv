@@ -12,6 +12,7 @@ import { steamRoot } from './recents'
 import { activeUserDir, shortcutGames, steamGameArt, steamGames, type ShortcutGame, type SteamGame } from './steam'
 import { cachedArt, fetchArt, artPending } from './steamgriddb'
 import { storeFacts } from './steamStore'
+import { ownedGames, type OwnedGame } from './steamOwned'
 
 /** Steam's own collections shown by default: none, pistonTV's Favorites row takes the place of Steam's. */
 export const DEFAULT_STEAM_COLLECTIONS: string[] = []
@@ -35,8 +36,46 @@ export async function steamItem(root: string, userDir: string, game: SteamGame, 
     lastPlayed: game.lastPlayed ? isoDate(game.lastPlayed) : undefined,
     playtime: game.playtime || undefined,
     cover: art.portrait && artUrl(art.portrait),
-    wide: art.wide && artUrl(art.wide)
+    wide: art.wide && artUrl(art.wide),
+    ...(game.installing === undefined ? {} : { installing: game.installing })
   }
+}
+
+/** A game owned but not on this box: its card (Steam keeps art for most owned games, installed or not). */
+export async function ownedItem(root: string, userDir: string, game: OwnedGame, favorites: string[]): Promise<RecentItem> {
+  const art = await steamGameArt(root, userDir, game.appid)
+  return {
+    id: steamId(game.appid),
+    title: game.title,
+    platform: 'steam',
+    favorite: favorites.includes(steamId(game.appid)),
+    cover: art.portrait && artUrl(art.portrait),
+    wide: art.wide && artUrl(art.wide),
+    added: game.acquired ? game.acquired * 1000 : undefined,
+    notInstalled: true
+  }
+}
+
+/** How long a game stays in New in your library after it's bought (Henry 2026-12-19: a temporary row up top). */
+export const NEW_DAYS = 14
+
+/**
+ * New in your library: games got in the last NEW_DAYS days, newest first. One that's installed
+ * and played since leaves early: it's not new to you any more. `showFree`: free-to-play ones too.
+ */
+export function newGames(owned: OwnedGame[], installed: Map<string, SteamGame>, showFree: boolean, now: number): OwnedGame[] {
+  const since = now / 1000 - NEW_DAYS * 86400
+  return owned
+    .filter((game) => game.acquired >= since && (showFree || !game.free))
+    .filter((game) => (installed.get(game.appid)?.lastPlayed ?? 0) <= game.acquired)
+    .sort((a, b) => b.acquired - a.acquired)
+}
+
+/** Not installed: owned games that aren't on the box, newest in the library first. */
+export function notInstalledGames(owned: OwnedGame[], installed: Map<string, SteamGame>, showFree: boolean): OwnedGame[] {
+  return owned
+    .filter((game) => !installed.has(game.appid) && (showFree || !game.free))
+    .sort((a, b) => b.acquired - a.acquired || a.title.localeCompare(b.title))
 }
 
 export async function shortcutItem(game: ShortcutGame, favorites: string[]): Promise<RecentItem> {
@@ -167,7 +206,19 @@ export async function loadSteamTab(config: Config, favorites?: string[]): Promis
   const allRow = all.length
     ? [{ id: 'all', name: 'All games', notInstalled: 0, hint: 'Y to favourite', items: await cards(all) }]
     : []
-  const rows: CollectionRow[] = [...favoriteRow, ...recentRow, ...collectionRows, ...nonSteamRow, ...allRow]
+  // What's owned but not installed, and what's new (bought lately), from Steam's own files.
+  const owned = await ownedGames(root, userDir).catch(() => [])
+  const showFree = config.steamFree !== false
+  const installedById = new Map(games.map((game) => [game.appid, game]))
+  const card = (game: OwnedGame): Promise<RecentItem> => {
+    const installed = installedById.get(game.appid)
+    return installed ? steamItem(root, userDir, installed, favs).then((item) => ({ ...item, added: game.acquired * 1000 || undefined })) : ownedItem(root, userDir, game, favs)
+  }
+  const fresh = newGames(owned, installedById, showFree, Date.now())
+  const newRow = fresh.length ? [{ id: 'new', name: 'New in your library', notInstalled: 0, pinned: true, items: await Promise.all(fresh.map(card)) }] : []
+  const away = config.steamNotInstalled === false ? [] : notInstalledGames(owned, installedById, showFree)
+  const awayRow = away.length ? [{ id: 'not-installed', name: 'Not installed', notInstalled: 0, aside: true, items: await Promise.all(away.map(card)) }] : []
+  const rows: CollectionRow[] = [...newRow, ...favoriteRow, ...recentRow, ...collectionRows, ...nonSteamRow, ...allRow, ...awayRow]
   // For the left bar's Genres, Years and sort: what Steam's store said of each (steamStore.ts fills it in the
   // background), and when its install folder was made.
   const facts = await storeFacts(games.map((game) => game.appid))
@@ -180,8 +231,14 @@ export async function loadSteamTab(config: Config, favorites?: string[]): Promis
     )
   )
   const withFacts = (item: RecentItem): RecentItem =>
-    item.id.startsWith('steam:') ? { ...item, ...facts.get(item.id.slice('steam:'.length)), added: added.get(item.id) } : item
-  return { layout, recentsLayout: recents, rows: rows.map((row) => ({ ...row, items: row.items.map(withFacts) })) }
+    item.id.startsWith('steam:') ? { ...item, ...facts.get(item.id.slice('steam:'.length)), added: added.get(item.id) ?? item.added } : item
+  const switches = owned.length
+    ? [
+        { id: 'free', label: 'Free-to-play games', detail: 'In New in your library and Not installed', on: showFree },
+        { id: 'notInstalled', label: 'Not installed', detail: 'Games you own that aren’t on this box, at the foot of the left bar', on: config.steamNotInstalled !== false }
+      ]
+    : undefined
+  return { layout, recentsLayout: recents, rows: rows.map((row) => ({ ...row, items: row.items.map(withFacts) })), switches }
 }
 
 /** The installed Steam games' app ids, for steamStore.ts to fill in. */

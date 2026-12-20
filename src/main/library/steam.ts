@@ -48,8 +48,8 @@ async function libraryFolders(steamRoot: string): Promise<string[]> {
 }
 
 /** Installed games by app id, with their names and install folders, from every library folder. */
-async function installedGames(steamRoot: string): Promise<Map<string, { name: string; dir?: string }>> {
-  const games = new Map<string, { name: string; dir?: string }>()
+async function installedGames(steamRoot: string): Promise<Map<string, { name: string; dir?: string; installing?: number }>> {
+  const games = new Map<string, { name: string; dir?: string; installing?: number }>()
   for (const folder of await libraryFolders(steamRoot)) {
     for (const file of await readdir(folder).catch(() => [])) {
       const match = /^appmanifest_(\d+)\.acf$/.exec(file)
@@ -57,10 +57,22 @@ async function installedGames(steamRoot: string): Promise<Map<string, { name: st
       const manifest = parseTextVdf(await readFile(join(folder, file), 'utf8').catch(() => ''))
       const name = childString(manifest, 'AppState', 'name')
       const installDir = childString(manifest, 'AppState', 'installdir')
-      if (name && !TOOLS.test(name)) games.set(match[1], { name, dir: installDir ? join(folder, 'common', installDir) : undefined })
+      if (name && !TOOLS.test(name)) games.set(match[1], { name, dir: installDir ? join(folder, 'common', installDir) : undefined, installing: firstInstall(manifest) })
     }
   }
   return games
+}
+
+/**
+ * A game Steam is downloading for the first time: how far it's got (0–1). Undefined once it's
+ * installed (StateFlags has 4, "fully installed"), updates included: those play as they are.
+ */
+export function firstInstall(manifest: VdfObject): number | undefined {
+  const flags = Number(childString(manifest, 'AppState', 'StateFlags'))
+  if (!flags || flags & 4) return undefined
+  const done = Number(childString(manifest, 'AppState', 'BytesDownloaded')) || 0
+  const total = Number(childString(manifest, 'AppState', 'BytesToDownload')) || 0
+  return total ? Math.min(1, done / total) : 0
 }
 
 const PORTRAIT = ['library_600x900.jpg', 'library_capsule.jpg']
@@ -98,6 +110,8 @@ export interface SteamGame {
   playtime: number
   /** Where it's installed: when that folder was made is when it was added, for the left bar's sort. */
   installDir?: string
+  /** Downloading for the first time: how far (0–1). */
+  installing?: number
 }
 
 /** Steam's per-app records for this user (last played, minutes played), by app id. */
@@ -116,10 +130,10 @@ function minutesPlayed(apps: VdfObject, id: string): number {
 export async function steamGames(steamRoot: string, userDir: string): Promise<SteamGame[]> {
   const apps = await localApps(userDir)
   const games: SteamGame[] = []
-  for (const [appid, { name: title, dir }] of await installedGames(steamRoot)) {
+  for (const [appid, { name: title, dir, installing }] of await installedGames(steamRoot)) {
     const entry = apps[appid]
     const lastPlayed = Number(typeof entry === 'object' ? childString(entry, 'LastPlayed') : undefined) || 0
-    games.push({ appid, title, lastPlayed, playtime: minutesPlayed(apps, appid), installDir: dir })
+    games.push({ appid, title, lastPlayed, playtime: minutesPlayed(apps, appid), installDir: dir, ...(installing === undefined ? {} : { installing }) })
   }
   return games
 }

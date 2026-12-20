@@ -1,7 +1,7 @@
 import { WatchCard } from './ContinueWatching'
 import type { RecentItem } from '../../../shared/types'
-import { startLaunch } from '../launch'
-import { CardFooter, RecentCard } from './RecentCard'
+import { openGame } from '../launch'
+import { awayClass, CardFooter, InstallMark, RecentCard } from './RecentCard'
 
 /** One collection as a grid of wide (header art) cards, four across. The selected card
     slides the carousel cards' footer (logo, title, last played, time played) up over the
@@ -35,13 +35,13 @@ export function CollectionGrid({
           ) : (
           <button
             key={item.id}
-            className="wide-card"
+            className={`wide-card${awayClass(item)}`}
             tabIndex={-1}
             data-focusable=""
             data-item-id={item.id}
             {...(hasDefault && index === 0 ? { 'data-focus-default': '' } : {})}
             aria-label={item.title}
-            onClick={() => startLaunch('recent', item.id, item.title, `Can't launch ${item.title}`)}
+            onClick={() => openGame(item)}
           >
             <span className="wide-card-art">
               {item.favorite && <span className="favorite-star" aria-label="Favourite">★</span>}
@@ -58,6 +58,7 @@ export function CollectionGrid({
                   <span className="no-art-band" data-title={item.title}>{item.title}</span>
                 </span>
               )}
+              <InstallMark item={item} />
               <CardFooter item={item} logo={logos[item.id] ?? logos[item.platform]} className="wide-card-bar" />
             </span>
           </button>

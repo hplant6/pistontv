@@ -1,6 +1,6 @@
 import { MediaPoster } from './MediaPoster'
 import type { RecentItem } from '../../../shared/types'
-import { startLaunch } from '../launch'
+import { openGame } from '../launch'
 import clock from '../assets/clock.svg'
 import { formatDate, formatPlaytime } from './cardText'
 
@@ -19,13 +19,13 @@ export function RecentCard({ item, logo, isDefault, onFocus }: Props) {
   if (item.media) return <MediaPoster item={item.media} isDefault={isDefault} onFocus={onFocus} />
   return (
     <button
-      className="recent-card"
+      className={`recent-card${awayClass(item)}`}
       tabIndex={-1}
       data-focusable=""
       data-item-id={item.id}
       {...(isDefault ? { 'data-focus-default': '' } : {})}
       onFocus={onFocus}
-      onClick={() => startLaunch('recent', item.id, item.title, `Can't launch ${item.title}`)}
+      onClick={() => openGame(item)}
     >
       {item.favorite && <span className="favorite-star" aria-label="Favourite">★</span>}
       <div className="recent-art">
@@ -42,9 +42,31 @@ export function RecentCard({ item, logo, isDefault, onFocus }: Props) {
             <span className="no-art-band" data-title={item.title}>{item.title}</span>
           </div>
         )}
+        <InstallMark item={item} />
       </div>
       <CardFooter item={item} logo={logo} />
     </button>
+  )
+}
+
+/** A Steam game owned but not on the box (dimmed, a download mark), or downloading (a bar). */
+export const awayClass = (item: RecentItem): string => (item.installing !== undefined ? ' installing' : item.notInstalled ? ' not-installed' : '')
+
+/** Over a card's art: the download mark on a game not on the box, how far a download's got. */
+export function InstallMark({ item }: { item: RecentItem }) {
+  if (item.installing !== undefined)
+    return (
+      <span className="install-progress" aria-label={`Downloading, ${Math.round(item.installing * 100)}%`}>
+        <span style={{ width: `${Math.max(3, item.installing * 100)}%` }} />
+      </span>
+    )
+  if (!item.notInstalled) return null
+  return (
+    <span className="install-mark" aria-label="Not installed">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M12 3v11m0 0-4.5-4.5M12 14l4.5-4.5M5 19h14" />
+      </svg>
+    </span>
   )
 }
 
@@ -57,7 +79,13 @@ export function CardFooter({ item, logo, className = '' }: { item: RecentItem; l
       <div className="recent-text">
         <div className="recent-title">{item.title}</div>
         <div className="recent-date">
-          {item.lastPlayed ? formatDate(item.lastPlayed) : 'Unplayed'}
+          {item.installing !== undefined
+            ? `Downloading ${Math.round(item.installing * 100)}%`
+            : item.notInstalled
+              ? 'Not installed'
+              : item.lastPlayed
+                ? formatDate(item.lastPlayed)
+                : 'Unplayed'}
           {item.playtime ? (
             <>
               {/* Total time played, after the date. */}

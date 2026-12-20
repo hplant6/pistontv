@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { LIBRARY_SORTS, sortItems, type LibrarySort } from '../../../shared/librarySort'
 import { listOrder, resolveSections, type TabSection } from '../../../shared/tabSections'
 import { hasSideBar, TAB_LIST } from '../../../shared/tabs'
@@ -17,6 +17,7 @@ import { play } from '../input/sounds'
 import { HOME_CHANGED_EVENT } from './Settings'
 import { remember, remembered, SideGrid, useSideBarOpen } from './sideLayout'
 import { usePageScroll } from './usePageScroll'
+import { INSTALL_STARTED_EVENT } from '../launch'
 
 interface Props {
   /** Which tab this is, for the nav bar. */
@@ -101,6 +102,38 @@ export function Library({ screen, load, empty, onFavorite, logos, onNavigate }: 
     }
   }, [load, bar, screen])
 
+  // A Steam download under way, or Steam's install window just asked for: reload every few
+  // seconds so the card's bar moves (and the game turns up once Steam starts it), and say when it's ready.
+  const downloading = (tab?.rows ?? []).flatMap((row) => row.items).filter((item) => item.installing !== undefined)
+  const [installAsked, setInstallAsked] = useState(false)
+  useEffect(() => {
+    let timer: ReturnType<typeof setTimeout> | undefined
+    const asked = (): void => {
+      setInstallAsked(true)
+      clearTimeout(timer)
+      timer = setTimeout(() => setInstallAsked(false), 5 * 60_000)
+    }
+    window.addEventListener(INSTALL_STARTED_EVENT, asked)
+    return () => {
+      window.removeEventListener(INSTALL_STARTED_EVENT, asked)
+      clearTimeout(timer)
+    }
+  }, [])
+  const watching = downloading.length > 0 || installAsked
+  useEffect(() => {
+    if (!watching) return
+    const timer = setInterval(() => load().then(setTab), 4000)
+    return () => clearInterval(timer)
+  }, [watching, load])
+  const wasDownloading = useRef(new Map<string, string>())
+  useEffect(() => {
+    const now = new Map(downloading.map((item) => [item.id, item.title]))
+    const installed = new Set((tab?.rows ?? []).flatMap((row) => row.items).filter((item) => !item.notInstalled && item.installing === undefined).map((item) => item.id))
+    for (const [id, title] of wasDownloading.current) if (!now.has(id) && installed.has(id)) toast(`${title} is ready to play`)
+    wasDownloading.current = now
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tab])
+
   useEffect(() => {
     if (!onFavorite) return
     const handler = (event: Event): void => {
@@ -144,12 +177,18 @@ export function Library({ screen, load, empty, onFavorite, logos, onNavigate }: 
       })),
       // Any other rows the tab has: Steam's collections and its non-Steam games; Arcade's systems.
       // Customize shows or hides each.
+      // New in your library and Not installed keep their own order (newest first), whatever the sort.
       ...rows
         .filter((row) => !['all', 'recent', 'favorites'].includes(row.id))
-        .map((row) => ({ id: `row:${row.id}`, name: row.name, items: sorted(row.items), empty: 'No games here.' }))
+        .map((row) => ({ id: `row:${row.id}`, name: row.name, items: row.pinned || row.aside ? inGenre(row.items) : sorted(row.items), empty: 'No games here.' }))
     ]
+    // Pinned (New in your library): first on the page and in the bar. Aside (Not installed): never on
+    // the page with the rest, only at the bar's foot; chosen there, it fills the page on its own.
+    const pinned = new Set(rows.filter((row) => row.pinned).map((row) => `row:${row.id}`))
+    const aside = new Set(rows.filter((row) => row.aside).map((row) => `row:${row.id}`))
+    const pinFirst = <T extends { id: string }>(xs: T[]): T[] => [...xs.filter((x) => pinned.has(x.id)), ...xs.filter((x) => !pinned.has(x.id))]
     const sections = resolveSections(
-      lists.map((list) => list.id),
+      lists.map((list) => list.id).filter((id) => !aside.has(id)),
       savedSections,
       tab?.layout ?? 'rows',
       new Set(rows.filter((row) => row.startsHidden).map((row) => `row:${row.id}`)),
@@ -160,15 +199,19 @@ export function Library({ screen, load, empty, onFavorite, logos, onNavigate }: 
     // in the grid and the bar alike; all of them if every one's empty, so the tab isn't blank.
     const turnedOn = sections.filter((section) => !section.hidden)
     const withItems = turnedOn.filter((section) => lists.find((list) => list.id === section.id)!.items.length)
-    const shownSections = withItems.length ? withItems : turnedOn
+    const shownSections = pinFirst(withItems.length ? withItems : turnedOn)
     // The bar lists the sections shown, each group together: the library (what the tab brings in
     // under a heading of its own: From Steam, Systems), then the playlists made here, under Playlists.
-    const barLists: SideList[] = listOrder(shownSections).map((section) => lists.find((list) => list.id === section.id)!)
+    const barLists: SideList[] = pinFirst(listOrder(shownSections).map((section) => lists.find((list) => list.id === section.id)!))
     const brought = screen === 'steam' ? 'From Steam' : screen === 'arcade' ? 'Systems' : null
-    const firstBrought = barLists.findIndex((list) => list.id.startsWith('row:'))
+    const firstBrought = barLists.findIndex((list) => list.id.startsWith('row:') && !pinned.has(list.id))
     if (brought && firstBrought >= 0) barLists[firstBrought] = { ...barLists[firstBrought], section: brought }
     const firstPlaylist = barLists.findIndex((list) => list.id.startsWith('playlist:'))
     if (firstPlaylist >= 0) barLists[firstPlaylist] = { ...barLists[firstPlaylist], section: 'Playlists' }
+    for (const id of aside) {
+      const list = lists.find((l) => l.id === id)
+      if (list?.items.length) barLists.push({ ...list, section: 'Steam library' })
+    }
     const current = barLists.find((list) => list.id === selected) ?? barLists[0]
     const label = TAB_LIST.find((t) => t.id === screen)?.label ?? screen
     const select = (id: string): void => {
@@ -221,6 +264,10 @@ export function Library({ screen, load, empty, onFavorite, logos, onNavigate }: 
           void window.steamtv.tabSections.set(screen, next)
         }}
         onPlaylistsChanged={() => window.steamtv.gamePlaylists.forTab(screen).then(setPlaylists)}
+        options={tab?.switches?.map((option) => ({
+          ...option,
+          onToggle: () => void window.steamtv.game.setSteamSwitch(option.id, !option.on).then(() => load().then(setTab))
+        }))}
         onClose={() => setCustomizing(false)}
       />
     )
@@ -271,7 +318,20 @@ export function Library({ screen, load, empty, onFavorite, logos, onNavigate }: 
           {/* B goes back to the section's list in the bar, or (bar hidden) Home as on any tab. */}
           <SideGrid backTo={open && current ? `#${sideListId(current.id)}` : undefined} jump={jump}>
             <LibraryToolbar menus={menus} />
-            {shownSections.map((section, index) => {
+            {current && aside.has(current.id) ? (
+              // Not installed, chosen in the bar: the page is that list alone.
+              <div className="stack-section posters">
+                <div id={sectionId(current.id)}>
+                  <PosterGrid
+                    title={`${current.name} (${current.items.length})`}
+                    items={current.items}
+                    logos={logos}
+                    memoryKey={`side-grid:${screen}:${current.id}`}
+                    hasDefault
+                  />
+                </div>
+              </div>
+            ) : shownSections.map((section, index) => {
               const list = lists.find((l) => l.id === section.id)!
               const title = `${list.name} (${list.items.length})`
               const memoryKey = `side-grid:${screen}:${list.id}`

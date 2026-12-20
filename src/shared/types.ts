@@ -30,6 +30,10 @@ export interface RecentItem {
   added?: number
   /** A film, show or episode from a media server (in a playlist): drawn and played as one, not as a game. */
   media?: MediaItem
+  /** A Steam game owned but not on this box: A opens Steam's install window instead of playing it. */
+  notInstalled?: boolean
+  /** Downloading for the first time: how far (0–1). */
+  installing?: number
 }
 
 export interface AppItem {
@@ -620,6 +624,10 @@ export interface CollectionRow {
    * (before that moved to the tab's Customize). Only counts until the tab's sections are saved.
    */
   startsHidden?: boolean
+  /** Always at the top of the page and the bar (Steam's New in your library). */
+  pinned?: boolean
+  /** In the bar only, at its foot: chosen, it fills the page on its own (Steam's Not installed). */
+  aside?: boolean
 }
 
 /** Rows: a sideways-scrolling row of poster cards per collection. Grid: wide cards, scrolling down. */
@@ -717,6 +725,8 @@ export interface SteamGameDetails {
   achievements?: { achieved: number; total: number }
   /** A non-Steam game added to Steam (Heroic, Lutris...): Steam can open its page but not verify it. */
   shortcut?: boolean
+  /** Owned, not on this box: the panel offers Install. */
+  notInstalled?: boolean
 }
 
 export interface LibraryTab {
@@ -724,6 +734,8 @@ export interface LibraryTab {
   /** For the "Recently played" row, which can differ from the others. */
   recentsLayout: SteamLayout
   rows: CollectionRow[]
+  /** Switches for the tab's Customize window (Steam's Free-to-play games, Not installed). */
+  switches?: { id: string; label: string; detail?: string; on: boolean }[]
 }
 
 export interface MusicTrack {
@@ -1300,6 +1312,10 @@ export interface SteamTvApi {
     steam(id: string): Promise<SteamGameDetails | null>
     /** Hands the game to Steam: its page in Steam's library, or checking its files. */
     openInSteam(id: string, what: 'page' | 'verify'): Promise<void>
+    /** Steam's install window for a game owned but not installed. */
+    install(id: string): Promise<void>
+    /** A Steam tab Customize switch (free, notInstalled). */
+    setSteamSwitch(id: string, on: boolean): Promise<void>
     /** An app tile's (`netflix`), or the app behind a Recents card (`app:…`, `shortcut:…`); null when it isn't one of the apps. */
     app(id: string): Promise<AppDetails | null>
     /** Updates an app's program; whether there was anything new. */

@@ -6,7 +6,7 @@ import type { ToolbarMenu } from '../components/LibraryToolbar'
 import { initialOf, letterJump } from './listJump'
 import { type Direction, focus, JUMP_EVENT, OWN_DIRECTION_EVENT, SIDE_BAR_EVENT, TRAP_SIDE_BAR_EVENT, useTrapClose } from '../input/focus'
 import { play } from '../input/sounds'
-import { startLaunch } from '../launch'
+import { openGame } from '../launch'
 import { type BoardMedia, BoxStage, preloadCovers } from '../components/BoxStage'
 import { hasBlankSleeves } from '../components/keepCase'
 import { flipTabView, hasGrid, type TabLayout, useCoverStickers, useListArt } from '../theme'
@@ -655,7 +655,7 @@ export function useGameSelected(item: RecentItem | null, tab?: string): ListSele
     marquee: d.logo,
     noConsole: art === 'screenshot' || art === 'video',
     attrs: item ? { 'data-item-id': item.id } : {},
-    open: () => item && startLaunch('recent', item.id, item.title, `Can't launch ${item.title}`)
+    open: () => item && openGame(item)
   }
 }
 
