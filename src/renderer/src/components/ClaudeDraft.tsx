@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import type { ClaudeDraft, MusicTags, RecentItem } from '../../../shared/types'
+import type { ClaudeDraft, LayoutTab, MusicTags, PlaylistPlace, RecentItem } from '../../../shared/types'
+import { gameTab, TAB_LIST } from '../../../shared/tabs'
 import { playerState, toggle } from '../music/player'
 
 // A playlist Claude made, as a draft (Henry 2026-12-19): a card in the conversation to play it at
@@ -12,13 +13,35 @@ export interface DraftState {
   keep: boolean[]
   /** The place Claude's finding another for. */
   swapping: number | null
-  /** Saved under this name. */
+  /** Saved under this name, and where ("on the Music tab", "to Home"). */
   saved?: string
+  where?: string
 }
 
 /** How long a preview plays, and where in the song it starts. */
 const PREVIEW_S = 20
 const PREVIEW_FROM = 0.3
+
+/** How Save saves: then plays it, makes it the background music (music); or where it shows (games and films: Home or tabs). */
+export interface SaveHow {
+  play?: boolean
+  background?: boolean
+  places?: PlaylistPlace[]
+}
+
+/** The tabs a game or film draft's kept items belong on (Steam's, a console's, Video's), most first. */
+export function draftTabs(s: DraftState): { id: LayoutTab; label: string }[] {
+  const counts = new Map<LayoutTab, number>()
+  s.draft.items?.forEach((item, i) => {
+    if (!s.keep[i]) return
+    const tab = item.media ? ('media' as LayoutTab) : gameTab(item.id)
+    if (tab) counts.set(tab, (counts.get(tab) ?? 0) + 1)
+  })
+  return [...counts]
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 2)
+    .map(([id]) => ({ id, label: TAB_LIST.find((t) => t.id === id)?.label ?? id }))
+}
 
 export const draftLength = (d: ClaudeDraft): number => (d.kind === 'music' ? (d.songs?.length ?? 0) : (d.items?.length ?? 0))
 const keptCount = (s: DraftState): number => s.keep.filter(Boolean).length
@@ -45,7 +68,7 @@ export function DraftCard({ state, onPlay, onReview, onSave }: { state: DraftSta
         <span className="claude-draft-text">
           <span className="claude-draft-name display">{state.saved ?? state.draft.name}</span>
           <span className="claude-draft-about">
-            {state.saved ? `Saved ${music ? 'on the Music tab' : 'to Home'}` : 'Draft · not saved'} · {n} {noun(state, n)}
+            {state.saved ? `Saved ${state.where ?? (music ? 'on the Music tab' : 'to Home')}` : 'Draft · not saved'} · {n} {noun(state, n)}
           </span>
         </span>
       </div>
@@ -98,7 +121,7 @@ export function DraftReview({
   busy: boolean
   onToggle: (i: number) => void
   onSwap: (i: number) => void
-  onSave: (play: boolean) => void
+  onSave: (how: SaveHow) => void
   onDiscard: () => void
 }) {
   const music = state.draft.kind === 'music'
@@ -201,15 +224,31 @@ export function DraftReview({
         })}
       </div>
       <div className="claude-review-foot" data-review-row="foot">
-        {music && (
-          <button className="claude-review-btn primary" tabIndex={-1} data-focusable="" data-col="0" disabled={!n} onClick={() => (stopPreview(), onSave(true))}>
-            Save &amp; play
-          </button>
+        {music ? (
+          <>
+            <button className="claude-review-btn primary" tabIndex={-1} data-focusable="" data-col="0" disabled={!n} onClick={() => (stopPreview(), onSave({ play: true }))}>
+              Save &amp; play
+            </button>
+            <button className="claude-review-btn" tabIndex={-1} data-focusable="" data-col="1" disabled={!n} onClick={() => (stopPreview(), onSave({ background: true }))}>
+              Save as background music
+            </button>
+            <button className="claude-review-btn" tabIndex={-1} data-focusable="" data-col="2" disabled={!n} onClick={() => (stopPreview(), onSave({}))}>
+              Save
+            </button>
+          </>
+        ) : (
+          <>
+            <button className="claude-review-btn primary" tabIndex={-1} data-focusable="" data-col="0" disabled={!n} onClick={() => onSave({ places: ['home'] })}>
+              Save to Home
+            </button>
+            {draftTabs(state).map((tab, k) => (
+              <button key={tab.id} className="claude-review-btn" tabIndex={-1} data-focusable="" data-col={String(1 + k)} disabled={!n} onClick={() => onSave({ places: [tab.id] })}>
+                Save to {tab.label}
+              </button>
+            ))}
+          </>
         )}
-        <button className={`claude-review-btn${music ? '' : ' primary'}`} tabIndex={-1} data-focusable="" data-col="1" disabled={!n} onClick={() => (stopPreview(), onSave(false))}>
-          Save
-        </button>
-        <button className="claude-review-btn" tabIndex={-1} data-focusable="" data-col="2" onClick={() => (stopPreview(), onDiscard())}>
+        <button className="claude-review-btn" tabIndex={-1} data-focusable="" data-col="4" onClick={() => (stopPreview(), onDiscard())}>
           Discard
         </button>
       </div>

@@ -4,7 +4,8 @@ import { createServer, type IncomingMessage, type Server, type ServerResponse } 
 import type { AddressInfo } from 'node:net'
 import { homedir } from 'node:os'
 import { dirname, join } from 'node:path'
-import type { ClaudeEvent, MusicTags } from '../shared/types'
+import type { ClaudeEvent, MusicTags, PlaylistPlace } from '../shared/types'
+import { PLAYLIST_TABS } from '../shared/tabs'
 import { findInLibrary, libraryOverview, pickCards, readLibrary, type LibraryEntry, type LibraryQuery } from './claudeLibrary'
 import { loadConfig, saveConfig } from './config'
 import { createPlaylistFrom } from './playlists'
@@ -350,21 +351,24 @@ export function swapRequest(id: string, index: number): string | null {
 }
 
 /** Save pressed: the places kept (in order) become a playlist; its name. */
-export async function saveDraft(id: string, keep: number[], rename?: string): Promise<{ name: string; kind: Draft['kind'] }> {
+export async function saveDraft(id: string, keep: number[], places?: PlaylistPlace[]): Promise<{ name: string; kind: Draft['kind']; playlist: string }> {
   const d = drafts.get(id)
   if (!d) throw new Error('That draft is gone (a new chat, or pistonTV restarted).')
   const ids = keep.filter((i) => Number.isInteger(i) && d.ids[i]).map((i) => d.ids[i])
   if (!ids.length) throw new Error('Keep at least one to save it.')
-  const name = rename?.trim() || d.name
+  const name = d.name
+  let playlist: string
   if (d.kind === 'music') {
-    await createMusicPlaylist(name, ids, d.request ? { request: d.request } : undefined)
+    playlist = await createMusicPlaylist(name, ids, d.request ? { request: d.request } : undefined)
     host?.send({ type: 'musicPlaylists' })
   } else {
-    await createPlaylistFrom(name, [...new Set(ids)], d.request)
+    // Home, or the tabs chosen (a game playlist on a console's or Steam's tab, a film one on Video's).
+    const showOn = (places ?? ['home']).filter((p) => p === 'home' || (PLAYLIST_TABS as string[]).includes(p))
+    playlist = await createPlaylistFrom(name, [...new Set(ids)], d.request, showOn.length ? showOn : ['home'])
     host?.playlistsChanged()
   }
   drafts.delete(id)
-  return { name, kind: d.kind }
+  return { name, kind: d.kind, playlist }
 }
 
 export function discardDraft(id: string): void {

@@ -17,7 +17,7 @@ groups of `- ` points. Collect changes under `## Unreleased` until then.
 - **New in your library**: a row pinned to the top of the Steam tab with the games bought in the last two weeks (an installed one leaves once you've played it).
 - The Steam tab's Customize: switches for free-to-play games (in those two lists) and for the Not installed list.
 - The Claude app can see your music: ask for a kind of music and it finds the songs (from your albums and artists as well as their genre tags) and plays them, or makes a music playlist.
-- Playlists Claude makes (music, games, films) come as a draft card in the conversation: Play (or Start) it at once, or Review it: keep or drop each one, hear a 20-second preview of a song, or have Claude swap one for something else that fits. Nothing's saved until you press Save (music on the Music tab, games and films as a row on Home).
+- Playlists Claude makes (music, games, films) come as a draft card in the conversation: Play (or Start) it at once, or Review it: keep or drop each one, hear a 20-second preview of a song, or have Claude swap one for something else that fits. Nothing's saved until you press Save: music on the Music tab (or Save as background music, to play behind pistonTV from then on), games and films to Home or to their own tab (Save to Steam, Save to Video…).
 - A heart in the video player: add a film or episode to Favorites (or take it out) while it plays, on the TV's player and the built-in one. No Favorites jingle over the film.
 
 ### Changed

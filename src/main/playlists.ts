@@ -135,9 +135,9 @@ export function createPlaylist(name: string, showOn: PlaylistPlace[], item?: str
 }
 
 /** A Home playlist made whole (Claude's, from voice search), remembering what was asked. */
-export function createPlaylistFrom(name: string, items: string[], request: string): Promise<string> {
+export function createPlaylistFrom(name: string, items: string[], request: string, showOn: PlaylistPlace[] = ['home']): Promise<string> {
   const id = `gp${Date.now().toString(36)}`
-  return change((playlists) => ({ next: withNew(playlists, name, id, ['home'], items, request), result: id }))
+  return change((playlists) => ({ next: withNew(playlists, name, id, showOn, items, request), result: id }))
 }
 
 export function setPlaylistShowOn(playlist: string, showOn: PlaylistPlace[]): Promise<void> {

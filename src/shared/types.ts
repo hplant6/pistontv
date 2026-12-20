@@ -1546,8 +1546,8 @@ export interface SteamTvApi {
     interrupt(): void
     /** A draft playlist's Swap: Claude picks another for that place (false while it's busy). */
     swapInDraft(id: string, index: number): Promise<boolean>
-    /** A draft's Save: the places kept become a playlist. */
-    saveDraft(id: string, keep: number[], name?: string): Promise<{ name: string; kind: 'music' | 'library' }>
+    /** A draft's Save: the places kept become a playlist (a game or film one shown on `places`: Home, or tabs). */
+    saveDraft(id: string, keep: number[], places?: PlaylistPlace[]): Promise<{ name: string; kind: 'music' | 'library'; playlist: string }>
     discardDraft(id: string): Promise<void>
     /** Starts a new conversation. */
     reset(): void

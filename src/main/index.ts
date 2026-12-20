@@ -285,7 +285,7 @@ ipcMain.on('claude:open', async (_event, open: boolean) => {
 ipcMain.handle('claude:send', async (_event, text: string) => sendToClaude(text, (await loadConfig()).claudeModel))
 ipcMain.on('claude:interrupt', () => interruptClaude())
 ipcMain.handle('claude:swapInDraft', (_event, id: string, index: number) => swapInDraft(String(id), Number(index)))
-ipcMain.handle('claude:saveDraft', (_event, id: string, keep: number[], name?: string) => saveDraft(String(id), Array.isArray(keep) ? keep.map(Number) : [], typeof name === 'string' ? name : undefined))
+ipcMain.handle('claude:saveDraft', (_event, id: string, keep: number[], places?: PlaylistPlace[]) => saveDraft(String(id), Array.isArray(keep) ? keep.map(Number) : [], Array.isArray(places) ? places.map(String) as PlaylistPlace[] : undefined))
 ipcMain.handle('claude:discardDraft', (_event, id: string) => discardDraft(String(id)))
 ipcMain.on('claude:reset', () => endClaude())
 ipcMain.on('claude:answer', (_event, id: string, allow: boolean) => answerPermission(id, allow === true))

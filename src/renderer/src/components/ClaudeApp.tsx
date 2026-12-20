@@ -1,4 +1,5 @@
 import QRCode from 'qrcode'
+import { TAB_LIST } from '../../../shared/tabs'
 import { playQueue } from '../music/player'
 import { reloadPlaylists } from '../music/playlists'
 import { Fragment, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
@@ -10,7 +11,8 @@ import { play } from '../input/sounds'
 import { claudeLook, type ClaudeLook, type OwnVoice } from '../../../shared/claudeVoices'
 import { ButtonIcon, useControllerFamily } from './ButtonIcon'
 import { ClaudePicks } from './ClaudePicks'
-import { DraftCard, DraftReview, nextInReview, type DraftState } from './ClaudeDraft'
+import { DraftCard, DraftReview, nextInReview, type DraftState, type SaveHow } from './ClaudeDraft'
+import { setBackground } from '../music/background'
 import { toast } from './Toast'
 import { ClaudeSettings, nextSetting } from './ClaudeSettings'
 import { errorText } from './GooglePhotos'
@@ -516,16 +518,21 @@ function Conversation({ onClose, question }: { onClose: () => void; question: st
     return void id
   }
 
-  const saveDraft = async (id: string, thenPlay: boolean): Promise<void> => {
+  const saveDraft = async (id: string, how: SaveHow): Promise<void> => {
     const d = draftsRef.current[id]
     if (!d || d.saved) return
     try {
-      const { name, kind } = await window.steamtv.claude.saveDraft(id, keptOf(d))
-      setDrafts((all) => ({ ...all, [id]: { ...all[id], saved: name } }))
-      play('favorite')
-      toast(`Saved ${name} ${kind === 'music' ? 'on the Music tab' : 'to Home'}`)
+      const { name, kind, playlist } = await window.steamtv.claude.saveDraft(id, keptOf(d), how.places)
+      const where = kind === 'music' ? 'on the Music tab' : how.places?.length && how.places[0] !== 'home' ? `on the ${TAB_LIST.find((t) => t.id === how.places![0])?.label ?? ''} tab` : 'to Home'
+      setDrafts((all) => ({ ...all, [id]: { ...all[id], saved: name, where } }))
       if (reviewingRef.current === id) closeReview()
-      if (thenPlay) playDraft(id, false)
+      // Background music: it plays behind pistonTV from now on (setBackground says so, with its own sound).
+      if (how.background) await setBackground(`playlist:${playlist}`, name)
+      else {
+        play('favorite')
+        toast(`Saved ${name} ${where}`)
+      }
+      if (how.play) playDraft(id, false)
     } catch (err) {
       toast(err instanceof Error ? err.message.replace(/^Error invoking remote method '[^']+': (Error: )?/, '') : 'Couldn’t save it')
     }
@@ -938,7 +945,7 @@ function Conversation({ onClose, question }: { onClose: () => void; question: st
           busy={phase === 'thinking' || phase === 'speaking'}
           onToggle={(i) => toggleInDraft(reviewing, i)}
           onSwap={(i) => swapInDraft(reviewing, i)}
-          onSave={(thenPlay) => void saveDraft(reviewing, thenPlay)}
+          onSave={(how) => void saveDraft(reviewing, how)}
           onDiscard={() => discardDraft(reviewing)}
         />
       )}
@@ -990,7 +997,7 @@ function Conversation({ onClose, question }: { onClose: () => void; question: st
                 )}
                 {m.picks && <ClaudePicks picks={m.picks} onPick={open} />}
                 {m.draft && drafts[m.draft] && (
-                  <DraftCard state={drafts[m.draft]} onPlay={(shuffle) => playDraft(m.draft!, shuffle)} onReview={() => openReview(m.draft!)} onSave={() => void saveDraft(m.draft!, false)} />
+                  <DraftCard state={drafts[m.draft]} onPlay={(shuffle) => playDraft(m.draft!, shuffle)} onReview={() => openReview(m.draft!)} onSave={() => void saveDraft(m.draft!, {})} />
                 )}
               </Fragment>
             )
