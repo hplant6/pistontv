@@ -85,19 +85,26 @@ function tube(samples, rate, ms, feedback, mix) {
   return out
 }
 
-/** More below `frequency`, by `amount`. */
-function bass(samples, rate, frequency, amount) {
-  const low = filter('low', frequency, 0.7, rate)
-  return samples.map((s) => s + low(s) * amount)
-}
-
 /** The robots: Kokoro's speaker each starts from, and what's done to it. */
 const ROBOTS = {
-  'robot-friendly': { speaker: 21, speed: 1.02, effect: (s, rate) => vocode(s, rate, [247], { size: 1.16, wobble: 0.012, bright: 2.2 }) },
-  // One clean note: two a hair apart, or any overdrive, growled nicely but buried the words (Henry 2026-12-16).
-  'robot-evil': { speaker: 26, speed: 0.86, effect: (s, rate) => bass(vocode(s, rate, [65], { size: 0.86, bright: 11 }), rate, 170, 0.4) },
-  'robot-chorus': { speaker: 21, speed: 0.95, effect: (s, rate) => vocode(s, rate, [110, 164.8, 220]) },
-  'robot-android': { speaker: 3, speed: 1, effect: (s, rate) => tube(tube(s, rate, 7.3, 0.55, 0.5), rate, 3.1, 0.4, 0.35) }
+  'robot-cyborg': { speaker: 3, speed: 1, effect: (s, rate) => tube(tube(s, rate, 7.3, 0.55, 0.5), rate, 3.1, 0.4, 0.35) },
+  'robot-trio': { speaker: 21, speed: 0.95, effect: (s, rate) => vocode(s, rate, [110, 164.8, 220]) }
+}
+
+/**
+ * eSpeak NG's own robots (its Klatt synthesizer, the same kind of engine as the old talking computers and the
+ * iPhone's Eddy): its words, not Kokoro's, so a robot from the start rather than a voice with a filter on.
+ * `gap`: a pause between words (10 ms each), so they don't run together. `crisp`: the consonants brought out.
+ */
+const ESPEAK_ROBOTS = {
+  // Words spaced, consonants brought out, a brisk pace (Henry 2026-12-20).
+  'robot-bolt': { variant: 'klatt6', rate: 136, pitch: 41, range: 80, gap: 3, crisp: 2.2, fallback: 'robot-cyborg' }
+}
+
+/** More around `frequency` (where s, t, k and p are heard), by `amount`. */
+function presence(samples, rate, frequency, amount) {
+  const band = [filter('band', frequency, 0.9, rate), filter('band', frequency, 0.9, rate)]
+  return samples.map((s) => s + band[1](band[0](s)) * amount)
 }
 
 const LOUDNESS = 0.088
@@ -114,4 +121,4 @@ function level(samples) {
   return samples.map((s) => s * gain)
 }
 
-module.exports = { ROBOTS, level }
+module.exports = { ROBOTS, ESPEAK_ROBOTS, presence, level }

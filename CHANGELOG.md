@@ -21,7 +21,7 @@ groups of `- ` points. Collect changes under `## Unreleased` until then.
 - A heart in the video player: add a film or episode to Favorites (or take it out) while it plays, on the TV's player and the built-in one. No Favorites jingle over the film.
 
 ### Changed
-- The Claude app's voice is Friendly, the cheerful robot, unless you've chosen another.
+- The Claude app's robots are now Bolt (old-school, low and steady, like the old talking computers), Cyborg (almost human) and Trio (three voices in a chord); Bolt is the voice unless you've chosen another.
 - The album in Now playing now moves with the kind of music. pistonTV measures how much each song grooves (once, the first time it plays, and keeps it; songs on Emby or Jellyfin too, from a minute of them) and reads its genre: to calm music like a harp, a piano or strings, Dance becomes a gentle sway, Groove barely rocks, and All keeps to the calm movements (Record, Pulse, Drift, Glow). To a groove it all dances as before.
 
 ## 1.2.0

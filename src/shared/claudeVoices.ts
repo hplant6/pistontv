@@ -7,9 +7,9 @@ export interface ClaudeVoice {
   detail?: string
 }
 
-/** Robots made from Kokoro's voices with our own effects, then its English voices, numbered in its own order (its other languages' come after these). */
+/** Robots (eSpeak NG's own, or Kokoro's voices with our own effects), then its English voices, numbered in its own order (its other languages' come after these). */
 export const CLAUDE_VOICES: { name: string; voices: ClaudeVoice[] }[] = [
-  { name: 'Robots', voices: [{ id: 'robot-friendly', name: 'Friendly', detail: 'High and cheerful' }, { id: 'robot-evil', name: 'Evil', detail: 'Deep and slow' }, { id: 'robot-chorus', name: 'Chorus', detail: 'Speaks in a chord' }, { id: 'robot-android', name: 'Android', detail: 'Metallic' }] },
+  { name: 'Robots', voices: [{ id: 'robot-bolt', name: 'Bolt', detail: 'Old-school, low and steady' }, { id: 'robot-cyborg', name: 'Cyborg', detail: 'Almost human, a little metallic' }, { id: 'robot-trio', name: 'Trio', detail: 'Three voices in a chord' }] },
   { name: 'British men', voices: [{ id: 26, name: 'George' }, { id: 24, name: 'Daniel' }, { id: 25, name: 'Fable' }, { id: 27, name: 'Lewis' }] },
   { name: 'British women', voices: [{ id: 20, name: 'Alice' }, { id: 21, name: 'Emma' }, { id: 22, name: 'Isabella' }, { id: 23, name: 'Lily' }] },
   { name: 'American men', voices: ['Adam', 'Echo', 'Eric', 'Fenrir', 'Liam', 'Michael', 'Onyx', 'Puck', 'Santa'].map((name, i) => ({ id: 11 + i, name })) },
@@ -23,8 +23,8 @@ export interface OwnVoice {
   hello?: string
 }
 
-/** Friendly, the cheerful robot (Henry 2026-12-19: the robots are the voice pistonTV ships with). */
-export const DEFAULT_VOICE = 'robot-friendly'
+/** Bolt, the old-school robot (Henry 2026-12-20: his favourite, close to the iPhone's Eddy; the robots are the voice pistonTV ships with). */
+export const DEFAULT_VOICE = 'robot-bolt'
 
 /** What shows Claude thinking and speaking when it isn't the robot head (or that's not in this build): one of the music visualizers. */
 export type ClaudeVisual = 'orb' | 'wave' | 'scope'

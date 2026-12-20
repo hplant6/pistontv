@@ -8,21 +8,22 @@ it('has every English voice once', () => {
   expect([voiceName(0), voiceName(10), voiceName(11), voiceName(19), voiceName(26)]).toEqual(['Alloy', 'Sky', 'Adam', 'Santa', 'George'])
 })
 it('falls back to the defaults for what is missing or unknown', () => {
-  expect(claudeLook({})).toEqual({ voice: 'robot-friendly', head: true, visual: 'orb' })
-  expect(claudeLook({ claudeVoice: 99, claudeHead: false, claudeVisual: 'x' })).toEqual({ voice: 'robot-friendly', head: false, visual: 'orb' })
+  expect(claudeLook({})).toEqual({ voice: 'robot-bolt', head: true, visual: 'orb' })
+  expect(claudeLook({ claudeVoice: 99, claudeHead: false, claudeVisual: 'x' })).toEqual({ voice: 'robot-bolt', head: false, visual: 'orb' })
   expect(claudeLook({ claudeVoice: 3, claudeVisual: 'wave' })).toEqual({ voice: 3, head: true, visual: 'wave' })
   // A voice of your own, while it's here.
   expect(claudeLook({ claudeVoice: 'zed' }, [{ id: 'zed', name: 'Zed' }]).voice).toBe('zed')
-  expect(claudeLook({ claudeVoice: 'zed' }).voice).toBe('robot-friendly')
+  expect(claudeLook({ claudeVoice: 'zed' }).voice).toBe('robot-bolt')
 })
 
-const { ROBOTS, level } = createRequire(import.meta.url)('../../scripts/robot-voice.cjs') as {
+const { ROBOTS, ESPEAK_ROBOTS, level } = createRequire(import.meta.url)('../../scripts/robot-voice.cjs') as {
   ROBOTS: Record<string, { effect: (s: Float32Array, rate: number) => Float32Array }>
+  ESPEAK_ROBOTS: Record<string, unknown>
   level: (s: Float32Array) => Float32Array
 }
 
 it('offers every robot there is an effect for', () => {
-  expect(CLAUDE_VOICES[0].voices.map((v) => v.id)).toEqual(Object.keys(ROBOTS))
+  expect(CLAUDE_VOICES[0].voices.map((v) => v.id).sort()).toEqual([...Object.keys(ROBOTS), ...Object.keys(ESPEAK_ROBOTS)].sort())
 })
 it('keeps the timing and stays within bounds, whatever the robot', () => {
   // A second of a buzzing note that comes and goes, as syllables do.

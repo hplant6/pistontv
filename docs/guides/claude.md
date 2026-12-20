@@ -55,7 +55,7 @@ When it's done, it listens again, so you can carry on talking. If you say nothin
 
 The button with two sliders opens the app's settings, in place of the conversation. Up and down move through it, left and right jump from one heading to the next. Choices are kept, and take effect at once:
 
-- **Voice**: four robots (Friendly, Evil, Chorus and Android) and 28 people, British and American. Pick one and it says hello.
+- **Voice**: three robots (Bolt, an old-school robot; Cyborg, almost human; and Trio, three voices in a chord) and 28 people, British and American. Pick one and it says hello.
 - **Your library**: whether Claude can see it, for voice search and suggestions.
 - **When Claude speaks**: what moves on the left while Claude thinks and talks: **Orb**, **Wave** or **Scope**.
 

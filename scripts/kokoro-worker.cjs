@@ -6,14 +6,15 @@
 //
 //   worker.cjs <model dir> <output dir> <speaker id> [speed] [threads] [Japanese speaker id]
 //
-// A line starting "@3 " is said by speaker 3 instead; "@robot-evil ", by one of robot-voice.cjs's; "@name ", by the voice of your own in extra/name
+// A line starting "@3 " is said by speaker 3 instead; "@robot-trio ", by one of robot-voice.cjs's; "@name ", by the voice of your own in extra/name
 // beside the model (src/main/ownVoices.ts).
 
 const { readFileSync } = require('node:fs')
 const { dirname, join } = require('node:path')
 const { createInterface } = require('node:readline')
 const sherpa = require('sherpa-onnx-node')
-const { ROBOTS, level } = require('./robot-voice.cjs')
+const { spawnSync } = require('node:child_process')
+const { ROBOTS, ESPEAK_ROBOTS, presence, level } = require('./robot-voice.cjs')
 
 const [modelDir, outDir, sid, speed = '1', threads = '4', jaSid = '37'] = process.argv.slice(2)
 
@@ -69,10 +70,36 @@ const robot = ({ speaker, speed: pace, effect }) => ({
     return { samples: level(effect(samples, sampleRate)), sampleRate }
   }
 })
-const voiceFor = (speaker) => (/^\d+$/.test(speaker) ? english(speaker) : Object.hasOwn(ROBOTS, speaker) ? robot(ROBOTS[speaker]) : ownVoice(speaker))
+/** One of eSpeak NG's robots: its espeak-ng program (SteamOS has it; STEAMTV_ESPEAK names another) says the words. */
+const espeak = ({ variant, rate, pitch, range, gap, crisp, fallback }) => ({
+  generate(request) {
+    try {
+      return espeakSay(request, { variant, rate, pitch, range, gap, crisp })
+    } catch (err) {
+      // No espeak-ng here (it isn't on every system): a Kokoro robot says it instead of nothing.
+      process.stderr.write(`kokoro: ${err}; ${fallback} instead\n`)
+      return robot(ROBOTS[fallback]).generate(request)
+    }
+  }
+})
+/** eSpeak NG's words, as samples; throws when there's no espeak-ng to run. */
+function espeakSay(request, { variant, rate, pitch, range, gap, crisp }) {
+  const args = ['-v', `en-us+${variant}`, '-s', String(Math.round(rate * request.speed)), '-p', String(pitch), '-P', String(range), '-g', String(gap), '--stdout', request.text]
+  const run = spawnSync(process.env.STEAMTV_ESPEAK || 'espeak-ng', args, { maxBuffer: 64 << 20 })
+  if (run.status !== 0 || !run.stdout?.length) throw new Error(`espeak-ng: ${run.error ?? run.stderr}`)
+  const wav = run.stdout
+  const sampleRate = wav.readUInt32LE(24)
+  // The samples after the "data" chunk's header (espeak-ng's own header can be longer than 44 bytes).
+  const at = wav.indexOf('data', 12) + 8
+  const samples = new Float32Array((wav.length - at) >> 1)
+  for (let i = 0; i < samples.length; i++) samples[i] = wav.readInt16LE(at + i * 2) / 32768
+  return { samples: level(crisp ? presence(samples, sampleRate, 3000, crisp) : samples), sampleRate }
+}
+const voiceFor = (speaker) =>
+  /^\d+$/.test(speaker) ? english(speaker) : Object.hasOwn(ROBOTS, speaker) ? robot(ROBOTS[speaker]) : Object.hasOwn(ESPEAK_ROBOTS, speaker) ? espeak(ESPEAK_ROBOTS[speaker]) : ownVoice(speaker)
 // Loaded now, to be ready for the first sentence.
 if (Object.hasOwn(ROBOTS, sid)) english(ROBOTS[sid].speaker)
-else voiceFor(sid)
+else if (!Object.hasOwn(ESPEAK_ROBOTS, sid)) voiceFor(sid)
 // Japanese (kana, which eSpeak reads; it skips most kanji) gets its own engine and voice, made the first time it's needed.
 let japanese = null
 const JAPANESE = /[\u3040-\u30ff\u3400-\u9fff]/
