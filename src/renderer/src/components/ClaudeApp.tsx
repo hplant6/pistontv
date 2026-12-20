@@ -10,6 +10,8 @@ import { play } from '../input/sounds'
 import { claudeLook, type ClaudeLook, type OwnVoice } from '../../../shared/claudeVoices'
 import { ButtonIcon, useControllerFamily } from './ButtonIcon'
 import { ClaudePicks } from './ClaudePicks'
+import { DraftCard, DraftReview, nextInReview, type DraftState } from './ClaudeDraft'
+import { toast } from './Toast'
 import { ClaudeSettings, nextSetting } from './ClaudeSettings'
 import { errorText } from './GooglePhotos'
 import { OnScreenKeyboard } from './Keyboard'
@@ -51,6 +53,8 @@ interface Message {
   error?: boolean
   /** Suggestions that came with the reply. */
   picks?: ClaudePick[]
+  /** A draft playlist that came with it (its id in `drafts`). */
+  draft?: string
 }
 
 /** What the conversation is doing: the button and the line under it follow this. */
@@ -90,8 +94,9 @@ const atEnd = (log: HTMLElement): boolean => log.scrollHeight - log.clientHeight
 
 /** The suggestion or question up or down from the cursor, if it's in sight or nearly; else the conversation scrolls towards it. */
 function nextInLog(log: HTMLElement, from: HTMLElement, direction: 'up' | 'down'): HTMLElement | null {
-  const all = [...log.querySelectorAll<HTMLElement>('.claude-pick, .claude-starter')]
-  const at = all.indexOf(from)
+  const all = [...log.querySelectorAll<HTMLElement>('.claude-pick, .claude-starter, .claude-draft-main')]
+  // A draft card's buttons are one stop, up and down.
+  const at = all.indexOf(from.closest('.claude-draft')?.querySelector<HTMLElement>('.claude-draft-main') ?? from)
   // From the buttons, which are below it all: up only.
   if (at < 0 && direction === 'down') return null
   const next = at < 0 ? all[all.length - 1] : all[at + (direction === 'up' ? -1 : 1)]
@@ -109,7 +114,7 @@ function near(log: HTMLElement, el: HTMLElement): boolean {
 
 /** The first of the newest suggestions (or of the questions to start with), if they're in sight. */
 function firstInLog(log: HTMLElement): HTMLElement | null {
-  const first = [...log.querySelectorAll<HTMLElement>('.claude-picks, .claude-starters')].pop()?.querySelector<HTMLElement>('[data-focusable]')
+  const first = [...log.querySelectorAll<HTMLElement>('.claude-picks, .claude-starters, .claude-draft')].pop()?.querySelector<HTMLElement>('[data-focusable]:not(:disabled)')
   return first && near(log, first) ? first : null
 }
 
@@ -218,6 +223,14 @@ function Conversation({ onClose, question }: { onClose: () => void; question: st
   const gpu = useGpuGeneration()
   // Read by the IPC listeners, which are set up once.
   const phaseRef = useRef<Phase>('checking')
+  /** Draft playlists in this conversation, by id; the one being reviewed; the one a swap's running for. */
+  const [drafts, setDrafts] = useState<Record<string, DraftState>>({})
+  const draftsRef = useRef(drafts)
+  draftsRef.current = drafts
+  const [reviewing, setReviewing] = useState<string | null>(null)
+  const reviewingRef = useRef<string | null>(null)
+  reviewingRef.current = reviewing
+  const swappingRef = useRef<string | null>(null)
   /** When Allow or Deny was pressed: a second press of the same button (a remote that sends twice) mustn't land on the talk button. */
   const answeredAt = useRef(0)
   /** While Claude works, one press only asks; a second within STOP_CONFIRM_MS stops it (Henry 2026-12-19: one stray press lost a reply). */
@@ -466,7 +479,89 @@ function Conversation({ onClose, question }: { onClose: () => void; question: st
     requestAnimationFrame(() => talkButton.current && focus(talkButton.current))
   }, [])
 
+  /** The places kept, in order. */
+  const keptOf = (d: DraftState): number[] => d.keep.map((k, i) => (k ? i : -1)).filter((i) => i >= 0)
+
+  /** Play (or Shuffle) a music draft, saved or not; Start a game or film draft's first. */
+  const playDraft = (id: string, shuffle: boolean): void => {
+    const d = draftsRef.current[id]
+    if (!d) return
+    const kept = keptOf(d)
+    if (d.draft.kind === 'music') {
+      const songs = kept.map((i) => d.draft.songs![i])
+      playQueue(shuffle ? [...songs].sort(() => Math.random() - 0.5) : songs, 0)
+      toast(`Playing ${d.saved ?? d.draft.name}`)
+    } else if (kept.length) open(d.draft.items![kept[0]])
+  }
+
+  const openReview = (id: string): void => {
+    // The mic stops while reviewing (a preview mustn't be heard as you talking); the talk button starts it again.
+    window.steamtv.stopVoice()
+    if (phaseRef.current === 'listening') setPhase('idle')
+    setReviewing(id)
+    requestAnimationFrame(() => {
+      const first = root.current?.querySelector<HTMLElement>('.claude-review [data-focusable]')
+      if (first) focus(first)
+    })
+  }
+
+  const closeReview = (): void => {
+    const id = reviewingRef.current
+    setReviewing(null)
+    requestAnimationFrame(() => {
+      const card = [...(root.current?.querySelectorAll<HTMLElement>('.claude-draft') ?? [])].pop()
+      const to = card?.querySelector<HTMLElement>('[data-focusable]:not(:disabled)') ?? talkButton.current
+      if (to) focus(to)
+    })
+    return void id
+  }
+
+  const saveDraft = async (id: string, thenPlay: boolean): Promise<void> => {
+    const d = draftsRef.current[id]
+    if (!d || d.saved) return
+    try {
+      const { name, kind } = await window.steamtv.claude.saveDraft(id, keptOf(d))
+      setDrafts((all) => ({ ...all, [id]: { ...all[id], saved: name } }))
+      play('favorite')
+      toast(`Saved ${name} ${kind === 'music' ? 'on the Music tab' : 'to Home'}`)
+      if (reviewingRef.current === id) closeReview()
+      if (thenPlay) playDraft(id, false)
+    } catch (err) {
+      toast(err instanceof Error ? err.message.replace(/^Error invoking remote method '[^']+': (Error: )?/, '') : 'Couldn’t save it')
+    }
+  }
+
+  const discardDraft = (id: string): void => {
+    void window.steamtv.claude.discardDraft(id)
+    closeReview()
+    setDrafts((all) => {
+      const rest = { ...all }
+      delete rest[id]
+      return rest
+    })
+    setMessages((m) => m.map((msg) => (msg.draft === id ? { ...msg, draft: undefined } : msg)).filter((msg) => msg.role === 'user' || msg.text || msg.picks || msg.draft))
+    toast('Draft discarded')
+  }
+
+  const toggleInDraft = (id: string, i: number): void =>
+    setDrafts((all) => (all[id] ? { ...all, [id]: { ...all[id], keep: all[id].keep.map((k, j) => (j === i ? !k : k)) } } : all))
+
+  const swapInDraft = (id: string, i: number): void => {
+    if (swappingRef.current) return toast('Still finding another for the last one')
+    swappingRef.current = id
+    setDrafts((all) => (all[id] ? { ...all, [id]: { ...all[id], swapping: i } } : all))
+    window.steamtv.claude.swapInDraft(id, i).then((ok) => {
+      if (ok) return
+      swappingRef.current = null
+      setDrafts((all) => (all[id] ? { ...all, [id]: { ...all[id], swapping: null } } : all))
+      toast('Claude’s still answering · try again in a moment')
+    })
+  }
+
   const newChat = (): void => {
+    setDrafts({})
+    setReviewing(null)
+    swappingRef.current = null
     window.steamtv.stopVoice()
     window.steamtv.claude.reset()
     setWorking(null)
@@ -597,6 +692,21 @@ function Conversation({ onClose, question }: { onClose: () => void; question: st
       setHeardSpeech(speech)
     })
     const offEvent = window.steamtv.claude.onEvent((event: ClaudeEvent) => {
+      // A swap asked for from Review runs unseen: its words and workings stay out of the conversation.
+      if (swappingRef.current && (event.type === 'delta' || event.type === 'tool' || event.type === 'done' || event.type === 'error')) {
+        if (event.type === 'done' || event.type === 'error') {
+          const id = swappingRef.current
+          swappingRef.current = null
+          setDrafts((all) => {
+            const d = all[id]
+            if (!d || d.swapping === null) return all
+            // Finished without swapping: say so, and the place is as it was.
+            toast('Couldn’t find another for that one')
+            return { ...all, [id]: { ...d, swapping: null } }
+          })
+        }
+        return
+      }
       if (event.type === 'delta') {
         setNote(null)
         setWorking(null)
@@ -618,6 +728,23 @@ function Conversation({ onClose, question }: { onClose: () => void; question: st
         playQueue(songs, 0)
       } else if (event.type === 'musicPlaylists') {
         void reloadPlaylists()
+      } else if (event.type === 'draft') {
+        const d = event.draft
+        setDrafts((all) => ({ ...all, [d.id]: { draft: d, keep: Array(d.kind === 'music' ? (d.songs?.length ?? 0) : (d.items?.length ?? 0)).fill(true), swapping: null } }))
+        setMessages((m) => {
+          const last = m[m.length - 1]
+          return last?.role === 'claude' && !last.draft ? [...m.slice(0, -1), { ...last, draft: d.id }] : [...m, { role: 'claude', text: '', draft: d.id }]
+        })
+      } else if (event.type === 'draftSlot') {
+        setDrafts((all) => {
+          const d = all[event.id]
+          if (!d) return all
+          const draft = { ...d.draft }
+          if (event.song && draft.songs) draft.songs = draft.songs.map((s, i) => (i === event.index ? event.song! : s))
+          if (event.item && draft.items) draft.items = draft.items.map((s, i) => (i === event.index ? event.item! : s))
+          return { ...all, [event.id]: { ...d, draft, swapping: null, keep: d.keep.map((k, i) => (i === event.index ? true : k)) } }
+        })
+        play('move')
       } else if (event.type === 'tool') {
         setWorking((now) => event.detail ?? now ?? 'Working')
       } else if (event.type === 'permission') {
@@ -696,9 +823,19 @@ function Conversation({ onClose, question }: { onClose: () => void; question: st
   // B closes; up and down scroll the conversation, left and right move between the buttons.
   const closeSlot = useTrapCloseSlot()
   useEffect(() => {
-    const onBack = (): void => (requestRef.current ? answer(false) : settingsRef.current ? closeSettings() : onClose())
+    const onBack = (): void => (requestRef.current ? answer(false) : reviewingRef.current ? closeReview() : settingsRef.current ? closeSettings() : onClose())
     const onDirection = (event: Event): void => {
       const direction = (event as CustomEvent<Direction>).detail
+      const review = root.current?.querySelector<HTMLElement>('.claude-review')
+      if (review) {
+        const next = nextInReview(review, document.activeElement as HTMLElement, direction)
+        if (next) {
+          play('move')
+          focus(next)
+          next.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
+        }
+        return
+      }
       const panel = root.current?.querySelector<HTMLElement>('.claude-settings')
       if (panel) {
         const next = nextSetting(panel, document.activeElement as HTMLElement, direction)
@@ -716,7 +853,16 @@ function Conversation({ onClose, question }: { onClose: () => void; question: st
         to.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
         return true
       }
-      const inLog = !!from.closest('.claude-pick, .claude-starter')
+      // Along a draft card's buttons; left off the first, back to the talk button.
+      const draftCard = from.closest<HTMLElement>('.claude-draft')
+      if (draftCard && (direction === 'left' || direction === 'right')) {
+        const buttons = [...draftCard.querySelectorAll<HTMLElement>('[data-focusable]')].filter((b) => !(b as HTMLButtonElement).disabled)
+        const next = buttons[buttons.indexOf(from) + (direction === 'right' ? 1 : -1)]
+        if (next) return void go(next)
+        if (direction === 'left') return void go(talkButton.current)
+        return
+      }
+      const inLog = !!from.closest('.claude-pick, .claude-starter, .claude-draft')
       const onTalk = from === talkButton.current
       if (log.current && !requestRef.current) {
         // The suggestions are beside the talk button: anything but left goes to the first of them.
@@ -781,11 +927,21 @@ function Conversation({ onClose, question }: { onClose: () => void; question: st
   }
 
   return (
-    <div className={`claude-app${staged ? ' staged' : ' signing-in'}${headUp ? ' head-up' : ''}${settingsOpen ? ' settings-open' : ''}`} ref={root} data-focus-trap="" data-own-directions="">
+    <div className={`claude-app${staged ? ' staged' : ' signing-in'}${headUp ? ' head-up' : ''}${settingsOpen ? ' settings-open' : ''}${reviewing ? ' reviewing' : ''}`} ref={root} data-focus-trap="" data-own-directions="">
       <div className="settings-scrim" aria-hidden="true" />
       {staged && <div className="claude-stage" ref={stageHost} aria-hidden="true" />}
       <h2 className="claude-title display">Claude</h2>
 
+      {reviewing && drafts[reviewing] && (
+        <DraftReview
+          state={drafts[reviewing]}
+          busy={phase === 'thinking' || phase === 'speaking'}
+          onToggle={(i) => toggleInDraft(reviewing, i)}
+          onSwap={(i) => swapInDraft(reviewing, i)}
+          onSave={(thenPlay) => void saveDraft(reviewing, thenPlay)}
+          onDiscard={() => discardDraft(reviewing)}
+        />
+      )}
       {settingsOpen && <ClaudeSettings look={look} ownVoices={ownVoices} hasHead={hasHead} onChange={changeLook} library={library} onLibrary={changeLibrary} />}
       <div className="claude-log" ref={log} hidden={settingsOpen}>
         {phase === 'setup' && setupText ? (
@@ -829,10 +985,13 @@ function Conversation({ onClose, question }: { onClose: () => void; question: st
               </p>
             ) : (
               <Fragment key={i}>
-                {(m.text || (!working && !request && !m.picks)) && (
+                {(m.text || (!working && !request && !m.picks && !m.draft)) && (
                   <p className={`claude-reply${m.error ? ' error' : ''}`}>{m.text || <span className="claude-dots" aria-label="Thinking" />}</p>
                 )}
                 {m.picks && <ClaudePicks picks={m.picks} onPick={open} />}
+                {m.draft && drafts[m.draft] && (
+                  <DraftCard state={drafts[m.draft]} onPlay={(shuffle) => playDraft(m.draft!, shuffle)} onReview={() => openReview(m.draft!)} onSave={() => void saveDraft(m.draft!, false)} />
+                )}
               </Fragment>
             )
           )

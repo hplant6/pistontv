@@ -112,7 +112,7 @@ const TOOLS = [
   },
   {
     name: 'make_music_playlist',
-    description: 'Saves a playlist of songs on the Music tab. Only when the user asked for a playlist of music.',
+    description: 'Makes a playlist of songs and shows it on the TV as a draft to review, play and save (to the Music tab). Only when the user asked for a playlist of music.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -125,7 +125,7 @@ const TOOLS = [
   },
   {
     name: 'make_playlist',
-    description: 'Saves a playlist of games, films and shows as a row on Home (not music: make_music_playlist is for songs). Only when the user asked for one.',
+    description: 'Makes a playlist of games, films and shows and shows it on the TV as a draft to review and save (as a row on Home). Not music: make_music_playlist is for songs. Only when the user asked for one.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -137,6 +137,21 @@ const TOOLS = [
     }
   }
 ]
+
+const REPLACE_TOOL = {
+  name: 'replace_in_draft',
+  description: 'Puts another song or item in one place of a draft playlist. Only when the TV asks for a swap.',
+  inputSchema: {
+    type: 'object',
+    properties: {
+      draft: { type: 'string', description: 'The draft id, as d1' },
+      slot: { type: 'integer', description: 'The place, from 0' },
+      number: { type: 'integer', description: 'A song number from music (a music draft), or a number from library' }
+    },
+    required: ['draft', 'slot', 'number']
+  }
+}
+TOOLS.push(REPLACE_TOOL as (typeof TOOLS)[number])
 
 let host: Host | null = null
 let server: Server | null = null
@@ -191,6 +206,7 @@ export async function callTool(name: string, args: Record<string, unknown>): Pro
   const no = await allowed()
   if (no) return no
   if (name === 'music' || name === 'play_music' || name === 'make_music_playlist') return musicTool(name, args)
+  if (name === 'replace_in_draft' && drafts.get(String(args.draft))?.kind === 'music') return replaceSong(args)
   const all = await library()
   switch (name) {
     case 'library': {
@@ -216,12 +232,28 @@ export async function callTool(name: string, args: Record<string, unknown>): Pro
       return `Starting ${card.item.title}. This conversation closes now; say nothing more.`
     }
     case 'make_playlist': {
-      const items = [...new Set((Array.isArray(args.numbers) ? args.numbers : []).map((n) => named(all, n).id))]
+      const entries = [...new Map((Array.isArray(args.numbers) ? args.numbers : []).map((n) => named(all, n)).map((e) => [e.id, e])).values()]
       const title = String(args.name ?? '').replace(/["“”]/g, '').trim().slice(0, 60)
-      if (!items.length || !title) throw new ToolError('A playlist needs a name and at least one number.')
-      await createPlaylistFrom(title, items, String(args.request ?? '').trim())
-      host!.playlistsChanged()
-      return `Saved “${title}” to Home with ${items.length} in it.`
+      if (!entries.length || !title) throw new ToolError('A playlist needs a name and at least one number.')
+      const cards = await pickCards(await loadConfig(), entries.map((entry) => ({ entry, reason: '' })))
+      if (!cards.length) throw new ToolError('None of those can be found right now. Pick others.')
+      const id = newDraft({ kind: 'library', name: title, request: String(args.request ?? '').trim(), ids: cards.map((c) => c.item.id), labels: cards.map((c) => c.item.title) })
+      host!.send({ type: 'draft', draft: { id, kind: 'library', name: title, items: cards.map((c) => c.item) } })
+      return draftNote(id, title, cards.length, 'in it')
+    }
+    case 'replace_in_draft': {
+      const draft = drafts.get(String(args.draft))
+      const slot = Number(args.slot)
+      if (!draft || draft.kind !== 'library') throw new ToolError('There is no such game, film or show draft.')
+      if (!Number.isInteger(slot) || slot < 0 || slot >= draft.ids.length) throw new ToolError(`There's no place ${String(args.slot)} in that draft.`)
+      const entry = named(all, args.number)
+      if (draft.ids.includes(entry.id)) throw new ToolError('That one is in the draft already. Choose another.')
+      const [card] = await pickCards(await loadConfig(), [{ entry, reason: '' }])
+      if (!card) throw new ToolError('That can\'t be found right now. Choose another.')
+      draft.ids[slot] = card.item.id
+      draft.labels[slot] = card.item.title
+      host!.send({ type: 'draftSlot', id: draft.id, index: slot, item: card.item })
+      return `Swapped in ${card.item.title}. Say nothing more.`
     }
     default:
       throw new ToolError(`No tool called ${name}`)
@@ -265,10 +297,78 @@ async function musicTool(name: string, args: Record<string, unknown>): Promise<s
   }
   const title = String(args.name ?? '').replace(/["“”]/g, '').trim().slice(0, 60)
   if (!title) throw new ToolError('A playlist needs a name.')
-  const request = String(args.request ?? '').trim()
-  await createMusicPlaylist(title, picked.map((s) => s.path), request ? { request } : undefined)
-  host!.send({ type: 'musicPlaylists' })
-  return `Saved “${title}” on the Music tab with ${picked.length} songs.`
+  const id = newDraft({ kind: 'music', name: title, request: String(args.request ?? '').trim(), ids: picked.map((s) => s.path), labels: picked.map((s) => `${s.title}${s.artist ? ` by ${s.artist}` : ''}`) })
+  host!.send({ type: 'draft', draft: { id, kind: 'music', name: title, songs: picked } })
+  return draftNote(id, title, picked.length, 'songs')
+}
+
+/** Swap in a music draft: song `number` takes place `slot`. */
+async function replaceSong(args: Record<string, unknown>): Promise<string> {
+  const all = await songs()
+  const draft = drafts.get(String(args.draft))
+  const slot = Number(args.slot)
+  if (!draft || draft.kind !== 'music') throw new ToolError('There is no such music draft.')
+  if (!Number.isInteger(slot) || slot < 0 || slot >= draft.ids.length) throw new ToolError(`There's no place ${String(args.slot)} in that draft.`)
+  const song = songNamed(all, args.number)
+  if (draft.ids.includes(song.path)) throw new ToolError('That song is in the draft already. Choose another.')
+  draft.ids[slot] = song.path
+  draft.labels[slot] = `${song.title}${song.artist ? ` by ${song.artist}` : ''}`
+  host!.send({ type: 'draftSlot', id: draft.id, index: slot, song })
+  return `Swapped in ${song.title}. Say nothing more.`
+}
+
+// ── Drafts: a playlist Claude made waits on the TV to be reviewed; only Save keeps it. ──
+
+interface Draft {
+  id: string
+  kind: 'music' | 'library'
+  name: string
+  request: string
+  /** Song paths (music) or library ids, by place. */
+  ids: string[]
+  /** What each place is, in words, for the swap request. */
+  labels: string[]
+}
+const drafts = new Map<string, Draft>()
+let draftCount = 0
+
+function newDraft(d: Omit<Draft, 'id'>): string {
+  const id = `d${++draftCount}`
+  drafts.set(id, { ...d, id })
+  return id
+}
+
+const draftNote = (id: string, title: string, n: number, what: string): string =>
+  `Shown on screen as a draft playlist (${id}), “${title}”, ${n} ${what}, with Play and Review. Nothing is saved until they press Save; in Review they can drop any or swap one. Say one short sentence (don't mention "the TV"); don't list what's in it.`
+
+/** What's sent to Claude when Swap is pressed on a place in a draft (not shown in the conversation). */
+export function swapRequest(id: string, index: number): string | null {
+  const d = drafts.get(id)
+  if (!d || !d.ids[index]) return null
+  const what = d.kind === 'music' ? 'song from their music (music tool)' : 'one from their library (library tool)'
+  return `(Pressed on the TV, not said: in draft ${id}, “${d.name}”${d.request ? `, made for: ${d.request}` : ''}, replace place ${index}, ${d.labels[index]}, with another ${what} that fits as well and isn't in the draft: ${d.labels.map((l, i) => `${i}. ${l}`).join('; ')}. Look it up, call replace_in_draft with draft ${id}, slot ${index} and its number, and say nothing.)`
+}
+
+/** Save pressed: the places kept (in order) become a playlist; its name. */
+export async function saveDraft(id: string, keep: number[], rename?: string): Promise<{ name: string; kind: Draft['kind'] }> {
+  const d = drafts.get(id)
+  if (!d) throw new Error('That draft is gone (a new chat, or pistonTV restarted).')
+  const ids = keep.filter((i) => Number.isInteger(i) && d.ids[i]).map((i) => d.ids[i])
+  if (!ids.length) throw new Error('Keep at least one to save it.')
+  const name = rename?.trim() || d.name
+  if (d.kind === 'music') {
+    await createMusicPlaylist(name, ids, d.request ? { request: d.request } : undefined)
+    host?.send({ type: 'musicPlaylists' })
+  } else {
+    await createPlaylistFrom(name, [...new Set(ids)], d.request)
+    host?.playlistsChanged()
+  }
+  drafts.delete(id)
+  return { name, kind: d.kind }
+}
+
+export function discardDraft(id: string): void {
+  drafts.delete(id)
 }
 
 type Rpc = { id?: string | number | null; method?: string; params?: Record<string, unknown> }

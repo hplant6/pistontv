@@ -16,7 +16,8 @@ groups of `- ` points. Collect changes under `## Unreleased` until then.
 - Steam games you own but haven't installed: a **Not installed** list at the foot of the Steam tab's left bar (newest buys first; dimmed cards with a download mark). A on one opens Steam's install window; the card shows the download's progress and says when it's ready to play. Read from Steam's own files on the box: no account key, nothing sent anywhere.
 - **New in your library**: a row pinned to the top of the Steam tab with the games bought in the last two weeks (an installed one leaves once you've played it).
 - The Steam tab's Customize: switches for free-to-play games (in those two lists) and for the Not installed list.
-- The Claude app can see your music: ask for a kind of music and it finds the songs (from your albums and artists as well as their genre tags), plays them, or saves a music playlist on the Music tab.
+- The Claude app can see your music: ask for a kind of music and it finds the songs (from your albums and artists as well as their genre tags) and plays them, or makes a music playlist.
+- Playlists Claude makes (music, games, films) come as a draft card in the conversation: Play (or Start) it at once, or Review it: keep or drop each one, hear a 20-second preview of a song, or have Claude swap one for something else that fits. Nothing's saved until you press Save (music on the Music tab, games and films as a row on Home).
 - A heart in the video player: add a film or episode to Favorites (or take it out) while it plays, on the TV's player and the built-in one. No Favorites jingle over the film.
 
 ### Changed

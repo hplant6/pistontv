@@ -6,7 +6,7 @@ import { basename, delimiter, join } from 'node:path'
 import { createInterface } from 'node:readline'
 import type { ClaudeEvent, ClaudeStatus } from '../shared/types'
 import { claudeSignedIn } from './claudeLogin'
-import { claudeTools, LIBRARY_PROMPT, type Answer } from './claudeTools'
+import { claudeTools, LIBRARY_PROMPT, swapRequest, type Answer } from './claudeTools'
 import { ownHelper } from './helpers'
 import { japaneseReadsKanji, speak, speechReady, stopSpeaking } from './speech'
 
@@ -439,6 +439,15 @@ export async function sendToClaude(text: string, model = DEFAULT_MODEL): Promise
   quiet = false
   stopSpeaking()
   child.stdin!.write(`${JSON.stringify({ type: 'user', message: { role: 'user', content: text } })}\n`)
+}
+
+/** Swap pressed on a place in a draft playlist: asks Claude, unseen and unspoken; false while it's answering something else. */
+export async function swapInDraft(id: string, index: number): Promise<boolean> {
+  const prompt = swapRequest(id, index)
+  if (!prompt || busy) return false
+  await sendToClaude(prompt)
+  quiet = true
+  return true
 }
 
 /** Stops speaking this reply (X); it carries on being written, and the next reply is spoken. */

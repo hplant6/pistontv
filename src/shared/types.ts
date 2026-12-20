@@ -577,6 +577,15 @@ export interface ClaudePick {
   about: string
 }
 
+/** A playlist Claude made, not saved yet: songs (music) or cards (games, films, shows), in order. */
+export interface ClaudeDraft {
+  id: string
+  kind: 'music' | 'library'
+  name: string
+  songs?: MusicTags[]
+  items?: RecentItem[]
+}
+
 export type ClaudeEvent =
   /** Suggestions to show with the reply. */
   | { type: 'picks'; picks: ClaudePick[] }
@@ -586,6 +595,10 @@ export type ClaudeEvent =
   | { type: 'playMusic'; songs: MusicTags[]; shuffle: boolean }
   /** A music playlist was made: the screens that list them load them again. */
   | { type: 'musicPlaylists' }
+  /** A playlist Claude made, as a draft: shown to review, saved only by Save. */
+  | { type: 'draft'; draft: ClaudeDraft }
+  /** One place in a draft given another song or item (Swap). */
+  | { type: 'draftSlot'; id: string; index: number; song?: MusicTags; item?: RecentItem }
   | { type: 'delta'; text: string }
   | { type: 'tool'; name: string; detail?: string }
   | { type: 'permission'; id: string; tool: string; description: string; detail: string }
@@ -1531,6 +1544,11 @@ export interface SteamTvApi {
     send(text: string): Promise<void>
     /** Stops the reply being spoken and written. */
     interrupt(): void
+    /** A draft playlist's Swap: Claude picks another for that place (false while it's busy). */
+    swapInDraft(id: string, index: number): Promise<boolean>
+    /** A draft's Save: the places kept become a playlist. */
+    saveDraft(id: string, keep: number[], name?: string): Promise<{ name: string; kind: 'music' | 'library' }>
+    discardDraft(id: string): Promise<void>
     /** Starts a new conversation. */
     reset(): void
     /** Stops speaking this reply (it's still written; the next is spoken). */

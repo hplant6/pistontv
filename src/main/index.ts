@@ -40,7 +40,8 @@ import { watchSteamFocus } from './steamFocus'
 import { stopHelpers } from './helpers'
 import { startRemoteKeys } from './remoteKeys'
 import { listen, microphone, setVoiceHints, clearListening, finishListening, stopListening, type ListenOptions } from './voice'
-import { answerPermission, claudeBin, claudeStatus, endClaude, interruptClaude, quietClaude, sendToClaude, setClaudeListeners, setClaudeVoice } from './claude'
+import { answerPermission, claudeBin, claudeStatus, endClaude, interruptClaude, quietClaude, sendToClaude, setClaudeListeners, setClaudeVoice, swapInDraft } from './claude'
+import { discardDraft, saveDraft } from './claudeTools'
 import { setJapaneseVoice, setSayingListener, setSpeechListeners, setVoice, speak } from './speech'
 import { ownVoices } from './ownVoices'
 import { claudeLook, isRobot, voiceName, type ClaudeLook } from '../shared/claudeVoices'
@@ -283,6 +284,9 @@ ipcMain.on('claude:open', async (_event, open: boolean) => {
 })
 ipcMain.handle('claude:send', async (_event, text: string) => sendToClaude(text, (await loadConfig()).claudeModel))
 ipcMain.on('claude:interrupt', () => interruptClaude())
+ipcMain.handle('claude:swapInDraft', (_event, id: string, index: number) => swapInDraft(String(id), Number(index)))
+ipcMain.handle('claude:saveDraft', (_event, id: string, keep: number[], name?: string) => saveDraft(String(id), Array.isArray(keep) ? keep.map(Number) : [], typeof name === 'string' ? name : undefined))
+ipcMain.handle('claude:discardDraft', (_event, id: string) => discardDraft(String(id)))
 ipcMain.on('claude:reset', () => endClaude())
 ipcMain.on('claude:answer', (_event, id: string, allow: boolean) => answerPermission(id, allow === true))
 // A game tab's sections, from its Customize window.
