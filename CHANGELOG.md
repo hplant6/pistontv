@@ -6,7 +6,7 @@ so write for the people using it: what's new, what's fixed. Start a version's se
 as `## <version>` (as in package.json), then `### Added`, `### Fixed` or `### Changed`
 groups of `- ` points. Collect changes under `## Unreleased` until then.
 
-## Unreleased
+## 1.2.0
 
 ### Added
 - A new album movement in Now playing, Pulse: the cover grows as the song gets louder and throbs on every beat.
@@ -19,7 +19,7 @@ groups of `- ` points. Collect changes under `## Unreleased` until then.
 
 ### Fixed
 - Liking a song in Now playing no longer plays the Favorites jingle over your music.
-- Albums could list every song twice after another copy of pistonTV shared the music index. Songs outside your music places are now cleared on the next scan.
+- An album could list every song twice when the music index still held songs from a folder outside your music places. Those are now cleared on the next scan.
 
 ## 1.1.3
 
