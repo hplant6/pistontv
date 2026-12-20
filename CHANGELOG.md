@@ -15,7 +15,7 @@ groups of `- ` points. Collect changes under `## Unreleased` until then.
 
 ### Changed
 - With both the visualizer and the album movement on All, the album now changes its movement at the same moment the visualizer changes, instead of once per song.
-- The Corridor visualizer is gone; if it was your choice, All plays instead.
+- The Arches visualizer is gone; if it was your choice, All plays instead.
 
 ### Fixed
 - Liking a song in Now playing no longer plays the Favorites jingle over your music.

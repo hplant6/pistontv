@@ -11,7 +11,7 @@ import { HUE_SHIFT, SIZED_FOR, type Look } from './look'
 import { makeHorizon } from './looks/horizon'
 import { makeScope } from './looks/scope'
 import { makeNebula } from './looks/nebula'
-import { makeArches } from './looks/arches'
+import { makeCorridor } from './looks/corridor'
 import { makeRibbon } from './looks/ribbon'
 import { makeLightspeed } from './looks/lightspeed'
 import { makeStorm } from './looks/storm'
@@ -26,7 +26,7 @@ const MAKERS: Record<OneLook, (slow: boolean) => Look> = {
   horizon: () => makeHorizon(),
   scope: () => makeScope(),
   nebula: (slow) => makeNebula(slow),
-  arches: () => makeArches(),
+  corridor: () => makeCorridor(),
   ribbon: () => makeRibbon(),
   lightspeed: () => makeLightspeed(),
   storm: (slow) => makeStorm(slow)

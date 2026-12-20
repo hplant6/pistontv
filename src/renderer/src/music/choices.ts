@@ -10,7 +10,7 @@ export const VISUALIZERS: { id: VisualizerLook; name: string; detail: string }[]
   { id: 'horizon', name: 'Horizon', detail: 'A neon landscape of the sound rolling towards you under a setting sun' },
   { id: 'scope', name: 'Scope', detail: 'The sound wave on an amber oscilloscope, rippling out round the cover' },
   { id: 'nebula', name: 'Nebula', detail: 'A slowly turning galaxy in the album’s own colours, sparkling with the sound' },
-  { id: 'arches', name: 'Arches', detail: 'A tunnel of neon arches over a glossy floor, one going by on every beat' },
+  { id: 'corridor', name: 'Corridor', detail: 'A grid tunnel in the album’s colours, its walls an equalizer coming towards you' },
   { id: 'ribbon', name: 'Ribbon', detail: 'Wavy crimson ribs that twist as you drift through, breathing in on the bass' },
   { id: 'lightspeed', name: 'Lightspeed', detail: 'Streaks of light rushing past; the song drops and you jump' },
   { id: 'storm', name: 'Storm', detail: 'Dark clouds behind the cover, and lightning on the kicks' },
