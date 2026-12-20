@@ -10755,11 +10755,6 @@ button {
   color: var(--color-text-dim, rgb(255 255 255 / 0.7));
   font-size: 0.85em;
 }
-.claude-review-spin {
-  margin-left: auto;
-  width: 36px;
-  height: 36px;
-}
 .claude-review-side.on {
   border-color: var(--color-accent-line);
 }
@@ -10768,11 +10763,5 @@ button {
   gap: 16px;
 }
 .claude-review-spin {
-  display: grid;
-  place-items: center;
-  overflow: hidden;
-}
-.claude-review-spin > * {
-  width: 100% !important;
-  height: 100% !important;
+  margin-left: auto;
 }
