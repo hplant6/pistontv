@@ -6,3 +6,6 @@ export const MUSIC_CHANGED_EVENT = 'steamtv:music-changed'
 
 /** Fired as something needs quiet (detail: true) and as it's done (false): Files or a film playing, voice search listening. The background music and ambience hold (fade out and pause) meanwhile. */
 export const MUSIC_HOLD_EVENT = 'steamtv:music-hold'
+
+/** The visualizer's All starting to hand over to its next look: the cover's All changes with it. */
+export const VISUALIZER_TURN_EVENT = 'steamtv:visualizer-turn'

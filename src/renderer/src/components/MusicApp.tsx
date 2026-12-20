@@ -1090,7 +1090,7 @@ function NowPlaying({ player, onBack }: { player: PlayerState; onBack: () => voi
           {/* The cover in the middle of the visualizer, which runs the full width behind it. */}
           <div className="music-now-centre">
             <Visualizer look={visualizer} playing={player.playing} power={visualizerPower} cover={song?.cover} />
-            <FloatingCover cover={song?.cover} song={song?.path} playing={player.playing} motion={coverMotion} />
+            <FloatingCover cover={song?.cover} song={song?.path} playing={player.playing} motion={coverMotion} follow={visualizer === 'both' && visualizerPower !== 'off'} />
           </div>
           {/* The song, small, across the top: its title, then artist · album · where in the queue. */}
           <div className="music-song">

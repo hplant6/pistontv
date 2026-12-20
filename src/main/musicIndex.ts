@@ -4,7 +4,7 @@ import { homedir } from 'node:os'
 import { basename, dirname, join, resolve } from 'node:path'
 import type { MusicAlbum, MusicIndexStatus, MusicTags } from '../shared/types'
 import { builtInSongs } from './music'
-import { excludedPlaces, fold, indexOf, libraryPlaces, readTags } from './musicLibrary'
+import { excludedPlaces, fold, indexOf, libraryPlaces, placeParents, readTags } from './musicLibrary'
 
 // The music library as a library, not folders: every song's tags, read once and kept on disk,
 // so the Music tab can show Albums, Artists and Genres across every place at once, Claude can
@@ -92,6 +92,9 @@ export function scanMusic(): Promise<void> {
       const toRead: { path: string; size: number; mtime: number }[] = []
       // A place switched out of the library: its songs go.
       for (const root of await excludedPlaces()) reachable.push(root)
+      // Anywhere a place can be, plugged in or not: a song outside all of them goes (Henry 2026-12-19: a test copy
+      // sharing this index added every song again under its own folder, and they stayed, doubling each album).
+      const placeRoots = placeParents()
       for (const place of await libraryPlaces()) {
         const root = resolve(place.path)
         const names = await indexOf(root)
@@ -109,7 +112,8 @@ export function scanMusic(): Promise<void> {
         }
       }
       for (const path of Object.keys(songs)) {
-        if (!seen.has(path) && reachable.some((root) => path.startsWith(root + '/'))) {
+        const under = (root: string): boolean => path.startsWith(root + '/')
+        if (!seen.has(path) && (reachable.some(under) || !placeRoots.some(under))) {
           delete songs[path]
           changes++
         }

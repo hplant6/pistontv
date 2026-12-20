@@ -7536,6 +7536,10 @@ button {
   pointer-events: none;
 }
 
+/* The cover's All changing motion mid-song: eased into the new one over the visualizer's cross-fade, not jumped. */
+.music-cover-stage.handing-over .music-cover-float {
+  transition: transform 0.7s ease-out;
+}
 .music-cover-float {
   position: absolute;
   inset: 0;

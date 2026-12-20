@@ -57,6 +57,15 @@ describe('visualizer switching', () => {
     expect(run(s, 70.8)).toEqual([1, 0])
   })
 
+  it('says when it starts each change, once per change (the cover changes with it)', () => {
+    let turns = 0
+    const s = switcher(2, TIMING, 0, () => turns++)
+    run(s, 70.8)
+    expect(turns).toBe(1)
+    run(s, 70.8)
+    expect(turns).toBe(2)
+  })
+
   it('never changes with a single look', () => {
     const s = switcher(1, TIMING)
     expect(run(s, 200, { beatAt: everyHalfSecond })).toEqual([1])

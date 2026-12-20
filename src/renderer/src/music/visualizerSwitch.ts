@@ -22,7 +22,7 @@ export const SWITCH_TIMING: SwitchTiming = { minHold: 6, maxHold: 10, giveUp: 20
 export type Switcher = (beat: boolean, energy: number, playing: boolean, dt: number) => Float32Array
 
 /** Takes turns between `count` looks, starting with `start`; with one, it just stays. */
-export function switcher(count: number, timing: SwitchTiming = SWITCH_TIMING, start = 0): Switcher {
+export function switcher(count: number, timing: SwitchTiming = SWITCH_TIMING, start = 0, onTurn?: () => void): Switcher {
   const fades = new Float32Array(count)
   fades[start] = 1
   let current = start
@@ -52,6 +52,7 @@ export function switcher(count: number, timing: SwitchTiming = SWITCH_TIMING, st
     if ((beat && held >= timing.minHold && drop) || (beat && held >= timing.maxHold) || held >= timing.giveUp) {
       next = (current + 1) % count
       progress = 0
+      onTurn?.()
     }
     return fades
   }

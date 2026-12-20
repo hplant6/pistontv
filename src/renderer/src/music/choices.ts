@@ -11,7 +11,6 @@ export const VISUALIZERS: { id: VisualizerLook; name: string; detail: string }[]
   { id: 'scope', name: 'Scope', detail: 'The sound wave on an amber oscilloscope, rippling out round the cover' },
   { id: 'nebula', name: 'Nebula', detail: 'A slowly turning galaxy in the album’s own colours, sparkling with the sound' },
   { id: 'arches', name: 'Arches', detail: 'A tunnel of neon arches over a glossy floor, one going by on every beat' },
-  { id: 'corridor', name: 'Corridor', detail: 'A grid tunnel in the album’s colours, its walls an equalizer coming towards you' },
   { id: 'ribbon', name: 'Ribbon', detail: 'Wavy crimson ribs that twist as you drift through, breathing in on the bass' },
   { id: 'lightspeed', name: 'Lightspeed', detail: 'Streaks of light rushing past; the song drops and you jump' },
   { id: 'storm', name: 'Storm', detail: 'Dark clouds behind the cover, and lightning on the kicks' },
@@ -25,9 +24,10 @@ export const VISUALIZER_POWERS: { id: VisualizerPower; name: string; detail: str
 ]
 
 export const COVER_MOTIONS: { id: CoverMotion; name: string; detail: string }[] = [
-  { id: 'cycle', name: 'All', detail: 'Taking turns: a different one for each song' },
+  { id: 'cycle', name: 'All', detail: 'Taking turns, changing with the background (or with each song)' },
   { id: 'lots', name: 'Dance', detail: 'It dances: striking a new pose on the beat' },
   { id: 'groove', name: 'Groove', detail: 'It rocks side to side in time, nodding on each beat' },
+  { id: 'pulse', name: 'Pulse', detail: 'It grows as the song gets louder and throbs on every beat' },
   { id: 'record', name: 'Record', detail: 'The record slides out of its sleeve and spins' },
   { id: 'glow', name: 'Glow', detail: 'It stays still; a light in its own colours breathes behind it' },
   { id: 'drift', name: 'Drift', detail: 'It floats slowly, paying the beat no mind' },

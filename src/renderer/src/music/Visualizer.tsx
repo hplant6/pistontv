@@ -6,12 +6,12 @@ import { markReleased, useGpuGeneration } from '../background/gpuRecovery'
 import { compileScene } from '../background/compileScene'
 import { musicLevels, SPECTRUM_BANDS, type Levels } from './levels'
 import { switcher } from './visualizerSwitch'
+import { VISUALIZER_TURN_EVENT } from './musicEvents'
 import { HUE_SHIFT, SIZED_FOR, type Look } from './look'
 import { makeHorizon } from './looks/horizon'
 import { makeScope } from './looks/scope'
 import { makeNebula } from './looks/nebula'
 import { makeArches } from './looks/arches'
-import { makeCorridor } from './looks/corridor'
 import { makeRibbon } from './looks/ribbon'
 import { makeLightspeed } from './looks/lightspeed'
 import { makeStorm } from './looks/storm'
@@ -27,7 +27,6 @@ const MAKERS: Record<OneLook, (slow: boolean) => Look> = {
   scope: () => makeScope(),
   nebula: (slow) => makeNebula(slow),
   arches: () => makeArches(),
-  corridor: () => makeCorridor(),
   ribbon: () => makeRibbon(),
   lightspeed: () => makeLightspeed(),
   storm: (slow) => makeStorm(slow)
@@ -627,7 +626,8 @@ function VisualizerCanvas({ look, playing, slow, cover }: { look: Exclude<Visual
     observer.observe(host)
     let seenBeats = 0
     // Starting on a random one, so opening Now playing doesn't always show the same look first.
-    const turns = switcher(looks.length, undefined, Math.floor(Math.random() * looks.length))
+    // Each hand-over is announced, so the cover's All changes at the same moment (Henry 2026-12-19).
+    const turns = switcher(looks.length, undefined, Math.floor(Math.random() * looks.length), () => window.dispatchEvent(new Event(VISUALIZER_TURN_EVENT)))
     const due = pacer(slow ? SLOW.fps : Infinity)
     let frame = 0
     let last = performance.now()

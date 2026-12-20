@@ -26,6 +26,11 @@ const SYSTEM_FOLDERS = /^(@|#recycle$|\$recycle\.bin$|system volume information$
 const READ_AT_ONCE = 4
 
 /** Where to look: the shares, the drives, then ~/Music (as "Music on this TV"). */
+/** Everywhere a music place can be: the shares, the drives, this TV's own Music folder (one that's unplugged is still under one). */
+export function placeParents(): string[] {
+  return [NETWORK_DIR, join('/run/media', userInfo().username), '/media', join(homedir(), 'Music')].map((p) => resolve(p))
+}
+
 export async function musicPlaces(): Promise<MusicPlace[]> {
   const places: MusicPlace[] = []
   const music = join(homedir(), 'Music')

@@ -6,6 +6,18 @@ so write for the people using it: what's new, what's fixed. Start a version's se
 as `## <version>` (as in package.json), then `### Added`, `### Fixed` or `### Changed`
 groups of `- ` points. Collect changes under `## Unreleased` until then.
 
+## Unreleased
+
+### Added
+- A new album movement in Now playing, Pulse: the cover grows as the song gets louder and throbs on every beat.
+
+### Changed
+- With both the visualizer and the album movement on All, the album now changes its movement at the same moment the visualizer changes, instead of once per song.
+- The Corridor visualizer is gone; if it was your choice, All plays instead.
+
+### Fixed
+- Albums could list every song twice after another copy of pistonTV shared the music index. Songs outside your music places are now cleared on the next scan.
+
 ## 1.1.3
 
 ### Fixed

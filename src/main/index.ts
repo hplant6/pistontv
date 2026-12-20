@@ -985,7 +985,8 @@ ipcMain.handle('settings:get', async (): Promise<Settings> => {
     ambienceVolume: config.ambienceVolume ?? 'medium',
     ambienceLevel: clampLevel(config.ambienceLevel ?? LEVEL_FROM_VOLUME[config.ambienceVolume ?? 'medium']),
     // Starburst was replaced by Lightspeed (2026-12-13).
-    musicVisualizer: (config.musicVisualizer as string) === 'starburst' ? 'lightspeed' : config.musicVisualizer ?? 'both',
+    // Starburst was renamed Lightspeed; Corridor was taken out (Henry 2026-12-19): a saved one shows All.
+    musicVisualizer: (config.musicVisualizer as string) === 'starburst' ? 'lightspeed' : (config.musicVisualizer as string) === 'corridor' ? 'both' : config.musicVisualizer ?? 'both',
     // 'little' (a smaller dance) is gone: it reads as Dance.
     musicCoverMotion: (config.musicCoverMotion as string) === 'little' ? 'lots' : config.musicCoverMotion ?? 'cycle',
     musicVisualizerPower: config.musicVisualizerPower ?? 'fast',
