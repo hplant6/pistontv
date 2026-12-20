@@ -358,6 +358,7 @@ const api: SteamTvApi = {
     claudeReady: () => ipcRenderer.invoke('music:claudeReady'),
     songs: (paths) => ipcRenderer.invoke('music:songs', paths),
     loudness: (path) => ipcRenderer.invoke('music:loudness', path),
+    groove: (path) => ipcRenderer.invoke('music:groove', path),
     sources: () => ipcRenderer.invoke('music:sources'),
     includePlace: (path, on) => ipcRenderer.invoke('music:includePlace', path, on),
     copyMusic: (path) => ipcRenderer.invoke('music:copy', path),

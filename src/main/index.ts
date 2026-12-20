@@ -130,7 +130,7 @@ import { startPhoneUpload, stopPhoneUpload } from './phoneUpload'
 import { addShare, findShares, listShares, mountShares, removeShare, type ShareSignIn } from './shares'
 import { addToPlaylist, changePlaylist, createPlaylist as createMusicPlaylist, deletePlaylist as deleteMusicPlaylist, exportPlaylist, freshenPlaylist, moveInPlaylist, musicPlaylists, removeFromPlaylist } from './musicPlaylists'
 import { dislikedPaths, musicFavorites, toggleDislike, toggleFavoriteAlbum, toggleFavoriteSong } from './musicFavorites'
-import { albumSongs, freshenMusic, hasOwnMusic, serverMusic, indexedSong, songLoudness, libraryAlbums, musicIndexStatus, placeCounts, scanMusic, setMusicIndexListener } from './musicIndex'
+import { albumSongs, freshenMusic, hasOwnMusic, serverMusic, indexedSong, songLoudness, songGrooveMeasured, libraryAlbums, musicIndexStatus, placeCounts, scanMusic, setMusicIndexListener } from './musicIndex'
 import { addBackdrop, BACKDROP_FOLDER, customBackdrops, removeBackdrop } from './backdrops'
 import { chooseDriveFolder, driveFolders, driveStatus, forgetDrive, startDriveSync, syncDrive } from './addons/googleDrive'
 import { connectWifi, forgetWifi, rescanWifi, setWifiEnabled, wifiStatus } from './wifi'
@@ -1131,6 +1131,7 @@ ipcMain.handle('music:loudness', async (_event, path: string) => {
   const lufs = await songLoudness(String(path))
   return lufs === null ? null : loudnessGain(lufs)
 })
+ipcMain.handle('music:groove', (_event, path: string) => songGrooveMeasured(String(path)))
 ipcMain.handle('music:sources', async () => {
   const out = await excludedPlaces()
   const places = await Promise.all((await musicPlaces()).map(async (p) => ({ ...p, included: !out.has(resolve(p.path)), ...(await placeCounts(resolve(p.path))) })))

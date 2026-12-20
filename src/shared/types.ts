@@ -466,6 +466,8 @@ export interface MusicTags {
   credit?: string
   /** How loud it is (integrated LUFS): from its ReplayGain tag, or measured once; background music evens songs out by it. */
   loudness?: number
+  /** How much it grooves, 0 (a harp) to 1 (a drum machine): measured once (shared/musicGroove.ts); the cover dances by it. */
+  groove?: number
   /** Seconds, when its headers say. */
   duration?: number
   cover?: string
@@ -1459,6 +1461,8 @@ export interface SteamTvApi {
     disliked(): Promise<string[]>
     /** A song's volume against the included music's loudness, measured once if its tags don't say; null if it can't be. */
     loudness(path: string): Promise<number | null>
+    /** How much a song grooves (0 to 1), measured once and kept; null if it can't be (a media server's, a short one). */
+    groove(path: string): Promise<number | null>
     /** Songs by path (the index's, the included ones', else their tags). */
     songs(paths: string[]): Promise<MusicTags[]>
     /** Music sources: every place, in the library or not, with its counts. */

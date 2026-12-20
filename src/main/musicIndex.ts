@@ -3,6 +3,7 @@ import { mkdir, readFile, rename, stat, writeFile } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { basename, dirname, join, resolve } from 'node:path'
 import type { MusicAlbum, MusicIndexStatus, MusicTags } from '../shared/types'
+import { GROOVE_FROM_S, GROOVE_LISTEN_S, GROOVE_RATE, grooveOf } from '../shared/musicGroove'
 import { builtInSongs } from './music'
 import { excludedPlaces, fold, indexOf, libraryPlaces, placeParents, readTags } from './musicLibrary'
 
@@ -295,6 +296,48 @@ export async function songLoudness(path: string): Promise<number | null> {
     void save().catch(() => {})
   }
   return lufs
+}
+
+/** Songs being measured for their groove now, so asking twice runs ffmpeg once. */
+const grooving = new Map<string, Promise<number | null>>()
+
+/** A minute of a song (from `from` seconds in), as mono samples at GROOVE_RATE; null if ffmpeg can't read it. */
+function decodeMinute(path: string, from: number): Promise<Float32Array | null> {
+  return new Promise((done) => {
+    const child = spawn('ffmpeg', ['-nostdin', '-v', 'error', '-ss', String(from), '-t', String(GROOVE_LISTEN_S), '-i', path, '-ac', '1', '-ar', String(GROOVE_RATE), '-f', 'f32le', '-'], { stdio: ['ignore', 'pipe', 'ignore'] })
+    const parts: Buffer[] = []
+    child.stdout.on('data', (chunk: Buffer) => parts.push(chunk))
+    child.on('error', () => done(null))
+    child.on('close', () => {
+      const all = Buffer.concat(parts)
+      // Copied out to its own memory: a Float32Array needs a 4-byte-aligned start.
+      done(all.length >= 4 ? new Float32Array(new Uint8Array(all).buffer, 0, Math.floor(all.length / 4)) : null)
+    })
+  })
+}
+
+/** A song's groove (0 to 1): the index's, else measured once from a minute of it and kept. Null if it can't be. */
+export async function songGrooveMeasured(path: string): Promise<number | null> {
+  await load()
+  const known = songs[path]?.groove
+  if (known !== undefined) return known
+  // Only your own files: a media server's or an included song goes by its genre.
+  if (!songs[path]) return null
+  const running = grooving.get(path)
+  if (running) return running
+  const measuring = (async () => {
+    // Past the intro; a short song from its start.
+    const samples = (await decodeMinute(path, GROOVE_FROM_S)) ?? null
+    const groove = (samples && grooveOf(samples)) ?? grooveOf((await decodeMinute(path, 0)) ?? new Float32Array(0))
+    if (groove !== null && songs[path]) {
+      songs[path] = { ...songs[path], groove }
+      changes++
+      void save().catch(() => {})
+    }
+    return groove
+  })().finally(() => grooving.delete(path))
+  grooving.set(path, measuring)
+  return measuring
 }
 
 /** Whether the library has any music of your own (not only the included albums): radio needs something to choose from. */

@@ -4,6 +4,7 @@ import type { CoverMotion } from '../../../shared/types'
 import { musicLevels } from './levels'
 import { beatClock } from './groove'
 import { VISUALIZER_TURN_EVENT } from './musicEvents'
+import { grooveNow, useCalmMusic } from './grooveScore'
 import { randomSleeve, useSleeveList, type Sleeve } from './sleeves'
 
 // Now playing's album cover, in the middle of the visualizer: dancing to the music, with a glow
@@ -84,6 +85,13 @@ const POSE_IDLE = 3
 const MOTION_SCALE: Record<CoverMotion, number> = { lots: 1, groove: 0, pulse: 0, record: 0, glow: 0, drift: 0, still: 0, cycle: 0, hidden: 0 }
 /** 'All, taking turns': the next of these as the visualizer's All changes look (else for each new song). */
 const CYCLE: CoverMotion[] = ['record', 'groove', 'pulse', 'drift', 'glow', 'lots']
+/** All's turns for calm music (a harp, a piano, strings): no dancing, no rocking (Henry 2026-12-19). */
+const CALM_CYCLE: CoverMotion[] = ['record', 'pulse', 'drift', 'glow']
+/**
+ * Dance and Groove by how much the song grooves (grooveScore.ts): their size at no groove at all (a gentle sway, never
+ * still) and at full groove; and how quickly the cover follows a change of song (seconds).
+ */
+const DRIVE = { least: 0.15, follow: 1.5 }
 /** How long the cover takes to ease from one motion into the next when All changes mid-song (the visualizer's cross-fade). */
 const HANDOVER_MS = 700
 
@@ -109,24 +117,33 @@ export function FloatingCover({ cover, song, playing, motion: chosen = 'cycle', 
     if (firstSong.current) firstSong.current = false
     else if (!follow) setTurn((t) => t + 1)
   }, [song])
+  // Changing motion mid-song: eased into the next one, not jumped (there's no cover change to hide it).
   const [handingOver, setHandingOver] = useState(false)
+  const handOver = useRef(0)
+  const easeOver = (): void => {
+    setHandingOver(true)
+    window.clearTimeout(handOver.current)
+    handOver.current = window.setTimeout(() => setHandingOver(false), HANDOVER_MS)
+  }
+  useEffect(() => () => window.clearTimeout(handOver.current), [])
   useEffect(() => {
     if (!follow || chosen !== 'cycle') return
-    let done = 0
     const next = (): void => {
       setTurn((t) => t + 1)
-      // Eased into the next motion, not jumped: mid-song there's no cover change to hide it.
-      setHandingOver(true)
-      window.clearTimeout(done)
-      done = window.setTimeout(() => setHandingOver(false), HANDOVER_MS)
+      easeOver()
     }
     window.addEventListener(VISUALIZER_TURN_EVENT, next)
-    return () => {
-      window.removeEventListener(VISUALIZER_TURN_EVENT, next)
-      window.clearTimeout(done)
-    }
+    return () => window.removeEventListener(VISUALIZER_TURN_EVENT, next)
   }, [follow, chosen])
-  const motion: CoverMotion = chosen === 'cycle' ? CYCLE[turn % CYCLE.length] : chosen
+  // Calm music: All keeps to the calm motions; a song found to be calm a moment in leaves a dance at once.
+  const calm = useCalmMusic()
+  const firstCalm = useRef(true)
+  useEffect(() => {
+    if (firstCalm.current) firstCalm.current = false
+    else if (chosen === 'cycle') easeOver()
+  }, [calm])
+  const turns = calm ? CALM_CYCLE : CYCLE
+  const motion: CoverMotion = chosen === 'cycle' ? turns[turn % turns.length] : chosen
   const box = useRef<HTMLDivElement>(null)
   const glow = useRef<HTMLDivElement>(null)
   const record = useRef<HTMLDivElement>(null)
@@ -187,6 +204,8 @@ export function FloatingCover({ cover, song, playing, motion: chosen = 'cycle', 
     let grown = 1
     let throbTo = 0
     let throb = 0
+    // How much the song grooves, eased: Dance and Groove are as big as this (DRIVE.least at none).
+    let drive = grooveNow()
     const strike = (energy: number): void => {
       const amp = 0.55 + energy * 0.6
       const turn = side()
@@ -213,10 +232,14 @@ export function FloatingCover({ cover, song, playing, motion: chosen = 'cycle', 
       hueEased = ease(hueEased, hue, 0.15)
       // Paused: the drift slows to a near stop where it is, and it keeps its pose.
       t += dt * (playing ? 0.6 + energy * 0.8 : 0.1)
+      drive = ease(drive, grooveNow(), DRIVE.follow)
+      const danceSize = DRIVE.least + (1 - DRIVE.least) * drive
       if (playing) {
         sincePose += dt
         const kicked = levels.beats !== seenBeats
-        if ((kicked && sincePose >= POSE_EVERY) || sincePose >= idleFor) strike(energy)
+        // Calm music doesn't strike poses on the "kicks" (a harp's plucks): only now and then, slowly, and smaller.
+        const onKicks = drive >= 0.4
+        if ((onKicks && kicked && sincePose >= POSE_EVERY) || sincePose >= idleFor * (onKicks ? 1 : 1.8)) strike(energy * danceSize)
       }
       const beatNow = playing && levels.beats !== seenBeats
       clock.step(playing ? dt : 0, beatNow)
@@ -227,7 +250,7 @@ export function FloatingCover({ cover, song, playing, motion: chosen = 'cycle', 
       seenBeats = levels.beats
       for (const s of Object.values(pose)) s.step(dt)
       const motion = motionRef.current
-      const m = MOTION_SCALE[motion]
+      const m = MOTION_SCALE[motion] * (motion === 'lots' ? danceSize : 1)
       calm = ease(calm, playing ? levels.energy : 0, CALM_GLOW)
       // The record: out while it plays (slid out over a second or so), turning up to speed and winding down when paused.
       slide = ease(slide, motion === 'record' && playing ? 1 : 0, 0.45)
@@ -243,7 +266,7 @@ export function FloatingCover({ cover, song, playing, motion: chosen = 'cycle', 
       else if (box.current && motion === 'groove') {
         // Groove: side to side across two beats, at one side on each beat, with a nod down on every beat. Smooth and
         // regular, its size the song's loudness (slowly followed), never thrown about by a single kick.
-        swing = ease(swing, playing ? 0.45 + levels.energy * 0.55 : 0, playing ? 0.8 : 0.5)
+        swing = ease(swing, playing ? (0.45 + levels.energy * 0.55) * danceSize : 0, playing ? 0.8 : 0.5)
         const p = clock.beats
         const side = Math.cos(Math.PI * p)
         // The nod: down over the first eighth of the beat (eased, no jump), then back up through the rest of it.
@@ -273,7 +296,7 @@ export function FloatingCover({ cover, song, playing, motion: chosen = 'cycle', 
       }
       if (glow.current) {
         if (motion === 'lots') {
-          glow.current.style.opacity = (0.35 + bassEased * 0.35 + kickEased * 0.3).toFixed(3)
+          glow.current.style.opacity = (0.35 + (bassEased * 0.35 + kickEased * 0.3) * danceSize).toFixed(3)
           glow.current.style.transform = ''
         } else {
           // Calm: it breathes with how loud the song is, slowly, and swells further on Glow.
