@@ -413,6 +413,14 @@ export function handleMediaScheme(): void {
   })
 }
 
+/** A media server's song (media:<account>:<item>) as the file itself and the headers that sign in to it, for ffmpeg; null if not signed in. */
+export async function songStream(path: string): Promise<{ url: string; headers: Record<string, string> } | null> {
+  const [, key, id] = path.split(':')
+  const a = (await accounts()).find((x) => x.key === key)
+  if (!a || !id) return null
+  return mediaBrowser.proxied(a, `/Audio/${encodeURIComponent(id)}/stream?static=true`, await device(), version())
+}
+
 /** Each signed-in server's music (its music libraries' songs), for the Music tab's library; a server that fails gives none. */
 export async function musicFromServers(): Promise<{ key: string; name: string; ok: boolean; libraries: number; songs: MusicTags[] }[]> {
   const all = await accounts()

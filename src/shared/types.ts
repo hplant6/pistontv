@@ -1461,7 +1461,7 @@ export interface SteamTvApi {
     disliked(): Promise<string[]>
     /** A song's volume against the included music's loudness, measured once if its tags don't say; null if it can't be. */
     loudness(path: string): Promise<number | null>
-    /** How much a song grooves (0 to 1), measured once and kept; null if it can't be (a media server's, a short one). */
+    /** How much a song grooves (0 to 1), measured once and kept (a media server's from a minute streamed); null if it can't be (an included song, a short one, no ffmpeg). */
     groove(path: string): Promise<number | null>
     /** Songs by path (the index's, the included ones', else their tags). */
     songs(paths: string[]): Promise<MusicTags[]>
