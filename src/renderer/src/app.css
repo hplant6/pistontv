@@ -8587,7 +8587,7 @@ button {
   inset: 0;
   background-size: cover;
   background-position: center 20%;
-  animation: spotlight-in 700ms var(--ease-focus) both;
+  animation: spotlight-in 1050ms var(--ease-focus) both;
 }
 
 /* Only a card's own art to go on (small, or portrait): blurred, so it reads as colour and light. */
@@ -8622,7 +8622,7 @@ button {
   object-fit: cover;
   object-position: center 20%;
   opacity: 0;
-  transition: opacity 600ms var(--ease-focus);
+  transition: opacity 900ms var(--ease-focus);
 }
 
 .spotlight-video.in {

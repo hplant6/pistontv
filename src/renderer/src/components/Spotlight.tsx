@@ -66,21 +66,75 @@ interface Layer {
 
 let layerKey = 0
 
-/** The banner's picture for a game: its hero, else a screenshot of it in play, else its own art softened. */
+/**
+ * How long the cursor has to rest on a game before the Shelf's picture and video move to it (Henry
+ * 2026-12-20: flipping through games, the last one's video stays on until you stop on one).
+ */
+const HOLD_MS = 250
+
+/** `item`, once the cursor has rested on it HOLD_MS; the one before until then. */
+function useHeld(item: RecentItem | null): RecentItem | null {
+  const [held, setHeld] = useState(item)
+  useEffect(() => {
+    if (item?.id === held?.id) return
+    const timer = setTimeout(() => setHeld(item), held ? HOLD_MS : 0)
+    return () => clearTimeout(timer)
+  }, [item, held])
+  return held
+}
+
+/** The banner's picture for a game: its hero, else a screenshot of it in play, else its own art softened. It moves on only once the cursor rests, and only once that game's details are in (no stand-in art flashing up first). */
 export function SpotlightBackdrop({ item, mode = 'art' }: { item: RecentItem | null; mode?: PictureMode }) {
-  const d = useDetails(item)
-  const picture = item ? backdropOf(item, d, mode) : null
+  const held = useHeld(item)
+  const [d, ready] = useDetailsState(held)
+  const [shown, setShown] = useState<{ picture: ReturnType<typeof backdropOf> | null; video?: string; id?: string }>({ picture: null })
+  useEffect(() => {
+    if (!held || !ready) return
+    setShown({ picture: backdropOf(held, d, mode), video: mode === 'video' ? d.video : undefined, id: held.id })
+  }, [held, ready, d, mode])
+  const picture = shown.picture
   return (
     <SpotlightPicture url={picture?.url} soft={picture?.soft ?? false} snap={picture?.snap} poster={picture?.poster}>
-      {mode === 'video' && d.video && item && <ShelfVideo key={item.id} url={d.video} />}
+      <ShelfVideos url={shown.video} id={shown.id} />
     </SpotlightPicture>
   )
 }
 
-/** A game's gameplay clip, muted and looping, over its picture: faded in once it's playing, so the picture shows until then. */
-function ShelfVideo({ url }: { url: string }) {
-  const [playing, setPlaying] = useState(false)
-  return <video className={`spotlight-video${playing ? ' in' : ''}`} src={url} autoPlay muted loop playsInline onPlaying={() => setPlaying(true)} />
+/**
+ * The games' gameplay clips, muted and looping, over the picture. A new one plays unseen under the
+ * last and fades in once it's actually playing, then the last goes; for a game with none, the last
+ * fades out to its picture.
+ */
+function ShelfVideos({ url, id }: { url?: string; id?: string }) {
+  const [clips, setClips] = useState<{ url: string; key: string; playing: boolean; leaving?: boolean; under?: boolean }[]>([])
+  useEffect(() => {
+    setClips((now) => {
+      if (!url) return now.map((c) => ({ ...c, leaving: true }))
+      const key = `${id}:${url}`
+      if (now.some((c) => c.key === key && !c.leaving)) return now
+      return [...now.filter((c) => c.playing && !c.leaving && !c.under).slice(-1), { url, key, playing: false }]
+    })
+  }, [url, id])
+  // Gone from the page once faded out (the fade is 900 ms).
+  useEffect(() => {
+    if (!clips.some((c) => c.leaving || c.under)) return
+    const timer = setTimeout(() => setClips((now) => now.filter((c) => !c.leaving && !c.under)), 1000)
+    return () => clearTimeout(timer)
+  }, [clips])
+  const started = (key: string): void =>
+    setClips((now) => {
+      const at = now.findIndex((c) => c.key === key)
+      if (at < 0 || now[at].playing) return now
+      // The one under it stays as it is until this one has faded in over it, then goes.
+      return now.map((c, i) => (i === at ? { ...c, playing: true } : i < at ? { ...c, under: true } : c))
+    })
+  return (
+    <>
+      {clips.map((c) => (
+        <video key={c.key} className={`spotlight-video${c.playing && !c.leaving ? ' in' : ''}`} src={c.url} autoPlay muted loop playsInline onPlaying={() => started(c.key)} />
+      ))}
+    </>
+  )
 }
 
 /** A banner's picture: a new one fades in over the last once it's loaded, so it never flashes. A poster (box art) sits whole over its own colours, softened. */

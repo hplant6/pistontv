@@ -6,7 +6,7 @@ so write for the people using it: what's new, what's fixed. Start a version's se
 as `## <version>` (as in package.json), then `### Added`, `### Fixed` or `### Changed`
 groups of `- ` points. Collect changes under `## Unreleased` until then.
 
-## Unreleased
+## 1.3.0
 
 ### Fixed
 - Claude app: a press that answered Allow (or a remote sending it twice) could land on the talk button and cancel the reply, leaving the question unanswered. The button now ignores presses for a moment after Allow/Deny; while Claude works, one press only asks ("press again to stop"), and a stopped reply says so.
@@ -21,6 +21,7 @@ groups of `- ` points. Collect changes under `## Unreleased` until then.
 - A heart in the video player: add a film or episode to Favorites (or take it out) while it plays, on the TV's player and the built-in one. No Favorites jingle over the film.
 
 ### Changed
+- Home's Shelf: flipping through games, the last game's picture and video stay on until you rest on one; the new video fades in over the old once it's playing, so the top never blinks to black.
 - The Claude app's robots are now Bolt (old-school, low and steady, like the old talking computers), Cyborg (almost human) and Trio (three voices in a chord); Bolt is the voice unless you've chosen another.
 - The album in Now playing now moves with the kind of music. pistonTV measures how much each song grooves (once, the first time it plays, and keeps it; songs on Emby or Jellyfin too, from a minute of them) and reads its genre: to calm music like a harp, a piano or strings, Dance becomes a gentle sway, Groove barely rocks, and All keeps to the calm movements (Record, Pulse, Drift, Glow). To a groove it all dances as before.
 
