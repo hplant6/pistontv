@@ -149,7 +149,15 @@ function circlePoints(cx: number, cy: number, r: number): Point[] {
   return Array.from({ length: 12 }, (_, i) => [cx + r * Math.cos((i * Math.PI) / 6), cy + r * Math.sin((i * Math.PI) / 6)] as Point)
 }
 
-export const ICONS: Record<'stop' | 'play' | 'pause' | 'back' | 'on' | 'subtitles' | 'check' | 'controller' | 'typography', Icon> = {
+/** The heart (the page's heart button), as points round it: the classic heart curve, fitted to the 24-unit box. */
+const HEART: Point[] = Array.from({ length: 32 }, (_, i) => {
+  const t = (i / 32) * 2 * Math.PI
+  return [12 + 0.46 * 16 * Math.sin(t) ** 3, 12.2 - 0.46 * (13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t))] as Point
+})
+
+export const ICONS: Record<'stop' | 'play' | 'pause' | 'back' | 'on' | 'subtitles' | 'check' | 'controller' | 'typography' | 'heart' | 'heartFilled', Icon> = {
+  heart: { fills: [], strokes: [[...HEART, HEART[0]]] },
+  heartFilled: { fills: [HEART], strokes: [[...HEART, HEART[0]]] },
   stop: { fills: [roundRectPoints(6, 6, 12, 12, 1.5)], strokes: [] },
   play: { fills: [[[8, 5.5], [8, 18.5], [18.5, 12]]], strokes: [] },
   pause: {
@@ -203,8 +211,9 @@ function icon(which: Icon, cx: number, cy: number, size: number, rgb: number, fo
   return lines
 }
 
-const BUTTON_ICON: Record<PlayerButtonId, (paused: boolean) => Icon> = {
+const BUTTON_ICON: Record<PlayerButtonId, (paused: boolean, favorite: boolean) => Icon> = {
   stop: () => ICONS.stop,
+  favorite: (_paused, favorite) => (favorite ? ICONS.heartFilled : ICONS.heart),
   back: () => ICONS.back,
   playPause: (paused) => (paused ? ICONS.play : ICONS.pause),
   on: () => ICONS.on,
@@ -213,8 +222,9 @@ const BUTTON_ICON: Record<PlayerButtonId, (paused: boolean) => Icon> = {
   keys: () => ICONS.controller
 }
 
-const BUTTON_LABEL: Record<PlayerButtonId, (paused: boolean) => string> = {
+const BUTTON_LABEL: Record<PlayerButtonId, (paused: boolean, favorite: boolean) => string> = {
   stop: () => 'Stop',
+  favorite: (_paused, favorite) => (favorite ? 'In Favorites' : 'Add to Favorites'),
   back: () => `Back ${SKIP_S} seconds`,
   playPause: (paused) => (paused ? 'Play' : 'Pause'),
   on: () => `On ${SKIP_S} seconds`,
@@ -239,10 +249,10 @@ function buttonLayout(buttons: PlayerButtonId[]): Map<PlayerButtonId, { x: numbe
   at.set('back', { x: OSD_W / 2 - 56 - 32 - 42, r: 42 })
   at.set('playPause', { x: OSD_W / 2, r: 56 })
   at.set('on', { x: OSD_W / 2 + 56 + 32 + 42, r: 42 })
-  // The controller button at the right end, Subtitle style and Audio & subtitles beside it.
+  // The controller button at the right end, Subtitle style, Audio & subtitles and the heart beside it.
   at.set('keys', { x: OSD_W - PAD_X - 42, r: 42 })
   let x = OSD_W - PAD_X - 42
-  for (const id of ['style', 'tracks'] as const) if (buttons.includes(id)) at.set(id, { x: (x -= 84 + 24), r: 42 })
+  for (const id of ['style', 'tracks', 'favorite'] as const) if (buttons.includes(id)) at.set(id, { x: (x -= 84 + 24), r: 42 })
   return at
 }
 
@@ -312,11 +322,11 @@ function bar(state: PlayerState, fonts: OsdFonts): string[] {
       lines.push(ring(place.x, BUTTONS_Y, r - 1.5, 3, ACCENT_LINE))
     } else lines.push(shape(circle(place.x, BUTTONS_Y, r), WHITE, 0.1))
     const size = (place.r === 56 ? 56 : 44) * (focused ? 1.1 : 1)
-    const pressed = (id === 'tracks' && state.menu !== null && state.menu.column !== 'style') || (id === 'style' && state.menu?.column === 'style') || (id === 'keys' && state.keysShown)
-    lines.push(...icon(BUTTON_ICON[id](state.paused), place.x, BUTTONS_Y, size, pressed ? ACCENT : WHITE, fonts))
+    const pressed = (id === 'tracks' && state.menu !== null && state.menu.column !== 'style') || (id === 'style' && state.menu?.column === 'style') || (id === 'keys' && state.keysShown) || (id === 'favorite' && !!state.favorite)
+    lines.push(...icon(BUTTON_ICON[id](state.paused, !!state.favorite), place.x, BUTTONS_Y, size, pressed ? ACCENT : WHITE, fonts))
     if (focused) {
       // Its name under it; the end buttons' names line up with the screen edge.
-      const label = BUTTON_LABEL[id](state.paused)
+      const label = BUTTON_LABEL[id](state.paused, !!state.favorite)
       const y = BUTTONS_Y + r + 10
       const first = id === buttons[0]
       const last = id === buttons[buttons.length - 1] && id !== 'on'

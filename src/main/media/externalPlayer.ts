@@ -85,6 +85,8 @@ export interface ExternalPlay {
   subtitleTrack?: number
   /** A file of your own (local videos): its folder, which mpv's sandbox is let read. */
   readable?: string
+  /** In Favorites as it starts (the heart button shows only with hooks.onFavorite). */
+  favorite?: boolean
 }
 
 export interface PlayerHooks {
@@ -99,6 +101,8 @@ export interface PlayerHooks {
   onTracks?: (audio: number | undefined, subtitle: number | undefined) => void
   /** How long it is (seconds), once mpv knows: local videos keep it, for how far in they are. */
   onDuration?: (seconds: number) => void
+  /** The heart pressed: into Favorites or out; resolves with whether it's in now (as it was, if that failed). */
+  onFavorite?: (on: boolean) => Promise<boolean>
 }
 
 /** Where the subtitles' fonts are: the app's resources, or build/ in development. */
@@ -316,7 +320,7 @@ export async function playInMpv(play: ExternalPlay, hooks: PlayerHooks): Promise
   })
   void exited.then(() => (running = false))
 
-  let state: PlayerState = initialState(play.title, play.subtitle, Date.now(), subStyle)
+  let state: PlayerState = { ...initialState(play.title, play.subtitle, Date.now(), subStyle), favorite: hooks.onFavorite ? !!play.favorite : null }
   const pad = padId(await readFile('/proc/bus/input/devices', 'utf8').catch(() => ''))
   state.shortcuts = shortcutList(hooks.controls, pad ? controllerFamily(pad) : 'xbox', hooks.combos)
   if (play.durationSeconds) state.duration = play.durationSeconds
@@ -364,6 +368,15 @@ export async function playInMpv(play: ExternalPlay, hooks: PlayerHooks): Promise
         for (const [name, value] of subtitleProperties(c.subtitleStyle, fonts.body)) ipc.send('set_property', name, value)
         void saveConfig({ subtitleStyle: c.subtitleStyle }).catch((err) => log(`player: couldn't save the subtitle style: ${err}`))
       } else if ('stop' in c) ipc.send('quit')
+      else if ('favorite' in c && hooks.onFavorite) {
+        const wanted = c.favorite
+        void hooks.onFavorite(wanted).then((on) => {
+          if (on === wanted) return
+          // Refused (the server's away): the heart goes back, and a note says so.
+          state = { ...state, favorite: on, note: { text: "Couldn't change Favorites on your server", until: Date.now() + 2500 } }
+          draw()
+        })
+      }
     }
   }
 

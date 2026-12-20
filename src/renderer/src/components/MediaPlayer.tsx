@@ -11,6 +11,7 @@ import { MEDIA_PLAY_EVENT, MEDIA_WATCHED_EVENT } from './ContinueWatching'
 import { Spinner } from './LaunchOverlay'
 import { MUSIC_HOLD_EVENT } from '../music/musicEvents'
 import { ICONS, PlayerButton, ShortcutsPanel, stepAlong } from './PlayerControls'
+import { toggleFavorite } from './MediaDetails'
 import { toast } from './Toast'
 import { ToggleRow } from './ToggleRow'
 import { SOUND_HOLD_EVENT } from '../soundHold'
@@ -150,6 +151,18 @@ function MediaPlayer({ source, itemId, fromStart, onClose }: { source: string; i
   const buttonsRow = useRef<HTMLDivElement>(null)
   const playButton = useRef<HTMLButtonElement>(null)
   const [keysShown, setKeysShown] = useState(false)
+  // Its favourite (Henry 2026-12-19: a song can be liked as it plays, a film couldn't): asked of its server as it opens.
+  const [fav, setFav] = useState<{ on: boolean; title: string } | null>(null)
+  useEffect(() => {
+    let live = true
+    void window.steamtv.media
+      .details(source, itemId)
+      .then((d) => live && setFav({ on: !!d.favorite, title: d.title }))
+      .catch(() => {})
+    return () => {
+      live = false
+    }
+  }, [source, itemId])
   const setOnButtons = (on: boolean): void => {
     onButtonsRef.current = on
     setOnButtonsState(on)
@@ -564,6 +577,18 @@ function MediaPlayer({ source, itemId, fromStart, onClose }: { source: string; i
             </div>
             {/* Together: the row has three columns, and a fourth item wraps to a second line. */}
             <div className="media-buttons-side end">
+              {fav && (
+                <PlayerButton
+                  label={fav.on ? 'In Favorites: take it out' : 'Add to Favorites'}
+                  pressed={fav.on}
+                  onClick={() => {
+                    showBar()
+                    void toggleFavorite(source, itemId, fav.title, fav.on).then((on) => setFav((f) => f && { ...f, on }))
+                  }}
+                >
+                  <path d="M12 19.5s-7.5-4.6-7.5-10.2A4.2 4.2 0 0 1 12 6.6a4.2 4.2 0 0 1 7.5 2.7c0 5.6-7.5 10.2-7.5 10.2z" className={fav.on ? 'fill' : undefined} />
+                </PlayerButton>
+              )}
               {hasTracks && (
                 <PlayerButton label="Audio & subtitles" onClick={tracks}>
                   {ICONS.subtitles}

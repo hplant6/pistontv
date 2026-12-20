@@ -8,6 +8,9 @@ groups of `- ` points. Collect changes under `## Unreleased` until then.
 
 ## Unreleased
 
+### Added
+- A heart in the video player: add a film or episode to Favorites (or take it out) while it plays, on the TV's player and the built-in one. No Favorites jingle over the film.
+
 ### Changed
 - The album in Now playing now moves with the kind of music. pistonTV measures how much each song grooves (once, the first time it plays, and keeps it; songs on Emby or Jellyfin too, from a minute of them) and reads its genre: to calm music like a harp, a piano or strings, Dance becomes a gentle sway, Groove barely rocks, and All keeps to the calm movements (Record, Pulse, Drift, Glow). To a groove it all dances as before.
 

@@ -32,6 +32,8 @@ export type PlayerCommand =
   | { subtitle: number | null }
   | { subtitleStyle: SubtitleStyle }
   | { stop: true }
+  /** Into Favorites (true) or out, on its server or with your own videos. */
+  | { favorite: boolean }
 
 export interface PlayerTrack {
   /** mpv's track id (aid / sid). */
@@ -39,7 +41,7 @@ export interface PlayerTrack {
   name: string
 }
 
-export type PlayerButtonId = 'stop' | 'back' | 'playPause' | 'on' | 'tracks' | 'style' | 'keys'
+export type PlayerButtonId = 'stop' | 'back' | 'playPause' | 'on' | 'favorite' | 'tracks' | 'style' | 'keys'
 
 export interface PlayerState {
   title: string
@@ -68,6 +70,8 @@ export interface PlayerState {
   skipped: { by: number; until: number } | null
   /** A short line in the middle ("This has no other audio or subtitles"). */
   note: { text: string; until: number } | null
+  /** In Favorites or not (the heart button); null where it can't be (no heart). */
+  favorite: boolean | null
   /** The controller button's panel: every shortcut, by the buttons' names on the controller in use. */
   keysShown: boolean
   shortcuts: PlayerShortcut[]
@@ -122,6 +126,7 @@ export function initialState(title: string, subtitle: string, now: number, subSt
     scrub: null,
     skipped: null,
     note: null,
+    favorite: null,
     keysShown: false,
     shortcuts: []
   }
@@ -129,7 +134,7 @@ export function initialState(title: string, subtitle: string, now: number, subSt
 
 /** The buttons along the bottom row, in order. */
 export function buttonsOf(state: PlayerState): PlayerButtonId[] {
-  return ['stop', 'back', 'playPause', 'on', ...(hasTracks(state) ? (['tracks'] as const) : []), ...(state.subtitles.length ? (['style'] as const) : []), 'keys']
+  return ['stop', 'back', 'playPause', 'on', ...(state.favorite !== null ? (['favorite'] as const) : []), ...(hasTracks(state) ? (['tracks'] as const) : []), ...(state.subtitles.length ? (['style'] as const) : []), 'keys']
 }
 
 export function hasTracks(state: PlayerState): boolean {
@@ -210,6 +215,11 @@ function press(state: PlayerState, button: PlayerButtonId, now: number): [Player
       return [{ ...state, keysShown: false, menu: { column: 'style', row: Math.max(0, SUBTITLE_FONTS.findIndex((f) => f.id === state.subStyle.font)) } }, []]
     case 'keys':
       return [showBar({ ...state, keysShown: !state.keysShown }, now), []]
+    case 'favorite': {
+      // Shown at once (the heart fills, a note says so); the server's answer corrects it if it refused.
+      const on = !state.favorite
+      return [showBar({ ...state, favorite: on, note: { text: on ? 'Added to Favorites' : 'Removed from Favorites', until: now + NOTE_MS } }, now), [{ favorite: on }]]
+    }
   }
 }
 

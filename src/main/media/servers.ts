@@ -273,6 +273,11 @@ export async function details(source: string, id: string): Promise<MediaItem> {
   return { ...(await mediaBrowser.details(a, base(a), id, await device(), version())), source }
 }
 
+/** The mpv player's heart: into Favorites or out; whether it's in now (unchanged when the server can't be reached). */
+function favoriteFromPlayer(source: string, id: string, on: boolean): Promise<boolean> {
+  return setFavorite(source, id, on).catch(() => !on)
+}
+
 export async function setFavorite(source: string, id: string, on: boolean): Promise<boolean> {
   if (source === local.LOCAL) return local.setFavorite(id, on)
   return mediaBrowser.setFavorite(await account(source), id, on, await device(), version())
@@ -308,7 +313,10 @@ export async function playExternal(
   if (source === local.LOCAL) return playLocal(itemId, fromStart, hooks)
   const a = await account(source)
   const dev = await device()
-  const info = await mediaBrowser.nativePlayback(a, base(a), itemId, dev, version())
+  const [info, favorite] = await Promise.all([
+    mediaBrowser.nativePlayback(a, base(a), itemId, dev, version()),
+    details(source, itemId).then((d) => !!d.favorite, () => false)
+  ])
   // The audio and subtitles picked last time (for this film, or this show), over the server's picks.
   const memoryKey = `${source}:${info.seriesId ?? itemId}`
   let memory = await loadTrackMemory()
@@ -331,19 +339,21 @@ export async function playExternal(
       audioStreams: info.audioStreams,
       subtitleStreams: info.subtitleStreams,
       audio: recalled.audio ?? info.audio,
-      subtitleTrack: recalled.subtitle ?? info.subtitleIndex
+      subtitleTrack: recalled.subtitle ?? info.subtitleIndex,
+      favorite
     },
-    { ...hooks, onPosition: send, onTracks }
+    { ...hooks, onPosition: send, onTracks, onFavorite: (on) => favoriteFromPlayer(source, itemId, on) }
   )
   return stoppedAt !== null
 }
 
 /** A video of your own in mpv: how far in, and its length, kept on this TV. */
 async function playLocal(itemId: string, fromStart: boolean, hooks: Pick<PlayerHooks, 'controls' | 'combos' | 'log'>): Promise<boolean> {
-  const play = await local.externalPlay(itemId, fromStart)
+  const [play, favorite] = await Promise.all([local.externalPlay(itemId, fromStart), details(local.LOCAL, itemId).then((d) => !!d.favorite, () => false)])
   let length = play.durationSeconds
-  const stoppedAt = await playInMpv(play, {
+  const stoppedAt = await playInMpv({ ...play, favorite }, {
     ...hooks,
+    onFavorite: (on) => favoriteFromPlayer(local.LOCAL, itemId, on),
     onDuration: (seconds) => {
       length = seconds
       local.setLength(itemId, seconds).catch((err) => hooks.log(`player: couldn't keep the length: ${err}`))

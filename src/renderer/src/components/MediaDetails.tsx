@@ -26,8 +26,8 @@ function changed(source: string, id: string, patch: Partial<MediaItem>): void {
   window.dispatchEvent(new CustomEvent(MEDIA_CHANGED_EVENT, { detail: { source, id, patch } }))
 }
 
-/** Favourite on its server, or not; a toast says which. */
-async function toggleFavorite(source: string, id: string, title: string, was: boolean): Promise<boolean> {
+/** Favourite on its server, or not; a toast says which. (The video players' heart too.) */
+export async function toggleFavorite(source: string, id: string, title: string, was: boolean): Promise<boolean> {
   try {
     const on = await window.steamtv.media.setFavorite(source, id, !was)
     play(on ? 'favorite' : 'move')

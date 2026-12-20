@@ -21,6 +21,20 @@ describe('player controls', () => {
     expect(handle(paused, 'select', 200)[1]).toEqual([{ pause: false }])
   })
 
+  it('the heart adds it to Favorites and takes it out, saying so; no heart where it can\'t be', () => {
+    expect(playing().favorite).toBeNull()
+    const start = playing({ favorite: false, row: 'buttons', button: 'favorite' })
+    const [on, commands] = handle(start, 'select', 100)
+    expect(on.favorite).toBe(true)
+    expect(commands).toEqual([{ favorite: true }])
+    expect(on.note?.text).toBe('Added to Favorites')
+    const [off, again] = handle(on, 'select', 200)
+    expect(off.favorite).toBe(false)
+    expect(again).toEqual([{ favorite: false }])
+    // Drawn: the heart among the buttons, its name under it while the cursor's on it.
+    expect(renderOsd(on, 150, fonts)).toContain('In Favorites')
+  })
+
   it('B stops, or closes Audio & subtitles first', () => {
     expect(handle(playing(), 'back', 100)[1]).toEqual([{ stop: true }])
     const withTracks = playing({ audio: [{ id: 1, name: 'English' }, { id: 2, name: 'French' }], aid: 1 })
