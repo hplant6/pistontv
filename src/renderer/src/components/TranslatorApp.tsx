@@ -7,6 +7,7 @@ import { play } from '../input/sounds'
 import { ButtonIcon, useControllerFamily } from './ButtonIcon'
 import { errorText } from './GooglePhotos'
 import { useSoundHold } from '../soundHold'
+import { assistantProgram, useAssistant } from '../assistant'
 
 // The translator (an extra, not in the public build): an English ⇄ Japanese conversation
 // between two people on the sofa. Choose who starts; it calls them by name and listens; what
@@ -56,6 +57,7 @@ export function TranslatorApp() {
 }
 
 function Translator({ onClose }: { onClose: () => void }) {
+  const { assistant, name: assistantName } = useAssistant()
   // Music well down, a film paused, while it's open.
   useSoundHold()
   const root = useRef<HTMLDivElement>(null)
@@ -365,9 +367,9 @@ function Translator({ onClose }: { onClose: () => void }) {
   const setupText = !status
     ? note ?? ''
     : !status.claudeInstalled
-      ? 'Claude Code isn’t installed on this box. The translator uses it to translate.'
+      ? `${assistantProgram(assistant)} isn’t installed on this box. The translator uses it to translate.`
       : !status.signedIn
-        ? 'Claude Code isn’t signed in on this box. Sign in from the Claude app first, then open this again.'
+        ? `${assistantProgram(assistant)} isn’t signed in on this box. Sign in from the ${assistantName} app first, then open this again.`
         : !status.voiceInstalled
           ? 'The Japanese voice (VOICEVOX) isn’t here yet. It’s about 2 GB and only downloads once.'
           : ''

@@ -6368,6 +6368,16 @@ button {
   color: var(--color-nav-hover);
 }
 
+/* Codex's sign-in: the code to type in on OpenAI's page, large enough to read across the room. */
+.claude-signin-text .claude-signin-code {
+  margin: 20px 0 0;
+  font-size: 64px;
+  letter-spacing: 0.08em;
+  line-height: 1;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
 .claude-signin-url {
   margin: 24px 0 0;
   font-size: var(--text-small) !important;

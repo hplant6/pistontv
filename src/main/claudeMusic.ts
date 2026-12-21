@@ -1,10 +1,8 @@
-import { spawn } from 'node:child_process'
 import { existsSync } from 'node:fs'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
-import { homedir, tmpdir } from 'node:os'
+import { homedir } from 'node:os'
 import { basename, dirname, join } from 'node:path'
-import { claudeBin, toolEnv } from './claude'
-import { ownHelper } from './helpers'
+import { askOnce, assistantReady } from './assistant'
 import { albumSongs, indexedSong, libraryAlbums } from './musicIndex'
 import { browseMusic, musicAlbums } from './musicLibrary'
 import type { MusicAlbum, MusicAnswer, MusicEntry, MusicTags } from '../shared/types'
@@ -17,8 +15,6 @@ import { isDisliked, musicTaste } from './musicFavorites'
 // kind ("my vintage Japanese music", "something to relax to") finds albums whose names never
 // say so. Without Claude Code, or if it fails or takes too long, the screen's own name search stands.
 
-/** The small, quick model: an answer in a few seconds. */
-const MODEL = 'haiku'
 const TIMEOUT_MS = 20_000
 /** Kept the same while the library is, so Claude's prompt cache serves the next request. */
 const PROMPT_FILE = join(homedir(), '.cache', 'steamtv', 'claude-music.txt')
@@ -58,31 +54,9 @@ async function writePrompt(lines: string[]): Promise<void> {
   await writeFile(PROMPT_FILE, prompt)
 }
 
-function ask(bin: string, heard: string, promptFile = PROMPT_FILE): Promise<string | null> {
-  const args = ['-p', '--model', MODEL, '--tools', '', '--setting-sources', '', '--no-session-persistence', '--disable-slash-commands', '--system-prompt-file', promptFile, '--output-format', 'json', heard]
-  return new Promise((resolve) => {
-    const child = spawn(bin, args, { cwd: tmpdir(), stdio: ['ignore', 'pipe', 'ignore'], env: toolEnv() })
-    ownHelper(child)
-    let out = ''
-    const timer = setTimeout(() => {
-      child.kill()
-      resolve(null)
-    }, TIMEOUT_MS)
-    child.stdout.on('data', (chunk: Buffer) => (out += chunk))
-    child.on('error', () => {
-      clearTimeout(timer)
-      resolve(null)
-    })
-    child.on('close', () => {
-      clearTimeout(timer)
-      try {
-        const reply = JSON.parse(out) as { is_error?: boolean; result?: string }
-        resolve(reply.is_error || typeof reply.result !== 'string' ? null : reply.result)
-      } catch {
-        resolve(null)
-      }
-    })
-  })
+/** One ask of the assistant (Claude or Codex) with the instructions in `promptFile`: its answer, or null. */
+function ask(heard: string, promptFile = PROMPT_FILE): Promise<string | null> {
+  return askOnce(promptFile, heard, TIMEOUT_MS)
 }
 
 /** One line for Claude: "Artist — Album (1982, City Pop)" from the index. */
@@ -93,15 +67,14 @@ export function albumLine(a: MusicAlbum): string {
 
 /** Claude's albums for what was heard, and to play them: their songs, album by album. Null without Claude Code, or if it fails or takes too long. */
 export async function askMusic(heard: string): Promise<MusicAnswer | null> {
-  const bin = claudeBin()
-  if (!bin || !heard.trim()) return null
+  if (!heard.trim() || !(await assistantReady())) return null
   // The index's albums (tags: artist, year, genre) once it has some; until then, the folders' names.
   const indexed = (await libraryAlbums()).slice(0, MOST_ALBUMS)
   const folders = indexed.length ? [] : (await musicAlbums()).slice(0, MOST_ALBUMS)
   const lines = indexed.length ? indexed.map(albumLine) : folders.map((a) => a.where)
   if (!lines.length) return null
   await writePrompt(lines)
-  const reply = await ask(bin, heard.trim())
+  const reply = await ask(heard.trim())
   const answer = reply === null ? null : readAnswer(reply, lines.length)
   if (!answer) return null
   const picked: MusicEntry[] = indexed.length
@@ -109,7 +82,7 @@ export async function askMusic(heard: string): Promise<MusicAnswer | null> {
     : answer.picks.map((n) => folders[n].entry)
   // A playlist: Claude chooses the songs from those albums' tracklists, and names it.
   if (answer.action === 'playlist' && indexed.length) {
-    const made = await songsFor(bin, heard.trim(), answer.picks.map((n) => indexed[n]))
+    const made = await songsFor(heard.trim(), answer.picks.map((n) => indexed[n]))
     if (!made) return null
     return { albums: [], songs: made.songs.map((t) => ({ name: basename(t.path), path: t.path, kind: 'track' as const })), action: 'playlist', name: made.name }
   }
@@ -217,8 +190,7 @@ export async function musicRadio(path: string): Promise<MusicTags[] | null> {
   if (!choice.length) return null
   const sameCount = choice.filter((c) => c.same).length
 
-  const bin = claudeBin()
-  if (bin) {
+  if (await assistantReady()) {
     const line = ({ song: s, same }: { song: MusicTags; same: boolean }, i: number): string =>
       `${i} ${same ? '* ' : ''}${s.artist ? `${s.artist} — ` : ''}${s.title} (${[s.album, s.year, s.genre].filter(Boolean).join(', ')})`.replace(/\s+/g, ' ')
     await mkdir(dirname(RADIO_FILE), { recursive: true })
@@ -233,7 +205,7 @@ export async function musicRadio(path: string): Promise<MusicTags[] | null> {
     ]
       .filter(Boolean)
       .join('\n')
-    const reply = await ask(bin, request, RADIO_FILE)
+    const reply = await ask(request, RADIO_FILE)
     if (reply !== null) {
       try {
         const json = JSON.parse(reply.slice(reply.indexOf('{'), reply.lastIndexOf('}') + 1)) as { picks?: unknown }
@@ -287,14 +259,14 @@ Songs (line number, then "Artist — Title (Album, year, genre)"):
 `
 
 /** Claude's songs for a playlist from these albums, in order, and its name. Null if it fails. */
-async function songsFor(bin: string, request: string, from: MusicAlbum[]): Promise<{ name: string; songs: MusicTags[] } | null> {
+async function songsFor(request: string, from: MusicAlbum[]): Promise<{ name: string; songs: MusicTags[] } | null> {
   const songs: MusicTags[] = []
   for (const album of from.slice(0, PLAYLIST_ALBUMS)) for (const s of await albumSongs(album.id)) if (!(await isDisliked(s))) songs.push(s)
   if (!songs.length) return null
   const line = (s: MusicTags, i: number): string => `${i} ${s.artist ? `${s.artist} — ` : ''}${s.title} (${[s.album, s.year, s.genre].filter(Boolean).join(', ')})`.replace(/\s+/g, ' ')
   await mkdir(dirname(SONGS_FILE), { recursive: true })
   await writeFile(SONGS_FILE, SONG_INSTRUCTIONS + songs.map(line).join('\n') + '\n')
-  const reply = await ask(bin, request, SONGS_FILE)
+  const reply = await ask(request, SONGS_FILE)
   if (reply === null) return null
   try {
     const json = JSON.parse(reply.slice(reply.indexOf('{'), reply.lastIndexOf('}') + 1)) as { name?: unknown; picks?: unknown }
@@ -309,12 +281,11 @@ async function songsFor(bin: string, request: string, from: MusicAlbum[]): Promi
 
 /** A playlist from a request ("rainy-day jazz"), through Claude: the albums, then the songs and a name. Null without Claude or if it fails. */
 export async function claudePlaylist(request: string): Promise<{ name: string; songs: MusicTags[] } | null> {
-  const bin = claudeBin()
   const albums = (await libraryAlbums()).slice(0, MOST_ALBUMS)
-  if (!bin || !albums.length || !request.trim()) return null
+  if (!albums.length || !request.trim() || !(await assistantReady())) return null
   await writePrompt(albums.map(albumLine))
-  const reply = await ask(bin, `Make a playlist: ${request.trim()}. Action: playlist.`)
+  const reply = await ask(`Make a playlist: ${request.trim()}. Action: playlist.`)
   const answer = reply === null ? null : readAnswer(reply, albums.length)
   if (!answer?.picks.length) return null
-  return songsFor(bin, request.trim(), answer.picks.map((n) => albums[n]))
+  return songsFor(request.trim(), answer.picks.map((n) => albums[n]))
 }

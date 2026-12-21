@@ -31,6 +31,10 @@ export interface Config {
   translator?: Partial<import('../shared/types').TranslatorSettings>
   /** The Claude app's model (a Claude Code alias or model id; default sonnet, quick to answer aloud). */
   claudeModel?: string
+  /** Which assistant the AI features use (the assistant app's settings); unset, the one installed. */
+  assistant?: import('../shared/types').AssistantKind
+  /** The Codex app's model (default gpt-5.5, thinking little: it's answering aloud). */
+  codexModel?: string
   /** The Claude app speaks its replies (default on); off, they're only written. */
   claudeSpeak?: boolean
   /** The Claude app may look through the library and what's been played, for voice search and to suggest things: asked on the TV the first time (until then, unset). */

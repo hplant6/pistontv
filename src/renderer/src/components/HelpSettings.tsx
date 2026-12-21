@@ -2,9 +2,11 @@ import { GUIDES } from '../guides'
 import { OPEN_BUG_REPORT_EVENT } from './BugReportDialog'
 import { OPEN_GUIDE_EVENT } from './GuideReader'
 import { OPEN_ONBOARDING_EVENT } from './Onboarding'
+import { useAssistant } from '../assistant'
 
 /** Settings → Help: the welcome tour, reporting a problem, and the guides (docs/guides). */
 export function HelpSettings() {
+  const { name: assistantName } = useAssistant()
   return (
     <>
       <div className="settings-group">
@@ -18,7 +20,7 @@ export function HelpSettings() {
             onClick={() => window.dispatchEvent(new Event(OPEN_ONBOARDING_EVENT))}
           >
             <span className="setting-name display">Welcome tour</span>
-            <span className="setting-detail">Getting around, art, your videos and music, and Claude</span>
+            <span className="setting-detail">Getting around, art, your videos and music, and {assistantName}</span>
           </button>
           <button
             className="setting-row"

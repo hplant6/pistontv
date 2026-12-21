@@ -1,11 +1,14 @@
 import { execFile, spawn, type ChildProcess } from 'node:child_process'
 import { existsSync } from 'node:fs'
-import { mkdir } from 'node:fs/promises'
+import { mkdir, readFile } from 'node:fs/promises'
 import { homedir } from 'node:os'
-import { basename, delimiter, join } from 'node:path'
+import { basename, join } from 'node:path'
 import { createInterface } from 'node:readline'
-import type { ClaudeEvent, ClaudeStatus } from '../shared/types'
-import { claudeSignedIn } from './claudeLogin'
+import { app } from 'electron'
+import type { AssistantKind, ClaudeEvent, ClaudeStatus } from '../shared/types'
+import { ASSISTANT_NAMES, assistantBin, assistantKind, assistantSignedIn, claudeBin, codexBin, toolEnv } from './assistant'
+import { CodexAppServer, type Params } from './codexAppServer'
+import { loadConfig } from './config'
 import { claudeTools, LIBRARY_PROMPT, swapRequest, type Answer } from './claudeTools'
 import { ownHelper } from './helpers'
 import { japaneseReadsKanji, speak, speechReady, stopSpeaking } from './speech'
@@ -43,13 +46,16 @@ export function voicePrompt(kanji: boolean): string {
 
 /** Where pistonTV's code lives on this machine, and the Node that builds it (set up over SSH, see docs/box-dev.md). */
 export const SOURCE_DIR = join(homedir(), 'Projects', 'vaportv')
-const NODE_BIN = join(homedir(), '.local', 'share', 'vaportv-dev', 'node', 'bin')
 
 /** The working half: fixing this machine and changing pistonTV itself. `source` says how the code was brought up to date. */
-export function workPrompt(source: string): string {
+export function workPrompt(source: string, assistant: AssistantKind = 'claude'): string {
   return `You can also fix problems on this machine (a SteamOS box running pistonTV, a TV front end) and change pistonTV's own code.
 - Look before you change anything: read logs, files and settings first. Reading never needs permission.
-- You run in auto mode: ordinary commands and edits go ahead, and a safety check stops risky ones (if one is blocked, say so and suggest what the user could do instead). Anything that still needs an OK is asked on the TV. Give every command a short plain description; that is what the user sees.
+- ${
+    assistant === 'codex'
+      ? "Your commands run in a sandbox that can change files only in pistonTV's code folder; anything beyond it (other files, the system) is asked on the TV first, so ask for as little as you can. The user sees only a plain line about what you're doing: before something that needs an OK, say in a few words what it's for."
+      : 'You run in auto mode: ordinary commands and edits go ahead, and a safety check stops risky ones (if one is blocked, say so and suggest what the user could do instead). Anything that still needs an OK is asked on the TV. Give every command a short plain description; that is what the user sees.'
+  }
 - The TV shows a working animation while you use tools, so don't narrate each step. When you finish, say in a sentence or two what you changed and whether it worked.
 - SteamOS's system files are read-only and reset by updates: keep changes in the home folder (/home/deck) where you can.
 - pistonTV's code is at ${SOURCE_DIR} (git, branch main). ${source}
@@ -58,15 +64,24 @@ export function workPrompt(source: string): string {
 - Commit finished code changes on main with a clear message. Don't push: the user brings the commits to their computer (git pull box main) and pushes from there.`
 }
 
+export { claudeBin, toolEnv } from './assistant'
+
 const WORKDIR = join(homedir(), '.local', 'share', 'steamtv', 'claude')
 const DEFAULT_MODEL = 'sonnet'
+/** Codex's: its best, thinking little (it's answering aloud). */
+const DEFAULT_CODEX_MODEL = 'gpt-5.5'
 /** Where the native installer and older npm installs put it, then PATH. */
-const CANDIDATES = [join(homedir(), '.local', 'bin', 'claude'), join(homedir(), '.claude', 'local', 'claude')]
 
 type Send = (event: ClaudeEvent) => void
 type Log = (line: string) => void
 
 let proc: ChildProcess | null = null
+/** The conversation with Codex instead (Henry 2026-12-21), when that's the assistant picked: its app-server, thread and turn. */
+let codex: { server: CodexAppServer; thread: string; turn: string | null } | null = null
+/** Which assistant the conversation is with (set as one starts): its name goes in what's said and shown. */
+let kind: AssistantKind = 'claude'
+/** Codex's requests waiting for an answer on the TV: what to tell it for yes or no. */
+const codexPending = new Map<string, (allow: boolean) => void>()
 let send: Send = () => {}
 let log: Log = () => {}
 /** The reply so far, and the part not yet handed to speech (an unfinished sentence). */
@@ -87,19 +102,18 @@ const pending = new Map<string, Record<string, unknown>>()
 const questions = new Map<string, (answer: Answer) => void>()
 let playlistsChanged: () => void = () => {}
 
-export function claudeBin(): string | null {
-  for (const file of CANDIDATES) if (existsSync(file)) return file
-  for (const dir of (process.env.PATH ?? '').split(delimiter)) if (dir && existsSync(join(dir, 'claude'))) return join(dir, 'claude')
-  return null
-}
 
 export async function claudeStatus(): Promise<Omit<ClaudeStatus, 'speak' | 'mic' | 'library' | 'look' | 'ownVoices'>> {
-  const bin = claudeBin()
+  const assistant = await assistantKind()
+  const bin = assistantBin(assistant)
   return {
+    assistant,
+    name: ASSISTANT_NAMES[assistant],
+    available: { claude: claudeBin() !== null, codex: codexBin() !== null },
     installed: bin !== null,
-    signedIn: bin !== null && (await claudeSignedIn(bin)),
+    signedIn: bin !== null && (await assistantSignedIn(assistant, bin)),
     speech: speechReady(),
-    running: proc !== null,
+    running: proc !== null || codex !== null,
     busy
   }
 }
@@ -165,18 +179,12 @@ function handle(line: string): void {
     if (discarding) return
     const event = msg.event as { type?: string; delta?: { type?: string; text?: string }; content_block?: { type?: string; name?: string } }
     if (event.type === 'content_block_delta' && event.delta?.type === 'text_delta' && event.delta.text) {
-      // A second block of text (after a search) starts a new paragraph.
-      reply += event.delta.text
-      unspoken += event.delta.text
-      send({ type: 'delta', text: event.delta.text })
-      void speakSome(false)
+      gotText(event.delta.text)
     } else if (event.type === 'content_block_start' && (event.content_block?.type === 'server_tool_use' || event.content_block?.type === 'tool_use')) {
       // The tool's name is known now, its input (and so the words for it) once the block is complete.
       send({ type: 'tool', name: event.content_block.name ?? '' })
-    } else if (event.type === 'content_block_start' && event.content_block?.type === 'text' && reply && !/\s$/.test(reply)) {
-      reply += '\n\n'
-      unspoken += ' '
-      send({ type: 'delta', text: '\n\n' })
+    } else if (event.type === 'content_block_start' && event.content_block?.type === 'text') {
+      newParagraph()
     }
   } else if (msg.type === 'result') {
     if (discarding) {
@@ -184,25 +192,47 @@ function handle(line: string): void {
       log(`claude: interrupted turn ended (${msg.subtype})`)
       return
     }
-    busy = false
     const isError = msg.is_error === true || (typeof msg.subtype === 'string' && msg.subtype !== 'success')
     const text = typeof msg.result === 'string' ? msg.result : ''
-    const said = reply
-    reply = ''
     log(`claude: turn done (${msg.subtype}, ${msg.duration_ms} ms)`)
-    if (isError) {
-      unspoken = ''
-      const why = text || String(msg.subtype)
-      send({ type: 'error', message: friendlyError(why), signIn: SIGN_IN_ERROR.test(why) })
-      // A session that failed to sign in stays failed: the next turn starts afresh.
-      if (SIGN_IN_ERROR.test(why)) endClaude()
-    } else {
-      // The last words go to speech first, so the screen doesn't take the quiet before them for the end.
-      void speakSome(true).finally(() => send({ type: 'done', text: said || text }))
-    }
+    if (isError) turnFailed(text || String(msg.subtype))
+    else turnDone(text)
   } else if (msg.type === 'system' && msg.subtype === 'init') {
     log(`claude: session ${msg.session_id} (${msg.model})`)
   }
+}
+
+/** The reply's next words: shown, and each finished sentence spoken while the rest arrives. */
+function gotText(text: string): void {
+  reply += text
+  unspoken += text
+  send({ type: 'delta', text })
+  void speakSome(false)
+}
+
+/** A second block of text (after a search or a tool) starts a new paragraph. */
+function newParagraph(): void {
+  if (!reply || /\s$/.test(reply)) return
+  reply += '\n\n'
+  unspoken += ' '
+  send({ type: 'delta', text: '\n\n' })
+}
+
+/** The turn's end: the last words go to speech first, so the screen doesn't take the quiet before them for the end. */
+function turnDone(text = ''): void {
+  busy = false
+  const said = reply
+  reply = ''
+  void speakSome(true).finally(() => send({ type: 'done', text: said || text }))
+}
+
+/** The turn failed: why, in words that say what to do. A session that failed to sign in stays failed: the next turn starts afresh. */
+function turnFailed(why: string): void {
+  busy = false
+  reply = ''
+  unspoken = ''
+  send({ type: 'error', message: friendlyError(why), signIn: SIGN_IN_ERROR.test(why) })
+  if (SIGN_IN_ERROR.test(why)) endClaude()
 }
 
 /** A tool call in a few words, as the working line shows it. */
@@ -285,6 +315,12 @@ export function answerPermission(id: string, allow: boolean): void {
     log(`claude: ${allow ? 'allowed' : 'denied'} ${id}`)
     return question(allow ? 'allow' : 'deny')
   }
+  const codexAnswer = codexPending.get(id)
+  if (codexAnswer) {
+    codexPending.delete(id)
+    log(`claude: ${allow ? 'allowed' : 'denied'} ${id}`)
+    return codexAnswer(allow)
+  }
   const input = pending.get(id)
   if (!input) return
   pending.delete(id)
@@ -299,7 +335,7 @@ function denyPending(): void {
     resolve('dropped')
     send({ type: 'permissionDone', id })
   }
-  for (const id of [...pending.keys()]) {
+  for (const id of [...pending.keys(), ...codexPending.keys()]) {
     answerPermission(id, false)
     send({ type: 'permissionDone', id })
   }
@@ -309,8 +345,9 @@ const SIGN_IN_ERROR = /log ?in|api key|authenticat|oauth|credential|401/i
 
 /** Claude Code's errors in words that say what to do. */
 export function friendlyError(text: string): string {
-  if (SIGN_IN_ERROR.test(text)) return 'Claude Code isn’t signed in on this box. Sign in with your phone to continue.'
-  if (/rate.?limit|usage limit|429|overloaded/i.test(text)) return 'Claude is busy or the usage limit was reached. Try again in a little while.'
+  const name = ASSISTANT_NAMES[kind]
+  if (SIGN_IN_ERROR.test(text)) return `${kind === 'codex' ? 'Codex' : 'Claude Code'} isn’t signed in on this box. Sign in with your phone to continue.`
+  if (/rate.?limit|usage limit|429|overloaded/i.test(text)) return `${name} is busy or the usage limit was reached. Try again in a little while.`
   return text.length > 200 ? `${text.slice(0, 200)}…` : text
 }
 
@@ -384,24 +421,160 @@ async function start(model: string): Promise<ChildProcess> {
   return child
 }
 
-/** The environment commands run in: this machine's, not the AppImage's (its library path and
- *  Electron's variables would leak into whatever Claude builds or runs), with the Node that builds pistonTV. */
-export function toolEnv(env: NodeJS.ProcessEnv = process.env): NodeJS.ProcessEnv {
-  const out: NodeJS.ProcessEnv = {}
-  const appDir = env.APPDIR
-  for (const [key, value] of Object.entries(env)) {
-    if (value === undefined || /^(APPDIR|APPIMAGE|ARGV0|OWD|CHROME_DESKTOP|GDK_BACKEND)$/.test(key) || key.startsWith('ELECTRON_')) continue
-    if (appDir && /^(LD_LIBRARY_PATH|LD_PRELOAD|XDG_DATA_DIRS|GSETTINGS_SCHEMA_DIR|PYTHONPATH|PERLLIB|QT_PLUGIN_PATH)$/.test(key)) {
-      // The AppImage puts its own folders in front; keep only the machine's.
-      const kept = value.split(':').filter((part) => part && !part.startsWith(appDir))
-      if (kept.length) out[key] = kept.join(':')
-      continue
-    }
-    out[key] = value
+
+// ── The conversation with Codex (Henry 2026-12-21) ──
+// One `codex app-server` for the whole conversation, one thread in it, a turn for each thing said; the reply arrives
+// as deltas and is spoken sentence by sentence, as Claude's is. Codex runs its commands in a sandbox that can write
+// only in pistonTV's code folder (workspace-write) and asks for anything more (on-request): those asks come to the TV.
+// pistonTV's library tools are the same server Claude uses, given to Codex in the thread's config (not on a command
+// line: the key stays private).
+
+/** The library tools for Codex: the address and key Claude Code's config file gives (claudeTools.ts). */
+async function codexToolsConfig(file: string | null): Promise<Params> {
+  if (!file) return {}
+  try {
+    const server = (JSON.parse(await readFile(file, 'utf8')) as { mcpServers?: { pistontv?: { url?: string; headers?: Record<string, string> } } }).mcpServers?.pistontv
+    if (!server?.url) return {}
+    return { 'mcp_servers.pistontv.url': server.url, 'mcp_servers.pistontv.http_headers': server.headers ?? {} }
+  } catch {
+    return {}
   }
-  const path = (out.PATH ?? '/usr/local/bin:/usr/bin:/bin').split(':').filter((part) => !(appDir && part.startsWith(appDir)))
-  out.PATH = [NODE_BIN, join(homedir(), '.local', 'bin'), ...path].join(':')
-  return out
+}
+
+async function startCodex(): Promise<NonNullable<typeof codex>> {
+  if (codex?.server.alive) return codex
+  const bin = codexBin()
+  if (!bin) throw new Error('Codex isn’t installed on this box')
+  await mkdir(WORKDIR, { recursive: true })
+  send({ type: 'tool', name: 'git', detail: 'Getting the latest pistonTV code' })
+  const source = await syncSource()
+  log(`claude: source: ${source}`)
+  const tools = await claudeTools({ send, log, ask: askOnTv, playlistsChanged }).catch((err) => (log(`claude: tools: ${err}`), null))
+  const cwd = existsSync(SOURCE_DIR) ? SOURCE_DIR : WORKDIR
+  log(`claude: starting ${bin} app-server`)
+  const server = await CodexAppServer.start(bin, toolEnv(), cwd, { notify: codexEvent, request: codexAsks, exit: codexExited }, app.getVersion())
+  try {
+    // Not signed in: say so now, rather than after its minute of retrying.
+    const account = await server.request<{ account: unknown; requiresOpenaiAuth: boolean }>('account/read', { refreshToken: false })
+    if (!account.account && account.requiresOpenaiAuth) throw new Error('Codex is not logged in')
+    const model = (await loadConfig().catch(() => null))?.codexModel ?? DEFAULT_CODEX_MODEL
+    const started = await server.request<{ thread: { id: string } }>('thread/start', {
+      cwd,
+      model,
+      approvalPolicy: 'on-request',
+      sandbox: 'workspace-write',
+      ephemeral: true,
+      developerInstructions: `${voicePrompt(japaneseReadsKanji())}\n\n${tools ? `${LIBRARY_PROMPT}\n\n` : ''}${workPrompt(source, 'codex')}`,
+      // The web (searching it, and commands reaching it: git pulls, downloads), and the library tools.
+      config: { web_search: 'live', 'sandbox_workspace_write.network_access': true, ...(await codexToolsConfig(tools)) }
+    })
+    log(`claude: codex thread ${started.thread.id} (${model})`)
+    codex = { server, thread: started.thread.id, turn: null }
+    return codex
+  } catch (err) {
+    server.close()
+    throw err
+  }
+}
+
+function codexExited(code: number | null, stderr: string): void {
+  if (!codex || codex.server.alive) return
+  codex = null
+  for (const id of [...codexPending.keys()]) send({ type: 'permissionDone', id })
+  codexPending.clear()
+  log(`claude: codex exited ${code}${stderr.trim() ? `: ${stderr.trim().split('\n').slice(-3).join(' | ')}` : ''}`)
+  if (busy) turnFailed(stderr.trim().split('\n').pop() || `Codex stopped (exit ${code})`)
+}
+
+/** What Codex tells as it works: the reply as it's written, tools in use, the turn's end. */
+function codexEvent(method: string, params: Params): void {
+  if (!codex || params.threadId !== codex.thread) return
+  // A turn that was cut short: what's left of it is dropped. (turn/completed has its turn's id inside the turn.)
+  const turnId = params.turnId ?? (params.turn as { id?: string } | undefined)?.id
+  if (discarding && turnId !== undefined && turnId !== codex.turn) {
+    if (method === 'turn/completed') {
+      discarding = Math.max(0, discarding - 1)
+      log('claude: interrupted turn ended')
+    }
+    return
+  }
+  switch (method) {
+    case 'item/agentMessage/delta':
+      if (typeof params.delta === 'string' && params.delta) gotText(params.delta)
+      return
+    case 'item/started': {
+      const item = (params.item ?? {}) as { type?: string; command?: string; server?: string; tool?: string; query?: string }
+      if (item.type === 'agentMessage') newParagraph()
+      else if (item.type === 'commandExecution') send({ type: 'tool', name: 'Bash', detail: 'Running a command' })
+      else if (item.type === 'fileChange') send({ type: 'tool', name: 'Edit', detail: 'Editing files' })
+      else if (item.type === 'webSearch') send({ type: 'tool', name: 'web_search', detail: describeTool('web_search', {}) })
+      else if (item.type === 'mcpToolCall') {
+        const name = `mcp__${item.server ?? ''}__${item.tool ?? ''}`
+        send({ type: 'tool', name, detail: describeTool(name, {}) })
+      }
+      return
+    }
+    case 'error': {
+      // Retrying by itself (a dropped connection): nothing to say yet.
+      if (params.willRetry === true) return
+      const error = (params.error ?? {}) as { message?: string; additionalDetails?: string | null }
+      log(`claude: codex error: ${error.message} ${error.additionalDetails ?? ''}`)
+      return
+    }
+    case 'turn/completed': {
+      const turn = (params.turn ?? {}) as { status?: string; error?: { message?: string; additionalDetails?: string | null } | null }
+      codex.turn = null
+      log(`claude: codex turn ${turn.status}`)
+      if (turn.status === 'completed') turnDone()
+      else if (turn.status === 'failed') turnFailed([turn.error?.message, turn.error?.additionalDetails].filter(Boolean).join(': ') || 'Codex stopped')
+      else if (busy) turnDone()
+      return
+    }
+  }
+}
+
+/** Codex asking before it runs or changes something beyond its sandbox: on the TV, A or B. */
+function codexAsks(method: string, params: Params): Promise<unknown> {
+  const id = `codex-${++requestId}`
+  const ask = (description: string, detail: string, answer: (allow: boolean) => unknown): Promise<unknown> =>
+    new Promise((resolve) => {
+      codexPending.set(id, (allow) => resolve(answer(allow)))
+      log(`claude: codex asks: ${description}${detail ? ` (${detail})` : ''}`)
+      send({ type: 'permission', id, tool: method, description, detail: detail.length > 240 ? `${detail.slice(0, 240)}…` : detail })
+      if (voiceOn && !quiet) void speak(`Can I go ahead? ${description}.`).catch(() => {})
+    })
+  const reason = typeof params.reason === 'string' && params.reason.trim() ? params.reason.trim() : ''
+  switch (method) {
+    case 'item/commandExecution/requestApproval':
+      return ask(reason || 'Run a command', String(params.command ?? '').replace(homedir(), '~'), (allow) => ({ decision: allow ? 'accept' : 'decline' }))
+    case 'item/fileChange/requestApproval':
+      return ask(reason || 'Change files', String(params.grantRoot ?? '').replace(homedir(), '~'), (allow) => ({ decision: allow ? 'accept' : 'decline' }))
+    case 'item/permissions/requestApproval':
+      return ask(reason || 'Get more access on this machine', '', (allow) => (allow ? { permissions: params.permissions, scope: 'turn' } : { permissions: {}, scope: 'turn' }))
+    case 'mcpServer/elicitation/request': {
+      // pistonTV's own tools are always allowed, as Claude's are; anything else asks.
+      const accept = { action: 'accept', content: {}, _meta: null }
+      if (params.serverName === 'pistontv') return Promise.resolve(accept)
+      return ask(String(params.message ?? 'Use a tool'), String(params.url ?? ''), (allow) => (allow ? accept : { action: 'decline', content: null, _meta: null }))
+    }
+    default:
+      return Promise.reject(new Error(`pistonTV doesn't handle ${method}`))
+  }
+}
+
+async function sendToCodex(text: string): Promise<void> {
+  const session = await startCodex()
+  reply = ''
+  unspoken = ''
+  busy = true
+  quiet = false
+  stopSpeaking()
+  try {
+    const started = await session.server.request<{ turn: { id: string } }>('turn/start', { threadId: session.thread, input: [{ type: 'text', text }], effort: 'low' })
+    session.turn = started.turn.id
+  } catch (err) {
+    turnFailed(err instanceof Error ? err.message : String(err))
+  }
 }
 
 function git(args: string[]): Promise<string> {
@@ -432,6 +605,17 @@ export async function syncSource(): Promise<string> {
 
 /** Says something to Claude; the reply comes back through the listener as it's written. */
 export async function sendToClaude(text: string, model = DEFAULT_MODEL): Promise<void> {
+  const picked = await assistantKind()
+  // Switched assistant since the conversation began: a new one, with the one picked.
+  if (picked !== kind) endClaude()
+  kind = picked
+  if (kind === 'codex') {
+    try {
+      return await sendToCodex(text)
+    } catch (err) {
+      return turnFailed(err instanceof Error ? err.message : String(err))
+    }
+  }
   const child = await start(model)
   reply = ''
   unspoken = ''
@@ -462,7 +646,15 @@ export function interruptClaude(): void {
   stopSpeaking()
   unspoken = ''
   denyPending()
-  if (proc && busy) {
+  if (codex && busy) {
+    busy = false
+    reply = ''
+    if (codex.turn) {
+      discarding++
+      void codex.server.request('turn/interrupt', { threadId: codex.thread, turnId: codex.turn }).catch((err) => log(`claude: codex interrupt: ${err}`))
+      codex.turn = null
+    }
+  } else if (proc && busy) {
     busy = false
     discarding++
     reply = ''
@@ -485,9 +677,12 @@ export function endClaude(): void {
   denyPending()
   const child = proc
   proc = null
+  const session = codex
+  codex = null
   busy = false
   discarding = 0
   reply = ''
   unspoken = ''
   child?.kill()
+  session?.server.close()
 }

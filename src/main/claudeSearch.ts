@@ -1,10 +1,8 @@
-import { spawn } from 'node:child_process'
 import { existsSync } from 'node:fs'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
-import { homedir, tmpdir } from 'node:os'
+import { homedir } from 'node:os'
 import { dirname, join } from 'node:path'
-import { claudeBin, toolEnv } from './claude'
-import { ownHelper } from './helpers'
+import { askOnce, assistantReady } from './assistant'
 import type { SearchContext, SmartPicks } from '../shared/types'
 
 // Voice search, smarter with Claude: when Claude Code is on this box and signed in, what was
@@ -16,8 +14,6 @@ import type { SearchContext, SmartPicks } from '../shared/types'
 // ("add this to Co-op Night") or show one. Keep it fresh asks the same way, from the main process. Without Claude Code, or if it fails or takes too long, search works
 // as it always has (the screen keeps its own results).
 
-/** The small, quick model: an answer in a few seconds. */
-const MODEL = 'haiku'
 /** Longer than this and the screen's own results stand. */
 const TIMEOUT_MS = 15_000
 /** The prompt goes in a file: a big library is too long for one argument. Kept the same while the library is, so Claude's prompt cache serves the next search. */
@@ -79,33 +75,9 @@ export function searchMessage(heard: string, context: SearchContext = {}): strin
 
 /** Claude's picks from `library` for what was heard; null without Claude Code, or if it fails or takes too long. */
 export async function smartSearch(heard: string, library: string[], context: SearchContext = {}, promptFile = PROMPT_FILE): Promise<SmartPicks | null> {
-  const bin = claudeBin()
-  if (!bin || !heard.trim() || !library.length) return null
+  if (!heard.trim() || !library.length || !(await assistantReady())) return null
   await writePrompt(library, promptFile)
-  const message = searchMessage(heard, context)
-  const args = ['-p', '--model', MODEL, '--tools', '', '--setting-sources', '', '--no-session-persistence', '--disable-slash-commands', '--system-prompt-file', promptFile, '--output-format', 'json', message]
-  return new Promise((resolve) => {
-    const child = spawn(bin, args, { cwd: tmpdir(), stdio: ['ignore', 'pipe', 'ignore'], env: toolEnv() })
-    ownHelper(child)
-    let out = ''
-    const timer = setTimeout(() => {
-      child.kill()
-      resolve(null)
-    }, TIMEOUT_MS)
-    child.stdout.on('data', (chunk: Buffer) => (out += chunk))
-    child.on('error', () => {
-      clearTimeout(timer)
-      resolve(null)
-    })
-    child.on('close', () => {
-      clearTimeout(timer)
-      try {
-        const reply = JSON.parse(out) as { is_error?: boolean; result?: string }
-        resolve(reply.is_error || typeof reply.result !== 'string' ? null : readPicks(reply.result, library.length, context.playlists?.length ?? 0))
-      } catch {
-        // Not signed in, or no answer: the screen's own results stand.
-        resolve(null)
-      }
-    })
-  })
+  // Not signed in, or no answer: the screen's own results stand.
+  const reply = await askOnce(promptFile, searchMessage(heard, context), TIMEOUT_MS)
+  return reply === null ? null : readPicks(reply, library.length, context.playlists?.length ?? 0)
 }

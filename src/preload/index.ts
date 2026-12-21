@@ -464,6 +464,8 @@ const api: SteamTvApi = {
     quiet: () => ipcRenderer.send('claude:quiet'),
     setSpeak: (on) => ipcRenderer.invoke('claude:speak', on),
     setLibrary: (on) => ipcRenderer.invoke('claude:library', on),
+    assistant: () => ipcRenderer.invoke('claude:assistant'),
+    setAssistant: (assistant) => ipcRenderer.invoke('claude:setAssistant', assistant),
     setLook: (changes) => ipcRenderer.invoke('claude:look', changes),
     onEvent: (callback) => {
       const listener = (_event: unknown, event: ClaudeEvent): void => callback(event)

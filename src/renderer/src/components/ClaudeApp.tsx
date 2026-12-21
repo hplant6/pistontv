@@ -3,7 +3,8 @@ import { TAB_LIST } from '../../../shared/tabs'
 import { playQueue } from '../music/player'
 import { reloadPlaylists } from '../music/playlists'
 import { Fragment, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
-import type { ClaudeEvent, ClaudeLoginState, ClaudePick, RecentItem, VisualizerPower, VoiceState } from '../../../shared/types'
+import type { AssistantKind, ClaudeEvent, ClaudeLoginState, ClaudePick, ClaudeStatus, RecentItem, VisualizerPower, VoiceState } from '../../../shared/types'
+import { refreshAssistant, setAssistant, useAssistant } from '../assistant'
 import { DEFAULT_CONTROLS, type Controls } from '../../../shared/controls'
 import { CLAUDE_QUIET_EVENT, CLAUDE_TALK_EVENT, type Direction, focus, OWN_DIRECTION_EVENT, useTrapCloseSlot } from '../input/focus'
 import { keepAwake } from '../input/idle'
@@ -151,7 +152,20 @@ export function ClaudeApp() {
   return from ? <Conversation onClose={close} question={question} /> : null
 }
 
+const OTHER_NAMES: Record<AssistantKind, string> = { claude: 'Claude', codex: 'Codex' }
+
+/** Not installed: what to say, for Claude Code or Codex. */
+function notInstalled(status: Pick<ClaudeStatus, 'assistant'>): string {
+  return status.assistant === 'codex'
+    ? 'Codex isn’t installed on this box. Install it from Desktop Mode or over SSH (curl -fsSL https://chatgpt.com/codex/install.sh | sh), sign in once, then open this again.'
+    : 'Claude Code isn’t installed on this box. Install it from Desktop Mode or over SSH, sign in once, then open this again.'
+}
+
 function Conversation({ onClose, question }: { onClose: () => void; question: string | null }) {
+  /** Claude or Codex (Henry 2026-12-21): its name in what's shown. */
+  const { assistant, name } = useAssistant()
+  const [available, setAvailable] = useState<Record<AssistantKind, boolean>>({ claude: true, codex: false })
+  const other: AssistantKind = assistant === 'codex' ? 'claude' : 'codex'
   /** What to ask as it opens, from voice search; null once it's asked. */
   const toAsk = useRef(question)
   const takeQuestion = (): string | null => {
@@ -397,6 +411,28 @@ function Conversation({ onClose, question }: { onClose: () => void; question: st
     setLook((l) => ({ ...l, ...changes }))
     void window.steamtv.claude.setLook(changes)
   }
+  /** Claude or Codex for everything: a new conversation with the one picked, signing in first if it needs to. */
+  const changeAssistant = (next: AssistantKind): void => {
+    if (next === assistant) return
+    play('move')
+    void setAssistant(next).then(async () => {
+      newChat()
+      const status = await window.steamtv.claude.status()
+      setAvailable(status.available)
+      if (!status.installed) {
+        settingsRef.current = false
+        setSettingsOpenState(false)
+        setSetupText(notInstalled(status))
+        return setPhase('setup')
+      }
+      setSetupText('')
+      if (!status.signedIn) {
+        settingsRef.current = false
+        setSettingsOpenState(false)
+        signIn()
+      }
+    })
+  }
   const changeLibrary = (on: boolean): void => {
     play('move')
     setLibrary(on)
@@ -561,7 +597,7 @@ function Conversation({ onClose, question }: { onClose: () => void; question: st
       if (ok) return
       swappingRef.current = null
       setDrafts((all) => (all[id] ? { ...all, [id]: { ...all[id], swapping: null } } : all))
-      toast('Claude’s still answering · try again in a moment')
+      toast(`${name}’s still answering · try again in a moment`)
     })
   }
 
@@ -591,6 +627,7 @@ function Conversation({ onClose, question }: { onClose: () => void; question: st
       setControls(s.controls)
       setStageOn(s.musicVisualizerPower ?? 'fast')
     })
+    void refreshAssistant()
     window.steamtv.claude.status().then((status) => {
       if (gone) return
       setSpeakOn(status.speak)
@@ -599,8 +636,9 @@ function Conversation({ onClose, question }: { onClose: () => void; question: st
       setOwnVoices(status.ownVoices)
       setLookKnown(true)
       setNoMic(!status.mic)
+      setAvailable(status.available)
       if (!status.installed) {
-        setSetupText('Claude Code isn’t installed on this box. Install it from Desktop Mode or over SSH, sign in once, then open this again.')
+        setSetupText(notInstalled(status))
         return setPhase('setup')
       }
       if (!status.signedIn) return signIn()
@@ -937,7 +975,7 @@ function Conversation({ onClose, question }: { onClose: () => void; question: st
     <div className={`claude-app${staged ? ' staged' : ' signing-in'}${headUp ? ' head-up' : ''}${settingsOpen ? ' settings-open' : ''}${reviewing ? ' reviewing' : ''}`} ref={root} data-focus-trap="" data-own-directions="">
       <div className="settings-scrim" aria-hidden="true" />
       {staged && <div className="claude-stage" ref={stageHost} aria-hidden="true" />}
-      <h2 className="claude-title display">Claude</h2>
+      <h2 className="claude-title display">{name}</h2>
 
       {reviewing && drafts[reviewing] && (
         <DraftReview
@@ -949,7 +987,20 @@ function Conversation({ onClose, question }: { onClose: () => void; question: st
           onDiscard={() => discardDraft(reviewing)}
         />
       )}
-      {settingsOpen && <ClaudeSettings look={look} ownVoices={ownVoices} hasHead={hasHead} onChange={changeLook} library={library} onLibrary={changeLibrary} />}
+      {settingsOpen && (
+        <ClaudeSettings
+          look={look}
+          ownVoices={ownVoices}
+          hasHead={hasHead}
+          onChange={changeLook}
+          library={library}
+          onLibrary={changeLibrary}
+          assistant={assistant}
+          name={name}
+          available={available}
+          onAssistant={changeAssistant}
+        />
+      )}
       <div className="claude-log" ref={log} hidden={settingsOpen}>
         {phase === 'setup' && setupText ? (
           <p className="claude-empty">{setupText}</p>
@@ -957,7 +1008,7 @@ function Conversation({ onClose, question }: { onClose: () => void; question: st
           <div className="claude-signin">
             <div className="claude-qr">{qr && login?.phase !== 'failed' ? <img src={qr} alt="" /> : <span className="claude-dots" />}</div>
             <div className="claude-signin-text">
-              <h3 className="display">Sign in to Claude</h3>
+              <h3 className="display">Sign in to {name}</h3>
               {login?.phase === 'failed' ? (
                 <p>{login.message}</p>
               ) : login?.phase === 'checking' ? (
@@ -965,12 +1016,7 @@ function Conversation({ onClose, question }: { onClose: () => void; question: st
               ) : (
                 <>
                   {login?.phase === 'waiting' && login.message && <p className="claude-signin-warn">{login.message}</p>}
-                  <ol>
-                    <li>Scan the code with your phone (on the same Wi-Fi as this TV).</li>
-                    <li>Sign in with your Claude account and copy the code it shows.</li>
-                    <li>Paste it on your phone and tap Finish.</li>
-                  </ol>
-                  {login?.phase === 'waiting' && <p className="claude-signin-url">{login.url}</p>}
+                  <SignInSteps assistant={assistant} login={login} />
                 </>
               )}
             </div>
@@ -1019,7 +1065,7 @@ function Conversation({ onClose, question }: { onClose: () => void; question: st
         )}
         {request && (
           <div className="claude-approve">
-            <p className="claude-approve-label">Claude wants to</p>
+            <p className="claude-approve-label">{name} wants to</p>
             <p className="claude-approve-what display">{request.description}</p>
             {request.detail && <p className={`claude-approve-detail${request.library ? ' words' : ''}`}>{request.detail}</p>}
             <div className="claude-approve-buttons">
@@ -1102,7 +1148,7 @@ function Conversation({ onClose, question }: { onClose: () => void; question: st
               </svg>
             </button>
             {/* The voice, and what shows Claude. */}
-            <button className="claude-stop claude-gear" tabIndex={-1} data-focusable="" data-select-sound="move" aria-label="Claude settings" title="Settings" onClick={openSettings}>
+            <button className="claude-stop claude-gear" tabIndex={-1} data-focusable="" data-select-sound="move" aria-label={`${name} settings`} title="Settings" onClick={openSettings}>
               <svg viewBox="0 0 24 24" aria-hidden="true">
                 <path d="M4 7h9M19 7h1M4 17h1M11 17h9" />
                 <circle cx="16" cy="7" r="2.6" />
@@ -1112,12 +1158,21 @@ function Conversation({ onClose, question }: { onClose: () => void; question: st
           </div>
         )}
         <div className="claude-side">
-          {login?.phase === 'failed' ? (
-            <button className="claude-new display" tabIndex={-1} data-focusable="" onClick={signIn}>
-              Try again
-            </button>
+          {phase === 'setup' ? (
+            <>
+              {login?.phase === 'failed' && (
+                <button className="claude-new display" tabIndex={-1} data-focusable="" onClick={signIn}>
+                  Try again
+                </button>
+              )}
+              {/* Not signing in to this one after all (no account for it): the other, if it's installed. */}
+              {available[other] && (
+                <button className="claude-new display" tabIndex={-1} data-focusable="" onClick={() => changeAssistant(other)}>
+                  Use {OTHER_NAMES[other]} instead
+                </button>
+              )}
+            </>
           ) : (
-            phase !== 'setup' &&
             !settingsOpen &&
             !request && (
               <>
@@ -1137,8 +1192,8 @@ function Conversation({ onClose, question }: { onClose: () => void; question: st
       </div>
       {typing && (
         <OnScreenKeyboard
-          title="Claude"
-          prompt="Ask Claude anything"
+          title={name}
+          prompt={`Ask ${name} anything`}
           onDone={(text) => {
             setTyping(false)
             sendTyped(text)
@@ -1172,5 +1227,35 @@ function Conversation({ onClose, question }: { onClose: () => void; question: st
         </span>
       </div>
     </div>
+  )
+}
+
+/**
+ * How to sign in from a phone. Claude: pistonTV's page (the QR code), Claude's sign-in, and its code pasted back on
+ * the phone. Codex (Henry 2026-12-21): OpenAI's page (the QR code) and the code shown here typed in there.
+ */
+export function SignInSteps({ assistant, login }: { assistant: AssistantKind; login: ClaudeLoginState | null }) {
+  const waiting = login?.phase === 'waiting' ? login : null
+  if (assistant === 'codex')
+    return (
+      <>
+        <ol>
+          <li>Scan the code with your phone.</li>
+          <li>Sign in with your ChatGPT account.</li>
+          <li>Type in this code when it asks:</li>
+        </ol>
+        {waiting?.code && <p className="claude-signin-code">{waiting.code}</p>}
+        {waiting && <p className="claude-signin-url">{waiting.url}</p>}
+      </>
+    )
+  return (
+    <>
+      <ol>
+        <li>Scan the code with your phone (on the same Wi-Fi as this TV).</li>
+        <li>Sign in with your Claude account and copy the code it shows.</li>
+        <li>Paste it on your phone and tap Finish.</li>
+      </ol>
+      {waiting && <p className="claude-signin-url">{waiting.url}</p>}
+    </>
   )
 }

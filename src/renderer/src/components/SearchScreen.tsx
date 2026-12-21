@@ -15,6 +15,7 @@ import { Spinner } from './LaunchOverlay'
 import { OnScreenKeyboard } from './Keyboard'
 import { toast } from './Toast'
 import { HOME_CHANGED_EVENT } from '../screens/Settings'
+import { assistantCompany, useAssistant } from '../assistant'
 
 // Search: every game in the tabs and every app, by name. A remote's Menu tapped opens it
 // listening (voice search); the mic here listens again, and Type opens the on-screen
@@ -179,6 +180,7 @@ function Search({
   selected: HTMLElement | null
   onClose: () => void
 }) {
+  const { assistant, name: assistantName } = useAssistant()
   // Whether Claude's connected, and may see the library: looked up as search opens, waited for when it matters.
   const [claude] = useState(() => window.steamtv.claude.status().catch(() => null))
   const [connected, setConnected] = useState(false)
@@ -332,7 +334,7 @@ function Search({
     const ask = ++asked.current
     const wantsPlaylist = PLAYLIST_ASK.test(spoken)
     const needsClaude = (): void => {
-      if (wantsPlaylist) setNote('Playlists by voice need Claude connected, and allowed to see your library')
+      if (wantsPlaylist) setNote(`Playlists by voice need ${assistantName} connected, and allowed to see your library`)
     }
     setAsking(true)
     const status = await claude
@@ -367,7 +369,7 @@ function Search({
         if (ask !== asked.current) return
         setAsking(false)
         // No answer: a playlist can't be made from names alone.
-        if (!found && wantsPlaylist) return setNote('Claude didn’t answer. Try again in a moment')
+        if (!found && wantsPlaylist) return setNote(`${assistantName} didn’t answer. Try again in a moment`)
         if (found?.ask) return toClaude(whole)
         // "Show my Saturday playlist": its games, films and shows as the results.
         if (found && found.open !== undefined) {
@@ -376,14 +378,14 @@ function Search({
           setSmart({ query: spoken, apps: [], games: p.items.filter((i) => !i.media), films: p.items.filter((i) => !!i.media), shown: p.name })
           return
         }
-        if (!found?.picks.length) return found?.playlist ? setNote(`Claude didn't find anything for “${found.playlist}”`) : undefined
+        if (!found?.picks.length) return found?.playlist ? setNote(`${assistantName} didn't find anything for “${found.playlist}”`) : undefined
         // "Add this to Co-op Night", "take Halo out of Racing": done straight away, as said.
         if (found.change) {
           const p = playlists[found.change.playlist]
           const add = found.change.add
           const all = [...games, ...films]
           const things = found.picks.filter((n) => n >= gamesFrom).map((n) => all[n - gamesFrom])
-          if (!p || !things.length) return setNote(`Claude couldn't tell what to ${add ? 'add' : 'take out'}`)
+          if (!p || !things.length) return setNote(`${assistantName} couldn't tell what to ${add ? 'add' : 'take out'}`)
           void window.steamtv.gamePlaylists.changeItems(p.id, things.map((t) => t.id), add).then((n) => {
             const what = things.length === 1 ? things[0].title : `${things.length} things`
             if (!n) return setNote(add ? `${what} ${things.length === 1 ? 'is' : 'are'} already in ${p.name}` : `${what} ${things.length === 1 ? "isn't" : "aren't"} in ${p.name}`)
@@ -436,7 +438,7 @@ function Search({
       : note
         ? note
         : proposal
-          ? `Claude made “${proposal.playlist}”: ${found} ${found === 1 ? 'pick' : 'picks'}. X takes one out`
+          ? `${assistantName} made “${proposal.playlist}”: ${found} ${found === 1 ? 'pick' : 'picks'}. X takes one out`
           : useSmart && smart.shown
             ? `${smart.shown}: ${found}`
             : found
@@ -483,8 +485,8 @@ function Search({
         <p className="search-status">{statusLine}</p>
         {consent && (
           <div className="search-consent">
-            <p className="search-consent-what display">Let Claude see your library?</p>
-            <p className="search-consent-why">It finds games you describe or half remember, and suggests what to play. The names of your games, films, shows and apps, and what you’ve played, go to Anthropic when you ask. You can change this in Claude’s settings.</p>
+            <p className="search-consent-what display">Let {assistantName} see your library?</p>
+            <p className="search-consent-why">It finds games you describe or half remember, and suggests what to play. The names of your games, films, shows and apps, and what you’ve played, go to {assistantCompany(assistant)} when you ask. You can change this in {assistantName}’s settings.</p>
             <div className="search-consent-buttons">
               <button className="search-type search-allow display" tabIndex={-1} data-focusable="" onClick={() => consent.answer(true)}>
                 Allow

@@ -29,6 +29,7 @@ import { remember, remembered, SideGrid, useSideBarOpen } from './sideLayout'
 import { ListView, type ListSelected } from './ListView'
 import { useTabLayout } from '../theme'
 import { reveal as revealCard, rowEnd } from '../rowReveal'
+import { useAssistant } from '../assistant'
 
 // The Music tab, laid out as the game and Video tabs are: its lists stacked down the page as
 // sections, each in the style chosen in its Customize window (Spotlight, Carousel or a grid),
@@ -155,6 +156,7 @@ function cardKey(card: Card): string {
 }
 
 export function MusicTab({ onNavigate }: { onNavigate: (screen: Screen) => void }) {
+  const { name: assistantName } = useAssistant()
   const layout = useTabLayout('music')
   // In List the left bar's button brings out the lists' panel instead (ListView): the bar's state is left alone.
   const open = useSideBarOpen(SCREEN, layout !== 'list')
@@ -337,7 +339,7 @@ export function MusicTab({ onNavigate }: { onNavigate: (screen: Screen) => void 
       id: 'playlists',
       name: 'Playlists',
       items: playlists.map((p) => ({ kind: 'playlist' as const, playlist: p })),
-      empty: 'Save a radio station (its list in Now playing), add songs from their menus, or ask Claude: “make me a playlist of rainy-day jazz”.'
+      empty: `Save a radio station (its list in Now playing), add songs from their menus, or ask ${assistantName}: “make me a playlist of rainy-day jazz”.`
     },
   ]
   const sections = resolveSections(
@@ -1237,6 +1239,7 @@ function SongsPage({
  * once a day), Show on Home, and Delete (pressed twice).
  */
 function PlaylistPage({ id, onBack }: { id: string; onBack: () => void }) {
+  const { name: assistantName } = useAssistant()
   const playlists = useMusicPlaylists()
   const favorites = useMusicFavorites()
   const p = playlists.find((x) => x.id === id)
@@ -1251,7 +1254,7 @@ function PlaylistPage({ id, onBack }: { id: string; onBack: () => void }) {
     if (!p?.fresh) return
     void window.steamtv.music.freshenPlaylist(id).then((changed) => {
       if (changed) {
-        toast(`${p.name}: fresh songs from Claude`)
+        toast(`${p.name}: fresh songs from ${assistantName}`)
         void reloadPlaylists()
       }
     })
@@ -1323,7 +1326,7 @@ function PlaylistPage({ id, onBack }: { id: string; onBack: () => void }) {
 
   if (!p) return null
   const ago = Math.round((Date.now() - p.updated) / 3_600_000)
-  const facts = [p.file && 'From a playlist file in your music', `${p.songs.length} ${p.songs.length === 1 ? 'song' : 'songs'}`, p.fresh && `kept fresh by Claude (updated ${ago < 1 ? 'just now' : ago < 24 ? `${ago} h ago` : `${Math.round(ago / 24)} d ago`})`].filter(Boolean).join(' · ')
+  const facts = [p.file && 'From a playlist file in your music', `${p.songs.length} ${p.songs.length === 1 ? 'song' : 'songs'}`, p.fresh && `kept fresh by ${assistantName} (updated ${ago < 1 ? 'just now' : ago < 24 ? `${ago} h ago` : `${Math.round(ago / 24)} d ago`})`].filter(Boolean).join(' · ')
   const button = (label: string, onClick: () => void, on = false) => (
     <button className={`files-action display${on ? ' on' : ''}`} tabIndex={-1} data-focusable="" data-select-sound="move" onClick={onClick}>
       {label}

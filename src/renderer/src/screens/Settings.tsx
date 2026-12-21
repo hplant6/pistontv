@@ -42,6 +42,7 @@ import { openMusicCustomize } from '../music/musicCustomize'
 import { useClaudeReady, useMusicFavorites } from '../music/favorites'
 import { BG_ALBUM, BG_LIBRARY, BG_LIKED, BG_STATION } from '../../../shared/backgroundMusic'
 import { PistonLogo } from '../components/PistonLogo'
+import { useAssistant } from '../assistant'
 
 const LAYOUTS: { id: SteamLayout; name: string; detail: string }[] = [
   { id: 'rows', name: 'Rows', detail: 'Poster art · scroll sideways' },
@@ -314,6 +315,7 @@ function ChoiceRow({
 }
 
 export function Settings({ onNavigate }: { onNavigate: (screen: Screen) => void }) {
+  const { name: assistantName } = useAssistant()
   const [settings, setSettings] = useState<SettingsData | null>(null)
   const [category, setCategory] = useState<Category>('general')
   /** Wi-Fi and Bluetooth, once found missing (no adapter): left out of the categories. Asked each time
@@ -407,7 +409,7 @@ export function Settings({ onNavigate }: { onNavigate: (screen: Screen) => void 
         />
         {favoriteSongs > 0 && <ChoiceRow label="Liked songs" detail={`${favoriteSongs} songs, shuffled`} selected={settings.music === BG_LIKED} onSelect={() => chooseMusic('music', BG_LIKED)} />}
         {claudeReady && favoriteSongs > 0 && (
-          <ChoiceRow label="A station from your likes" detail="Claude picks songs like one you liked, new each day" selected={settings.music === BG_STATION} onSelect={() => chooseMusic('music', BG_STATION)} />
+          <ChoiceRow label="A station from your likes" detail={`${assistantName} picks songs like one you liked, new each day`} selected={settings.music === BG_STATION} onSelect={() => chooseMusic('music', BG_STATION)} />
         )}
         {/* The included two first (Ambient, Retro), then yours, newest first. */}
         {[...settings.playlists].sort((a, b) => INCLUDED_ORDER.indexOf(b.id) - INCLUDED_ORDER.indexOf(a.id)).map((playlist) => (

@@ -1,14 +1,14 @@
 import QRCode from 'qrcode'
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { DEFAULT_CONTROLS, type ControlAction, type Controls } from '../../../shared/controls'
-import type { ClaudeLoginState, ClaudeStatus, LocationSettings } from '../../../shared/types'
+import type { AssistantKind, ClaudeLoginState, ClaudeStatus, LocationSettings } from '../../../shared/types'
 import { refreshTabs } from '../availableTabs'
 import { focus, focusDefault, useTrapClose } from '../input/focus'
 import { AddShare } from '../music/AddShare'
 import { PhoneUpload } from '../music/PhoneUpload'
 import { HOME_CHANGED_EVENT } from '../screens/Settings'
 import { ButtonIcon, DpadIcon, useControllerFamily } from './ButtonIcon'
-import { CLAUDE_EVENT } from './ClaudeApp'
+import { CLAUDE_EVENT, SignInSteps } from './ClaudeApp'
 import { ConsoleSetup, consolesReady, FolderPicker } from './ConsoleSetup'
 import { FilePicker } from './FilePicker'
 import { OverStage } from './GooglePhotos'
@@ -20,6 +20,7 @@ import { LocationDialog, WEATHER_CHANGED_EVENT } from './LocationDialog'
 import { MediaServerSettings } from './MediaServerSettings'
 import { openTerminal, TERMINAL_CLOSED_EVENT, TERMINAL_CLOSE_EVENT } from './TerminalApp'
 import { toast } from './Toast'
+import { assistantNow, assistantProgram, setAssistant, useAssistant } from '../assistant'
 
 // Onboarding (Henry, 2026-12-09; docs/onboarding-plan.md): pistonTV's first run, and Settings → Help
 // → Welcome tour after. Six slides, each one working rather than describing: Welcome (getting
@@ -32,9 +33,12 @@ import { toast } from './Toast'
 /** Settings fires this to open it again. */
 export const OPEN_ONBOARDING_EVENT = 'steamtv:open-onboarding'
 
-/** Anthropic's installer, as the Claude guide has it; the echo says how it ended, for the slide to see. */
-const INSTALL_CLAUDE = 'curl -fsSL https://claude.ai/install.sh | bash'
-const INSTALL_RUN = `${INSTALL_CLAUDE}; echo "pistonTV: install finished ($?)"`
+/** The installers: Anthropic's, as the Claude guide has it, and OpenAI's for Codex (Henry 2026-12-21). The echo says how it ended, for the slide to see. */
+const INSTALLERS: Record<AssistantKind, { command: string; button: string; needs: string }> = {
+  claude: { command: 'curl -fsSL https://claude.ai/install.sh | bash', button: 'Install Claude Code', needs: 'Needs a Claude account whose plan includes Claude Code' },
+  codex: { command: 'curl -fsSL https://chatgpt.com/codex/install.sh | sh', button: 'Install Codex', needs: 'Needs a ChatGPT account whose plan includes Codex' }
+}
+const installRun = (assistant: AssistantKind): string => `${INSTALLERS[assistant].command}; echo "pistonTV: install finished ($?)"`
 const INSTALL_DONE = /install finished \((\d+)\)/
 
 const SLIDES = ['welcome', 'art', 'consoles', 'video', 'music', 'claude'] as const
@@ -67,7 +71,7 @@ async function readStatus(): Promise<Status> {
     consoles: consolesReady(consoles),
     video: videos.length ? videos.join(' · ') : null,
     music: songs ? `${plural(songs, 'song')} in your library` : null,
-    claude: claude?.installed && claude.signedIn ? 'Claude Code is signed in' : null
+    claude: claude?.installed && claude.signedIn ? `${assistantProgram(claude.assistant)} is signed in` : null
   }
 }
 
@@ -386,10 +390,13 @@ function MusicSlide({ onShare, onPhone, onCopy }: { onShare: () => void; onPhone
  * (a QR code to sign in on your phone), then ready to talk to.
  */
 function ClaudeSlide({ onInstall, onInstalled, onReady, closing }: { onInstall: () => void; onInstalled: () => void; onReady: () => void; closing: () => void }) {
+  const { assistant, name: assistantName } = useAssistant()
   const [claude, setClaude] = useState<ClaudeStatus | null>(null)
   /** The installer: running in the Terminal, finished well (the Terminal closes itself), or not. */
   const [installing, setInstalling] = useState<'running' | 'done' | 'failed' | null>(null)
   const [login, setLogin] = useState<ClaudeLoginState | null>(null)
+  /** The installer the cursor is on: its command is the one shown. */
+  const [shown, setShown] = useState<AssistantKind>(assistant)
   const [qr, setQr] = useState<string | null>(null)
   const talk = useRef<HTMLButtonElement>(null)
 
@@ -413,7 +420,7 @@ function ClaudeSlide({ onInstall, onInstalled, onReady, closing }: { onInstall: 
           .then(setQr)
           .catch(() => setQr(null))
       if (state.phase === 'done') {
-        toast('Signed in to Claude')
+        toast(`Signed in to ${assistantNow().name}`)
         check()
         onReady()
       }
@@ -453,27 +460,31 @@ function ClaudeSlide({ onInstall, onInstalled, onReady, closing }: { onInstall: 
     return () => window.removeEventListener(TERMINAL_CLOSED_EVENT, closed)
   }, [installing, check, onInstalled])
 
-  const install = (event: React.MouseEvent<HTMLButtonElement>): void => {
+  /** Claude Code or Codex: it becomes the assistant, and its installer runs in the Terminal. */
+  const install = (event: React.MouseEvent<HTMLButtonElement>, which: AssistantKind): void => {
+    const from = event.currentTarget
     setInstalling('running')
     onInstall()
-    openTerminal(event.currentTarget, INSTALL_RUN)
+    void setAssistant(which).then(() => openTerminal(from, installRun(which)))
   }
 
-  if (!claude) return <Page title="Claude" intro="Checking whether Claude Code is on this TV…" />
+  if (!claude) return <Page title={assistantName} intro={`Checking whether ${assistantProgram(assistant)} is on this TV…`} />
 
   if (!claude.installed)
     return (
       <Page
-        title="Talk to Claude"
-        intro="Claude Code on this TV: ask it anything out loud, let it search your library by what you mean, and have it fix pistonTV for you. It runs Anthropic’s installer in the Terminal, where you can watch it work:"
+        title="Talk to an assistant"
+        intro={`Claude or Codex on this TV: ask it anything out loud, let it search your library by what you mean, and have it fix pistonTV for you. Its installer runs in the Terminal, where you can watch it work:`}
       >
-        <code className="onboarding-command">{INSTALL_CLAUDE}</code>
+        <code className="onboarding-command">{INSTALLERS[shown].command}</code>
         {installing === 'failed' && <p className="add-share-error">The installer didn’t finish. Its message is in the Terminal: try again, or check the TV’s internet connection.</p>}
         <div className="setting-list">
-          <button className="setting-row" tabIndex={-1} data-focusable="" data-select-sound="move" onClick={install}>
-            <span className="setting-name display">{installing === 'failed' ? 'Try again' : 'Install Claude Code'}</span>
-            <span className="setting-detail">Needs a Claude account whose plan includes Claude Code</span>
-          </button>
+          {(['claude', 'codex'] as const).map((which) => (
+            <button key={which} className="setting-row" tabIndex={-1} data-focusable="" data-select-sound="move" onFocus={() => setShown(which)} onClick={(event) => install(event, which)}>
+              <span className="setting-name display">{installing === 'failed' && which === assistant ? 'Try again' : INSTALLERS[which].button}</span>
+              <span className="setting-detail">{INSTALLERS[which].needs}</span>
+            </button>
+          ))}
         </div>
       </Page>
     )
@@ -481,8 +492,8 @@ function ClaudeSlide({ onInstall, onInstalled, onReady, closing }: { onInstall: 
   if (!claude.signedIn)
     return (
       <Page
-        title="Sign in to Claude"
-        intro="Claude Code is installed. Sign in once with your phone and it’s ready."
+        title={`Sign in to ${assistantName}`}
+        intro={`${assistantProgram(assistant)} is installed. Sign in once with your phone and it’s ready.`}
       >
         {login && login.phase !== 'done' ? (
           <div className="claude-signin onboarding-signin">
@@ -493,11 +504,7 @@ function ClaudeSlide({ onInstall, onInstalled, onReady, closing }: { onInstall: 
               ) : login.phase === 'checking' ? (
                 <p>Checking the code…</p>
               ) : (
-                <ol>
-                  <li>Scan the code with your phone (on the same Wi-Fi as this TV).</li>
-                  <li>Sign in with your Claude account and copy the code it shows.</li>
-                  <li>Paste it on your phone and tap Finish.</li>
-                </ol>
+                <SignInSteps assistant={assistant} login={login} />
               )}
             </div>
           </div>
@@ -518,8 +525,8 @@ function ClaudeSlide({ onInstall, onInstalled, onReady, closing }: { onInstall: 
 
   return (
     <Page
-      title="Claude’s ready"
-      intro="Open Claude from the Apps tab any time, or say what you’re looking for in voice search."
+      title={`${assistantName}’s ready`}
+      intro={`Open ${assistantName} from the Apps tab any time, or say what you’re looking for in voice search.`}
     >
       <div className="setting-list">
         <button
@@ -534,8 +541,8 @@ function ClaudeSlide({ onInstall, onInstalled, onReady, closing }: { onInstall: 
             requestAnimationFrame(() => window.dispatchEvent(new CustomEvent(CLAUDE_EVENT, { detail: document.body })))
           }}
         >
-          <span className="setting-name display">Talk to Claude</span>
-          <span className="setting-detail">Finishes setting up, and opens Claude</span>
+          <span className="setting-name display">Talk to {assistantName}</span>
+          <span className="setting-detail">Finishes setting up, and opens {assistantName}</span>
         </button>
       </div>
     </Page>

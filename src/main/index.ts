@@ -10,7 +10,7 @@ import home from '../../fixtures/home.json'
 import { EXTRAS } from '../shared/build'
 import { DEFAULT_COMBOS, resolveCombos, resolveControls, resolveKeys, type Combos, type Controls, type KeyBinds } from '../shared/controls'
 import { sunTimes, type SunTimes } from '../shared/sun'
-import type { AppDetails, MediaChoice, MediaPlayback, MediaLibrary, MediaServer, MediaSort, PlaylistChoice, PlaylistPlace, SearchContext, GameOptions, SteamGameDetails, PlaceMatch, Playlist, TemperatureUnit, BackdropStyle, BrowseKind, ConsoleStatus, CustomBackdrop, DriveFolder, InstallOptions, ScreensaverClockSpot, ScreensaverSources, ScreensaverStyle, BackdropTime, ClockCorners, ConsoleBackdropQuality, HomeData, LaunchKind, LayoutTab, VisualizerLook, CoverMotion, VisualizerPower, MusicKind, MusicVolume, PowerAction, RecentsTab, Settings, SteamLayout, TabArrangement, UpdateInfo, UpdateState, HideableTab, VoicePurpose, BugReportInput, TranslatorSettings, ThemeId, ThemeOptions } from '../shared/types'
+import type { AppDetails, AssistantKind, ClaudeLoginState, MediaChoice, MediaPlayback, MediaLibrary, MediaServer, MediaSort, PlaylistChoice, PlaylistPlace, SearchContext, GameOptions, SteamGameDetails, PlaceMatch, Playlist, TemperatureUnit, BackdropStyle, BrowseKind, ConsoleStatus, CustomBackdrop, DriveFolder, InstallOptions, ScreensaverClockSpot, ScreensaverSources, ScreensaverStyle, BackdropTime, ClockCorners, ConsoleBackdropQuality, HomeData, LaunchKind, LayoutTab, VisualizerLook, CoverMotion, VisualizerPower, MusicKind, MusicVolume, PowerAction, RecentsTab, Settings, SteamLayout, TabArrangement, UpdateInfo, UpdateState, HideableTab, VoicePurpose, BugReportInput, TranslatorSettings, ThemeId, ThemeOptions } from '../shared/types'
 import { slateOptions } from '../shared/theme'
 import { clampLevel, LEVEL_FROM_VOLUME } from '../shared/musicLevel'
 import { configPath, loadConfig, recentsLayout, retireConsoleBackdrops, saveConfig, type Config } from './config'
@@ -40,7 +40,7 @@ import { watchSteamFocus } from './steamFocus'
 import { stopHelpers } from './helpers'
 import { startRemoteKeys } from './remoteKeys'
 import { listen, microphone, setVoiceHints, clearListening, finishListening, stopListening, type ListenOptions } from './voice'
-import { answerPermission, claudeBin, claudeStatus, endClaude, interruptClaude, quietClaude, sendToClaude, setClaudeListeners, setClaudeVoice, swapInDraft } from './claude'
+import { answerPermission, claudeStatus, endClaude, interruptClaude, quietClaude, sendToClaude, setClaudeListeners, setClaudeVoice, swapInDraft } from './claude'
 import { discardDraft, saveDraft } from './claudeTools'
 import { setJapaneseVoice, setSayingListener, setSpeechListeners, setVoice, speak } from './speech'
 import { ownVoices } from './ownVoices'
@@ -53,6 +53,8 @@ import { endTranslation, installVoice, japaneseVoiceInstalled, japaneseWav, quie
 import { smartSearch } from './claudeSearch'
 import { freshenGamePlaylists } from './playlistFresh'
 import { startClaudeLogin, stopClaudeLogin } from './claudeLogin'
+import { startCodexLogin, stopCodexLogin } from './codexLogin'
+import { ASSISTANT_NAMES, assistantBin, assistantKind, assistantReady } from './assistant'
 import { makeBugReport } from './bugReport'
 import { captureForReport, registerDiagnostics, stopDiagnosticsPage } from './diagnostics'
 import { traceIpc } from './trail'
@@ -334,20 +336,37 @@ ipcMain.on('translator:quiet', () => quietTranslator())
 ipcMain.on('translator:reset', () => endTranslation())
 ipcMain.handle('translator:settings', (_event, changes: Partial<TranslatorSettings>) => (extrasOnly(), saveTranslatorSettings(changes ?? {})))
 
-ipcMain.on('claude:signIn', () => {
-  const bin = claudeBin()
-  if (!bin) return toWindow('claude:login', { phase: 'failed', message: 'Claude Code isn’t installed on this box' })
-  void startClaudeLogin(
-    bin,
-    (state) => {
-      // Signed in: the next thing said starts a session with the new sign-in.
-      if (state.phase === 'done') endClaude()
-      toWindow('claude:login', state)
-    },
-    logInput
-  )
+ipcMain.on('claude:signIn', async () => {
+  // The assistant picked: Claude's sign-in (a page of pistonTV's on the phone) or Codex's (a code on OpenAI's page).
+  const assistant = await assistantKind()
+  const bin = assistantBin(assistant)
+  if (!bin) return toWindow('claude:login', { phase: 'failed', message: `${assistant === 'codex' ? 'Codex' : 'Claude Code'} isn’t installed on this box` })
+  const onState = (state: ClaudeLoginState): void => {
+    // Signed in: the next thing said starts a session with the new sign-in.
+    if (state.phase === 'done') endClaude()
+    toWindow('claude:login', state)
+  }
+  if (assistant === 'codex') void startCodexLogin(bin, onState, logInput)
+  else void startClaudeLogin(bin, onState, logInput)
 })
-ipcMain.on('claude:cancelSignIn', () => stopClaudeLogin())
+ipcMain.on('claude:cancelSignIn', () => {
+  stopClaudeLogin()
+  stopCodexLogin()
+})
+// Claude or Codex (the assistant app's settings): whatever was going on with the other one ends.
+// The assistant in use and its name, quickly (no checking it's signed in): for the names on screen.
+ipcMain.handle('claude:assistant', async () => {
+  const assistant = await assistantKind()
+  return { assistant, name: ASSISTANT_NAMES[assistant] }
+})
+ipcMain.handle('claude:setAssistant', async (_event, assistant: AssistantKind) => {
+  if (assistant !== 'claude' && assistant !== 'codex') return
+  await saveConfig({ assistant })
+  stopClaudeLogin()
+  stopCodexLogin()
+  endClaude()
+  endTranslation()
+})
 ipcMain.handle('bugReport:make', (_event, input: BugReportInput) => makeBugReport(input, INPUT_LOG))
 ipcMain.on('bugReport:close', () => stopDiagnosticsPage())
 // The screen as it is, taken just before Report a problem draws over it (for the details page).
@@ -1117,7 +1136,7 @@ ipcMain.handle('music:setHidden', (_event, id: string, hidden: boolean) =>
   })
 )
 // Radio and the background station: Claude Code on the box, and music of your own to choose from.
-ipcMain.handle('music:claudeReady', async () => !!claudeBin() && (await hasOwnMusic()))
+ipcMain.handle('music:claudeReady', async () => (await assistantReady()) && (await hasOwnMusic()))
 ipcMain.handle('music:toggleDislike', (_event, path: string) => toggleDislike(String(path)))
 ipcMain.handle('music:disliked', () => dislikedPaths())
 ipcMain.handle('music:playlists', () => musicPlaylists())

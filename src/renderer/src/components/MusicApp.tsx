@@ -17,6 +17,7 @@ import { toast } from './Toast'
 import { OnScreenKeyboard } from './Keyboard'
 import { ICONS, PlayerButton, ShortcutsPanel, stepAlong } from './PlayerControls'
 import { MusicVolumeButton } from './MusicVolumeSlider'
+import { useAssistant } from '../assistant'
 
 // The Music app (its tile is in Apps): your own music from ~/Music, network shares (mounted
 // under ~/Network) and drives. Places on the left; on the right a folder's folders as a grid of
@@ -243,6 +244,7 @@ function Browser({
   onClose: () => void
   onPlaying: () => void
 }) {
+  const { name: assistantName } = useAssistant()
   const root = useRef<HTMLDivElement>(null)
   const list = useRef<HTMLDivElement>(null)
   const [places, setPlaces] = useState<MusicPlace[] | null>(null)
@@ -406,7 +408,7 @@ function Browser({
     setGenre(null)
     setQuery(heard)
     setAsking(true)
-    setNote('Asking Claude…')
+    setNote(`Asking ${assistantName}…`)
     window.steamtv.music
       .ask(heard)
       .then((answer) => {
@@ -417,19 +419,19 @@ function Browser({
         // "Make me a playlist of…": saved to Playlists and played.
         if (answer.action === 'playlist' && answer.songs.length) {
           const name = answer.name ?? heard
-          setNote(`Claude made “${name}”: ${answer.songs.length} songs, saved to Playlists`)
+          setNote(`${assistantName} made “${name}”: ${answer.songs.length} songs, saved to Playlists`)
           void newPlaylist(name, answer.songs.map((e) => e.path), { request: heard })
           return playSongs(answer.songs, false)
         }
         const n = answer.albums.length
-        if (!n) return setNote(`Claude didn't find anything for that`)
+        if (!n) return setNote(`${assistantName} didn't find anything for that`)
         if (answer.action !== 'show' && answer.songs.length) {
           setPicked(answer.albums)
-          setNote(`Claude picked ${n} ${n === 1 ? 'album' : 'albums'}`)
+          setNote(`${assistantName} picked ${n} ${n === 1 ? 'album' : 'albums'}`)
           return playSongs(answer.songs, answer.action === 'shuffle')
         }
         setPicked(answer.albums)
-        setNote(`Claude picked ${n} ${n === 1 ? 'album' : 'albums'}`)
+        setNote(`${assistantName} picked ${n} ${n === 1 ? 'album' : 'albums'}`)
       })
       .catch(() => ask === asked.current && (setAsking(false), setNote('')))
   }, [voice])
@@ -905,6 +907,7 @@ function GenreMenu({ genre, genres, onPick, onClose }: { genre: string | null; g
 
 /** Now playing: the cover floating over the backdrop, the song beside it, and the player's buttons. */
 function NowPlaying({ player, onBack }: { player: PlayerState; onBack: () => void }) {
+  const { name: assistantName } = useAssistant()
   const self = useRef<HTMLButtonElement>(null)
   const buttonsRow = useRef<HTMLDivElement>(null)
   const playButton = useRef<HTMLButtonElement>(null)
@@ -1169,16 +1172,16 @@ function NowPlaying({ player, onBack }: { player: PlayerState; onBack: () => voi
                 <PlayerButton
                   label={
                     tuning
-                      ? 'Claude is picking the songs…'
+                      ? `${assistantName} is picking the songs…`
                       : player.station
                         ? `${player.station.seed.title} radio: its songs`
-                        : `Radio: songs like ${song.title} (Claude picks them)`
+                        : `Radio: songs like ${song.title} (${assistantName} picks them)`
                   }
                   pressed={!!player.station}
                   busy={tuning}
                   onClick={() => {
                     showBar()
-                    if (tuning) toast('Claude is still picking the songs')
+                    if (tuning) toast(`${assistantName} is still picking the songs`)
                     else if (player.station) setStationOpen(true)
                     else void startRadio(song, null)
                   }}
@@ -1338,6 +1341,7 @@ const UP_NEXT = { before: 3, after: 100 }
  * queue; B closes the list. Background music's long lists show from just before the one playing to a while after.
  */
 function StationPanel({ player, liked, disliked }: { player: PlayerState; liked: Set<string>; disliked: Set<string> }) {
+  const { name: assistantName } = useAssistant()
   const list = useRef<HTMLDivElement>(null)
   const station = player.station
   const all = player.order.map((i) => player.queue[i])
@@ -1369,7 +1373,7 @@ function StationPanel({ player, liked, disliked }: { player: PlayerState; liked:
           <h2 className="station-title display">{station ? `${station.seed.title} radio` : 'Up next'}</h2>
           <p className="station-facts">
             {station
-              ? `${all.length} songs · Claude picked them · right for 👎 on a song you don't want`
+              ? `${all.length} songs · ${assistantName} picked them · right for 👎 on a song you don't want`
               : `${all.length - player.at - 1} to come${player.background ? ' · background music' : ''} · right to take one out`}
           </p>
         </div>

@@ -8,6 +8,7 @@ import type { ClaudeEvent, MusicTags, PlaylistPlace } from '../shared/types'
 import { PLAYLIST_TABS } from '../shared/tabs'
 import { findInLibrary, libraryOverview, pickCards, readLibrary, type LibraryEntry, type LibraryQuery } from './claudeLibrary'
 import { loadConfig, saveConfig } from './config'
+import { assistantKind } from './assistant'
 import { createPlaylistFrom } from './playlists'
 import { findMusic, musicOverview, type MusicQuery } from './claudeMusicTool'
 import { librarySongs } from './musicIndex'
@@ -180,14 +181,18 @@ async function library(): Promise<LibraryEntry[]> {
   return entries
 }
 
-const SAID_NO = 'The user said no to you looking through their library. Suggest in general terms, and mention that the Claude app\'s settings can turn it on.'
+const SAID_NO = 'The user said no to you looking through their library. Suggest in general terms, and mention that your app\'s settings on the TV can turn it on.'
 
 /** Whether Claude may look through the library: as set, or asked on the TV the first time. */
 async function allowed(): Promise<string | null> {
   const setting = (await loadConfig()).claudeLibrary
   if (setting === true) return null
   if (setting === false) return SAID_NO
-  const answer = await host!.ask('Look through your games, films, shows and music, and what you’ve played', 'To find and suggest things you have, here and in voice search. What it reads goes to Anthropic with your question. You can change this in Claude’s settings.')
+  const codex = (await assistantKind()) === 'codex'
+  const answer = await host!.ask(
+    'Look through your games, films, shows and music, and what you’ve played',
+    `To find and suggest things you have, here and in voice search. What it reads goes to ${codex ? 'OpenAI' : 'Anthropic'} with your question. You can change this in ${codex ? 'Codex' : 'Claude'}’s settings.`
+  )
   if (answer === 'dropped') return 'The question was cut short before they answered.'
   // One answer for the Claude app and voice search, asked once; its settings change it.
   await saveConfig({ claudeLibrary: answer === 'allow' })

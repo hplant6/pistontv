@@ -394,9 +394,17 @@ export interface TranslatorStatus {
 export type TranslatorEvent = { type: 'installing'; done: number; total: number; unpacking?: boolean }
 
 /** The Claude app's view of what it needs: Claude Code installed, speech built in, a conversation going, a reply on its way. */
+/** Which assistant pistonTV's AI features use (Henry 2026-12-21): Claude (Claude Code) or Codex (OpenAI's Codex CLI). */
+export type AssistantKind = 'claude' | 'codex'
+
 export interface ClaudeStatus {
+  /** The assistant in use (picked in its settings; unpicked, the one installed), and its name for the screen. */
+  assistant: AssistantKind
+  name: string
+  /** Which of them are installed on this machine (for the choice in settings). */
+  available: Record<AssistantKind, boolean>
   installed: boolean
-  /** Claude Code has a sign-in it can use (false also when it expired). */
+  /** The assistant has a sign-in it can use (false also when it expired). */
   signedIn: boolean
   speech: boolean
   running: boolean
@@ -562,7 +570,8 @@ export interface MusicFolder {
 
 /** Signing in from a phone: the page to scan (and why the last code failed), a code being checked, signed in, or stopped. */
 export type ClaudeLoginState =
-  | { phase: 'waiting'; url: string; message?: string }
+  /** Claude: `url` is pistonTV's page on the phone. Codex: `url` is OpenAI's sign-in page, and `code` the one to type in there. */
+  | { phase: 'waiting'; url: string; message?: string; code?: string }
   | { phase: 'checking' }
   | { phase: 'done' }
   | { phase: 'failed'; message: string }
@@ -1557,6 +1566,10 @@ export interface SteamTvApi {
     setSpeak(on: boolean): Promise<void>
     /** Whether it may look through the library and what's been played (kept). */
     setLibrary(on: boolean): Promise<void>
+    /** Claude or Codex for every AI feature (Henry 2026-12-21). */
+    setAssistant(assistant: AssistantKind): Promise<void>
+    /** The assistant in use and its name (quick: for names on screen). */
+    assistant(): Promise<{ assistant: AssistantKind; name: string }>
     /** Changes its settings (kept) and gives them all back; a new voice says hello. */
     setLook(changes: Partial<ClaudeLook>): Promise<ClaudeLook>
     /** Approves (true) or turns down a permission request. */

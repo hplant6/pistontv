@@ -12,6 +12,7 @@ import { OnScreenKeyboard } from './Keyboard'
 import { toast } from './Toast'
 import { MoveIcon } from './icons'
 import { ToggleRow } from './ToggleRow'
+import { useAssistant } from '../assistant'
 
 // Game playlists: your own lists of games from any console and Steam (as ES-DE's custom
 // collections), each a row on Home, a list in a tab's left bar, or both. A game's menu (Start,
@@ -489,6 +490,7 @@ function GamePlaylistDialog({
   onChanged: () => void
   onClose: () => void
 }) {
+  const { name: assistantName } = useAssistant()
   const panel = useRef<HTMLDivElement>(null)
   const list = useRef<HTMLDivElement>(null)
   const [naming, setNaming] = useState(false)
@@ -593,7 +595,7 @@ function GamePlaylistDialog({
           ))}
           {playlist.request && (
             <>
-              <h3 className="settings-heading display">Made by Claude</h3>
+              <h3 className="settings-heading display">Made by {assistantName}</h3>
               <ToggleRow
                 label="Keep it fresh"
                 detail={`Made again once a day from “${playlist.request}”, so new games and films can join. Games you add yourself may go.${
@@ -602,7 +604,7 @@ function GamePlaylistDialog({
                 on={!!playlist.fresh}
                 onToggle={() => {
                   api.setFresh(playlist.id, !playlist.fresh).then(onChanged)
-                  toast(playlist.fresh ? `${playlist.name} stays as it is` : `Claude will keep ${playlist.name} fresh`)
+                  toast(playlist.fresh ? `${playlist.name} stays as it is` : `${assistantName} will keep ${playlist.name} fresh`)
                 }}
                 onFocus={reveal}
               />

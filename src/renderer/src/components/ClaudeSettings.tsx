@@ -1,7 +1,9 @@
 import { CLAUDE_VISUALS, CLAUDE_VOICES, type ClaudeLook, type ClaudeVoice, type OwnVoice } from '../../../shared/claudeVoices'
+import type { AssistantKind } from '../../../shared/types'
 import type { Direction } from '../input/focus'
 
-// The Claude app's settings (its gear), where the conversation is: what shows Claude on the left (the robot head or
+// The Claude app's settings (its gear), where the conversation is: which assistant it is, Claude or Codex (for all of
+// pistonTV's AI features, Henry 2026-12-21); what shows it on the left (the robot head or
 // one of the music visualizers), whether it can suggest things from your library, and whose voice it has. Settings' rows under headings, straight on the
 // backdrop, with a bar that shows there's more. Picking a voice says hello in
 // it, with the left side live.
@@ -16,14 +18,33 @@ interface Props {
   /** It may look through the library and what's been played. */
   library: boolean
   onLibrary: (on: boolean) => void
+  /** Claude or Codex, its name, which are installed, and picking one. */
+  assistant: AssistantKind
+  name: string
+  available: Record<AssistantKind, boolean>
+  onAssistant: (assistant: AssistantKind) => void
 }
 
-export function ClaudeSettings({ look, ownVoices, hasHead, onChange, library, onLibrary }: Props) {
+/** The assistants: what each is, and what it needs. */
+const ASSISTANTS: { id: AssistantKind; name: string; needs: string }[] = [
+  { id: 'claude', name: 'Claude', needs: 'Claude Code, with a Claude account' },
+  { id: 'codex', name: 'Codex', needs: 'OpenAI’s Codex, with a ChatGPT account' }
+]
+
+export function ClaudeSettings({ look, ownVoices, hasHead, onChange, library, onLibrary, assistant, name, available, onAssistant }: Props) {
   const groups: { name: string; voices: ClaudeVoice[] }[] = [...(ownVoices.length ? [{ name: 'Your own voices', voices: ownVoices.map(({ id, name }) => ({ id, name })) }] : []), ...CLAUDE_VOICES]
   return (
     <div className="settings-pane claude-settings browse-list" onFocus={(event) => centre(event.currentTarget, event.target)}>
       <div className="settings-group">
-        <h3 className="settings-heading display">When Claude speaks</h3>
+        <h3 className="settings-heading display">Assistant</h3>
+        <div className="setting-list">
+          {ASSISTANTS.map((a) => (
+            <Choice key={a.id} name={a.name} detail={available[a.id] ? a.needs : `${a.needs} · not installed yet`} on={assistant === a.id} onPick={() => onAssistant(a.id)} />
+          ))}
+        </div>
+      </div>
+      <div className="settings-group">
+        <h3 className="settings-heading display">When {name} speaks</h3>
         <div className="setting-list">
           {hasHead && <Choice name="Robot" detail="Its mouth follows the words" on={look.head} onPick={() => onChange({ head: true })} />}
           {CLAUDE_VISUALS.map((v) => (
@@ -34,7 +55,7 @@ export function ClaudeSettings({ look, ownVoices, hasHead, onChange, library, on
       <div className="settings-group">
         <h3 className="settings-heading display">Your library</h3>
         <div className="setting-list">
-          <Choice name="Claude can see it" detail="For voice search and suggestions" on={library} onPick={() => onLibrary(true)} />
+          <Choice name={`${name} can see it`} detail="For voice search and suggestions" on={library} onPick={() => onLibrary(true)} />
           <Choice name="Off" detail="Voice search goes by names only" on={!library} onPick={() => onLibrary(false)} />
         </div>
       </div>

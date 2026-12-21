@@ -5,6 +5,7 @@ import type { Config } from './config'
 import home from '../../fixtures/home.json'
 import { artUrl } from './library/art'
 import { EXTRAS } from '../shared/build'
+import { assistantOf } from './assistant'
 
 // App tiles of the user's own, beyond the built-in ones (config `customApps`): a name,
 // the Steam shortcut it opens, and a tile picture kept in ~/.config/steamtv/tiles.
@@ -40,7 +41,12 @@ export function customAppItems(config: Config): AppItem[] {
 const EXTRA_APPS: AppItem[] = EXTRAS ? [{ id: 'translator', name: 'Translate', tile: 'fixtures/tiles/translator.png' }] : []
 
 /** Every app tile: the built-in ones, then your own. */
-export const appCatalog = (config: Config): AppItem[] => [...home.apps, ...home.moreApps, ...EXTRA_APPS, ...customAppItems(config)]
+export const appCatalog = (config: Config): AppItem[] => [...home.apps.map((app) => assistantApp(app, config)), ...home.moreApps, ...EXTRA_APPS, ...customAppItems(config)]
+
+/** The Claude app is Codex when Codex is the assistant (Henry 2026-12-21): its name, and no Claude picture (the tile draws the name). */
+function assistantApp(app: AppItem, config: Config): AppItem {
+  return app.id === 'claude' && assistantOf(config) === 'codex' ? { ...app, name: 'Codex', tile: '' } : app
+}
 
 /** The custom app a Steam shortcut belongs to, by its name. */
 export function customAppFor(config: Config, shortcutName: string): CustomApp | undefined {

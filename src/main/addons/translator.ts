@@ -17,8 +17,9 @@ import { join } from 'node:path'
 import { createInterface } from 'node:readline'
 import { Readable } from 'node:stream'
 import type { TranslatorEvent, TranslatorSettings, TranslatorStatus } from '../../shared/types'
-import { claudeBin, toolEnv } from '../claude'
-import { claudeSignedIn } from '../claudeLogin'
+import { app } from 'electron'
+import { assistantBin, assistantKind, assistantSignedIn, claudeBin, codexBin, toolEnv } from '../assistant'
+import { CodexAppServer } from '../codexAppServer'
 import { loadConfig, saveConfig } from '../config'
 import { ownHelper } from '../helpers'
 import { playWav, speak, stopSpeaking, whenQuiet } from '../speech'
@@ -62,6 +63,8 @@ let engine: ChildProcess | null = null
 let engineUp: Promise<void> | null = null
 let installing: Promise<void> | null = null
 let claude: ChildProcess | null = null
+/** Translating with Codex instead (the assistant picked, Henry 2026-12-21): its app-server and thread, and the prompt it began with. */
+let codex: { server: CodexAppServer; thread: string; prompt: string; said: string } | null = null
 /** The prompt the running Claude was started with: a changed setting starts it afresh. */
 let claudePrompt = ''
 /** Counts quietTranslator calls: Japanese still being made from before one isn't played. */
@@ -95,10 +98,11 @@ function voiceInstalled(): boolean {
 }
 
 export async function translatorStatus(): Promise<TranslatorStatus> {
-  const bin = claudeBin()
+  const assistant = await assistantKind()
+  const bin = assistantBin(assistant)
   return {
     claudeInstalled: bin !== null,
-    signedIn: bin !== null && (await claudeSignedIn(bin)),
+    signedIn: bin !== null && (await assistantSignedIn(assistant, bin)),
     voiceInstalled: voiceInstalled(),
     settings: await translatorSettings(),
     voices: JA_VOICES.map(({ id, name }) => ({ id, name }))
@@ -281,10 +285,14 @@ Each message is one person's words as speech recognition heard them, headed with
 export async function translate(text: string, from: 'en' | 'ja'): Promise<string> {
   const s = await translatorSettings()
   const prompt = translatorPrompt(s)
-  if (claude && claudePrompt !== prompt) endTranslation()
+  const heading = from === 'en' ? `${s.you} said, in English. Translate into Japanese:` : `${s.them} said, in Japanese. Translate into English:`
+  if ((await assistantKind()) === 'codex') {
+    if (claude || (codex && codex.prompt !== prompt)) endTranslation()
+    return translateWithCodex(prompt, `${heading}\n${text}`)
+  }
+  if (codex || (claude && claudePrompt !== prompt)) endTranslation()
   const child = claude ?? startClaude(prompt)
   if (waiting) waiting.reject(new Error('Interrupted'))
-  const heading = from === 'en' ? `${s.you} said, in English. Translate into Japanese:` : `${s.them} said, in Japanese. Translate into English:`
   return new Promise((resolve, reject) => {
     waiting = { resolve, reject }
     child.stdin!.write(`${JSON.stringify({ type: 'user', message: { role: 'user', content: `${heading}\n${text}` } })}\n`)
@@ -352,8 +360,73 @@ function startClaude(prompt: string): ChildProcess {
   return child
 }
 
+/**
+ * Translating with Codex: one app-server and thread for the conversation (it remembers what came before, as Claude's
+ * does), no tools and unable to change anything; each translation a turn, its last message the translation.
+ */
+async function translateWithCodex(prompt: string, request: string): Promise<string> {
+  if (!codex?.server.alive) {
+    const bin = codexBin()
+    if (!bin) throw new Error('Codex isn’t installed on this box')
+    log('translator: starting Codex')
+    const server = await CodexAppServer.start(
+      bin,
+      toolEnv(),
+      homedir(),
+      {
+        notify: (method, params) => {
+          if (!codex || codex.server !== server || params.threadId !== codex.thread) return
+          if (method === 'item/completed') {
+            const item = params.item as { type?: string; text?: string } | undefined
+            if (item?.type === 'agentMessage' && typeof item.text === 'string') codex.said = item.text
+          } else if (method === 'turn/completed' && waiting) {
+            const turn = params.turn as { status?: string; error?: { message?: string } | null }
+            const done = waiting
+            waiting = null
+            if (turn.status === 'completed') done.resolve(finalLine(codex.said.trim()))
+            else done.reject(new Error(turn.error?.message || `Codex stopped (${turn.status})`))
+          }
+        },
+        exit: (code, stderr) => {
+          if (codex?.server !== server) return
+          codex = null
+          log(`translator: codex exited ${code}`)
+          waiting?.reject(new Error(stderr.trim().split('\n').pop() || `Codex stopped (exit ${code})`))
+          waiting = null
+        }
+      },
+      app.getVersion()
+    )
+    try {
+      const started = await server.request<{ thread: { id: string } }>('thread/start', {
+        cwd: homedir(),
+        approvalPolicy: 'never',
+        sandbox: 'read-only',
+        ephemeral: true,
+        developerInstructions: prompt,
+        config: { web_search: 'disabled' }
+      })
+      codex = { server, thread: started.thread.id, prompt, said: '' }
+    } catch (err) {
+      server.close()
+      throw err
+    }
+  }
+  const session = codex!
+  if (waiting) waiting.reject(new Error('Interrupted'))
+  session.said = ''
+  const answer = new Promise<string>((resolve, reject) => (waiting = { resolve, reject }))
+  session.server.request('turn/start', { threadId: session.thread, input: [{ type: 'text', text: request }], effort: 'low' }).catch((err: Error) => {
+    waiting?.reject(err)
+    waiting = null
+  })
+  return answer
+}
+
 /** Forgets the conversation: the next thing said starts a new one. */
 export function endTranslation(): void {
+  codex?.server.close()
+  codex = null
   const child = claude
   claude = null
   waiting?.reject(new Error('Interrupted'))

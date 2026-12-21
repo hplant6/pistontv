@@ -64,7 +64,7 @@ export interface ListenOptions {
 /** whisper's prompt is cut at about 224 tokens; titles beyond this many characters wouldn't count. */
 const HINTS_MAX = 600
 /** Words said to Claude that whisper wouldn't otherwise spell right ("paper TV"). */
-const CONVERSATION_HINTS = 'pistonTV, Claude, Claude Code, SteamOS, Steam, Emby, EmuDeck, ES-DE, GitHub.'
+const CONVERSATION_HINTS = 'pistonTV, Claude, Claude Code, Codex, SteamOS, Steam, Emby, EmuDeck, ES-DE, GitHub.'
 /** parecord holds back about 2 s of sound by default: listening started late, and Send lost the last words. */
 const MIC_LATENCY_MS = 30
 /** How often the Claude app hears the mic's level, for its meter. */
