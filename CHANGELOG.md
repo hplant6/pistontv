@@ -6,6 +6,18 @@ so write for the people using it: what's new, what's fixed. Start a version's se
 as `## <version>` (as in package.json), then `### Added`, `### Fixed` or `### Changed`
 groups of `- ` points. Collect changes under `## Unreleased` until then.
 
+## 1.4.0
+
+### Added
+- **Codex as well as Claude.** Pick the assistant in the Claude app's settings: Claude (Claude Code) or Codex (OpenAI's, with a ChatGPT account). Every AI feature uses the one you pick, from the assistant app and voice search to music playlists and radio, game playlists and the translator, and the app calls it by its name. Codex signs in from your phone with a code shown on the TV, and onboarding offers either installer.
+- Every tab's toolbar starts with **voice search** and a **Search** field: the mic listens (for music, on the Music tab); Search opens the search screen with the keyboard up.
+- Subtitles have a **Size** (Small, Medium, Large, Extra large) beside their Font, in the video player's Audio & subtitles menu. Font and Size open out when subtitles are on.
+- Two new album motions in Now playing: **Holo** (a rainbow foil shine sweeps across the cover on the beat, like a trading card) and **Speaker** (the cover punches out towards you with the bass and the kicks). Both are in All.
+
+### Changed
+- The video player's subtitle style moved into Audio & subtitles (the separate style button is gone), with a line between the Audio and Subtitles columns.
+- The music player's settings open in the bottom-right corner in columns, like the video player's menus: Performance, Background and Album, each pick applying with the panel kept open.
+
 ## 1.3.0
 
 ### Fixed
