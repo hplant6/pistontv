@@ -5467,42 +5467,87 @@ button {
   stroke-linejoin: round;
 }
 
-.media-style {
-  display: grid;
-  grid-template-columns: 340px 340px;
-  gap: 12px;
+/* A line between Audio and Subtitles (Henry 2026-12-21), in the middle of the gap. */
+.media-tracks-column + .media-subtitles-column {
+  position: relative;
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: -12px;
+    width: 1px;
+    background: rgb(255 255 255 / 0.16);
+  }
 }
 
-.media-style .settings-heading,
-.media-font:nth-of-type(1),
-.media-style .setting-row[role='switch'] {
-  grid-column: 1 / -1;
+/* The track columns narrow as Font and Size come in, to fit four across. */
+.media-tracks > .media-tracks-column {
+  transition: width 320ms var(--ease-focus);
 }
 
-.media-style .setting-row:focus {
-  background: rgb(var(--accent-rgb) / 0.4);
-  transform: none;
+.media-tracks:has(.media-style-group.open) > .media-tracks-column,
+.media-style-group .media-tracks-column {
+  width: 320px;
 }
 
-.media-style .setting-row[role='switch'] {
+/* Font and Size, with subtitles on: they open out from nothing (the panel growing to the left, as it's pinned to the
+   right), fading in as they come, and close again as subtitles go off. The gap before them goes with them. */
+.media-style-group {
+  display: flex;
+  gap: 24px;
+  width: 0;
+  margin-left: -24px;
+  overflow: hidden;
+  opacity: 0;
+  transition:
+    width 320ms var(--ease-focus),
+    margin-left 320ms var(--ease-focus),
+    opacity 200ms ease-out;
+}
+
+.media-style-group.open {
+  width: 664px;
+  margin-left: 0;
+  opacity: 1;
+  transition:
+    width 320ms var(--ease-focus),
+    margin-left 320ms var(--ease-focus),
+    opacity 260ms ease-out 80ms;
+}
+
+.media-style-group .media-tracks-column {
+  flex: none;
+}
+
+/* A font's name in itself. */
+.media-track.media-font .setting-name {
+  font-family: inherit;
+  font-weight: inherit;
+  font-size: 26px;
+}
+
+/* A size: an "Aa" at it, in the font picked, sat on one line with the others so they compare; then its name. */
+.media-track.media-size .setting-name {
+  display: flex;
+  align-items: baseline;
+}
+
+.media-size-sample {
+  width: 64px;
+  flex: none;
+  line-height: 1;
+}
+
+.media-tracks-column .setting-row[role='switch'] {
+  flex: none;
   flex-direction: row-reverse;
   height: 64px;
 }
 
-.media-track.media-font {
-  height: 92px;
-  padding: 0 24px;
-}
-
-.media-font-sample {
-  width: 56px;
-  font-size: 46px;
-  line-height: 1;
-}
-
-.media-font-name {
-  font-size: 26px;
-  white-space: nowrap;
+.media-tracks-column .setting-row[role='switch']:focus {
+  background: rgb(var(--accent-rgb) / 0.4);
+  transform: none;
 }
 
 .media-tracks .settings-heading {
@@ -5548,7 +5593,8 @@ button {
   inset: auto 160px 60px;
   z-index: 2;
   font-family: var(--sub-font, var(--font-body));
-  font-size: 46px;
+  /* Medium is 46 px; Subtitle style's sizes scale it. */
+  font-size: calc(46px * var(--sub-scale, 1));
   line-height: 1.36;
   text-align: center;
   white-space: pre-line;
@@ -5581,10 +5627,6 @@ button {
 
 .media-player:has(.media-tracks) .media-subs {
   transform: translateY(-610px);
-}
-
-.media-player:has(.media-style) .media-subs {
-  transform: translateY(-600px);
 }
 
 /* The subtitles' fonts (shared/subtitleStyle.ts), the files the mpv player uses too. */

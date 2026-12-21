@@ -1,6 +1,6 @@
-import { barShown, buttonsOf, menuColumns, menuRows, SKIP_S, type PlayerButtonId, type PlayerShortcut, type PlayerState } from './playerUi'
+import { barShown, buttonsOf, menuColumns, menuRows, SKIP_S, styleReveal, type MenuColumn, type PlayerButtonId, type PlayerShortcut, type PlayerState } from './playerUi'
 import { glyphDrawing } from './buttonGlyphs'
-import { subtitleFamily } from '../../shared/subtitleStyle'
+import { subtitleFamily, subtitleScale } from '../../shared/subtitleStyle'
 
 // Draws the mpv player's controls (playerUi.ts) as ASS for mpv's osd-overlay, on a 1920×1080
 // canvas mpv scales to the screen: the page player's look (MediaPlayer.tsx and app.css) redrawn
@@ -218,7 +218,6 @@ const BUTTON_ICON: Record<PlayerButtonId, (paused: boolean, favorite: boolean) =
   playPause: (paused) => (paused ? ICONS.play : ICONS.pause),
   on: () => ICONS.on,
   tracks: () => ICONS.subtitles,
-  style: () => ICONS.typography,
   keys: () => ICONS.controller
 }
 
@@ -229,7 +228,6 @@ const BUTTON_LABEL: Record<PlayerButtonId, (paused: boolean, favorite: boolean) 
   playPause: (paused) => (paused ? 'Play' : 'Pause'),
   on: () => `On ${SKIP_S} seconds`,
   tracks: () => 'Audio & subtitles',
-  style: () => 'Subtitle style',
   keys: () => 'Controller shortcuts'
 }
 
@@ -249,10 +247,10 @@ function buttonLayout(buttons: PlayerButtonId[]): Map<PlayerButtonId, { x: numbe
   at.set('back', { x: OSD_W / 2 - 56 - 32 - 42, r: 42 })
   at.set('playPause', { x: OSD_W / 2, r: 56 })
   at.set('on', { x: OSD_W / 2 + 56 + 32 + 42, r: 42 })
-  // The controller button at the right end, Subtitle style, Audio & subtitles and the heart beside it.
+  // The controller button at the right end, Audio & subtitles and the heart beside it.
   at.set('keys', { x: OSD_W - PAD_X - 42, r: 42 })
   let x = OSD_W - PAD_X - 42
-  for (const id of ['style', 'tracks', 'favorite'] as const) if (buttons.includes(id)) at.set(id, { x: (x -= 84 + 24), r: 42 })
+  for (const id of ['tracks', 'favorite'] as const) if (buttons.includes(id)) at.set(id, { x: (x -= 84 + 24), r: 42 })
   return at
 }
 
@@ -322,7 +320,7 @@ function bar(state: PlayerState, fonts: OsdFonts): string[] {
       lines.push(ring(place.x, BUTTONS_Y, r - 1.5, 3, ACCENT_LINE))
     } else lines.push(shape(circle(place.x, BUTTONS_Y, r), WHITE, 0.1))
     const size = (place.r === 56 ? 56 : 44) * (focused ? 1.1 : 1)
-    const pressed = (id === 'tracks' && state.menu !== null && state.menu.column !== 'style') || (id === 'style' && state.menu?.column === 'style') || (id === 'keys' && state.keysShown) || (id === 'favorite' && !!state.favorite)
+    const pressed = (id === 'tracks' && state.menu !== null) || (id === 'keys' && state.keysShown) || (id === 'favorite' && !!state.favorite)
     lines.push(...icon(BUTTON_ICON[id](state.paused, !!state.favorite), place.x, BUTTONS_Y, size, pressed ? ACCENT : WHITE, fonts))
     if (focused) {
       // Its name under it; the end buttons' names line up with the screen edge.
@@ -339,28 +337,48 @@ function bar(state: PlayerState, fonts: OsdFonts): string[] {
 }
 
 const MENU_COLUMN_W = 480
+const MENU_COLUMN_W_FOUR = 360
 const MENU_ROW_H = 64
 const MENU_GAP = 8
 const MENU_PAD = 28
 const MENU_HEADING_H = 56
 const MENU_VISIBLE = 7
-const MENU_HEADING: Record<'audio' | 'subtitles', string> = { audio: 'Audio', subtitles: 'Subtitles' }
+const MENU_HEADING: Record<MenuColumn, string> = { audio: 'Audio', subtitles: 'Subtitles', font: 'Font', size: 'Size' }
 
-function menu(state: PlayerState, fonts: OsdFonts): string[] {
+const lerp = (from: number, to: number, t: number): number => from + (to - from) * t
+
+/**
+ * Audio & subtitles, a line between them; with subtitles on, their Font and Size beside. Those open out as subtitles
+ * go on (styleReveal: the panel grows to the left, the track columns narrowing, Font and Size uncovered at its right
+ * edge) and close as they go off.
+ */
+function menu(state: PlayerState, now: number, fonts: OsdFonts): string[] {
   if (!state.menu) return []
-  if (state.menu.column === 'style') return styleMenu(state, fonts)
-  const columns = menuColumns(state).filter((c) => c !== 'style')
+  const reveal = state.subtitles.length ? styleReveal(state, now) : 0
+  const tracks = menuColumns(state).filter((c) => c === 'audio' || c === 'subtitles')
+  const style: MenuColumn[] = reveal > 0 ? ['font', 'size'] : []
+  const pickedFace = subtitleFamily(state.subStyle.font, fonts.body)
   const lines: string[] = []
-  const rowsShown = Math.min(MENU_VISIBLE, Math.max(...columns.map((c) => menuRows(state, c).length)))
-  const colW = MENU_COLUMN_W
-  const w = columns.length * colW + (columns.length - 1) * 24 + MENU_PAD * 2
+  const rowsOf = (columns: MenuColumn[]): number => Math.min(MENU_VISIBLE, Math.max(0, ...columns.map((c) => menuRows(state, c).length)))
+  const rowsShown = lerp(rowsOf(tracks), Math.max(rowsOf(tracks), rowsOf(['font', 'size'])), reveal)
+  // The track columns narrow as Font and Size come in, to fit four across.
+  const trackW = lerp(MENU_COLUMN_W, MENU_COLUMN_W_FOUR, reveal)
+  const tracksW = tracks.length * trackW + (tracks.length - 1) * 24
+  const w = tracksW + reveal * (24 + MENU_COLUMN_W_FOUR * 2 + 24) + MENU_PAD * 2
   const h = MENU_PAD * 2 + MENU_HEADING_H + rowsShown * (MENU_ROW_H + MENU_GAP) - MENU_GAP
   const x = OSD_W - 48 - w
   const y = OSD_H - 48 - h
   lines.push(shape(roundRect(x + 4, y + 30, w - 8, h, 28), BLACK, 0.5, '\\blur30'))
   lines.push(shape(roundRect(x, y, w, h, 28), PANEL, 0.92))
-  columns.forEach((column, c) => {
-    const cx = x + MENU_PAD + c * (colW + 24)
+  // The line between Audio and Subtitles (Henry 2026-12-21), in the middle of the gap.
+  if (tracks.length > 1) lines.push(shape(roundRect(x + MENU_PAD + trackW + 11.5, y + MENU_PAD, 1, h - MENU_PAD * 2, 0), WHITE, 0.16))
+  // Font and Size, while they open out: cut to the panel.
+  const clip = `\\clip(${n(x)},${n(y)},${n(x + w - MENU_PAD * reveal)},${n(y + h)})`
+  ;[...tracks, ...style].forEach((column, c) => {
+    const opening = c >= tracks.length
+    const colW = opening ? MENU_COLUMN_W_FOUR : trackW
+    const cx = x + MENU_PAD + (opening ? tracksW + 24 + (c - tracks.length) * (MENU_COLUMN_W_FOUR + 24) : c * (trackW + 24))
+    const from = lines.length
     lines.push(text(cx + 24, y + MENU_PAD + 20, 4, fonts.display, 32, WHITE, MENU_HEADING[column], '\\fsp1'))
     const rows = menuRows(state, column)
     const focusedRow = state.menu!.column === column ? state.menu!.row : -1
@@ -370,54 +388,27 @@ function menu(state: PlayerState, fonts: OsdFonts): string[] {
     rows.slice(first, first + MENU_VISIBLE).forEach((row, i) => {
       const ry = y + MENU_PAD + MENU_HEADING_H + i * (MENU_ROW_H + MENU_GAP)
       const focused = first + i === focusedRow
+      const cy = ry + MENU_ROW_H / 2
       if (focused) lines.push(shape(roundRect(cx, ry, colW, MENU_ROW_H, 16), ACCENT, 0.4))
-      lines.push(text(cx + 24, ry + MENU_ROW_H / 2, 4, fonts.bodyBold, 24, WHITE, fit(row.name, colW - 24 - 64, 24)))
-      if (row.checked) lines.push(...icon(ICONS.check, cx + colW - 36, ry + MENU_ROW_H / 2, 30, focused ? WHITE : ACCENT, fonts))
+      if (row.font) {
+        // A font: its name in itself (bigger than the page's 24: libass sizes by a font's line height).
+        lines.push(text(cx + 24, cy, 4, subtitleFamily(row.font, fonts.body), 32, WHITE, row.name))
+      } else if (row.size) {
+        // A size: an "Aa" at it, in the font picked, sat on one line with the others so they compare; then its name.
+        lines.push(text(cx + 20, ry + MENU_ROW_H - 4, 1, pickedFace, Math.round(34 * subtitleScale(row.size)), WHITE, 'Aa'))
+        lines.push(text(cx + 100, cy, 4, fonts.bodyBold, 24, WHITE, row.name))
+      } else if (row.id === 'bar') {
+        // The black bar's switch.
+        lines.push(text(cx + 24, cy, 4, fonts.bodyBold, 24, WHITE, row.name))
+        const sx = cx + colW - 24 - 64
+        lines.push(shape(roundRect(sx, cy - 17, 64, 34, 17), row.checked ? ACCENT : WHITE, row.checked ? 1 : 0.18))
+        lines.push(shape(circle(sx + (row.checked ? 47 : 17), cy, 13), WHITE, 1))
+      } else lines.push(text(cx + 24, cy, 4, fonts.bodyBold, 24, WHITE, fit(row.name, colW - 24 - 64, 24)))
+      if (row.checked && row.id !== 'bar') lines.push(...icon(ICONS.check, cx + colW - 36, cy, 30, focused ? WHITE : ACCENT, fonts))
     })
     if (first > 0) lines.push(text(cx + colW / 2, y + MENU_PAD + MENU_HEADING_H - 6, 2, fonts.body, 18, WHITE, '▲', '\\1a&H60&'))
     if (first + MENU_VISIBLE < rows.length) lines.push(text(cx + colW / 2, y + h - 6, 2, fonts.body, 18, WHITE, '▼', '\\1a&H60&'))
-  })
-  return lines
-}
-
-const STYLE_TILE_W = 340
-const STYLE_TILE_H = 92
-const STYLE_GAP = 12
-
-/** Subtitle style: the fonts, each drawn in itself (pistonTV's across the top, the rest two to a row), and the black bar's switch. */
-function styleMenu(state: PlayerState, fonts: OsdFonts): string[] {
-  const rows = menuRows(state, 'style')
-  const w = STYLE_TILE_W * 2 + STYLE_GAP + MENU_PAD * 2
-  const lineCount = 1 + Math.ceil((rows.length - 2) / 2)
-  const h = MENU_PAD * 2 + MENU_HEADING_H + lineCount * (STYLE_TILE_H + STYLE_GAP) + MENU_ROW_H
-  const x = OSD_W - 48 - w
-  const y = OSD_H - 48 - h
-  const left = x + MENU_PAD
-  const lines = [shape(roundRect(x + 4, y + 30, w - 8, h, 28), BLACK, 0.5, '\\blur30'), shape(roundRect(x, y, w, h, 28), PANEL, 0.92)]
-  lines.push(...icon(ICONS.typography, left + 24 + 14, y + MENU_PAD + 20, 30, WHITE, fonts))
-  lines.push(text(left + 24 + 40, y + MENU_PAD + 20, 4, fonts.display, 32, WHITE, 'Subtitle style', '\\fsp1'))
-  rows.forEach((row, i) => {
-    const focused = state.menu!.row === i
-    const last = i === rows.length - 1
-    const wide = i === 0 || last
-    const tx = wide || i % 2 === 1 ? left : left + STYLE_TILE_W + STYLE_GAP
-    const tw = wide ? STYLE_TILE_W * 2 + STYLE_GAP : STYLE_TILE_W
-    const th = last ? MENU_ROW_H : STYLE_TILE_H
-    const ty = y + MENU_PAD + MENU_HEADING_H + (last ? lineCount : Math.ceil(i / 2)) * (STYLE_TILE_H + STYLE_GAP)
-    const cy = ty + th / 2
-    lines.push(shape(roundRect(tx, ty, tw, th, 16), focused ? ACCENT : BLACK, focused ? 0.4 : 0.35))
-    if (row.font) {
-      const face = subtitleFamily(row.font, fonts.body)
-      // Bigger than the page's 46 and 26: libass sizes by a font's line height, not its em.
-      lines.push(text(tx + 24, cy, 4, face, 60, WHITE, 'Aa'))
-      lines.push(text(tx + 110, cy, 4, face, 34, WHITE, row.name))
-      if (row.checked) lines.push(...icon(ICONS.check, tx + tw - 34, cy, 30, focused ? WHITE : ACCENT, fonts))
-    } else {
-      lines.push(text(tx + 24, cy, 4, fonts.bodyBold, 24, WHITE, row.name))
-      const sx = tx + tw - 24 - 64
-      lines.push(shape(roundRect(sx, cy - 17, 64, 34, 17), row.checked ? ACCENT : WHITE, row.checked ? 1 : 0.18))
-      lines.push(shape(circle(sx + (row.checked ? 47 : 17), cy, 13), WHITE, 1))
-    }
+    if (opening && reveal < 1) for (let i = from; i < lines.length; i++) lines[i] = lines[i].replace('{', `{${clip}`)
   })
   return lines
 }
@@ -503,6 +494,6 @@ export function renderOsd(state: PlayerState, now: number, fonts: OsdFonts): str
     : state.note?.text
   if (middle) lines.push(text(OSD_W / 2, OSD_H / 2 + (state.loading ? 80 : 0), 5, fonts.display, 36, WHITE, middle, '\\bord2\\3c&H000000&\\3a&H80&\\blur4\\fsp1'))
   lines.push(...shortcuts(state, fonts))
-  lines.push(...menu(state, fonts))
+  lines.push(...menu(state, now, fonts))
   return lines.join('\n')
 }

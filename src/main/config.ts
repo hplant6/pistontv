@@ -367,7 +367,7 @@ export interface Config {
   /** Settings → Performance → Spinning consoles: each console's tab shows it turning slowly in its left bar (and on its More tile); off, just its logo. */
   spinningConsoles?: boolean
   /** How the video player's subtitles look: picked in its Audio & subtitles menu, Style column (media/subtitleStyle.ts). */
-  subtitleStyle?: { font?: string; background?: 'bar' | 'shadow' | 'outline' }
+  subtitleStyle?: { font?: string; size?: string; background?: 'bar' | 'shadow' | 'outline' }
   /** Settings → Performance → Studio motion: the Studio backdrop's camera follows your scrolling and dust drifts in it. */
   studioMotion?: boolean
   /** Was Customize → Backdrop → Spinning console, per tab (briefly, in ca3ad0a); no longer read. */

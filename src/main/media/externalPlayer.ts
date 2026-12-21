@@ -12,7 +12,7 @@ import { controllerFamily, type ControllerFamily } from '../../shared/controller
 import { readFile } from 'node:fs/promises'
 import { MpvIpc, type MpvEvent } from './mpvIpc'
 import { padId, readPads, type PadDirection } from './padInput'
-import { handle, initialState, tick, type PlayerCommand, type PlayerInput, type PlayerShortcut, type PlayerState, type PlayerTrack } from './playerUi'
+import { handle, initialState, styleMoving, tick, type PlayerCommand, type PlayerInput, type PlayerShortcut, type PlayerState, type PlayerTrack } from './playerUi'
 import { OSD_H, OSD_W, renderOsd, subtitleMargin, type OsdFonts } from './playerOsd'
 import { SUBTITLE_FONTS, subtitleProperties, subtitleStyleOf } from '../../shared/subtitleStyle'
 import { app } from 'electron'
@@ -39,6 +39,8 @@ const FONTS_DIR = join(CONFIG_DIR, 'fonts')
 /** Flatpak shares this folder with the sandbox at the same path: where the IPC socket goes. */
 const RUNTIME_DIR = join(process.env.XDG_RUNTIME_DIR || `/run/user/${process.getuid?.() ?? 1000}`, 'app', MPV)
 const REPORT_MS = 10_000
+/** A frame while the menu moves (about 30 a second: each is an osd-overlay over the IPC socket). */
+const FRAME_MS = 33
 const CONNECT_TIMEOUT_MS = 20_000
 /** mpv gone this soon without playing anything: it didn't work, so the page's player takes over. */
 const FAILED_WITHIN_MS = 15_000
@@ -288,11 +290,9 @@ export async function playInMpv(play: ExternalPlay, hooks: PlayerHooks): Promise
     '--network-timeout=30',
     `--osd-fonts-dir=${FONTS_DIR}`,
     `--sub-fonts-dir=${FONTS_DIR}`,
-    // The saved font and background (subtitleStyle.ts; the Subtitle style menu changes them as it plays).
+    // The saved font, size and background (subtitleStyle.ts; the Subtitle style menu changes them as it plays).
     ...subtitleProperties(subStyle, fonts.body).map(([name, value]) => `--${name}=${value}`),
     '--sub-bold=no',
-    // The page's 46 px subtitles: mpv's size is in 720p units, of the font's whole line height (Bricolage's is 1.56 em).
-    '--sub-font-size=48',
     '--sub-margin-y=40',
     '--msg-level=all=warn',
     `--force-media-title=${play.title}`,
@@ -385,6 +385,11 @@ export async function playInMpv(play: ExternalPlay, hooks: PlayerHooks): Promise
     state = next
     run(commands)
     draw()
+    // Font and Size opening or closing: frames at once, not at the loop's next slow turn.
+    if (styleMoving(state, Date.now())) {
+      clearTimeout(timer)
+      timer = setTimeout(loop, FRAME_MS)
+    }
   }
 
   // Time passing: the bar hiding, a scrub settling, the spinner turning (quicker while it shows).
@@ -393,7 +398,7 @@ export async function playInMpv(play: ExternalPlay, hooks: PlayerHooks): Promise
     state = next
     run(commands)
     draw()
-    timer = setTimeout(loop, state.loading ? 40 : 200)
+    timer = setTimeout(loop, state.loading ? 40 : styleMoving(state, Date.now()) ? FRAME_MS : 200)
   }
 
   const onEvent = (event: MpvEvent): void => {

@@ -111,7 +111,8 @@ describe('player controls', () => {
     const [picked, commands] = handle(open, 'select', 400)
     expect(commands).toEqual([{ subtitle: 1 }])
     expect(picked.sid).toBe(1)
-    expect(picked.menu).toBeNull()
+    // The menu stays open (Font and Size open out beside).
+    expect(picked.menu).toEqual({ column: 'subtitles', row: 1 })
   })
 
   it('says so when there are no other tracks', () => {

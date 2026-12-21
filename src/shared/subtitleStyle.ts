@@ -8,10 +8,25 @@ export type SubtitleBackground = 'bar' | 'shadow'
 export interface SubtitleStyle {
   /** An id from SUBTITLE_FONTS. */
   font: string
+  /** An id from SUBTITLE_SIZES (Henry 2026-12-21). */
+  size: string
   background: SubtitleBackground
 }
 
-export const DEFAULT_SUBTITLE_STYLE: SubtitleStyle = { font: 'theme', background: 'bar' }
+export const DEFAULT_SUBTITLE_STYLE: SubtitleStyle = { font: 'theme', size: 'medium', background: 'bar' }
+
+/** The sizes, as a scale of the usual (Medium: the page's 46 px, mpv's 48). */
+export const SUBTITLE_SIZES: { id: string; name: string; scale: number }[] = [
+  { id: 'small', name: 'Small', scale: 0.8 },
+  { id: 'medium', name: 'Medium', scale: 1 },
+  { id: 'large', name: 'Large', scale: 1.25 },
+  { id: 'xl', name: 'Extra large', scale: 1.5 }
+]
+
+/** A size id's scale (an unknown one is Medium's). */
+export function subtitleScale(size: string): number {
+  return SUBTITLE_SIZES.find((s) => s.id === size)?.scale ?? 1
+}
 
 /**
  * The fonts: pistonTV's own, then Google fonts known for reading well at a distance, sans then serif.
@@ -29,9 +44,10 @@ export const SUBTITLE_FONTS: { id: string; name: string; family?: string; file?:
 ]
 
 /** A saved style, made safe: an unknown font or background (a removed one, a hand edit) falls back to the default. */
-export function subtitleStyleOf(saved: { font?: string; background?: string } | undefined): SubtitleStyle {
+export function subtitleStyleOf(saved: { font?: string; size?: string; background?: string } | undefined): SubtitleStyle {
   return {
     font: SUBTITLE_FONTS.some((f) => f.id === saved?.font) ? saved!.font! : DEFAULT_SUBTITLE_STYLE.font,
+    size: SUBTITLE_SIZES.some((s) => s.id === saved?.size) ? saved!.size! : DEFAULT_SUBTITLE_STYLE.size,
     // Saved as 'outline' before: the bar was off then too.
     background: ['shadow', 'outline'].includes(saved?.background ?? '') ? 'shadow' : 'bar'
   }
@@ -43,18 +59,20 @@ export function subtitleFamily(font: string, themeFamily: string): string {
 }
 
 /**
- * mpv's subtitle properties for a style. Sizes are in mpv's 720p units. The bar's padding is its
+ * mpv's subtitle properties for a style. Sizes are in mpv's 720p units: Medium is 48, the page's 46 px (mpv sizes by
+ * the font's whole line height; Bricolage's is 1.56 em). The bar's padding is its
  * outline size: libass pads the box by it on every side (it was mpv's 1.65, too tight at the ends of a
  * line, Henry). mpv's shadow colour is its back colour (one option), so a shadow and the bar are one
  * choice or the other.
  */
 export function subtitleProperties(style: SubtitleStyle, themeFamily: string): [string, string][] {
   const font: [string, string] = ['sub-font', subtitleFamily(style.font, themeFamily)]
+  const size: [string, string] = ['sub-font-size', String(Math.round(48 * subtitleScale(style.size)))]
   switch (style.background) {
     case 'bar':
       // The outline's colour is clear: in box mode libass outlines the letters too, which thickened them.
-      return [font, ['sub-border-style', 'background-box'], ['sub-back-color', '#9E000000'], ['sub-outline-size', '10'], ['sub-outline-color', '#00000000'], ['sub-shadow-offset', '0']]
+      return [font, size, ['sub-border-style', 'background-box'], ['sub-back-color', '#9E000000'], ['sub-outline-size', '10'], ['sub-outline-color', '#00000000'], ['sub-shadow-offset', '0']]
     case 'shadow':
-      return [font, ['sub-border-style', 'outline-and-shadow'], ['sub-outline-size', '0.6'], ['sub-outline-color', '#80000000'], ['sub-back-color', '#D0000000'], ['sub-shadow-offset', '3']]
+      return [font, size, ['sub-border-style', 'outline-and-shadow'], ['sub-outline-size', '0.6'], ['sub-outline-color', '#80000000'], ['sub-back-color', '#D0000000'], ['sub-shadow-offset', '3']]
   }
 }
