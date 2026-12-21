@@ -7602,6 +7602,23 @@ button {
   pointer-events: none;
 }
 
+/* Holo (Henry 2026-12-21): a holographic foil over the cover. A rainbow band (moved across by FloatingCover on the
+   beat), white at its middle, and fine foil lines, lightening the picture as the light catches it. */
+.music-cover-holo {
+  position: absolute;
+  inset: 0;
+  border-radius: 2px;
+  pointer-events: none;
+  mix-blend-mode: screen;
+  background:
+    linear-gradient(115deg, transparent 28%, rgb(255 60 170 / 0.5) 37%, rgb(255 220 60 / 0.5) 43%, rgb(255 255 255 / 0.55) 48%, rgb(60 255 180 / 0.5) 53%, rgb(60 170 255 / 0.5) 58%, rgb(190 80 255 / 0.5) 64%, transparent 72%),
+    repeating-linear-gradient(45deg, rgb(255 255 255 / 0.07) 0 2px, transparent 2px 7px);
+  background-size: 300% 100%, auto;
+  background-repeat: no-repeat, repeat;
+  opacity: 0.22;
+  will-change: opacity, background-position;
+}
+
 /* The cover's All changing motion mid-song: eased into the new one over the visualizer's cross-fade, not jumped. */
 .music-cover-stage.handing-over .music-cover-float {
   transition: transform 0.7s ease-out;

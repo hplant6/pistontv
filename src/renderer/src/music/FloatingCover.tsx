@@ -16,6 +16,8 @@ import { randomSleeve, useSleeveList, type Sleeve } from './sleeves'
 //  - Glow: the cover still; the light behind it breathes with how loud the song is, slowly, never on the kick.
 //  - Groove: it keeps the song's time (groove.ts): rocking side to side, at one side on each beat, nodding on the beat.
 //  - Drift: it floats about slowly on its own clock, paying the music no mind.
+//  - Speaker (Henry 2026-12-21): it punches out towards you and back like a speaker cone, on the kicks and with the bass.
+//  - Holo: a rainbow foil's shine sweeps across it on the beat, like a holographic trading card, the cover tilting to it.
 // Or all of them taking turns, the next for each song; or hidden (just the visualizer).
 //
 // The cover is a slab 16 px deep, its edges the cover's own outer pixels (as a sleeve's print
@@ -82,11 +84,23 @@ const POSE_EVERY = 0.45
 const POSE_IDLE = 3
 
 /** How far each kind of movement goes. */
-const MOTION_SCALE: Record<CoverMotion, number> = { lots: 1, groove: 0, pulse: 0, record: 0, glow: 0, drift: 0, still: 0, cycle: 0, hidden: 0 }
+const MOTION_SCALE: Record<CoverMotion, number> = {
+  lots: 1,
+  groove: 0,
+  pulse: 0,
+  record: 0,
+  glow: 0,
+  drift: 0,
+  speaker: 0,
+  holo: 0,
+  still: 0,
+  cycle: 0,
+  hidden: 0
+}
 /** 'All, taking turns': the next of these as the visualizer's All changes look (else for each new song). */
-const CYCLE: CoverMotion[] = ['record', 'groove', 'pulse', 'drift', 'glow', 'lots']
-/** All's turns for calm music (a harp, a piano, strings): no dancing, no rocking (Henry 2026-12-19). */
-const CALM_CYCLE: CoverMotion[] = ['record', 'pulse', 'drift', 'glow']
+const CYCLE: CoverMotion[] = ['record', 'groove', 'holo', 'pulse', 'speaker', 'drift', 'glow', 'lots']
+/** All's turns for calm music (a harp, a piano, strings): no dancing, no rocking, no punching (Henry 2026-12-19). */
+const CALM_CYCLE: CoverMotion[] = ['record', 'pulse', 'holo', 'drift', 'glow']
 /**
  * Dance and Groove by how much the song grooves (grooveScore.ts): their size at no groove at all (a gentle sway, never
  * still) and at full groove; and how quickly the cover follows a change of song (seconds).
@@ -104,6 +118,11 @@ const GROOVE = { roll: 3.2, turn: 9, x: 16, nod: 9, tip: 4 }
  * following over `follow` seconds), and throbs on each beat: up by `throb` in `attack` seconds, back over `release`.
  */
 const PULSE = { quiet: 0.93, loud: 1.1, follow: 1.4, throb: 0.055, attack: 0.05, release: 0.22 }
+
+/** Speaker: how far it comes out (pixels towards you) for the bass and for a kick; a stiff spring, a little rebound. */
+const SPEAKER = { bass: 26, kick: 64, stiffness: 700, damping: 19 }
+/** Holo: a sweep of the shine across it takes this long (seconds); calm music gets one every `calm` seconds instead of on the beat. */
+const HOLO = { sweep: 0.75, every: 0.5, calm: 4, tilt: 7 }
 
 /** The calm treatments' glow: following how loud it is over this long (seconds), never the kick. */
 const CALM_GLOW = 0.9
@@ -148,6 +167,7 @@ export function FloatingCover({ cover, song, playing, motion: chosen = 'cycle', 
   const glow = useRef<HTMLDivElement>(null)
   const record = useRef<HTMLDivElement>(null)
   const disc = useRef<HTMLDivElement>(null)
+  const holo = useRef<HTMLSpanElement>(null)
   const [colour, setColour] = useState(FALLBACK[0])
   const sleeveNames = useSleeveList()
   // Each cover's sleeve while it's on screen (and fading out): picked as it comes up, forgotten
@@ -204,6 +224,11 @@ export function FloatingCover({ cover, song, playing, motion: chosen = 'cycle', 
     let grown = 1
     let throbTo = 0
     let throb = 0
+    // Speaker: the cone's push.
+    const cone = spring(SPEAKER.stiffness, SPEAKER.damping)
+    // Holo: how far through a sweep (null between), the time since the last, and the tilt that goes with it.
+    let sweepAt: number | null = null
+    let sinceSweep = 0
     // How much the song grooves, eased: Dance and Groove are as big as this (DRIVE.least at none).
     let drive = grooveNow()
     const strike = (energy: number): void => {
@@ -262,8 +287,34 @@ export function FloatingCover({ cover, song, playing, motion: chosen = 'cycle', 
         record.current.style.visibility = slide > 0.002 || motion === 'record' ? 'visible' : 'hidden'
       }
       if (disc.current) disc.current.style.transform = `rotate(${(spin * 360).toFixed(2)}deg)`
+      cone.target = motion === 'speaker' && playing ? (bassEased * SPEAKER.bass + kickEased * SPEAKER.kick) / SPEAKER.kick : 0
+      cone.step(dt)
+      // Holo: a sweep on the beat (not too often), or every few seconds for calm music.
+      sinceSweep += dt
+      if (motion === 'holo' && playing && sweepAt === null && ((beatNow && drive >= 0.4 && sinceSweep >= HOLO.every) || sinceSweep >= HOLO.calm)) {
+        sweepAt = 0
+        sinceSweep = 0
+      }
+      if (sweepAt !== null) {
+        sweepAt += dt / HOLO.sweep
+        if (sweepAt >= 1) sweepAt = null
+      }
+      if (holo.current) {
+        // The shine's band crosses from off its left to off its right; the foil's colours brighter as it passes.
+        const at = sweepAt ?? 0
+        const eased = at * at * (3 - 2 * at)
+        holo.current.style.backgroundPosition = `${(120 - eased * 140).toFixed(1)}% 0, 0 0`
+        holo.current.style.opacity = (0.22 + Math.sin(Math.PI * at) * 0.6).toFixed(3)
+      }
       if (box.current && motion === 'record') box.current.style.transform = `translateX(${(s * RECORD.cover).toFixed(2)}px)`
-      else if (box.current && motion === 'groove') {
+      else if (box.current && motion === 'holo') {
+        // Holo: tipped a little towards the shine as it crosses, as a card turned in the light.
+        const at = sweepAt ?? 0
+        box.current.style.transform = `rotateY(${(Math.sin(Math.PI * at) * HOLO.tilt).toFixed(2)}deg)`
+      } else if (box.current && motion === 'speaker') {
+        // Speaker: out towards you with the bass and further on a kick, back with a little rebound; never through the screen.
+        box.current.style.transform = `translateZ(${(Math.max(-0.15, cone.value) * SPEAKER.kick).toFixed(2)}px)`
+      } else if (box.current && motion === 'groove') {
         // Groove: side to side across two beats, at one side on each beat, with a nod down on every beat. Smooth and
         // regular, its size the song's loudness (slowly followed), never thrown about by a single kick.
         swing = ease(swing, playing ? (0.45 + levels.energy * 0.55) * danceSize : 0, playing ? 0.8 : 0.5)
@@ -354,6 +405,7 @@ export function FloatingCover({ cover, song, playing, motion: chosen = 'cycle', 
         )}
         {shown.was !== undefined && shown.was !== shown.now && art(shown.was, 'music-cover-art was')}
         {art(shown.now, 'music-cover-art now')}
+        {motion === 'holo' && <span ref={holo} className="music-cover-holo" aria-hidden="true" />}
       </div>
     </div>
   )

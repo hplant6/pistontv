@@ -789,7 +789,7 @@ export type { ThemeId, ThemeOptions } from './theme'
 export type VisualizerLook = 'orb' | 'wave' | 'ring' | 'horizon' | 'scope' | 'nebula' | 'corridor' | 'ribbon' | 'lightspeed' | 'storm' | 'both' | 'off'
 /** How Now playing's cover moves: 'lots' is Dance; 'groove' rocks in time; 'cycle' is All (taking turns). ('little', a smaller dance, was
  *  dropped 2026-12-13: read as Dance.) */
-export type CoverMotion = 'lots' | 'groove' | 'pulse' | 'record' | 'glow' | 'drift' | 'still' | 'cycle' | 'hidden'
+export type CoverMotion = 'lots' | 'groove' | 'pulse' | 'record' | 'glow' | 'drift' | 'speaker' | 'holo' | 'still' | 'cycle' | 'hidden'
 /** How hard the visualizer works: all of it (a fast machine), a lighter version (a slow one), or none. */
 export type VisualizerPower = 'fast' | 'slow' | 'off'
 

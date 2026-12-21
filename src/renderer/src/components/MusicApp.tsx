@@ -1326,7 +1326,7 @@ function PlayerSettings({
         </button>
       )}
       {column('Background', look, VISUALIZERS, onLook, undefined, true)}
-      {column('Album', motion, COVER_MOTIONS, onMotion)}
+      {column('Album', motion, COVER_MOTIONS, onMotion, undefined, true)}
     </div>
   )
 }

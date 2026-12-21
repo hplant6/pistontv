@@ -29,6 +29,8 @@ export const COVER_MOTIONS: { id: CoverMotion; name: string; detail: string }[] 
   { id: 'groove', name: 'Groove', detail: 'It rocks side to side in time, nodding on each beat; calm music, barely' },
   { id: 'pulse', name: 'Pulse', detail: 'It grows as the song gets louder and throbs on every beat' },
   { id: 'record', name: 'Record', detail: 'The record slides out of its sleeve and spins' },
+  { id: 'holo', name: 'Holo', detail: 'A rainbow foil shine sweeps across it on the beat, like a trading card' },
+  { id: 'speaker', name: 'Speaker', detail: 'It punches out and back like a speaker cone, with the bass and the kicks' },
   { id: 'glow', name: 'Glow', detail: 'It stays still; a light in its own colours breathes behind it' },
   { id: 'drift', name: 'Drift', detail: 'It floats slowly, paying the beat no mind' },
   { id: 'still', name: 'None', detail: 'It stays still' },
