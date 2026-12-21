@@ -150,6 +150,7 @@
   --s1-tab: color-mix(in oklab, var(--s1) 88%, transparent);
   --s-frost: rgba(255, 255, 255, 0.07);
   --frost-stroke: linear-gradient(transparent, transparent);
+  --frost-stroke-round: linear-gradient(transparent, transparent);
 }
 
 /* Tonal: solid, each step tinted a little with the accent (Material's tonal surfaces). */
@@ -162,6 +163,7 @@
   --s1-tab: color-mix(in oklab, var(--s1) 92%, transparent);
   --s-frost: color-mix(in oklab, var(--tone) 10%, transparent);
   --frost-stroke: linear-gradient(transparent, transparent);
+  --frost-stroke-round: linear-gradient(transparent, transparent);
 }
 
 /* Glass: see-through white over a blur of what's behind (below), a bright edge at the top-left. */
@@ -173,6 +175,7 @@
   --s1-tab: rgba(255, 255, 255, 0.1);
   --s-frost: rgba(255, 255, 255, 0.08);
   --frost-stroke: linear-gradient(148deg, rgba(255, 255, 255, 0.5) 0%, rgba(255, 255, 255, 0) 35%, rgba(255, 255, 255, 0) 70%, rgba(255, 255, 255, 0.18) 100%);
+  --frost-stroke-round: linear-gradient(148deg, rgba(255, 255, 255, 0.5) 14%, rgba(255, 255, 255, 0) 46%, rgba(255, 255, 255, 0) 62%, rgba(255, 255, 255, 0.18) 86%);
   --tray-fill: rgba(30, 30, 32, 0.72);
   --bar-fill: rgba(30, 30, 32, 0.72);
 }

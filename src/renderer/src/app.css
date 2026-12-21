@@ -8731,6 +8731,51 @@ button {
   margin-bottom: 20px;
 }
 
+/* Voice search and Search, on the left of every tab's toolbar (Henry 2026-12-21): the drop-downs' frosted
+   fill, both round — the mic a circle, Search a pill twice its natural width, its magnifier and word on the
+   left like a text field's. */
+.library-toolbar-search {
+  display: flex;
+  gap: 16px;
+  margin-right: auto;
+}
+
+.library-toolbar .library-toolbar-search .side-bar-sort-button {
+  width: auto;
+  height: 100%;
+  justify-content: flex-start;
+  gap: 14px;
+  border-radius: 999px;
+}
+
+.library-toolbar .library-toolbar-search .library-toolbar-find {
+  width: 284px;
+  padding: 0 24px;
+}
+
+.library-toolbar .library-toolbar-search .library-toolbar-mic {
+  justify-content: center;
+  aspect-ratio: 1;
+  padding: 0;
+}
+
+/* Their glass edge lit where a round shape's top-left is (the drop-downs' light sits in the box's corner,
+   outside a circle). */
+.library-toolbar-search .side-bar-sort-button::after {
+  background: var(--frost-stroke-round, var(--frost-stroke));
+}
+
+.library-toolbar-search svg {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
 /* At least 320 px, wider for a long choice (Music's "Sort by: Recently played"), never cut short. */
 .library-toolbar .library-toolbar-menu {
   width: auto;

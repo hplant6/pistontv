@@ -116,7 +116,8 @@
   --gradient-empty: linear-gradient(to bottom, #140e05, #09070b);
   /* Frosted glass (Figma: the empty card, node 234:927): a card with no art, its title over it.
      --frost-fill: a faint warm-brown tint (flat), the glass mostly the blur of what's behind (--frost-blur).
-     --frost-stroke: its 1px edge, light at the top-left and bottom-right corners, clear between.
+     --frost-stroke: its 1px edge, light at the top-left and bottom-right corners, clear between
+     (--frost-stroke-round: the same for round buttons, the light moved in from the box's corners).
      --frost-shadow: a soft, warm drop shadow. */
   /* One flat colour, no longer the design's diagonal gradient (Henry 2026-12-05): the two
      layers' average. Kept a gradient so it still stacks as a layer. */
@@ -135,6 +136,8 @@
   /* Modals: Settings' colours, the cards' ramp (Henry 2026-12-08: they'd been lighter and greyer). */
   --modal-fill: var(--card-fill);
   --frost-stroke: linear-gradient(148deg, rgba(209, 196, 185, 0.38) 0%, rgba(130, 117, 107, 0) 33%, rgba(130, 117, 107, 0) 71%, rgba(209, 196, 185, 0.11) 100%);
+  /* The same edge on a circle or pill, whose top-left is well inside its box's corner: the light moved in to where it is. */
+  --frost-stroke-round: linear-gradient(148deg, rgba(209, 196, 185, 0.38) 14%, rgba(130, 117, 107, 0) 45%, rgba(130, 117, 107, 0) 62%, rgba(209, 196, 185, 0.11) 86%);
   --frost-shadow: 0 10px 37.5px 0 rgba(52, 35, 21, 0.31);
   /* Under --frost-fill on a drop-down, which opens over busy lists and art: the cards' taupe, denser. */
   --frost-menu: rgba(92, 80, 70, 0.55);

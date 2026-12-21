@@ -31,7 +31,7 @@ import { assistantCompany, useAssistant } from '../assistant'
 // play?"), opens the Claude app with it already asked. Claude sees the library only once that's
 // been allowed, asked here the first time it would help (one answer for here and the Claude app).
 
-/** Opens the search screen (detail: the element to come back to). */
+/** Opens the search screen (detail: the element to come back to, or that and typing: true to start with the keyboard up). */
 export const SEARCH_EVENT = 'steamtv:search'
 
 /** The library is read again when search opens after this long. */
@@ -131,11 +131,16 @@ const STATUS: Record<VoiceState['phase'], string> = {
 export function SearchScreen({ apps, logos }: { apps: AppItem[]; logos: Record<string, string> }) {
   const [from, setFrom] = useState<HTMLElement | null | undefined>(undefined)
   const [voice, setVoice] = useState<VoiceState | null>(null)
+  /** Opened by the toolbar's Search: the keyboard up from the start. */
+  const [typeFirst, setTypeFirst] = useState(false)
   const open = from !== undefined
 
   useEffect(() => {
     const onOpen = (event: Event): void => {
-      setFrom((event as CustomEvent<HTMLElement | null>).detail ?? null)
+      const detail = (event as CustomEvent<HTMLElement | { from: HTMLElement; typing: boolean } | null>).detail
+      const asked = detail && !(detail instanceof HTMLElement) ? detail : null
+      setFrom(asked ? asked.from : (detail as HTMLElement | null) ?? null)
+      setTypeFirst(asked?.typing === true)
       setVoice(null)
     }
     window.addEventListener(SEARCH_EVENT, onOpen)
@@ -143,6 +148,7 @@ export function SearchScreen({ apps, logos }: { apps: AppItem[]; logos: Record<s
     const offVoice = window.steamtv.onVoice((state, purpose) => {
       if (purpose !== 'search') return
       setFrom((f) => (f === undefined ? ((document.activeElement as HTMLElement | null) ?? null) : f))
+      setTypeFirst(false)
       setVoice(state)
     })
     // A remote's Menu held is Settings, as the Menu key used to be on its own.
@@ -163,7 +169,7 @@ export function SearchScreen({ apps, logos }: { apps: AppItem[]; logos: Record<s
     })
   }, [])
 
-  return open ? <Search apps={apps} logos={logos} voice={voice} selected={from ?? null} onClose={close} /> : null
+  return open ? <Search apps={apps} logos={logos} voice={voice} selected={from ?? null} typeFirst={typeFirst} onClose={close} /> : null
 }
 
 function Search({
@@ -171,6 +177,7 @@ function Search({
   logos,
   voice,
   selected,
+  typeFirst,
   onClose
 }: {
   apps: AppItem[]
@@ -178,6 +185,8 @@ function Search({
   voice: VoiceState | null
   /** What had the cursor when search opened: "this" in "add this to…". */
   selected: HTMLElement | null
+  /** Opened to type (the toolbar's Search): the keyboard up at once. */
+  typeFirst: boolean
   onClose: () => void
 }) {
   const { assistant, name: assistantName } = useAssistant()
@@ -205,7 +214,7 @@ function Search({
   const [note, setNote] = useState('')
   const [saving, setSaving] = useState(false)
   const [query, setQuery] = useState('')
-  const [typing, setTyping] = useState(false)
+  const [typing, setTyping] = useState(typeFirst)
   // A spoken "play X" waits for the library, then starts X if it's a clear match.
   const startWhenFound = useRef(false)
   // Spoken (not typed): Claude's turn once the library's in, unless the name match already settled it.
