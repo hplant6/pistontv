@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react'
 import type { MusicEntry, MusicFolder, MusicPlace, MusicTags, VisualizerLook, CoverMotion, VisualizerPower, VoiceState } from '../../../shared/types'
 import { DEFAULT_CONTROLS, type Controls } from '../../../shared/controls'
 import { type Direction, focus, OWN_DIRECTION_EVENT, PLAYER_SKIP_EVENT, PLAYER_TRACKS_EVENT, trap, TRAP_SIDE_BAR_EVENT, TRAP_TAB_EVENT, useTrapClose, useTrapCloseSlot } from '../input/focus'
@@ -17,7 +17,6 @@ import { toast } from './Toast'
 import { OnScreenKeyboard } from './Keyboard'
 import { ICONS, PlayerButton, ShortcutsPanel, stepAlong } from './PlayerControls'
 import { MusicVolumeButton } from './MusicVolumeSlider'
-import { SortMenu } from './SideBar'
 
 // The Music app (its tile is in Apps): your own music from ~/Music, network shares (mounted
 // under ~/Network) and drives. Places on the left; on the right a folder's folders as a grid of
@@ -1259,10 +1258,11 @@ function NowPlaying({ player, onBack }: { player: PlayerState; onBack: () => voi
 }
 
 /**
- * The player's settings, over Now playing (the gear), in the app's drop-down style (as Sort and
- * Genre): Performance (Fast machine, Slow machine or Off), Background (one visualizer, or all of them
- * taking turns) and Album (how it moves, all of them taking turns, or hidden), each opening on its
- * choice; then the controller shortcuts. B closes a drop-down, then the panel.
+ * The player's settings (the gear), as the video player's Audio & subtitles (Henry 2026-12-21): a panel in the lower
+ * right corner, a column for each of Performance (Fast machine, Slow machine or Off), Background (one visualizer, or
+ * all of them taking turns; two to a row, as there are a dozen) and Album (how it moves, all of them taking turns, or
+ * hidden), the ones picked ticked; then the controller shortcuts under Performance. A choice applies at once, the
+ * panel left open; B closes it. It opens on Performance's choice.
  */
 function PlayerSettings({
   power,
@@ -1282,53 +1282,48 @@ function PlayerSettings({
   onShortcuts: () => void
 }) {
   const panel = useRef<HTMLDivElement>(null)
-  const [open, setOpen] = useState<'power' | 'look' | 'motion' | null>(null)
   useEffect(() => {
-    const first = panel.current?.querySelector<HTMLElement>('[data-focusable]')
+    const first = panel.current?.querySelector<HTMLElement>('[aria-checked="true"]') ?? panel.current?.querySelector<HTMLElement>('[data-focusable]')
     if (first) focus(first)
   }, [])
-  const menus = [
-    { id: 'power' as const, label: 'Performance', value: power, options: VISUALIZER_POWERS, pick: (v: string) => onPower(v as VisualizerPower) },
-    { id: 'look' as const, label: 'Background', value: look, options: VISUALIZERS, pick: (v: string) => onLook(v as VisualizerLook) },
-    { id: 'motion' as const, label: 'Album', value: motion, options: COVER_MOTIONS, pick: (v: string) => onMotion(v as CoverMotion) }
-  ]
-  return (
-    <div className="media-keys player-settings" role="dialog" aria-label="Player settings" ref={panel} data-focus-trap="" data-nav-scope="">
-      <h3 className="settings-heading display">Settings</h3>
-      {menus.map((m) => (
-        <div className="side-bar-sort" key={m.id}>
+  const column = <T extends string>(label: string, value: T, options: { id: T; name: string }[], pick: (v: T) => void, extra?: ReactNode, grid = false) => (
+    <div className="media-tracks-column player-settings-column" data-nav-scope="">
+      <h3 className="settings-heading display">{label}</h3>
+      <div className={grid ? 'player-settings-grid' : 'player-settings-list'}>
+        {options.map((o) => (
           <button
-            id={`player-settings-${m.id}`}
-            className={`side-bar-sort-button display${open === m.id ? ' open' : ''}`}
+            key={o.id}
+            className="setting-row media-track"
+            role="menuitemradio"
+            aria-checked={o.id === value}
             tabIndex={-1}
             data-focusable=""
             data-select-sound="move"
-            aria-haspopup="menu"
-            aria-expanded={open === m.id}
-            onClick={() => setOpen(m.id)}
+            onClick={() => {
+              if (o.id !== value) pick(o.id)
+            }}
           >
-            <span className="side-bar-sort-label">
-              {m.label}: {m.options.find((o) => o.id === m.value)?.name}
-            </span>
-            <span className="side-bar-sort-arrow" aria-hidden="true" />
+            <span className="setting-name">{o.name}</span>
+            {o.id === value && <span className="media-track-check">✓</span>}
           </button>
-          {open === m.id && (
-            <SortMenu
-              sort={m.value}
-              sorts={m.options}
-              buttonId={`player-settings-${m.id}`}
-              onPick={(next) => {
-                setOpen(null)
-                if (next !== m.value) m.pick(next)
-              }}
-              onClose={() => setOpen(null)}
-            />
-          )}
-        </div>
-      ))}
-      <button className="side-bar-sort-button display" tabIndex={-1} data-focusable="" data-select-sound="move" onClick={onShortcuts}>
-        <span className="side-bar-sort-label">Controller shortcuts</span>
-      </button>
+        ))}
+      </div>
+      {extra}
+    </div>
+  )
+  return (
+    <div className="media-tracks player-settings" role="menu" aria-label="Player settings" ref={panel} data-focus-trap="">
+      {column(
+        'Performance',
+        power,
+        VISUALIZER_POWERS,
+        onPower,
+        <button className="setting-row media-track player-settings-shortcuts" tabIndex={-1} data-focusable="" data-select-sound="move" onClick={onShortcuts}>
+          <span className="setting-name">Controller shortcuts</span>
+        </button>
+      )}
+      {column('Background', look, VISUALIZERS, onLook, undefined, true)}
+      {column('Album', motion, COVER_MOTIONS, onMotion)}
     </div>
   )
 }

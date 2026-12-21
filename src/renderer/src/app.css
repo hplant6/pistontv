@@ -6759,21 +6759,35 @@ button {
 }
 
 /* The player's settings: drop-downs as Sort and Genre are, the full width of the panel. */
-.media-keys.player-settings {
-  width: 520px;
-  gap: 12px;
+/* The music player's settings (the gear), as the video player's Audio & subtitles (.media-tracks; Henry 2026-12-21):
+   in the lower right corner, a column a setting. Background's dozen looks go two to a row; all of each shows, no
+   scrolling. */
+.player-settings .player-settings-column {
+  /* Room for "Controller shortcuts" whole. */
+  width: 330px;
+  max-height: none;
+  overflow: visible;
 }
 
-.player-settings .side-bar-sort {
-  width: 100%;
+.player-settings .player-settings-column:has(.player-settings-grid) {
+  width: 456px;
 }
 
-/* The gear's drop-downs in two columns (Henry 2026-12-13: Background's dozen looks ran down over the player's
-   buttons), so all of a list shows at once without scrolling. */
-.player-settings .side-bar-sort-menu {
+.player-settings-list,
+.player-settings-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.player-settings-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  max-height: none;
+}
+
+/* Controller shortcuts: not a choice, so a little apart from Performance's. */
+.player-settings-shortcuts {
+  margin-top: 24px;
 }
 
 /* The end buttons' names line up with the screen edge instead of running off it. */
