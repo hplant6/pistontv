@@ -334,6 +334,7 @@ const PRODUCT_LIST: Partial<Record<string, Product>> = {
     elevation: 15
   },
   gamecube: {
+    // The indigo one. Built in Blender from reference photos, as the 3DO (2026-12-22).
     model: 'private/gamecube.vtm',
     zoom: 0.62,
     elevation: 22,
@@ -438,12 +439,14 @@ const PRODUCT_LIST: Partial<Record<string, Product>> = {
     exposure: 1.35
   },
   psx: {
+    // The first, full-size one. Built in Blender from reference photos, as the 3DO (2026-12-22).
     model: 'private/psx.vtm',
     zoom: 0.93,
     white: 0.35,
     exposure: 1.05
   },
   dreamcast: {
+    // Built in Blender from reference photos, as the 3DO (2026-12-22).
     model: 'private/dreamcast.vtm',
     zoom: 0.72,
     // White plastic: the white lights at full strength wash it out.
