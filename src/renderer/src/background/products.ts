@@ -232,6 +232,11 @@ export const PRODUCTS: Partial<Record<string, Product>> = {
     // (texture-logo.mjs), the repainted texture swapped into the glb.
     model: 'private/tg16.vtm'
   },
+  turboduo: {
+    // No tab of its own: beside TurboGrafx-CD games in the TV scene (BoxStage's SCENE_CONSOLES).
+    // The NEC TurboDuo, built in Blender from reference photos (2026-12-22), as the 3DO.
+    model: 'private/turboduo.vtm'
+  },
   segacd: {
     ...GENESIS,
     model: 'private/segacd.vtm',
@@ -263,6 +268,18 @@ export const PRODUCTS: Partial<Record<string, Product>> = {
   pcfx: {
     // The PC-FX tower (Henry's Tripo model, 2026-12-13), standing on its end.
     model: 'private/pcfx.vtm'
+  },
+  '3do': {
+    // The Panasonic FZ-1, built in Blender from reference photos (2026-12-22): its measurements solved from them, its logos traced as geometry.
+    model: 'private/3do.vtm'
+  },
+  amigacd32: {
+    // Built in Blender from reference photos, as the 3DO (2026-12-22).
+    model: 'private/amigacd32.vtm'
+  },
+  vectrex: {
+    // Built in Blender from reference photos, as the 3DO (2026-12-22). Its tube shows the list's clip (components/tvSet.ts).
+    model: 'private/vectrex.vtm'
   },
   neogeocd: {
     // The top-loading Neo Geo CD (Tripo, mended in Blender 2026-12-13: Henry's logo and POWER print, the extra button off).

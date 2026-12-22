@@ -630,6 +630,36 @@ export function App() {
           onNavigate={setScreen}
         />
       )}
+      {screen === '3do' && home && (
+        <Library
+          screen="3do"
+          load={window.steamtv.getThreeDoTab}
+          empty="No 3DO games found. pistonTV looks in your EmuDeck roms/3do folder."
+          onFavorite={window.steamtv.toggleFavorite}
+          logos={home.platformLogos}
+          onNavigate={setScreen}
+        />
+      )}
+      {screen === 'amigacd32' && home && (
+        <Library
+          screen="amigacd32"
+          load={window.steamtv.getAmigaCd32Tab}
+          empty="No Amiga CD32 games found. pistonTV looks in your EmuDeck roms/amigacd32 folder."
+          onFavorite={window.steamtv.toggleFavorite}
+          logos={home.platformLogos}
+          onNavigate={setScreen}
+        />
+      )}
+      {screen === 'vectrex' && home && (
+        <Library
+          screen="vectrex"
+          load={window.steamtv.getVectrexTab}
+          empty="No Vectrex games found. pistonTV looks in your EmuDeck roms/vectrex folder."
+          onFavorite={window.steamtv.toggleFavorite}
+          logos={home.platformLogos}
+          onNavigate={setScreen}
+        />
+      )}
       {screen === 'neogeocd' && home && (
         <Library
           screen="neogeocd"

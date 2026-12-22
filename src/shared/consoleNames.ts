@@ -36,5 +36,8 @@ export const CONSOLE_NAMES: Record<string, string> = {
   neogeo: 'Neo Geo',
   neogeocd: 'Neo Geo CD',
   pcfx: 'PC-FX',
+  '3do': '3DO',
+  amigacd32: 'Amiga CD32',
+  vectrex: 'Vectrex',
   arcade: 'Arcade'
 }

@@ -19,6 +19,7 @@ const SYSTEMS: Record<string, string> = {
   // Cardboard (Henry 2026-12-12), its shape the cover art's.
   gamegear: 'GAME GEAR',
   atari7800: 'ATARI 7800',
+  vectrex: 'VECTREX',
   jaguar: 'JAGUAR',
   atarijaguar: 'JAGUAR',
   tg16: 'TURBOGRAFX-16',
@@ -279,6 +280,7 @@ const BLANK_ASPECT: Record<string, number> = {
   gamegear: 0.78,
   lynx: 0.8,
   atari7800: 0.72,
+  vectrex: 0.73,
   jaguar: 0.72,
   atarijaguar: 0.72,
   tg16: 0.75

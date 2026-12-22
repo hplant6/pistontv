@@ -60,6 +60,12 @@ const ASSETS = [
   { from: 'models/neogeo.glb', to: 'neogeo.vtm', name: 'Neo Geo model' },
   { from: 'models/neogeocd.glb', to: 'neogeocd.vtm', name: 'Neo Geo CD model' },
   { from: 'models/pcfx.glb', to: 'pcfx.vtm', name: 'PC-FX model' },
+  // The Panasonic FZ-1, built from photos (3do.blend, 3do_build/3do_build.py).
+  { from: 'models/3do.glb', to: '3do.vtm', name: '3DO model' },
+  // Built from photos too: amigacd32.blend and vectrex.blend, with their build scripts beside them. The Vectrex is its own TV
+  // (components/tvSet.ts): keepAttributes, as its tube has no texture and prune would drop the UVs its picture's drawn through.
+  { from: 'models/amigacd32.glb', to: 'amigacd32.vtm', name: 'Amiga CD32 model' },
+  { from: 'models/vectrex.glb', to: 'vectrex.vtm', name: 'Vectrex model', keepAttributes: true },
   { from: 'models/apps-tv.glb', to: 'apps-tv.vtm', name: 'TV stand model' },
   // The pistonTV website's retro CRT (warm-studio.glb, its backdrop taken out): the Apps tab's model since 2026-12-11.
   { from: 'models/crt-tv.glb', to: 'apps-crt.vtm', name: 'CRT TV model' },
@@ -88,6 +94,8 @@ const ASSETS = [
   { from: 'models/sega32x.glb', to: 'sega32x.vtm', name: 'Genesis + 32X model' },
   { from: 'models/segacd.glb', to: 'segacd.vtm', name: 'Genesis + Sega CD model' },
   { from: 'models/tg16.glb', to: 'tg16.vtm', name: 'TurboGrafx-16 model' },
+  // The NEC TurboDuo, built from photos (turboduo.blend, turboduo_build/turboduo_build.py).
+  { from: 'models/turboduo.glb', to: 'turboduo.vtm', name: 'TurboDuo model' },
   { from: 'models/mastersystem.glb', to: 'mastersystem.vtm', name: 'Master System model' },
   { from: 'models/jaguar.glb', to: 'jaguar.vtm', name: 'Atari Jaguar model' },
   // The Claude app's talking head (Beacon's; claude_talking.blend, exported with its eyes' and mouth's shape keys). Henry's

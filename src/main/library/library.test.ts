@@ -37,6 +37,9 @@ import { loadNdsGames, melondsCommand } from './ndsTab'
 import { loadAtari7800Games, prosystemCommand } from './atari7800Tab'
 import { azaharCommand, loadN3dsGames } from './n3dsTab'
 import { gameGearCommand, loadGameGearGames } from './gamegearTab'
+import { loadThreeDoGames, threeDoCommand } from './threedoTab'
+import { loadAmigaCd32Games, puaeCommand } from './amigacd32Tab'
+import { loadVectrexGames, vecxCommand } from './vectrexTab'
 import { loadSegaCdGames, segaCdCommand } from './segacdTab'
 import { pceCommand, tg16Games } from './tg16Tab'
 import { loadMasterSystemGames, masterSystemCommand } from './mastersystemTab'
@@ -856,6 +859,56 @@ describe('sega cd', () => {
     ])
     expect(segaCdCommand(config, games[1].path)).toEqual({ command: 'retroarch', args: ['-L', '/cores/genesis_plus_gx_libretro.so', '-f', join(root, 'segacd', 'Sonic CD (USA).chd')] })
     expect(gameTab(games[1].id)).toBe('segacd')
+  })
+})
+
+describe('3do', () => {
+  it('lists roms/3do, zipped dumps too, and opens a multi-disc game at its first disc in Opera (no disc lists)', async () => {
+    const root = await mkdtemp(join(tmpdir(), 'steamtv-3do-'))
+    const set = join(root, '3do', 'Policenauts (Japan).m3u')
+    await mkdir(set, { recursive: true })
+    await writeFile(join(root, '3do', 'Gex (USA, Europe).zip'), '')
+    for (const name of ['Policenauts (Japan) (Disc 2).zip', 'Policenauts (Japan) (Disc 1).zip', 'Policenauts (Japan).m3u']) await writeFile(join(set, name), '')
+    const config = { romRoot: root, retroarch: ['retroarch'], operaCore: '/cores/opera_libretro.so' } as Config
+    const games = await loadThreeDoGames(config)
+    expect(games.map((g) => [g.id, g.title])).toEqual([
+      ['3do:Gex (USA, Europe).zip', 'Gex'],
+      ['3do:Policenauts (Japan).m3u/Policenauts (Japan) (Disc 1).zip', 'Policenauts']
+    ])
+    expect(threeDoCommand(config, games[1])).toEqual({ command: 'retroarch', args: ['-L', '/cores/opera_libretro.so', '-f', join(set, 'Policenauts (Japan) (Disc 1).zip')] })
+    expect(gameTab(games[0].id)).toBe('3do')
+  })
+})
+
+describe('amiga cd32', () => {
+  it('lists roms/amigacd32, zipped dumps too, and opens them in PUAE', async () => {
+    const root = await mkdtemp(join(tmpdir(), 'steamtv-cd32-'))
+    await mkdir(join(root, 'amigacd32'))
+    for (const name of ['Alien Breed 3D (Europe).zip', 'Zool (Europe).cue', 'Zool (Europe).bin', 'readme.txt']) await writeFile(join(root, 'amigacd32', name), '')
+    const config = { romRoot: root, retroarch: ['retroarch'], puaeCore: '/cores/puae_libretro.so' } as Config
+    const games = await loadAmigaCd32Games(config)
+    expect(games.map((g) => [g.id, g.title])).toEqual([
+      ['amigacd32:Alien Breed 3D (Europe).zip', 'Alien Breed 3D'],
+      ['amigacd32:Zool (Europe).cue', 'Zool']
+    ])
+    expect(puaeCommand(config, games[0])).toEqual({ command: 'retroarch', args: ['-L', '/cores/puae_libretro.so', '-f', join(root, 'amigacd32', 'Alien Breed 3D (Europe).zip')] })
+    expect(gameTab(games[0].id)).toBe('amigacd32')
+  })
+})
+
+describe('vectrex', () => {
+  it('lists roms/vectrex and opens them in vecx', async () => {
+    const root = await mkdtemp(join(tmpdir(), 'steamtv-vectrex-'))
+    await mkdir(join(root, 'vectrex'))
+    for (const name of ['Mine Storm (World).vec', 'Star Castle (USA).zip']) await writeFile(join(root, 'vectrex', name), '')
+    const config = { romRoot: root, retroarch: ['retroarch'], vecxCore: '/cores/vecx_libretro.so' } as Config
+    const games = await loadVectrexGames(config)
+    expect(games.map((g) => [g.id, g.title])).toEqual([
+      ['vectrex:Mine Storm (World).vec', 'Mine Storm'],
+      ['vectrex:Star Castle (USA).zip', 'Star Castle']
+    ])
+    expect(vecxCommand(config, games[1])).toEqual({ command: 'retroarch', args: ['-L', '/cores/vecx_libretro.so', '-f', join(root, 'vectrex', 'Star Castle (USA).zip')] })
+    expect(gameTab(games[0].id)).toBe('vectrex')
   })
 })
 

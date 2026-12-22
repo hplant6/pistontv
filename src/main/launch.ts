@@ -24,6 +24,9 @@ import { gameGearCommand, loadGameGearGames } from './library/gamegearTab'
 import { loadSegaCdGames, segaCdCommand, segaCdContent } from './library/segacdTab'
 import { loadNeoGeoCdGames, neoGeoCdCommand, neoGeoCdContent } from './library/neogeocdTab'
 import { loadPcfxGames, pcfxCommand, pcfxContent } from './library/pcfxTab'
+import { loadThreeDoGames, threeDoCommand } from './library/threedoTab'
+import { loadAmigaCd32Games, puaeCommand } from './library/amigacd32Tab'
+import { loadVectrexGames, vecxCommand } from './library/vectrexTab'
 import { loadTg16Games, pceCommand, tg16Content } from './library/tg16Tab'
 import { loadMasterSystemGames, masterSystemCommand } from './library/mastersystemTab'
 import { jaguarCommand, loadJaguarGames } from './library/jaguarTab'
@@ -453,6 +456,45 @@ async function launchPcfx(config: Config, id: string): Promise<boolean> {
   return true
 }
 
+/** 3DO games open in RetroArch's Opera core. */
+async function launchThreeDo(config: Config, id: string): Promise<boolean> {
+  const game = (await loadThreeDoGames(config)).find((g) => g.id === id)
+  if (!game) return false
+  const { command, args } = threeDoCommand(config, game)
+  console.log(`steamtv: launching ${game.path} in Opera`)
+  if (!(await run(command, args, { played: id }))) return false
+  emulatorGame = game.title
+  directIsApp = false
+  await recordPlay(id)
+  return true
+}
+
+/** Amiga CD32 games open in RetroArch's PUAE core. */
+async function launchAmigaCd32(config: Config, id: string): Promise<boolean> {
+  const game = (await loadAmigaCd32Games(config)).find((g) => g.id === id)
+  if (!game) return false
+  const { command, args } = puaeCommand(config, game)
+  console.log(`steamtv: launching ${game.path} in PUAE`)
+  if (!(await run(command, args, { played: id }))) return false
+  emulatorGame = game.title
+  directIsApp = false
+  await recordPlay(id)
+  return true
+}
+
+/** Vectrex games open in RetroArch's vecx core. */
+async function launchVectrex(config: Config, id: string): Promise<boolean> {
+  const game = (await loadVectrexGames(config)).find((g) => g.id === id)
+  if (!game) return false
+  const { command, args } = vecxCommand(config, game)
+  console.log(`steamtv: launching ${game.path} in vecx`)
+  if (!(await run(command, args, { played: id }))) return false
+  emulatorGame = game.title
+  directIsApp = false
+  await recordPlay(id)
+  return true
+}
+
 /** Neo Geo CD games open in RetroArch's NeoCD core. */
 async function launchNeoGeoCd(config: Config, id: string): Promise<boolean> {
   const game = (await loadNeoGeoCdGames(config)).find((g) => g.id === id)
@@ -688,6 +730,9 @@ export async function launch(config: Config, kind: LaunchKind, id: string, name?
   if (id.startsWith('segacd:')) return launchSegaCd(config, id)
   if (id.startsWith('neogeocd:')) return launchNeoGeoCd(config, id)
   if (id.startsWith('pcfx:')) return launchPcfx(config, id)
+  if (id.startsWith('3do:')) return launchThreeDo(config, id)
+  if (id.startsWith('amigacd32:')) return launchAmigaCd32(config, id)
+  if (id.startsWith('vectrex:')) return launchVectrex(config, id)
   if (id.startsWith('tg16:') || id.startsWith('tgcd:')) return launchTg16(config, id)
   if (id.startsWith('mastersystem:')) return launchMasterSystem(config, id)
   if (id.startsWith('jaguar:')) return launchJaguar(config, id)

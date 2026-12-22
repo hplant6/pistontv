@@ -23,6 +23,9 @@ import { gameGearGames } from './gamegearTab'
 import { segaCdGames } from './segacdTab'
 import { neoGeoCdGames } from './neogeocdTab'
 import { pcfxGames } from './pcfxTab'
+import { threeDoGames } from './threedoTab'
+import { amigaCd32Games } from './amigacd32Tab'
+import { vectrexGames } from './vectrexTab'
 import { tg16Games } from './tg16Tab'
 import { masterSystemGames } from './mastersystemTab'
 import { jaguarGames } from './jaguarTab'
@@ -171,6 +174,9 @@ export async function emulatedGames(config: Config): Promise<EmulatedGame[]> {
     ...(await segaCdGames(config)),
     ...(await neoGeoCdGames(config)),
     ...(await pcfxGames(config)),
+    ...(await threeDoGames(config)),
+    ...(await amigaCd32Games(config)),
+    ...(await vectrexGames(config)),
     ...(await tg16Games(config)),
     ...(await masterSystemGames(config)),
     ...(await jaguarGames(config)),

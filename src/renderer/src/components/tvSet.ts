@@ -8,7 +8,7 @@ import { loadModel } from '../background/product/scene'
 // the 80s' systems on a Hitachi CRT, the 90s' on a Sony PVM monitor, the 2000s' on a flat screen. Private models,
 // each exported with its screen mapped edge to edge.
 
-export type TvKind = 'flat' | 'crt80' | 'crt90' | 'cabinet' | 'upright' | 'gameboy' | 'gameboycolor' | 'gba' | 'nds' | 'n3ds' | 'gamegear' | 'lynx' | 'psp' | 'psvita' | 'switch' | 'steamdeck'
+export type TvKind = 'flat' | 'crt80' | 'crt90' | 'cabinet' | 'upright' | 'gameboy' | 'gameboycolor' | 'gba' | 'nds' | 'n3ds' | 'gamegear' | 'lynx' | 'psp' | 'psvita' | 'switch' | 'steamdeck' | 'vectrex'
 
 interface Spec {
   url: string
@@ -299,6 +299,21 @@ const SPECS: Record<TvKind, Spec> = {
     fitUv: true,
     gloss: 1,
     tone: 0.8
+  },
+  vectrex: {
+    // The backdrops' Vectrex (background/products.ts): a console with its own upright tube, so it's its own TV. Its
+    // clips (4:5, the game's colour overlay in them) fill the glass, whose UVs are the visible picture's.
+    // standUp 0: it stands already, but is measured.
+    url: 'private/vectrex.vtm',
+    width: 0,
+    bottom: 0,
+    screen: { x: 0, y: 0, w: 0, h: 0, z: 0 },
+    picture: 'surface',
+    screenMaterial: 'VTX Screen',
+    standUp: 0,
+    gloss: 1,
+    // Black, as the real one: the stage's light greyed it.
+    tone: 0.5
   }
 }
 
@@ -310,7 +325,7 @@ const ERA: Record<string, TvKind> = {
   tgcd: 'crt80',
   genesis: 'crt80', megadrive: 'crt80', megadrivejp: 'crt80',
   // The 90s.
-  snes: 'crt90', neogeo: 'crt90', segacd: 'crt90', neogeocd: 'crt90', pcfx: 'crt90', sega32x: 'crt90', jaguar: 'crt90', atarijaguar: 'crt90',
+  snes: 'crt90', neogeo: 'crt90', segacd: 'crt90', neogeocd: 'crt90', pcfx: 'crt90', '3do': 'crt90', amigacd32: 'crt90', sega32x: 'crt90', jaguar: 'crt90', atarijaguar: 'crt90',
   saturn: 'crt90', psx: 'crt90', n64: 'crt90', dreamcast: 'crt90',
   // The Arcade tab's games (each carries its board; MAME's are 'arcade'): on the arcade cabinet (Henry).
   arcade: 'cabinet', cps: 'cabinet', model2: 'cabinet', model3: 'cabinet', naomi: 'cabinet', naomi2: 'cabinet',
@@ -318,6 +333,8 @@ const ERA: Record<string, TvKind> = {
   // The 2000s on.
   ps2: 'flat', gamecube: 'flat', xbox: 'flat', wii: 'flat', ps3: 'flat', ps4: 'flat', ps5: 'flat', xbox360: 'flat',
   xboxone: 'flat', wiiu: 'flat', steam: 'flat',
+  // Its own screen, built in.
+  vectrex: 'vectrex',
   // The handhelds: themselves.
   gb: 'gameboy',
   gbc: 'gameboycolor',

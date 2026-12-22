@@ -21,6 +21,9 @@ import { gameGearGames } from './library/gamegearTab'
 import { segaCdGames } from './library/segacdTab'
 import { neoGeoCdGames } from './library/neogeocdTab'
 import { pcfxGames } from './library/pcfxTab'
+import { threeDoGames } from './library/threedoTab'
+import { amigaCd32Games } from './library/amigacd32Tab'
+import { vectrexGames } from './library/vectrexTab'
 import { tg16Games } from './library/tg16Tab'
 import { masterSystemGames } from './library/mastersystemTab'
 import { jaguarGames } from './library/jaguarTab'
@@ -91,7 +94,7 @@ async function gameArt(config: Config): Promise<ScreensaverPhoto[]> {
       }
     }
   }
-  const loaders = [switchGames, ps2Games, ps3Games, xboxGames, xbox360Games, gamecubeGames, wiiGames, wiiUGames, psxGames, pspGames, dreamcastGames, saturnGames, n64Games, nesGames, snesGames, genesisGames, sega32xGames, gbGames, gbcGames, gbaGames, lynxGames, ndsGames, n3dsGames, gameGearGames, segaCdGames, neoGeoCdGames, pcfxGames, tg16Games, masterSystemGames, jaguarGames, atari7800Games, ps4Games, vitaGames, arcadeGames]
+  const loaders = [switchGames, ps2Games, ps3Games, xboxGames, xbox360Games, gamecubeGames, wiiGames, wiiUGames, psxGames, pspGames, dreamcastGames, saturnGames, n64Games, nesGames, snesGames, genesisGames, sega32xGames, gbGames, gbcGames, gbaGames, lynxGames, ndsGames, n3dsGames, gameGearGames, segaCdGames, neoGeoCdGames, pcfxGames, threeDoGames, amigaCd32Games, vectrexGames, tg16Games, masterSystemGames, jaguarGames, atari7800Games, ps4Games, vitaGames, arcadeGames]
   const emulated = (await Promise.all(loaders.map((load) => load(config).catch(() => [])))).flat()
   for (const game of emulated) {
     const { hero } = await cachedArt(game.artKey)

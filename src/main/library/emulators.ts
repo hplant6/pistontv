@@ -64,6 +64,9 @@ export const SNES9X_CORE = join(CORES, 'snes9x_libretro.so')
 export const GENESIS_PLUS_GX_CORE = join(CORES, 'genesis_plus_gx_libretro.so')
 export const NEOCD_CORE = join(CORES, 'neocd_libretro.so')
 export const PCFX_CORE = join(CORES, 'mednafen_pcfx_libretro.so')
+export const OPERA_CORE = join(CORES, 'opera_libretro.so')
+export const PUAE_CORE = join(CORES, 'puae_libretro.so')
+export const VECX_CORE = join(CORES, 'vecx_libretro.so')
 export const PICODRIVE_CORE = join(CORES, 'picodrive_libretro.so')
 /** RetroArch cores for the Atari Lynx tab, best first (Handy is EmuDeck's; Beetle Lynx too). */
 export const LYNX_CORES = ['handy', 'mednafen_lynx'].map((core) => join(CORES, `${core}_libretro.so`))
@@ -201,6 +204,12 @@ export function emulatorInstalled(config: Config, tab: Exclude<LayoutTab, 'steam
       return canRun(config.retroarch ?? RETROARCH) && existsSync(gameBoyCoreFile(config))
     case 'pcfx':
       return canRun(config.retroarch ?? RETROARCH) && existsSync(config.pcfxCore ?? PCFX_CORE)
+    case '3do':
+      return canRun(config.retroarch ?? RETROARCH) && existsSync(config.operaCore ?? OPERA_CORE)
+    case 'amigacd32':
+      return canRun(config.retroarch ?? RETROARCH) && existsSync(config.puaeCore ?? PUAE_CORE)
+    case 'vectrex':
+      return canRun(config.retroarch ?? RETROARCH) && existsSync(config.vecxCore ?? VECX_CORE)
     case 'neogeocd':
       return canRun(config.retroarch ?? RETROARCH) && existsSync(config.neocdCore ?? NEOCD_CORE)
     case 'neogeo':

@@ -108,6 +108,8 @@ const CASES: Record<string, CaseLook> = {
   // Henry's coming systems, on the standard case: the Neo Geo CD's, and the PC-FX's with its white spine bar.
   neogeocd: { ...JEWEL_CLEAR, tray: 0x141416, band: '#0d0d0f', bandText: '#e8e8e8', label: 'NEO GEO CD', ...dark },
   pcfx: { ...JEWEL_CLEAR, tray: 0x141416, hinge: 0xc9c9cc, band: '#f4f4f4', bandText: '#202024', label: 'PC-FX', ...light },
+  '3do': { ...JEWEL_CLEAR, tray: 0x141416, band: '#0d0d0f', bandText: '#e8e8e8', label: '3DO', ...dark },
+  amigacd32: { ...JEWEL_CLEAR, tray: 0x141416, band: '#0d0d0f', bandText: '#e8e8e8', label: 'AMIGA CD32', ...dark },
   // Films and shows (Video): a VHS tape in its sleeve; the cassette black.
   media: { model: 'vhs', colour: 0x161618, opacity: 1, roughness: 0.42, size: VHS, band: '#0d0d0f', bandText: '#e8e8e8', label: 'VHS', ...dark },
   // Henry: Steam's games in a plain black DVD case.

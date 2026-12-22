@@ -196,6 +196,12 @@ export interface Config {
   neogeocdLayout?: SteamLayout
   /** How the PC-FX tab lays out its games (default rows). Set from Settings. */
   pcfxLayout?: SteamLayout
+  /** How the 3DO tab lays out its games (default rows). Set from Settings. */
+  '3doLayout'?: SteamLayout
+  /** How the Amiga CD32 tab lays out its games (default rows). Set from Settings. */
+  amigacd32Layout?: SteamLayout
+  /** How the Vectrex tab lays out its games (default rows). Set from Settings. */
+  vectrexLayout?: SteamLayout
   /** How the TurboGrafx-16 tab lays out its games (default rows). Set from Settings. */
   tg16Layout?: SteamLayout
   /** How the Master System tab lays out its games (default rows). Set from Settings. */
@@ -267,6 +273,12 @@ export interface Config {
   neogeocdTitles?: Record<string, string>
   /** Name overrides for PC-FX games, by file name (relative to roms/pcfx). */
   pcfxTitles?: Record<string, string>
+  /** Name overrides for 3DO games, by file name (relative to roms/3do). */
+  '3doTitles'?: Record<string, string>
+  /** Name overrides for Amiga CD32 games, by file name (relative to roms/amigacd32). */
+  amigacd32Titles?: Record<string, string>
+  /** Name overrides for Vectrex games, by file name (relative to roms/vectrex). */
+  vectrexTitles?: Record<string, string>
   /** Name overrides for TurboGrafx-16 HuCards, by file name (relative to roms/tg16). */
   tg16Titles?: Record<string, string>
   /** Name overrides for TurboGrafx-CD games, by file name (relative to roms/tg-cd). */
@@ -298,6 +310,12 @@ export interface Config {
   neocdCore?: string
   /** Beetle PC-FX's libretro core (the PC-FX tab). */
   pcfxCore?: string
+  /** Opera's libretro core (the 3DO tab). */
+  operaCore?: string
+  /** PUAE's libretro core (the Amiga CD32 tab). */
+  puaeCore?: string
+  /** vecx's libretro core (the Vectrex tab). */
+  vecxCore?: string
   /** RetroArch's PicoDrive core for the 32X tab (default: the Flatpak's cores folder). */
   picodriveCore?: string
   /** RetroArch core for the Game Boy and Game Boy Color tabs (default Gambatte, else SameBoy or mGBA, from the Flatpak's cores folder). */
