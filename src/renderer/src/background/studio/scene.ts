@@ -62,14 +62,6 @@ export const POSES: Partial<Record<string, Pose>> = {
       }
     }
   },
-  xbox: {
-    fix: (m) => {
-      if (m.name === 'Alpha.028') m.color.setScalar(0.009)
-      if (m.name === 'Material.013') m.normalMap = null
-      if (m.name.startsWith('Silver')) m.color.setScalar(0.15)
-      m.roughness = Math.max(m.roughness, 0.3)
-    }
-  },
   ps3: {
     fix: (m) => {
       if (m.name === 'ps_icon') m.color.setScalar(0.8)

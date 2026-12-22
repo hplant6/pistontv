@@ -18,6 +18,9 @@ groups of `- ` points. Collect changes under `## Unreleased` until then.
 - **SG-1000** tab, for Sega's first console: games in roms/sg-1000 open in RetroArch's Genesis Plus GX, no BIOS needed. It has a turning SG-1000 of its own, and the Super Famicom has one too.
 - TurboGrafx-CD games have a **TurboDuo** beside the TV in the 3D game view; HuCard games keep the TurboGrafx-16.
 
+### Changed
+- The **NES**, **Nintendo 64** and **Xbox** have new, more detailed models, made from photos of the real consoles.
+
 ## 1.4.0
 
 ### Added
