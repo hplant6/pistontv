@@ -70,6 +70,7 @@ const SYSTEMS: Record<string, string[]> = {
   amigacd32: ['Commodore - CD32'],
   vectrex: ['GCE - Vectrex'],
   c64: ['Commodore - 64'],
+  'sg-1000': ['Sega - SG-1000'],
   mastersystem: ['Sega - Master System - Mark III'],
   tg16: ['NEC - PC Engine - TurboGrafx 16', 'NEC - PC Engine SuperGrafx'],
   pcengine: ['NEC - PC Engine - TurboGrafx 16', 'NEC - PC Engine SuperGrafx'],

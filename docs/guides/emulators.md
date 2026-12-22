@@ -52,6 +52,7 @@ New games show up the next time you open their tab, or when you come back to pis
 | Famicom Disk System | fds | RetroArch (Mesen; needs disksys.rom in RetroArch's system folder) | .fds, .zip, .7z |
 | SNES | snes | RetroArch (Snes9x) | .sfc, .smc, .fig, .swc, .bs, .zip, .7z |
 | Super Famicom | sfc | RetroArch (Snes9x) | .sfc, .smc, .fig, .swc, .bs, .zip, .7z |
+| SG-1000 | sg-1000 | RetroArch (Genesis Plus GX) | .sg, .zip, .7z |
 | Master System | mastersystem | RetroArch (Genesis Plus GX) | .sms, .zip, .7z |
 | Genesis | genesis | RetroArch (Genesis Plus GX) | .md, .gen, .smd, .bin, .zip, .7z |
 | Mega Drive | megadrive, megadrivejp (Japan's, a tab of its own) | RetroArch (Genesis Plus GX) | .md, .gen, .smd, .bin, .zip, .7z |

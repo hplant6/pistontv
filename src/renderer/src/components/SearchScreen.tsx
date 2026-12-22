@@ -73,6 +73,7 @@ const LOADERS: Record<string, () => Promise<LibraryTab>> = {
   segacd: () => window.steamtv.getSegaCdTab(),
   tg16: () => window.steamtv.getTg16Tab(),
   pcengine: () => window.steamtv.getRegionalTab('pcengine'),
+  'sg-1000': () => window.steamtv.getRegionalTab('sg-1000'),
   mastersystem: () => window.steamtv.getMasterSystemTab(),
   jaguar: () => window.steamtv.getJaguarTab(),
   ps4: () => window.steamtv.getPs4Tab(),

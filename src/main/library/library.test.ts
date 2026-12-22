@@ -919,7 +919,7 @@ describe('vectrex', () => {
 describe('regional consoles', () => {
   it('lists each ES-DE folder on its own tab, and opens it in its Western twin\'s core', async () => {
     const root = await mkdtemp(join(tmpdir(), 'steamtv-regional-'))
-    const files = ['genesis/Sonic (USA).zip', 'megadrive/Sonic (Europe).zip', 'megadrivejp/Alisia Dragoon (Japan).zip', 'megadrivejp/[SegaNet] 16t (Japan).zip', 'pcengine/1943 Kai (Japan).zip', 'pcengine/1943 Kai (Japan).srm', 'pcenginecd/Ys I & II (Japan).chd', 'saturnjp/Radiant Silvergun (Japan).chd', 'sfc/Accele Brid (Japan).zip']
+    const files = ['genesis/Sonic (USA).zip', 'megadrive/Sonic (Europe).zip', 'megadrivejp/Alisia Dragoon (Japan).zip', 'megadrivejp/[SegaNet] 16t (Japan).zip', 'pcengine/1943 Kai (Japan).zip', 'pcengine/1943 Kai (Japan).srm', 'pcenginecd/Ys I & II (Japan).chd', 'saturnjp/Radiant Silvergun (Japan).chd', 'sfc/Accele Brid (Japan).zip', 'sg-1000/Bomb Jack (Japan).zip']
     for (const file of files) {
       await mkdir(join(root, file.split('/')[0]), { recursive: true })
       await writeFile(join(root, file), '')
@@ -932,7 +932,8 @@ describe('regional consoles', () => {
     expect(await ids('pcengine')).toEqual(['pcengine:1943 Kai (Japan).zip', 'pcenginecd:Ys I & II (Japan).chd'])
     expect(await ids('saturnjp')).toEqual(['saturnjp:Radiant Silvergun (Japan).chd'])
     expect(await ids('sfc')).toEqual(['sfc:Accele Brid (Japan).zip'])
-    for (const [platform, core] of [['megadrive', 'gpgx'], ['megadrivejp', 'gpgx'], ['pcengine', 'pce'], ['pcenginecd', 'pce'], ['saturnjp', 'kronos'], ['sfc', 'snes9x']] as const) {
+    expect(await ids('sg-1000')).toEqual(['sg-1000:Bomb Jack (Japan).zip'])
+    for (const [platform, core] of [['megadrive', 'gpgx'], ['megadrivejp', 'gpgx'], ['pcengine', 'pce'], ['pcenginecd', 'pce'], ['saturnjp', 'kronos'], ['sfc', 'snes9x'], ['sg-1000', 'gpgx']] as const) {
       const [game] = await loadRegionalGames(config, platform)
       const { command, args } = await regionalCommand(config, platform, game)
       expect([command, ...args]).toEqual(['retroarch', '-L', `/cores/${core}.so`, '-f', game.path])
@@ -941,6 +942,7 @@ describe('regional consoles', () => {
     expect(regionalPlatform('genesis:Sonic (USA).zip')).toBeUndefined()
     expect(gameTab('pcenginecd:Ys I & II (Japan).chd')).toBe('pcengine')
     expect(gameTab('sfc:Accele Brid (Japan).zip')).toBe('sfc')
+    expect(gameTab('sg-1000:Bomb Jack (Japan).zip')).toBe('sg-1000')
   })
 })
 

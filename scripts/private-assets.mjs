@@ -71,6 +71,9 @@ const ASSETS = [
   // From photos as well: famicom_build and fds_build (the console's script, _fami.py, is in both).
   { from: 'models/famicom.glb', to: 'famicom.vtm', name: 'Famicom model' },
   { from: 'models/fds.glb', to: 'fds.vtm', name: 'Famicom Disk System model' },
+  // From photos as well: superfamicom_build and sg1000_build.
+  { from: 'models/sfc.glb', to: 'sfc.vtm', name: 'Super Famicom model' },
+  { from: 'models/sg1000.glb', to: 'sg1000.vtm', name: 'SG-1000 model' },
   { from: 'models/apps-tv.glb', to: 'apps-tv.vtm', name: 'TV stand model' },
   // The pistonTV website's retro CRT (warm-studio.glb, its backdrop taken out): the Apps tab's model since 2026-12-11.
   { from: 'models/crt-tv.glb', to: 'apps-crt.vtm', name: 'CRT TV model' },

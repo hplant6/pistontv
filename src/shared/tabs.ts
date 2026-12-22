@@ -35,6 +35,7 @@ export const TAB_LIST: { id: 'home' | HideableTab; label: string }[] = [
   { id: 'fds', label: 'Famicom Disk System' },
   { id: 'snes', label: 'SNES' },
   { id: 'sfc', label: 'Super Famicom' },
+  { id: 'sg-1000', label: 'SG-1000' },
   { id: 'mastersystem', label: 'Master System' },
   { id: 'genesis', label: 'Genesis' },
   { id: 'megadrive', label: 'Mega Drive' },

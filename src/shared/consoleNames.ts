@@ -22,6 +22,7 @@ export const CONSOLE_NAMES: Record<string, string> = {
   fds: 'Famicom Disk System',
   snes: 'SNES',
   sfc: 'Super Famicom',
+  'sg-1000': 'SG-1000',
   mastersystem: 'Master System',
   genesis: 'Genesis',
   megadrive: 'Mega Drive',

@@ -112,6 +112,7 @@ export const DEFAULT_EMULATORS: Record<string, { name: string; core?: string }> 
   fds: { name: 'Mesen', core: 'mesen' },
   snes: { name: 'Snes9x', core: 'snes9x' },
   sfc: { name: 'Snes9x', core: 'snes9x' },
+  'sg-1000': { name: 'Genesis Plus GX', core: 'genesis_plus_gx' },
   genesis: { name: 'Genesis Plus GX', core: 'genesis_plus_gx' },
   megadrivejp: { name: 'Genesis Plus GX', core: 'genesis_plus_gx' },
   megadrive: { name: 'Genesis Plus GX', core: 'genesis_plus_gx' },

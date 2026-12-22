@@ -11,6 +11,7 @@ import { pceCommand } from './tg16Tab'
 
 // The consoles sold under another name elsewhere, as ES-DE keeps them (Henry 2026-12-22): a folder and a tab of
 // their own beside their Western twins (Genesis, TurboGrafx-16, Saturn, SNES), each opening in its twin's emulator.
+// The SG-1000, never sold in the West, opens as easily here too: in the Master System's emulator.
 // A tab shows only once its folder has games in it. The Famicom, whose Disk System is a console more, is famicomTab.ts.
 
 type Open = (config: Config, game: DiscGame) => Promise<{ command: string; args: string[] }>
@@ -36,7 +37,8 @@ const REGIONS = {
   pcengine: { tab: 'pcengine', emulator: 'Beetle PCE', images: /\.(pce|sgx|zip|7z)$/i, open: pce },
   pcenginecd: { tab: 'pcengine', emulator: 'Beetle PCE', images: /\.(chd|cue|ccd)$/i, discs: true, open: pce },
   saturnjp: { tab: 'saturnjp', emulator: 'Kronos', images: /\.(cue|chd|ccd|zip)$/i, discs: true, open: async (config, game) => kronosCommand(config, await discContent(game)) },
-  sfc: { tab: 'sfc', emulator: 'Snes9x', images: /\.(sfc|smc|fig|swc|bs|zip|7z)$/i, open: async (config, game) => snes9xCommand(config, game) }
+  sfc: { tab: 'sfc', emulator: 'Snes9x', images: /\.(sfc|smc|fig|swc|bs|zip|7z)$/i, open: async (config, game) => snes9xCommand(config, game) },
+  'sg-1000': { tab: 'sg-1000', emulator: 'Genesis Plus GX', images: /\.(sg|zip|7z)$/i, open: genesis }
 } satisfies Record<string, Region>
 
 export type RegionalPlatform = keyof typeof REGIONS

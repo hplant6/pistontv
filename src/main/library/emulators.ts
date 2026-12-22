@@ -191,6 +191,7 @@ export function emulatorInstalled(config: Config, tab: Exclude<LayoutTab, 'steam
     case 'tg16':
     case 'pcengine':
       return canRun(config.retroarch ?? RETROARCH) && existsSync(pceCoreFile(config))
+    case 'sg-1000':
     case 'mastersystem':
     case 'segacd':
     case 'gamegear':

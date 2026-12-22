@@ -110,6 +110,7 @@ const ABOUT: Record<string, [string, string, Kind]> = {
   fds: ['Nintendo', '1986', 'home'],
   snes: ['Nintendo', '1990', 'home'],
   sfc: ['Nintendo', '1990', 'home'],
+  'sg-1000': ['Sega', '1983', 'home'],
   mastersystem: ['Sega', '1985', 'home'],
   genesis: ['Sega', '1988', 'home'],
   megadrive: ['Sega', '1990', 'home'],

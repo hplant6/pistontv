@@ -177,6 +177,7 @@ export interface Config {
   pcengineLayout?: SteamLayout
   saturnjpLayout?: SteamLayout
   sfcLayout?: SteamLayout
+  'sg-1000Layout'?: SteamLayout
   /** How the SNES tab lays out its games (default rows). Set from Settings. */
   snesLayout?: SteamLayout
   /** How the Genesis tab lays out its games (default rows). Set from Settings. */

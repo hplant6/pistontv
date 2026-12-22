@@ -663,6 +663,16 @@ export function App() {
           onNavigate={setScreen}
         />
       )}
+      {screen === 'sg-1000' && home && (
+        <Library
+          screen="sg-1000"
+          load={loadRegional['sg-1000']}
+          empty="No SG-1000 games found. pistonTV looks in your EmuDeck roms/sg-1000 folder."
+          onFavorite={window.steamtv.toggleFavorite}
+          logos={home.platformLogos}
+          onNavigate={setScreen}
+        />
+      )}
       {screen === 'mastersystem' && home && (
         <Library
           screen="mastersystem"

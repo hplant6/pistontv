@@ -296,6 +296,18 @@ const PRODUCT_LIST: Partial<Record<string, Product>> = {
     // The first, "breadbin" one. Built in Blender from reference photos, as the 3DO (2026-12-22).
     model: 'private/c64.vtm'
   },
+  sfc: {
+    // Built in Blender from reference photos, as the 3DO (2026-12-22). Light grey plastic, lit like the SNES.
+    model: 'private/sfc.vtm',
+    white: 0.35,
+    exposure: 0.85
+  },
+  'sg-1000': {
+    // Built in Blender from reference photos, as the 3DO (2026-12-22). White plastic, dimmed as the NES's.
+    model: 'private/sg1000.vtm',
+    white: 0.35,
+    exposure: 0.75
+  },
   neogeocd: {
     // The top-loading Neo Geo CD (Tripo, mended in Blender 2026-12-13: Henry's logo and POWER print, the extra button off).
     model: 'private/neogeocd.vtm'
@@ -438,6 +450,5 @@ export const PRODUCTS: Partial<Record<string, Product>> = {
   megadrive: PRODUCT_LIST.genesis,
   megadrivejp: PRODUCT_LIST.genesis,
   pcengine: PRODUCT_LIST.tg16,
-  saturnjp: PRODUCT_LIST.saturn,
-  sfc: PRODUCT_LIST.snes
+  saturnjp: PRODUCT_LIST.saturn
 }
