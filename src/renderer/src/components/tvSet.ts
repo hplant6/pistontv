@@ -320,13 +320,13 @@ const SPECS: Record<TvKind, Spec> = {
 /** Which TV a system's clip plays on (none: no TV scene; the handhelds keep their board). */
 const ERA: Record<string, TvKind> = {
   // The 80s.
-  nes: 'crt80', mastersystem: 'crt80', atari2600: 'crt80', atari5200: 'crt80', atari7800: 'crt80', c64: 'crt80', tg16: 'crt80',
+  nes: 'crt80', famicom: 'crt80', fds: 'crt80', mastersystem: 'crt80', atari2600: 'crt80', atari5200: 'crt80', atari7800: 'crt80', c64: 'crt80', tg16: 'crt80',
   // The CD add-on with the console it plugged into (Henry's TG16 tab holds both).
-  tgcd: 'crt80',
+  tgcd: 'crt80', pcengine: 'crt80', pcenginecd: 'crt80',
   genesis: 'crt80', megadrive: 'crt80', megadrivejp: 'crt80',
   // The 90s.
-  snes: 'crt90', neogeo: 'crt90', segacd: 'crt90', neogeocd: 'crt90', pcfx: 'crt90', '3do': 'crt90', amigacd32: 'crt90', sega32x: 'crt90', jaguar: 'crt90', atarijaguar: 'crt90',
-  saturn: 'crt90', psx: 'crt90', n64: 'crt90', dreamcast: 'crt90',
+  snes: 'crt90', sfc: 'crt90', neogeo: 'crt90', segacd: 'crt90', neogeocd: 'crt90', pcfx: 'crt90', '3do': 'crt90', amigacd32: 'crt90', sega32x: 'crt90', jaguar: 'crt90', atarijaguar: 'crt90',
+  saturn: 'crt90', saturnjp: 'crt90', psx: 'crt90', n64: 'crt90', dreamcast: 'crt90',
   // The Arcade tab's games (each carries its board; MAME's are 'arcade'): on the arcade cabinet (Henry).
   arcade: 'cabinet', cps: 'cabinet', model2: 'cabinet', model3: 'cabinet', naomi: 'cabinet', naomi2: 'cabinet',
   atomiswave: 'cabinet',

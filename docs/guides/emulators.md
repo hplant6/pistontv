@@ -45,14 +45,20 @@ New games show up the next time you open their tab, or when you come back to pis
 | Wii U | wiiu | Cemu | game folders (with a .rpx inside) |
 | Dreamcast | dreamcast | RetroArch (Flycast) | .gdi, .cue, .chd, .cdi |
 | Saturn | saturn | RetroArch (Kronos) | .cue, .chd, .ccd, .zip |
+| Saturn (Japan) | saturnjp | RetroArch (Kronos) | .cue, .chd, .ccd, .zip |
 | N64 | n64 | RetroArch (Mupen64Plus-Next) | .z64, .n64, .v64, .zip, .7z |
 | NES | nes | RetroArch (Mesen) | .nes, .fds, .unf, .zip, .7z |
+| Famicom | famicom | RetroArch (Mesen) | .nes, .unf, .zip, .7z |
+| Famicom Disk System | fds | RetroArch (Mesen; needs disksys.rom in RetroArch's system folder) | .fds, .zip, .7z |
 | SNES | snes | RetroArch (Snes9x) | .sfc, .smc, .fig, .swc, .bs, .zip, .7z |
+| Super Famicom | sfc | RetroArch (Snes9x) | .sfc, .smc, .fig, .swc, .bs, .zip, .7z |
 | Master System | mastersystem | RetroArch (Genesis Plus GX) | .sms, .zip, .7z |
 | Genesis | genesis | RetroArch (Genesis Plus GX) | .md, .gen, .smd, .bin, .zip, .7z |
+| Mega Drive | megadrive, megadrivejp (Japan's, a tab of its own) | RetroArch (Genesis Plus GX) | .md, .gen, .smd, .bin, .zip, .7z |
 | 32X | sega32x | RetroArch (PicoDrive) | .32x, .bin, .zip, .7z |
 | Sega CD | segacd | RetroArch (Genesis Plus GX; needs bios_CD_U.bin / _E / _J in RetroArch's system folder) | .chd, .cue, .iso |
 | TurboGrafx-16 | tg16 (HuCards), tg-cd (CDs) | RetroArch (Beetle PCE, else Beetle PCE Fast; CDs need syscard3.pce in RetroArch's system folder) | .pce, .sgx, .zip, .7z; .chd, .cue, .ccd |
+| PC Engine | pcengine (HuCards), pcenginecd (CDs) | RetroArch (Beetle PCE, as the TurboGrafx-16) | .pce, .sgx, .zip, .7z; .chd, .cue, .ccd |
 | 3DO | 3do | RetroArch (Opera; needs a 3DO BIOS, such as panafz1.bin or panafz10.bin, in RetroArch's system folder) | .chd, .cue, .iso, .zip |
 | Amiga CD32 | amigacd32 | RetroArch (PUAE; needs kick40060.CD32 and kick40060.CD32.ext in RetroArch's system folder) | .chd, .cue, .iso, .ccd, .mds, .nrg, .m3u, .zip, .7z |
 | Vectrex | vectrex | RetroArch (vecx) | .vec, .bin, .zip, .7z |

@@ -10,7 +10,10 @@ import { paintBack, type KeepCase } from './keepCase'
 /** The cardboard systems, and the name printed at the top of the side. */
 const SYSTEMS: Record<string, string> = {
   nes: 'NES',
+  famicom: 'FAMICOM',
+  fds: 'DISK SYSTEM',
   snes: 'SUPER NES',
+  sfc: 'SUPER FAMICOM',
   n64: 'NINTENDO 64',
   gb: 'GAME BOY',
   gbc: 'GAME BOY COLOR',
@@ -172,7 +175,7 @@ const inkFor = ([r, g, b]: [number, number, number]): string => (0.299 * r + 0.5
 
 /** A cartridge game's cardboard box, `width` × `height` × `depth`, centred on the origin, the front facing +z. */
 /** A cartridge box's longer side, in mm (for stickers' size): a console game's about 180, a handheld's smaller. */
-const LONG_SIDE_MM: Record<string, number> = { gb: 125, gbc: 125, gba: 125, gamegear: 150, lynx: 150 }
+const LONG_SIDE_MM: Record<string, number> = { fds: 130, gb: 125, gbc: 125, gba: 125, gamegear: 150, lynx: 150 }
 
 export function makeCardboardBox(
   image: HTMLImageElement,
@@ -273,7 +276,10 @@ export function makeCardboardBox(
 /** A blank box's shape (width / height), as the system's real boxes: there's no cover to take it from. */
 const BLANK_ASPECT: Record<string, number> = {
   nes: 0.71,
+  famicom: 0.71,
+  fds: 0.99,
   snes: 1.39,
+  sfc: 0.55,
   n64: 1.38,
   gb: 0.94,
   gbc: 0.94,

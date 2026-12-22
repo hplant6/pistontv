@@ -1,7 +1,7 @@
 import { Fragment, useCallback, useEffect, useRef, useState, type CSSProperties } from 'react'
 import type { BackdropStyle, CustomBackdrop, DiamondColor, DotWaveColor, DotWaveSpeed, DriftSpeed, HexFieldColor } from '../../shared/types'
 import { CustomBackground } from './background/CustomBackground'
-import type { HomeData } from '../../shared/types'
+import { REGIONAL_TABS, type HomeData, type LibraryTab, type RegionalTab } from '../../shared/types'
 import { DriftBackground } from './background/DriftBackground'
 import { StarTunnelBackground, type TunnelColors } from './background/StarTunnelBackground'
 import { CityRainBackground } from './background/CityRainBackground'
@@ -65,6 +65,9 @@ import { More, pickedFromMore } from './screens/More'
 import { STAGE_W, stageHeight } from './stage'
 import { setCurrentScreen } from './currentScreen'
 import { DialogPanels } from './components/LivingPanels'
+
+/** The regional consoles' tabs (Mega Drive, PC Engine…), each a loader that stays the same between renders. */
+const loadRegional = Object.fromEntries(REGIONAL_TABS.map((tab) => [tab, () => window.steamtv.getRegionalTab(tab)])) as Record<RegionalTab, () => Promise<LibraryTab>>
 
 /** Recents also reload whenever the window regains focus, e.g. on returning from a game. */
 const HOME_REFRESH = 5 * 60 * 1000
@@ -440,6 +443,16 @@ export function App() {
           onNavigate={setScreen}
         />
       )}
+      {screen === 'saturnjp' && home && (
+        <Library
+          screen="saturnjp"
+          load={loadRegional.saturnjp}
+          empty="No Saturn (Japan) games found. pistonTV looks in your EmuDeck roms/saturnjp folder."
+          onFavorite={window.steamtv.toggleFavorite}
+          logos={home.platformLogos}
+          onNavigate={setScreen}
+        />
+      )}
       {screen === 'n64' && home && (
         <Library
           screen="n64"
@@ -490,6 +503,26 @@ export function App() {
           onNavigate={setScreen}
         />
       )}
+      {screen === 'famicom' && home && (
+        <Library
+          screen="famicom"
+          load={window.steamtv.getFamicomTab}
+          empty="No Famicom games found. pistonTV looks in your EmuDeck roms/famicom folder."
+          onFavorite={window.steamtv.toggleFavorite}
+          logos={home.platformLogos}
+          onNavigate={setScreen}
+        />
+      )}
+      {screen === 'fds' && home && (
+        <Library
+          screen="fds"
+          load={window.steamtv.getFdsTab}
+          empty="No Famicom Disk System games found. pistonTV looks in your EmuDeck roms/fds folder."
+          onFavorite={window.steamtv.toggleFavorite}
+          logos={home.platformLogos}
+          onNavigate={setScreen}
+        />
+      )}
       {screen === 'snes' && home && (
         <Library
           screen="snes"
@@ -500,11 +533,41 @@ export function App() {
           onNavigate={setScreen}
         />
       )}
+      {screen === 'sfc' && home && (
+        <Library
+          screen="sfc"
+          load={loadRegional.sfc}
+          empty="No Super Famicom games found. pistonTV looks in your EmuDeck roms/sfc folder."
+          onFavorite={window.steamtv.toggleFavorite}
+          logos={home.platformLogos}
+          onNavigate={setScreen}
+        />
+      )}
       {screen === 'genesis' && home && (
         <Library
           screen="genesis"
           load={window.steamtv.getGenesisTab}
           empty="No Genesis games found. pistonTV looks in your EmuDeck roms/genesis folder."
+          onFavorite={window.steamtv.toggleFavorite}
+          logos={home.platformLogos}
+          onNavigate={setScreen}
+        />
+      )}
+      {screen === 'megadrive' && home && (
+        <Library
+          screen="megadrive"
+          load={loadRegional.megadrive}
+          empty="No Mega Drive games found. pistonTV looks in your EmuDeck roms/megadrive folder."
+          onFavorite={window.steamtv.toggleFavorite}
+          logos={home.platformLogos}
+          onNavigate={setScreen}
+        />
+      )}
+      {screen === 'megadrivejp' && home && (
+        <Library
+          screen="megadrivejp"
+          load={loadRegional.megadrivejp}
+          empty="No Mega Drive (Japan) games found. pistonTV looks in your EmuDeck roms/megadrivejp folder."
           onFavorite={window.steamtv.toggleFavorite}
           logos={home.platformLogos}
           onNavigate={setScreen}
@@ -615,6 +678,16 @@ export function App() {
           screen="tg16"
           load={window.steamtv.getTg16Tab}
           empty="No TurboGrafx-16 games found. pistonTV looks in your EmuDeck roms/tg16 (HuCards) and roms/tg-cd (CDs) folders."
+          onFavorite={window.steamtv.toggleFavorite}
+          logos={home.platformLogos}
+          onNavigate={setScreen}
+        />
+      )}
+      {screen === 'pcengine' && home && (
+        <Library
+          screen="pcengine"
+          load={loadRegional.pcengine}
+          empty="No PC Engine games found. pistonTV looks in your EmuDeck roms/pcengine (HuCards) and roms/pcenginecd (CDs) folders."
           onFavorite={window.steamtv.toggleFavorite}
           logos={home.platformLogos}
           onNavigate={setScreen}

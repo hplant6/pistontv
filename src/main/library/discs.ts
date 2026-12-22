@@ -56,6 +56,8 @@ export function cleanNoIntroTitle(file: string): string {
   return (
     file
       .replace(/\.[a-z0-9]{2,4}$/i, '')
+      // A tag in front isn't the title's end: "[SegaNet] 16t (Japan)"
+      .replace(/^(\[[^\]]*\]\s*)+(?=[^\s([])/, '')
       .replace(/\s*[([].*$/, '')
       // TOSEC-style version numbers: "Aqua GT v1.000"
       .replace(/\s+v\d+(\.\d+)*$/i, '')

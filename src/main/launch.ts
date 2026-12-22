@@ -11,6 +11,8 @@ import { dreamcastContent, flycastCommand, loadDreamcastGames } from './library/
 import { loadN64Games, mupen64Command } from './library/n64Tab'
 import { kronosCommand, loadSaturnGames, saturnContent } from './library/saturnTab'
 import { loadNesGames, mesenCommand } from './library/nesTab'
+import { loadRegionalGames, regionalCommand, regionalPlatform, type RegionalPlatform } from './library/regionalTab'
+import { loadFamicomGames, loadFdsGames } from './library/famicomTab'
 import { loadSnesGames, snes9xCommand } from './library/snesTab'
 import { loadGenesisGames, genesisPlusGxCommand } from './library/genesisTab'
 import { loadSega32xGames, picodriveCommand } from './library/sega32xTab'
@@ -327,6 +329,20 @@ async function launchNes(config: Config, id: string): Promise<boolean> {
   return true
 }
 
+/** Famicom and Famicom Disk System games open in Mesen too. */
+async function launchFamicom(config: Config, id: string): Promise<boolean> {
+  const games = id.startsWith('fds:') ? await loadFdsGames(config) : await loadFamicomGames(config)
+  const game = games.find((g) => g.id === id)
+  if (!game) return false
+  const { command, args } = mesenCommand(config, game)
+  console.log(`steamtv: launching ${game.path} in Mesen`)
+  if (!(await run(command, args, { played: id }))) return false
+  emulatorGame = game.title
+  directIsApp = false
+  await recordPlay(id)
+  return true
+}
+
 /** SNES games open in RetroArch's Snes9x core. */
 async function launchSnes(config: Config, id: string): Promise<boolean> {
   const game = (await loadSnesGames(config)).find((g) => g.id === id)
@@ -346,6 +362,19 @@ async function launchGenesis(config: Config, id: string): Promise<boolean> {
   if (!game) return false
   const { command, args } = genesisPlusGxCommand(config, game)
   console.log(`steamtv: launching ${game.path} in Genesis Plus GX`)
+  if (!(await run(command, args, { played: id }))) return false
+  emulatorGame = game.title
+  directIsApp = false
+  await recordPlay(id)
+  return true
+}
+
+/** Mega Drive, PC Engine, Super Famicom… games open in their Western twin's emulator. */
+async function launchRegional(config: Config, platform: RegionalPlatform, id: string): Promise<boolean> {
+  const game = (await loadRegionalGames(config, platform)).find((g) => g.id === id)
+  if (!game) return false
+  const { command, args, emulator } = await regionalCommand(config, platform, game)
+  console.log(`steamtv: launching ${game.path} in ${emulator}`)
   if (!(await run(command, args, { played: id }))) return false
   emulatorGame = game.title
   directIsApp = false
@@ -731,6 +760,9 @@ export async function launch(config: Config, kind: LaunchKind, id: string, name?
   if (id.startsWith('n64:')) return launchN64(config, id)
   if (id.startsWith('saturn:')) return launchSaturn(config, id)
   if (id.startsWith('nes:')) return launchNes(config, id)
+  if (id.startsWith('famicom:') || id.startsWith('fds:')) return launchFamicom(config, id)
+  const regional = regionalPlatform(id)
+  if (regional) return launchRegional(config, regional, id)
   if (id.startsWith('snes:')) return launchSnes(config, id)
   if (id.startsWith('genesis:')) return launchGenesis(config, id)
   if (id.startsWith('sega32x:')) return launchSega32x(config, id)

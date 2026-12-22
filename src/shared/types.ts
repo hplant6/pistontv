@@ -681,14 +681,18 @@ export interface SpotlightDetails {
 }
 
 /** Library tabs with their own layout setting. */
-export type LayoutTab = 'steam' | 'media' | 'music' | 'switch' | 'ps2' | 'psx' | 'psp' | 'psvita' | 'ps3' | 'ps4' | 'xbox' | 'xbox360' | 'gamecube' | 'wii' | 'wiiu' | 'dreamcast' | 'saturn' | 'n64' | 'nes' | 'snes' | 'mastersystem' | 'genesis' | 'sega32x' | 'segacd' | 'tg16' | 'atari7800' | 'jaguar' | 'gb' | 'gbc' | 'nds' | 'n3ds' | 'gba' | 'gamegear' | 'lynx' | 'neogeo' | 'neogeocd' | 'pcfx' | '3do' | 'amigacd32' | 'vectrex' | 'c64' | 'arcade'
+/** The consoles with another name elsewhere, each a tab beside its Western twin's (main/library/regionalTab.ts). */
+export const REGIONAL_TABS = ['megadrive', 'megadrivejp', 'pcengine', 'saturnjp', 'sfc'] as const
+export type RegionalTab = (typeof REGIONAL_TABS)[number]
+
+export type LayoutTab = 'steam' | 'media' | 'music' | 'switch' | 'ps2' | 'psx' | 'psp' | 'psvita' | 'ps3' | 'ps4' | 'xbox' | 'xbox360' | 'gamecube' | 'wii' | 'wiiu' | 'dreamcast' | 'saturn' | 'saturnjp' | 'n64' | 'nes' | 'famicom' | 'fds' | 'snes' | 'sfc' | 'mastersystem' | 'genesis' | 'megadrive' | 'megadrivejp' | 'sega32x' | 'segacd' | 'tg16' | 'pcengine' | 'atari7800' | 'jaguar' | 'gb' | 'gbc' | 'nds' | 'n3ds' | 'gba' | 'gamegear' | 'lynx' | 'neogeo' | 'neogeocd' | 'pcfx' | '3do' | 'amigacd32' | 'vectrex' | 'c64' | 'arcade'
 /** Tabs that can be switched off in Settings (Home always shows). */
 export type HideableTab = LayoutTab | 'apps'
 /** Where the tabs go, in order: the top bar (after Home) and the More screen. */
 export type TabArrangement = { bar: HideableTab[]; more: HideableTab[] }
 
 /** Screens with a recently played row, which can be laid out apart from the rest. */
-export type RecentsTab = 'home' | 'steam' | 'switch' | 'ps2' | 'psx' | 'psp' | 'psvita' | 'ps3' | 'ps4' | 'xbox' | 'xbox360' | 'gamecube' | 'wii' | 'wiiu' | 'dreamcast' | 'saturn' | 'n64' | 'nes' | 'snes' | 'mastersystem' | 'genesis' | 'sega32x' | 'segacd' | 'tg16' | 'atari7800' | 'jaguar' | 'gb' | 'gbc' | 'nds' | 'n3ds' | 'gba' | 'gamegear' | 'lynx' | 'neogeo' | 'neogeocd' | 'pcfx' | '3do' | 'amigacd32' | 'vectrex' | 'c64' | 'arcade'
+export type RecentsTab = 'home' | 'steam' | 'switch' | 'ps2' | 'psx' | 'psp' | 'psvita' | 'ps3' | 'ps4' | 'xbox' | 'xbox360' | 'gamecube' | 'wii' | 'wiiu' | 'dreamcast' | 'saturn' | 'saturnjp' | 'n64' | 'nes' | 'famicom' | 'fds' | 'snes' | 'sfc' | 'mastersystem' | 'genesis' | 'megadrive' | 'megadrivejp' | 'sega32x' | 'segacd' | 'tg16' | 'pcengine' | 'atari7800' | 'jaguar' | 'gb' | 'gbc' | 'nds' | 'n3ds' | 'gba' | 'gamegear' | 'lynx' | 'neogeo' | 'neogeocd' | 'pcfx' | '3do' | 'amigacd32' | 'vectrex' | 'c64' | 'arcade'
 
 /** A library tab (Steam, Switch): sections of games and how to lay them out. */
 /** Select on a console game: the game options window. */
@@ -886,6 +890,8 @@ export interface Settings {
   n64Layout: SteamLayout
   saturnLayout: SteamLayout
   nesLayout: SteamLayout
+  famicomLayout: SteamLayout
+  fdsLayout: SteamLayout
   snesLayout: SteamLayout
   genesisLayout: SteamLayout
   sega32xLayout: SteamLayout
@@ -904,6 +910,11 @@ export interface Settings {
   amigacd32Layout: SteamLayout
   vectrexLayout: SteamLayout
   c64Layout: SteamLayout
+  megadriveLayout: SteamLayout
+  megadrivejpLayout: SteamLayout
+  pcengineLayout: SteamLayout
+  saturnjpLayout: SteamLayout
+  sfcLayout: SteamLayout
   tg16Layout: SteamLayout
   mastersystemLayout: SteamLayout
   jaguarLayout: SteamLayout
@@ -1399,6 +1410,12 @@ export interface SteamTvApi {
   getSaturnTab(): Promise<LibraryTab>
   /** The NES tab: games for Mesen. */
   getNesTab(): Promise<LibraryTab>
+  /** The Famicom tab: cartridges, for Mesen. */
+  getFamicomTab(): Promise<LibraryTab>
+  /** The Famicom Disk System tab: games for Mesen. */
+  getFdsTab(): Promise<LibraryTab>
+  /** A regional console's tab: Mega Drive, PC Engine, Super Famicom... */
+  getRegionalTab(tab: RegionalTab): Promise<LibraryTab>
   /** The SNES tab: games for Snes9x. */
   getSnesTab(): Promise<LibraryTab>
   /** The Genesis tab: games for Genesis Plus GX. */

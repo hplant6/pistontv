@@ -28,14 +28,21 @@ export const TAB_LIST: { id: 'home' | HideableTab; label: string }[] = [
   { id: 'wiiu', label: 'Wii U' },
   { id: 'dreamcast', label: 'Dreamcast' },
   { id: 'saturn', label: 'Saturn' },
+  { id: 'saturnjp', label: 'Saturn (Japan)' },
   { id: 'n64', label: 'N64' },
   { id: 'nes', label: 'NES' },
+  { id: 'famicom', label: 'Famicom' },
+  { id: 'fds', label: 'Famicom Disk System' },
   { id: 'snes', label: 'SNES' },
+  { id: 'sfc', label: 'Super Famicom' },
   { id: 'mastersystem', label: 'Master System' },
   { id: 'genesis', label: 'Genesis' },
+  { id: 'megadrive', label: 'Mega Drive' },
+  { id: 'megadrivejp', label: 'Mega Drive (Japan)' },
   { id: 'sega32x', label: '32X' },
   { id: 'segacd', label: 'Sega CD' },
   { id: 'tg16', label: 'TurboGrafx-16' },
+  { id: 'pcengine', label: 'PC Engine' },
   { id: 'pcfx', label: 'PC-FX' },
   { id: '3do', label: '3DO' },
   { id: 'amigacd32', label: 'Amiga CD32' },
@@ -99,11 +106,11 @@ export function newPlaylistPlace(screen: string): PlaylistPlace {
 /**
  * The tab a game is listed on, for its own tab's playlists: by its id's prefix (snes:…,
  * steam:…). Non-Steam games are on Steam's; Neo Geo sets, kept as arcade:neogeo/…, on Neo
- * Geo's; TurboGrafx-CD games (tgcd:…) on the TurboGrafx-16's. Null for anything that isn't a game on a tab (an app, a streaming service).
+ * Geo's; TurboGrafx-CD games (tgcd:…) on the TurboGrafx-16's, PC Engine CDs on the PC Engine's. Null for anything that isn't a game on a tab (an app, a streaming service).
  */
 export function gameTab(id: string): LayoutTab | null {
   const prefix = id.slice(0, id.indexOf(':'))
-  const tab = prefix === 'shortcut' ? 'steam' : prefix === 'arcade' && id.startsWith('arcade:neogeo/') ? 'neogeo' : prefix === 'tgcd' ? 'tg16' : prefix
+  const tab = prefix === 'shortcut' ? 'steam' : prefix === 'arcade' && id.startsWith('arcade:neogeo/') ? 'neogeo' : prefix === 'tgcd' ? 'tg16' : prefix === 'pcenginecd' ? 'pcengine' : prefix
   return (PLAYLIST_TABS as string[]).includes(tab) ? (tab as LayoutTab) : null
 }
 

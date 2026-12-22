@@ -168,6 +168,15 @@ export interface Config {
   saturnLayout?: SteamLayout
   /** How the NES tab lays out its games (default rows). Set from Settings. */
   nesLayout?: SteamLayout
+  /** How the Famicom and Famicom Disk System tabs lay out their games (default rows). Set from Settings. */
+  famicomLayout?: SteamLayout
+  fdsLayout?: SteamLayout
+  /** The regional consoles' tabs (regionalTab.ts). */
+  megadriveLayout?: SteamLayout
+  megadrivejpLayout?: SteamLayout
+  pcengineLayout?: SteamLayout
+  saturnjpLayout?: SteamLayout
+  sfcLayout?: SteamLayout
   /** How the SNES tab lays out its games (default rows). Set from Settings. */
   snesLayout?: SteamLayout
   /** How the Genesis tab lays out its games (default rows). Set from Settings. */
@@ -247,6 +256,9 @@ export interface Config {
   saturnTitles?: Record<string, string>
   /** Name overrides for NES games, by file name (relative to roms/nes). */
   nesTitles?: Record<string, string>
+  /** Name overrides for Famicom and Disk System games, by file name (relative to roms/famicom and roms/fds). */
+  famicomTitles?: Record<string, string>
+  fdsTitles?: Record<string, string>
   /** Name overrides for SNES games, by file name (relative to roms/snes). */
   snesTitles?: Record<string, string>
   /** Name overrides for Genesis games, by file name (relative to roms/genesis). */

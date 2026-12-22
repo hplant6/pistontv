@@ -1,0 +1,83 @@
+import { join } from 'node:path'
+import { REGIONAL_TABS, type LibraryTab, type RegionalTab } from '../../shared/types'
+import { recentsLayout, type Config } from '../config'
+import { discContent, dumpName, scanDiscImages, type DiscGame } from './discs'
+import { emulatedTab, fillEmulatedArt, withNames, type EmulatedGame } from './emulated'
+import { romRoot } from './emudeck'
+import { genesisPlusGxCommand } from './genesisTab'
+import { kronosCommand } from './saturnTab'
+import { snes9xCommand } from './snesTab'
+import { pceCommand } from './tg16Tab'
+
+// The consoles sold under another name elsewhere, as ES-DE keeps them (Henry 2026-12-22): a folder and a tab of
+// their own beside their Western twins (Genesis, TurboGrafx-16, Saturn, SNES), each opening in its twin's emulator.
+// A tab shows only once its folder has games in it. The Famicom, whose Disk System is a console more, is famicomTab.ts.
+
+type Open = (config: Config, game: DiscGame) => Promise<{ command: string; args: string[] }>
+
+interface Region {
+  tab: RegionalTab
+  /** The emulator, for the log. */
+  emulator: string
+  images: RegExp
+  /** Multi-disc games in a folder of their own, opened as a disc list. */
+  discs?: boolean
+  open: Open
+}
+
+const genesis: Open = async (config, game) => genesisPlusGxCommand(config, game)
+const pce: Open = async (config, game) => pceCommand(config, await discContent(game))
+
+/** By folder under roms/, which is also the games' platform and their ids' prefix. */
+const REGIONS = {
+  megadrive: { tab: 'megadrive', emulator: 'Genesis Plus GX', images: /\.(md|gen|smd|bin|zip|7z)$/i, open: genesis },
+  megadrivejp: { tab: 'megadrivejp', emulator: 'Genesis Plus GX', images: /\.(md|gen|smd|bin|zip|7z)$/i, open: genesis },
+  // HuCards and CDs on one tab, as the TurboGrafx-16's.
+  pcengine: { tab: 'pcengine', emulator: 'Beetle PCE', images: /\.(pce|sgx|zip|7z)$/i, open: pce },
+  pcenginecd: { tab: 'pcengine', emulator: 'Beetle PCE', images: /\.(chd|cue|ccd)$/i, discs: true, open: pce },
+  saturnjp: { tab: 'saturnjp', emulator: 'Kronos', images: /\.(cue|chd|ccd|zip)$/i, discs: true, open: async (config, game) => kronosCommand(config, await discContent(game)) },
+  sfc: { tab: 'sfc', emulator: 'Snes9x', images: /\.(sfc|smc|fig|swc|bs|zip|7z)$/i, open: async (config, game) => snes9xCommand(config, game) }
+} satisfies Record<string, Region>
+
+export type RegionalPlatform = keyof typeof REGIONS
+export const REGIONAL_PLATFORMS = Object.keys(REGIONS) as RegionalPlatform[]
+
+/** The regional console a game's id is of (megadrivejp:…), if it's one. */
+export function regionalPlatform(id: string): RegionalPlatform | undefined {
+  const prefix = id.slice(0, id.indexOf(':'))
+  return REGIONAL_PLATFORMS.find((platform) => platform === prefix)
+}
+
+export const regionalRoot = (config: Config, platform: RegionalPlatform): string => join(romRoot(config), platform)
+
+export function loadRegionalGames(config: Config, platform: RegionalPlatform): Promise<DiscGame[]> {
+  const { images, discs }: Region = REGIONS[platform]
+  return scanDiscImages(regionalRoot(config, platform), { platform, images, playlists: discs === true, titles: {} })
+}
+
+/** A tab's games, A–Z. */
+export async function regionalGames(config: Config, tab: RegionalTab): Promise<EmulatedGame[]> {
+  const lists = REGIONAL_PLATFORMS.filter((platform) => REGIONS[platform].tab === tab).map(async (platform) =>
+    (await loadRegionalGames(config, platform)).map(
+      (game): EmulatedGame => ({ id: game.id, path: game.path, title: game.title, platform, artKey: `${platform}:${game.title}`, thumbnailNames: [dumpName(game)] })
+    )
+  )
+  return withNames(config, (await Promise.all(lists)).flat().sort((a, b) => a.title.localeCompare(b.title)))
+}
+
+/** Each tab's loader, for the lists of every console's. */
+export const REGIONAL_LOADERS = REGIONAL_TABS.map((tab) => (config: Config) => regionalGames(config, tab))
+
+export async function loadRegionalTab(config: Config, tab: RegionalTab): Promise<LibraryTab> {
+  return emulatedTab(await regionalGames(config, tab), config[`${tab}Layout`] ?? 'rows', recentsLayout(config, tab))
+}
+
+export const REGIONAL_ART_FILLERS = REGIONAL_TABS.map((tab) => (config: Config, onUpdate: () => void): void => {
+  fillEmulatedArt(tab, config.steamGridDbKey, () => regionalGames(config, tab), onUpdate)
+})
+
+/** What opens a game: its twin console's emulator. */
+export async function regionalCommand(config: Config, platform: RegionalPlatform, game: DiscGame): Promise<{ command: string; args: string[]; emulator: string }> {
+  const { open, emulator }: Region = REGIONS[platform]
+  return { ...(await open(config, game)), emulator }
+}

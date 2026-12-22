@@ -41,6 +41,9 @@ import { loadThreeDoGames, threeDoCommand } from './threedoTab'
 import { loadAmigaCd32Games, puaeCommand } from './amigacd32Tab'
 import { loadVectrexGames, vecxCommand } from './vectrexTab'
 import { c64Content, loadC64Games, viceCommand } from './c64Tab'
+import { loadFamicomGames, loadFdsGames } from './famicomTab'
+import { regionalCommand, regionalGames, regionalPlatform, loadRegionalGames } from './regionalTab'
+import { mesenCommand } from './nesTab'
 import { loadSegaCdGames, segaCdCommand } from './segacdTab'
 import { pceCommand, tg16Games } from './tg16Tab'
 import { loadMasterSystemGames, masterSystemCommand } from './mastersystemTab'
@@ -910,6 +913,50 @@ describe('vectrex', () => {
     ])
     expect(vecxCommand(config, games[1])).toEqual({ command: 'retroarch', args: ['-L', '/cores/vecx_libretro.so', '-f', join(root, 'vectrex', 'Star Castle (USA).zip')] })
     expect(gameTab(games[0].id)).toBe('vectrex')
+  })
+})
+
+describe('regional consoles', () => {
+  it('lists each ES-DE folder on its own tab, and opens it in its Western twin\'s core', async () => {
+    const root = await mkdtemp(join(tmpdir(), 'steamtv-regional-'))
+    const files = ['genesis/Sonic (USA).zip', 'megadrive/Sonic (Europe).zip', 'megadrivejp/Alisia Dragoon (Japan).zip', 'megadrivejp/[SegaNet] 16t (Japan).zip', 'pcengine/1943 Kai (Japan).zip', 'pcengine/1943 Kai (Japan).srm', 'pcenginecd/Ys I & II (Japan).chd', 'saturnjp/Radiant Silvergun (Japan).chd', 'sfc/Accele Brid (Japan).zip']
+    for (const file of files) {
+      await mkdir(join(root, file.split('/')[0]), { recursive: true })
+      await writeFile(join(root, file), '')
+    }
+    const config = { romRoot: root, retroarch: ['retroarch'], genesisPlusGxCore: '/cores/gpgx.so', snes9xCore: '/cores/snes9x.so', kronosCore: '/cores/kronos.so', pceCore: '/cores/pce.so' } as Config
+    const ids = async (tab: Parameters<typeof regionalGames>[1]): Promise<string[]> => (await regionalGames(config, tab)).map((g) => g.id)
+    expect(await ids('megadrive')).toEqual(['megadrive:Sonic (Europe).zip'])
+    expect(await ids('megadrivejp')).toEqual(['megadrivejp:[SegaNet] 16t (Japan).zip', 'megadrivejp:Alisia Dragoon (Japan).zip'])
+    expect((await regionalGames(config, 'megadrivejp'))[0].title).toBe('16t')
+    expect(await ids('pcengine')).toEqual(['pcengine:1943 Kai (Japan).zip', 'pcenginecd:Ys I & II (Japan).chd'])
+    expect(await ids('saturnjp')).toEqual(['saturnjp:Radiant Silvergun (Japan).chd'])
+    expect(await ids('sfc')).toEqual(['sfc:Accele Brid (Japan).zip'])
+    for (const [platform, core] of [['megadrive', 'gpgx'], ['megadrivejp', 'gpgx'], ['pcengine', 'pce'], ['pcenginecd', 'pce'], ['saturnjp', 'kronos'], ['sfc', 'snes9x']] as const) {
+      const [game] = await loadRegionalGames(config, platform)
+      const { command, args } = await regionalCommand(config, platform, game)
+      expect([command, ...args]).toEqual(['retroarch', '-L', `/cores/${core}.so`, '-f', game.path])
+      expect(regionalPlatform(game.id)).toBe(platform)
+    }
+    expect(regionalPlatform('genesis:Sonic (USA).zip')).toBeUndefined()
+    expect(gameTab('pcenginecd:Ys I & II (Japan).chd')).toBe('pcengine')
+    expect(gameTab('sfc:Accele Brid (Japan).zip')).toBe('sfc')
+  })
+})
+
+describe('famicom and disk system', () => {
+  it('lists roms/famicom and roms/fds as tabs of their own, and opens both in Mesen', async () => {
+    const root = await mkdtemp(join(tmpdir(), 'steamtv-famicom-'))
+    await mkdir(join(root, 'famicom'))
+    await mkdir(join(root, 'fds'))
+    for (const name of ['famicom/Gimmick! (Japan).zip', 'famicom/Mother (Japan).nes', 'famicom/readme.txt', 'fds/Zelda no Densetsu (Japan).fds', 'fds/disksys.rom']) await writeFile(join(root, name), '')
+    const config = { romRoot: root, retroarch: ['retroarch'], mesenCore: '/cores/mesen_libretro.so' } as Config
+    expect((await loadFamicomGames(config)).map((g) => g.id)).toEqual(['famicom:Gimmick! (Japan).zip', 'famicom:Mother (Japan).nes'])
+    const [zelda, ...others] = await loadFdsGames(config)
+    expect(others).toEqual([])
+    expect([zelda.id, zelda.title]).toEqual(['fds:Zelda no Densetsu (Japan).fds', 'Zelda no Densetsu'])
+    expect(mesenCommand(config, zelda)).toEqual({ command: 'retroarch', args: ['-L', '/cores/mesen_libretro.so', '-f', join(root, 'fds', 'Zelda no Densetsu (Japan).fds')] })
+    expect(gameTab(zelda.id)).toBe('fds')
   })
 })
 

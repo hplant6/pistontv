@@ -10,6 +10,8 @@ import { dreamcastGames } from './dreamcastTab'
 import { n64Games } from './n64Tab'
 import { saturnGames } from './saturnTab'
 import { nesGames } from './nesTab'
+import { REGIONAL_LOADERS } from './regionalTab'
+import { famicomGames, fdsGames } from './famicomTab'
 import { snesGames } from './snesTab'
 import { genesisGames } from './genesisTab'
 import { sega32xGames } from './sega32xTab'
@@ -161,6 +163,9 @@ export async function emulatedGames(config: Config): Promise<EmulatedGame[]> {
     ...(await n64Games(config)),
     ...(await saturnGames(config)),
     ...(await nesGames(config)),
+    ...(await famicomGames(config)),
+    ...(await fdsGames(config)),
+    ...(await Promise.all(REGIONAL_LOADERS.map((load) => load(config)))).flat(),
     ...(await snesGames(config)),
     ...(await genesisGames(config)),
     ...(await sega32xGames(config)),

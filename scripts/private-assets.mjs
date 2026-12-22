@@ -68,6 +68,9 @@ const ASSETS = [
   { from: 'models/vectrex.glb', to: 'vectrex.vtm', name: 'Vectrex model', keepAttributes: true },
   // From photos as well: c64.blend, c64_build/c64_build.py.
   { from: 'models/c64.glb', to: 'c64.vtm', name: 'Commodore 64 model' },
+  // From photos as well: famicom_build and fds_build (the console's script, _fami.py, is in both).
+  { from: 'models/famicom.glb', to: 'famicom.vtm', name: 'Famicom model' },
+  { from: 'models/fds.glb', to: 'fds.vtm', name: 'Famicom Disk System model' },
   { from: 'models/apps-tv.glb', to: 'apps-tv.vtm', name: 'TV stand model' },
   // The pistonTV website's retro CRT (warm-studio.glb, its backdrop taken out): the Apps tab's model since 2026-12-11.
   { from: 'models/crt-tv.glb', to: 'apps-crt.vtm', name: 'CRT TV model' },

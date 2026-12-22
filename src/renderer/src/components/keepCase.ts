@@ -102,9 +102,13 @@ const CASES: Record<string, CaseLook> = {
   // CD systems: jewel cases, black trays (the plan's table).
   psx: { ...JEWEL_CLEAR, tray: 'clear', prints: ['ps1-spine', 'ps1-spine'], band: '#0d0d0f', bandText: '#ffffff', label: 'PlayStation', ...dark },
   saturn: { ...JEWEL_CLEAR, size: LONG_JEWEL, tray: 0x141416, band: '#0d0d0f', bandText: '#e8e8e8', label: 'SEGA SATURN', ...dark },
+  // Japan's games came in standard jewel cases, HuCards too.
+  saturnjp: { ...JEWEL_CLEAR, tray: 0x141416, band: '#0d0d0f', bandText: '#e8e8e8', label: 'SEGA SATURN', ...dark },
   segacd: { ...JEWEL_CLEAR, tray: 0x141416, band: '#0d0d0f', bandText: '#e8e8e8', label: 'SEGA CD', ...dark },
   dreamcast: { ...JEWEL_CLEAR, tray: 'clear', prints: ['dreamcast-white', 'dreamcast-black'], band: '#f4f4f4', bandText: '#f26b1d', label: 'Dreamcast', ...light },
   tgcd: { ...JEWEL_CLEAR, tray: 0x141416, band: '#0d0d0f', bandText: '#ff8a1c', label: 'TurboGrafx-CD', ...dark },
+  pcengine: { ...JEWEL_CLEAR, tray: 0x141416, band: '#f4f4f4', bandText: '#c8102e', label: 'PC Engine', ...light },
+  pcenginecd: { ...JEWEL_CLEAR, tray: 0x141416, band: '#f4f4f4', bandText: '#c8102e', label: 'PC Engine CD', ...light },
   // Henry's coming systems, on the standard case: the Neo Geo CD's, and the PC-FX's with its white spine bar.
   neogeocd: { ...JEWEL_CLEAR, tray: 0x141416, band: '#0d0d0f', bandText: '#e8e8e8', label: 'NEO GEO CD', ...dark },
   pcfx: { ...JEWEL_CLEAR, tray: 0x141416, hinge: 0xc9c9cc, band: '#f4f4f4', bandText: '#202024', label: 'PC-FX', ...light },

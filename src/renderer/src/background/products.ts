@@ -105,7 +105,7 @@ const GENESIS: Product = {
   }
 }
 
-export const PRODUCTS: Partial<Record<string, Product>> = {
+const PRODUCT_LIST: Partial<Record<string, Product>> = {
   apps: {
     // The Sony PVM the 90s consoles play on (Henry, 2026-12-13: the website's retro CRT had vaporTV's logo on it),
     // pistonTV's logo on its screen (private/screen-apps-pistontv.jpg, from its full-colour logo). Its curved
@@ -212,6 +212,17 @@ export const PRODUCTS: Partial<Record<string, Product>> = {
     // Lighter plastic than the SNES's, so a little less exposure.
     white: 0.35,
     exposure: 0.75
+  },
+  // Both built in Blender from reference photos, as the 3DO (2026-12-22); the Disk System with the Famicom and its RAM adapter on top.
+  famicom: {
+    model: 'private/famicom.vtm',
+    white: 0.35,
+    exposure: 0.85
+  },
+  fds: {
+    model: 'private/fds.vtm',
+    white: 0.35,
+    exposure: 0.85
   },
   genesis: GENESIS,
   // No 32X model: it sat on top of a Genesis anyway.
@@ -420,3 +431,13 @@ export const PRODUCTS: Partial<Record<string, Product>> = {
 
 /** Tabs with a backdrop of their own that isn't a console: Apps' TV, Video's VHS tapes, Music's turntable (Henry 2026-12-08). */
 export const NOT_CONSOLES = new Set(['apps', 'media', 'music'])
+
+/** The consoles sold under another name elsewhere turn as their Western twins do, until they have models of their own. */
+export const PRODUCTS: Partial<Record<string, Product>> = {
+  ...PRODUCT_LIST,
+  megadrive: PRODUCT_LIST.genesis,
+  megadrivejp: PRODUCT_LIST.genesis,
+  pcengine: PRODUCT_LIST.tg16,
+  saturnjp: PRODUCT_LIST.saturn,
+  sfc: PRODUCT_LIST.snes
+}

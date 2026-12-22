@@ -13,6 +13,8 @@ groups of `- ` points. Collect changes under `## Unreleased` until then.
 - **Amiga CD32** tab: games in roms/amigacd32 open in RetroArch's PUAE, zipped dumps included. It has a turning CD32 of its own.
 - **Vectrex** tab: games in roms/vectrex open in RetroArch's vecx, no BIOS needed. It has a turning Vectrex of its own, and in the 3D game view each game's clip plays on the Vectrex's own screen.
 - **Commodore 64** tab: games in roms/c64 (disks, tapes, cartridges and programs, zipped or not) open in RetroArch's VICE, no BIOS needed. It has a turning breadbin C64 of its own.
+- **Famicom** and **Famicom Disk System** tabs: games in roms/famicom and roms/fds open in RetroArch's Mesen, zipped or not (the Disk System needs its BIOS, disksys.rom). Each has a turning model of its own: the Famicom, and the Disk System with the Famicom and its RAM adapter on top.
+- **Mega Drive**, **Mega Drive (Japan)**, **PC Engine**, **Saturn (Japan)** and **Super Famicom** tabs, as ES-DE has them: games in roms/megadrive, megadrivejp, pcengine and pcenginecd, saturnjp and sfc, which pistonTV didn't show before. Each opens in the same emulator as its Western twin, and shows only if its folder has games.
 - TurboGrafx-CD games have a **TurboDuo** beside the TV in the 3D game view; HuCard games keep the TurboGrafx-16.
 
 ## 1.4.0

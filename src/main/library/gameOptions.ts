@@ -13,6 +13,8 @@ import { genesisRoot, loadGenesisGames } from './genesisTab'
 import { libretroSystems } from './libretroThumbnails'
 import { loadN64Games, n64Root } from './n64Tab'
 import { loadNesGames, nesRoot } from './nesTab'
+import { loadRegionalGames, REGIONAL_PLATFORMS, regionalRoot } from './regionalTab'
+import { famicomRoot, fdsRoot, loadFamicomGames, loadFdsGames } from './famicomTab'
 import { loadPs2Games, ps2Root } from './ps2Tab'
 import { loadPs3Games, ps3Folders } from './ps3Tab'
 import { loadPspGames, pspRoot } from './pspTab'
@@ -60,6 +62,8 @@ const DISC_PLATFORMS: Record<string, { load: Loader; root: (config: Config) => s
   saturn: { load: loadSaturnGames, root: saturnRoot },
   n64: { load: loadN64Games, root: n64Root },
   nes: { load: loadNesGames, root: nesRoot },
+  famicom: { load: loadFamicomGames, root: famicomRoot },
+  fds: { load: loadFdsGames, root: fdsRoot },
   snes: { load: loadSnesGames, root: snesRoot },
   genesis: { load: loadGenesisGames, root: genesisRoot },
   sega32x: { load: loadSega32xGames, root: sega32xRoot },
@@ -81,7 +85,8 @@ const DISC_PLATFORMS: Record<string, { load: Loader; root: (config: Config) => s
   tg16: { load: loadTg16HuCards, root: tg16Root },
   tgcd: { load: loadTgCdGames, root: tgCdRoot },
   mastersystem: { load: loadMasterSystemGames, root: masterSystemRoot },
-  jaguar: { load: loadJaguarGames, root: jaguarRoot }
+  jaguar: { load: loadJaguarGames, root: jaguarRoot },
+  ...Object.fromEntries(REGIONAL_PLATFORMS.map((p) => [p, { load: (config: Config) => loadRegionalGames(config, p), root: (config: Config) => regionalRoot(config, p) }]))
 }
 
 /** What each console opens in unless a game is moved, and the RetroArch core that is, if it's one. */
@@ -100,10 +105,16 @@ export const DEFAULT_EMULATORS: Record<string, { name: string; core?: string }> 
   wiiu: { name: 'Cemu' },
   dreamcast: { name: 'Flycast', core: 'flycast' },
   saturn: { name: 'Kronos', core: 'kronos' },
+  saturnjp: { name: 'Kronos', core: 'kronos' },
   n64: { name: 'Mupen64Plus-Next', core: 'mupen64plus_next' },
   nes: { name: 'Mesen', core: 'mesen' },
+  famicom: { name: 'Mesen', core: 'mesen' },
+  fds: { name: 'Mesen', core: 'mesen' },
   snes: { name: 'Snes9x', core: 'snes9x' },
+  sfc: { name: 'Snes9x', core: 'snes9x' },
   genesis: { name: 'Genesis Plus GX', core: 'genesis_plus_gx' },
+  megadrivejp: { name: 'Genesis Plus GX', core: 'genesis_plus_gx' },
+  megadrive: { name: 'Genesis Plus GX', core: 'genesis_plus_gx' },
   sega32x: { name: 'PicoDrive', core: 'picodrive' },
   gb: { name: 'Gambatte', core: 'gambatte' },
   gbc: { name: 'Gambatte', core: 'gambatte' },
@@ -121,7 +132,9 @@ export const DEFAULT_EMULATORS: Record<string, { name: string; core?: string }> 
   vectrex: { name: 'vecx', core: 'vecx' },
   c64: { name: 'VICE', core: 'vice_x64sc' },
   tg16: { name: 'Beetle PCE', core: 'mednafen_pce' },
+  pcengine: { name: 'Beetle PCE', core: 'mednafen_pce' },
   tgcd: { name: 'Beetle PCE', core: 'mednafen_pce' },
+  pcenginecd: { name: 'Beetle PCE', core: 'mednafen_pce' },
   mastersystem: { name: 'Genesis Plus GX', core: 'genesis_plus_gx' },
   jaguar: { name: 'BigPEmu' }
 }

@@ -173,16 +173,23 @@ export function emulatorInstalled(config: Config, tab: Exclude<LayoutTab, 'steam
     case 'n64':
       return canRun(config.retroarch ?? RETROARCH) && existsSync(config.mupen64Core ?? MUPEN64_CORE)
     case 'saturn':
+    case 'saturnjp':
       return canRun(config.retroarch ?? RETROARCH) && existsSync(config.kronosCore ?? KRONOS_CORE)
     case 'nes':
+    case 'famicom':
+    case 'fds':
       return canRun(config.retroarch ?? RETROARCH) && existsSync(config.mesenCore ?? MESEN_CORE)
     case 'snes':
+    case 'sfc':
       return canRun(config.retroarch ?? RETROARCH) && existsSync(config.snes9xCore ?? SNES9X_CORE)
     case 'genesis':
+    case 'megadrive':
+    case 'megadrivejp':
       return canRun(config.retroarch ?? RETROARCH) && existsSync(config.genesisPlusGxCore ?? GENESIS_PLUS_GX_CORE)
     case 'sega32x':
       return canRun(config.retroarch ?? RETROARCH) && existsSync(config.picodriveCore ?? PICODRIVE_CORE)
     case 'tg16':
+    case 'pcengine':
       return canRun(config.retroarch ?? RETROARCH) && existsSync(pceCoreFile(config))
     case 'mastersystem':
     case 'segacd':

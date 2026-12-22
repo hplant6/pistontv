@@ -10,6 +10,7 @@ import home from '../../fixtures/home.json'
 import { EXTRAS } from '../shared/build'
 import { DEFAULT_COMBOS, resolveCombos, resolveControls, resolveKeys, type Combos, type Controls, type KeyBinds } from '../shared/controls'
 import { sunTimes, type SunTimes } from '../shared/sun'
+import { REGIONAL_TABS, type RegionalTab } from '../shared/types'
 import type { AppDetails, AssistantKind, ClaudeLoginState, MediaChoice, MediaPlayback, MediaLibrary, MediaServer, MediaSort, PlaylistChoice, PlaylistPlace, SearchContext, GameOptions, SteamGameDetails, PlaceMatch, Playlist, TemperatureUnit, BackdropStyle, BrowseKind, ConsoleStatus, CustomBackdrop, DriveFolder, InstallOptions, ScreensaverClockSpot, ScreensaverSources, ScreensaverStyle, BackdropTime, ClockCorners, ConsoleBackdropQuality, HomeData, LaunchKind, LayoutTab, VisualizerLook, CoverMotion, VisualizerPower, MusicKind, MusicVolume, PowerAction, RecentsTab, Settings, SteamLayout, TabArrangement, UpdateInfo, UpdateState, HideableTab, VoicePurpose, BugReportInput, TranslatorSettings, ThemeId, ThemeOptions } from '../shared/types'
 import { slateOptions } from '../shared/theme'
 import { clampLevel, LEVEL_FROM_VOLUME } from '../shared/musicLevel'
@@ -78,6 +79,8 @@ import { fillN64Art, loadN64Tab, n64Games } from './library/n64Tab'
 import { deleteGame, emulatorName, gameOptions } from './library/gameOptions'
 import { fillSaturnArt, loadSaturnTab, saturnGames } from './library/saturnTab'
 import { fillNesArt, loadNesTab, nesGames } from './library/nesTab'
+import { loadRegionalTab, REGIONAL_ART_FILLERS, REGIONAL_LOADERS, regionalGames } from './library/regionalTab'
+import { famicomGames, fdsGames, fillFamicomArt, fillFdsArt, loadFamicomTab, loadFdsTab } from './library/famicomTab'
 import { fillSnesArt, loadSnesTab, snesGames } from './library/snesTab'
 import { fillGenesisArt, loadGenesisTab, genesisGames } from './library/genesisTab'
 import { fillSega32xArt, loadSega32xTab, sega32xGames } from './library/sega32xTab'
@@ -523,7 +526,9 @@ type ConsoleTab = Exclude<LayoutTab, 'steam' | 'media' | 'music'>
 const CONSOLE_GAMES: [ConsoleTab, (config: Config) => Promise<unknown[]>][] = [
   ['switch', switchGames], ['ps2', ps2Games], ['psx', psxGames], ['psp', pspGames], ['ps3', ps3Games], ['ps4', ps4Games], ['psvita', vitaGames],
   ['xbox', xboxGames], ['xbox360', xbox360Games], ['gamecube', gamecubeGames], ['wii', wiiGames], ['wiiu', wiiUGames],
-  ['dreamcast', dreamcastGames], ['saturn', saturnGames], ['n64', n64Games], ['nes', nesGames], ['snes', snesGames],
+  ['dreamcast', dreamcastGames], ['saturn', saturnGames], ['n64', n64Games], ['nes', nesGames], ['famicom', famicomGames], ['fds', fdsGames],
+  ...REGIONAL_TABS.map((tab): [ConsoleTab, (config: Config) => Promise<unknown[]>] => [tab, (config) => regionalGames(config, tab)]),
+  ['snes', snesGames],
   ['genesis', genesisGames], ['sega32x', sega32xGames], ['segacd', segaCdGames], ['mastersystem', masterSystemGames], ['gamegear', gameGearGames],
   ['gb', gbGames], ['gbc', gbcGames], ['gba', gbaGames], ['nds', ndsGames], ['n3ds', n3dsGames], ['lynx', lynxGames],
   ['tg16', tg16Games], ['pcfx', pcfxGames], ['3do', threeDoGames], ['amigacd32', amigaCd32Games], ['vectrex', vectrexGames], ['c64', c64Games], ['jaguar', jaguarGames], ['atari7800', atari7800Games],
@@ -599,7 +604,7 @@ async function setupRun(
 
 /** The console game behind a card id (Recents or a console tab), for the Artwork window. */
 async function emulatedGame(config: Config, id: string): Promise<EmulatedGame | undefined> {
-  const loaders = [switchGames, ps2Games, psxGames, pspGames, ps3Games, xboxGames, xbox360Games, gamecubeGames, wiiGames, wiiUGames, dreamcastGames, saturnGames, n64Games, nesGames, snesGames, genesisGames, sega32xGames, gbGames, gbcGames, gbaGames, lynxGames, ndsGames, n3dsGames, gameGearGames, segaCdGames, tg16Games, masterSystemGames, jaguarGames, atari7800Games, ps4Games, vitaGames, arcadeGames, neoGeoCdGames, pcfxGames, threeDoGames, amigaCd32Games, vectrexGames, c64Games]
+  const loaders = [switchGames, ps2Games, psxGames, pspGames, ps3Games, xboxGames, xbox360Games, gamecubeGames, wiiGames, wiiUGames, dreamcastGames, saturnGames, n64Games, nesGames, famicomGames, fdsGames, ...REGIONAL_LOADERS, snesGames, genesisGames, sega32xGames, gbGames, gbcGames, gbaGames, lynxGames, ndsGames, n3dsGames, gameGearGames, segaCdGames, tg16Games, masterSystemGames, jaguarGames, atari7800Games, ps4Games, vitaGames, arcadeGames, neoGeoCdGames, pcfxGames, threeDoGames, amigaCd32Games, vectrexGames, c64Games]
   for (const load of loaders) {
     const game = (await load(config).catch(() => [])).find((g) => g.id === id)
     if (game) return game
@@ -634,6 +639,13 @@ const WEB_QUERY: Record<string, string> = {
   n64: 'Nintendo 64 box art',
   saturn: 'Sega Saturn box art',
   nes: 'NES box art',
+  famicom: 'Famicom box art',
+  fds: 'Famicom Disk System box art',
+  megadrive: 'Mega Drive box art',
+  megadrivejp: 'Mega Drive (Japan) box art',
+  pcengine: 'PC Engine box art',
+  saturnjp: 'Saturn (Japan) box art',
+  sfc: 'Super Famicom box art',
   snes: 'SNES box art',
   genesis: 'Sega Genesis box art',
   sega32x: 'Sega 32X box art',
@@ -685,7 +697,7 @@ function favoriteAppIds(config: Config): string[] {
   return config.favoriteApps ?? DEFAULT_FAVORITE_APPS
 }
 
-const RECENTS_TABS: RecentsTab[] = ['home', 'steam', 'switch', 'ps2', 'psx', 'psp', 'psvita', 'ps3', 'ps4', 'xbox', 'xbox360', 'gamecube', 'wii', 'wiiu', 'dreamcast', 'saturn', 'n64', 'nes', 'snes', 'mastersystem', 'genesis', 'sega32x', 'segacd', 'tg16', 'atari7800', 'jaguar', 'gb', 'gbc', 'gba', 'nds', 'n3ds', 'gamegear', 'lynx', 'neogeo', 'neogeocd', 'pcfx', '3do', 'amigacd32', 'vectrex', 'c64', 'arcade']
+const RECENTS_TABS: RecentsTab[] = ['home', 'steam', 'switch', 'ps2', 'psx', 'psp', 'psvita', 'ps3', 'ps4', 'xbox', 'xbox360', 'gamecube', 'wii', 'wiiu', 'dreamcast', 'saturn', 'n64', 'nes', 'famicom', 'fds', ...REGIONAL_TABS, 'snes', 'mastersystem', 'genesis', 'sega32x', 'segacd', 'tg16', 'atari7800', 'jaguar', 'gb', 'gbc', 'gba', 'nds', 'n3ds', 'gamegear', 'lynx', 'neogeo', 'neogeocd', 'pcfx', '3do', 'amigacd32', 'vectrex', 'c64', 'arcade']
 
 /** RetroArch's footer icon (as the RetroArch platforms use in fixtures/home.json). */
 const RETROARCH_LOGO = 'fixtures/logos/retroarch.svg'
@@ -982,6 +994,13 @@ ipcMain.handle('settings:get', async (): Promise<Settings> => {
     n64Layout: config.n64Layout ?? 'rows',
     saturnLayout: config.saturnLayout ?? 'rows',
     nesLayout: config.nesLayout ?? 'rows',
+    famicomLayout: config.famicomLayout ?? 'rows',
+    fdsLayout: config.fdsLayout ?? 'rows',
+    megadriveLayout: config.megadriveLayout ?? 'rows',
+    megadrivejpLayout: config.megadrivejpLayout ?? 'rows',
+    pcengineLayout: config.pcengineLayout ?? 'rows',
+    saturnjpLayout: config.saturnjpLayout ?? 'rows',
+    sfcLayout: config.sfcLayout ?? 'rows',
     snesLayout: config.snesLayout ?? 'rows',
     genesisLayout: config.genesisLayout ?? 'rows',
     sega32xLayout: config.sega32xLayout ?? 'rows',
@@ -1356,7 +1375,7 @@ function fillArt(): void {
       const updated = (): void => {
         if (win && !win.isDestroyed()) win.webContents.send('art:updated')
       }
-      ;[fillSwitchArt, fillPs2Art, fillPs3Art, fillXboxArt, fillXbox360Art, fillGameCubeArt, fillWiiArt, fillDreamcastArt, fillSaturnArt, fillN64Art, fillNesArt, fillSnesArt, fillGenesisArt, fillSega32xArt, fillGbArt, fillGbcArt, fillGbaArt, fillLynxArt, fillNdsArt, fillAtari7800Art, fillN3dsArt, fillGameGearArt, fillSegaCdArt, fillTg16Art, fillMasterSystemArt, fillJaguarArt, fillPs4Art, fillVitaArt, fillWiiUArt, fillPsxArt, fillPspArt, fillArcadeArt, fillNeoGeoCdArt, fillPcfxArt, fillThreeDoArt, fillAmigaCd32Art, fillVectrexArt, fillC64Art].forEach((fill) => fill(config, updated))
+      ;[fillSwitchArt, fillPs2Art, fillPs3Art, fillXboxArt, fillXbox360Art, fillGameCubeArt, fillWiiArt, fillDreamcastArt, fillSaturnArt, fillN64Art, fillNesArt, fillFamicomArt, fillFdsArt, ...REGIONAL_ART_FILLERS, fillSnesArt, fillGenesisArt, fillSega32xArt, fillGbArt, fillGbcArt, fillGbaArt, fillLynxArt, fillNdsArt, fillAtari7800Art, fillN3dsArt, fillGameGearArt, fillSegaCdArt, fillTg16Art, fillMasterSystemArt, fillJaguarArt, fillPs4Art, fillVitaArt, fillWiiUArt, fillPsxArt, fillPspArt, fillArcadeArt, fillNeoGeoCdArt, fillPcfxArt, fillThreeDoArt, fillAmigaCd32Art, fillVectrexArt, fillC64Art].forEach((fill) => fill(config, updated))
       fillEmulatedArt('services', config.steamGridDbKey, async () => serviceArtGames(), updated)
       fillShortcutArt(config, updated)
       fillSteamStoreArt(config, updated)
@@ -1610,6 +1629,9 @@ ipcMain.handle('dreamcast-tab:get', async () => {
 ipcMain.handle('n64-tab:get', async () => loadN64Tab(await loadConfig()))
 ipcMain.handle('saturn-tab:get', async () => loadSaturnTab(await loadConfig()))
 ipcMain.handle('nes-tab:get', async () => loadNesTab(await loadConfig()))
+ipcMain.handle('famicom-tab:get', async () => loadFamicomTab(await loadConfig()))
+ipcMain.handle('fds-tab:get', async () => loadFdsTab(await loadConfig()))
+ipcMain.handle('regional-tab:get', async (_event, tab: RegionalTab) => loadRegionalTab(await loadConfig(), tab))
 ipcMain.handle('snes-tab:get', async () => loadSnesTab(await loadConfig()))
 ipcMain.handle('genesis-tab:get', async () => loadGenesisTab(await loadConfig()))
 ipcMain.handle('sega32x-tab:get', async () => loadSega32xTab(await loadConfig()))
