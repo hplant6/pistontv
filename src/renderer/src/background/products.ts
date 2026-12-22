@@ -283,8 +283,10 @@ const PRODUCT_LIST: Partial<Record<string, Product>> = {
     model: 'private/neogeo.vtm'
   },
   pcfx: {
-    // The PC-FX tower (Henry's Tripo model, 2026-12-13), standing on its end.
-    model: 'private/pcfx.vtm'
+    // The PC-FX tower, standing on its end. Built in Blender from reference photos, as the 3DO (2026-12-22).
+    model: 'private/pcfx.vtm',
+    // White plastic, as the Dreamcast's.
+    white: 0.45
   },
   '3do': {
     // The Panasonic FZ-1, built in Blender from reference photos (2026-12-22): its measurements solved from them, its logos traced as geometry.
@@ -417,9 +419,16 @@ const PRODUCT_LIST: Partial<Record<string, Product>> = {
     screen: { image: 'private/screen-gameboycolor.jpg', material: 'M_Screen', flipY: true }
   },
   saturn: {
+    // The first US one (MK-80000), black. Built in Blender from reference photos, as the 3DO (2026-12-22).
     model: 'private/saturn.vtm',
     zoom: 0.85,
-    white: 0.525
+    exposure: 1.2
+  },
+  saturnjp: {
+    // Japan's grey one (HST-3210), with its blue buttons: the same shell, from photos of its own.
+    model: 'private/saturnjp.vtm',
+    zoom: 0.85,
+    white: 0.45
   },
   ps2: {
     // The first, thick one (SCPH-30001). Built in Blender from reference photos, as the 3DO (2026-12-22).
@@ -449,6 +458,5 @@ export const NOT_CONSOLES = new Set(['apps', 'media', 'music'])
 export const PRODUCTS: Partial<Record<string, Product>> = {
   ...PRODUCT_LIST,
   megadrive: PRODUCT_LIST.genesis,
-  megadrivejp: PRODUCT_LIST.genesis,
-  saturnjp: PRODUCT_LIST.saturn
+  megadrivejp: PRODUCT_LIST.genesis
 }

@@ -46,6 +46,7 @@ const ASSETS = [
   { from: 'models/gamecube.glb', to: 'gamecube.vtm', name: 'GameCube model' },
   { from: 'models/psp.glb', to: 'psp.vtm', name: 'PSP model' },
   { from: 'models/saturn.glb', to: 'saturn.vtm', name: 'Saturn model' },
+  { from: 'models/saturnjp.glb', to: 'saturnjp.vtm', name: 'Saturn (Japan) model' },
   { from: 'models/dreamcast.glb', to: 'dreamcast.vtm', name: 'Dreamcast model' },
   { from: 'models/ps2.glb', to: 'ps2.vtm', name: 'PS2 model' },
   { from: 'models/psx.glb', to: 'psx.vtm', name: 'PlayStation model' },
