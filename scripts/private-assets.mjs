@@ -89,7 +89,8 @@ const ASSETS = [
   { from: 'models/cases/tv-crt90.glb', to: 'tv-crt90.vtm', name: 'Sony PVM monitor model', keepAttributes: true, textureSize: 2048 },
   // The classic arcade games' upright cabinet (generic-arcade.blend, its Mortal Kombat art stripped, the controls kept).
   { from: 'models/cases/arcade-upright.glb', to: 'arcade-upright.vtm', name: 'Upright arcade cabinet model', keepAttributes: true, textureSize: 2048 },
-  { from: 'models/gameboy.glb', to: 'gameboy.vtm', name: 'Game Boy model' },
+  // keepAttributes: its screen has no texture, so prune would drop the UVs its picture's drawn through (as the Vectrex's).
+  { from: 'models/gameboy.glb', to: 'gameboy.vtm', name: 'Game Boy model', keepAttributes: true },
   { from: 'models/gameboycolor.glb', to: 'gameboycolor.vtm', name: 'Game Boy Color model' },
   { from: 'models/gba.glb', to: 'gba.vtm', name: 'Game Boy Advance SP model' },
   { from: 'models/ps4.glb', to: 'ps4.vtm', name: 'PS4 model' },
@@ -102,6 +103,7 @@ const ASSETS = [
   { from: 'models/sega32x.glb', to: 'sega32x.vtm', name: 'Genesis + 32X model' },
   { from: 'models/segacd.glb', to: 'segacd.vtm', name: 'Genesis + Sega CD model' },
   { from: 'models/tg16.glb', to: 'tg16.vtm', name: 'TurboGrafx-16 model' },
+  { from: 'models/pcengine.glb', to: 'pcengine.vtm', name: 'PC Engine model' },
   // The NEC TurboDuo, built from photos (turboduo.blend, turboduo_build/turboduo_build.py).
   { from: 'models/turboduo.glb', to: 'turboduo.vtm', name: 'TurboDuo model' },
   { from: 'models/mastersystem.glb', to: 'mastersystem.vtm', name: 'Master System model' },

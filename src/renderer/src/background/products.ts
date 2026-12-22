@@ -190,13 +190,14 @@ const PRODUCT_LIST: Partial<Record<string, Product>> = {
     }
   },
   wii: {
+    // In its stand, on the clear foot. Built in Blender from reference photos, as the 3DO (2026-12-22).
     model: 'private/wii.vtm',
     zoom: 0.88,
     elevation: 15,
     shiftRight: 0.05,
-    // White plastic, dimmed to match the PlayStation.
+    // White plastic, dimmed as the NES's.
     white: 0.35,
-    exposure: 0.55
+    exposure: 0.75
   },
   snes: {
     model: 'private/snes.vtm',
@@ -242,6 +243,12 @@ const PRODUCT_LIST: Partial<Record<string, Product>> = {
     // AI-generated (Tripo), decimated at export; its two badges repainted with the real TurboGrafx-16 logo
     // (texture-logo.mjs), the repainted texture swapped into the glb.
     model: 'private/tg16.vtm'
+  },
+  pcengine: {
+    // Built in Blender from reference photos, as the 3DO (2026-12-22). White plastic, dimmed as the NES's.
+    model: 'private/pcengine.vtm',
+    white: 0.35,
+    exposure: 0.75
   },
   turboduo: {
     // No tab of its own: beside TurboGrafx-CD games in the TV scene (BoxStage's SCENE_CONSOLES).
@@ -344,14 +351,14 @@ const PRODUCT_LIST: Partial<Record<string, Product>> = {
     }
   },
   gb: {
+    // The DMG-01, built in Blender from reference photos, as the 3DO (2026-12-22).
     model: 'private/gameboy.vtm',
     spinTilt: 45,
     // Light grey plastic, like the NES.
     white: 0.35,
     exposure: 0.75,
-    // The boot screen on the LCD (Material.004, a wave pattern in Blender). Its cover glass ('sccreen 001')
-    // came out opaque white over it, so it's dropped from the glb (glb-drop.cjs; redo after a re-export).
-    screen: { image: 'private/screen-gameboy.jpg', material: 'Material.004', flipY: true }
+    // The boot screen on the LCD.
+    screen: { image: 'private/screen-gameboy.jpg', material: 'GB Screen', flipY: true }
   },
   lynx: {
     // "Atari Lynx Mk1" by Prix Studios (CC BY 4.0, see NOTICE.md). Laid on its back at conversion (it was modelled standing).
@@ -440,6 +447,5 @@ export const PRODUCTS: Partial<Record<string, Product>> = {
   ...PRODUCT_LIST,
   megadrive: PRODUCT_LIST.genesis,
   megadrivejp: PRODUCT_LIST.genesis,
-  pcengine: PRODUCT_LIST.tg16,
   saturnjp: PRODUCT_LIST.saturn
 }

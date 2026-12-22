@@ -381,7 +381,8 @@ const SCENE_CONSOLES: Record<string, { product: string; cm: number; yaw?: number
   megadrive: { product: 'genesis', cm: 34 },
   megadrivejp: { product: 'genesis', cm: 34 },
   tg16: { product: 'tg16', cm: 35.6 },
-  pcengine: { product: 'tg16', cm: 35.6 },
+  // A tiny 14 cm, the smallest console there is: larger than to scale, still the smallest here.
+  pcengine: { product: 'pcengine', cm: 24 },
   // A TurboGrafx-CD game: the TurboDuo, which played them itself. Deep, so a little under its 36 cm: clear of the case.
   tgcd: { product: 'turboduo', cm: 34.5 },
   pcenginecd: { product: 'turboduo', cm: 34.5 },
@@ -414,7 +415,8 @@ const SCENE_CONSOLES: Record<string, { product: string; cm: number; yaw?: number
   xbox: { product: 'xbox', cm: 32 },
   xbox360: { product: 'xbox360', cm: 30 },
   gamecube: { product: 'gamecube', cm: 22 },
-  wii: { product: 'wii', cm: 22 },
+  // Standing in its stand (the width is its clear foot's), turned to show its side.
+  wii: { product: 'wii', cm: 14.5, yaw: -0.62 },
   // Deep: set back, or its front ran off the bottom of the stage (Henry: it looked sunk into the floor).
   wiiu: { product: 'wiiu', cm: 25, dz: -0.1 },
   // The Steam Machine on a desktop, the Deck on a Deck (PRODUCTS.steam picks).

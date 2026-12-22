@@ -137,16 +137,11 @@ const SPECS: Record<TvKind, Spec> = {
     bottom: 0,
     screen: { x: 0, y: 0, w: 0, h: 0, z: 0 },
     picture: 'surface',
-    screenMaterial: 'Material.004',
-    hide: ['sccreen 001'],
-    // Its cover glass, over the whole bezel.
-    hideMeshes: ['Cube008_1'],
+    // Its LCD, sunk in the bezel: the UVs are the visible picture's.
+    screenMaterial: 'GB Screen',
+    gloss: 1,
     // Standing straight up on the floor (Henry).
     standUp: Math.PI / 2,
-    // Its LCD lies under a white part (the frame's top): the picture's laid over it, just above the face (0.0297).
-    overlay: 0.0299,
-    // Modelled pure white: the DMG's warm grey-beige (Henry).
-    tint: { body: 0xb8b3a4 },
     tone: 0.8
   },
   gameboycolor: {
