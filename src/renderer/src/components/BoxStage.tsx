@@ -390,7 +390,7 @@ const SCENE_CONSOLES: Record<string, { product: string; cm: number; yaw?: number
   // square, a little smaller). The Sega CD and 32X are the Genesis with them.
   // A little smaller, its wide box larger (Henry: the cartridge's box looked too small to fit it).
   // Left with its box (Henry: the box ran off the screen's right edge).
-  snes: { product: 'snes', cm: 27, dx: -0.04 },
+  snes: { product: 'snes', cm: 25, dx: -0.05 },
   sfc: { product: 'sfc', cm: 24.5, dx: -0.02 },
   // Stacked on the Genesis, tall: smaller, under the screen.
   segacd: { product: 'segacd', cm: 29 },

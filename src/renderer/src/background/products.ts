@@ -200,12 +200,13 @@ const PRODUCT_LIST: Partial<Record<string, Product>> = {
     exposure: 0.75
   },
   snes: {
+    // The US model. Built in Blender from reference photos, as the 3DO (2026-12-22).
     model: 'private/snes.vtm',
     zoom: 0.88,
     shiftRight: -0.02,
     // Grey plastic, lit like the PlayStation.
     white: 0.35,
-    exposure: 1.05
+    exposure: 0.9
   },
   nes: {
     model: 'private/nes.vtm',
@@ -240,8 +241,7 @@ const PRODUCT_LIST: Partial<Record<string, Product>> = {
     model: 'private/mastersystem.vtm'
   },
   tg16: {
-    // AI-generated (Tripo), decimated at export; its two badges repainted with the real TurboGrafx-16 logo
-    // (texture-logo.mjs), the repainted texture swapped into the glb.
+    // Built in Blender from reference photos, as the 3DO (2026-12-22).
     model: 'private/tg16.vtm'
   },
   pcengine: {
@@ -422,8 +422,11 @@ const PRODUCT_LIST: Partial<Record<string, Product>> = {
     white: 0.525
   },
   ps2: {
+    // The first, thick one (SCPH-30001). Built in Blender from reference photos, as the 3DO (2026-12-22).
     model: 'private/ps2.vtm',
-    zoom: 0.95
+    zoom: 0.95,
+    // Black plastic: a little more light, for the fins.
+    exposure: 1.35
   },
   psx: {
     model: 'private/psx.vtm',
