@@ -19,7 +19,7 @@ groups of `- ` points. Collect changes under `## Unreleased` until then.
 - TurboGrafx-CD games have a **TurboDuo** beside the TV in the 3D game view; HuCard games keep the TurboGrafx-16.
 
 ### Changed
-- The **NES**, **Super Nintendo**, **Nintendo 64**, **Xbox**, **PlayStation 2**, **Wii**, **Game Boy** and **TurboGrafx-16** have new, more detailed models, made from photos of the real consoles. The **PC Engine** has its own, in place of the TurboGrafx-16's.
+- The **NES**, **Super Nintendo**, **Nintendo 64**, **Xbox**, **PlayStation 2**, **Wii**, **Game Boy**, **TurboGrafx-16**, **Neo Geo**, **Atari 7800** and **Atari Jaguar** have new, more detailed models, made from photos of the real consoles. The **PC Engine** has its own, in place of the TurboGrafx-16's.
 
 ## 1.4.0
 

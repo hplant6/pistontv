@@ -233,8 +233,7 @@ const PRODUCT_LIST: Partial<Record<string, Product>> = {
   // The Genesis on a Sega CD (Model 1): the Sega CD (AI-generated, decimated at export) added under the Genesis
   // glb's Empty.005 the same way as the 32X (glb-addon.mjs), darkened from Tripo's grey to black.
   jaguar: {
-    // AI-generated (Tripo); its shell repainted solid black with Henry's Jaguar logo and front branding
-    // projected onto the texture (texture-logo / decal painter). The power button is his Red Glossy Plastic.
+    // Built in Blender from reference photos, as the 3DO (2026-12-22).
     model: 'private/jaguar.vtm'
   },
   mastersystem: {
@@ -280,7 +279,7 @@ const PRODUCT_LIST: Partial<Record<string, Product>> = {
     spin: { elevation: 6, margin: 1.03, tall: true }
   },
   neogeo: {
-    // The Neo Geo AES: black, with its gold logo.
+    // The Neo Geo AES, built in Blender from reference photos, as the 3DO (2026-12-22).
     model: 'private/neogeo.vtm'
   },
   pcfx: {
@@ -368,6 +367,7 @@ const PRODUCT_LIST: Partial<Record<string, Product>> = {
     screen: { image: 'private/screen-lynx.jpg', material: 'AtariLynx_mat', node: 'Screen_geo_AtariLynx_mat_0' }
   },
   atari7800: {
+    // Built in Blender from reference photos, as the 3DO (2026-12-22).
     model: 'private/atari7800.vtm'
   },
   gamegear: {
