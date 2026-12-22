@@ -300,6 +300,7 @@ const api: SteamTvApi = {
   getThreeDoTab: () => ipcRenderer.invoke('3do-tab:get'),
   getAmigaCd32Tab: () => ipcRenderer.invoke('amigacd32-tab:get'),
   getVectrexTab: () => ipcRenderer.invoke('vectrex-tab:get'),
+  getC64Tab: () => ipcRenderer.invoke('c64-tab:get'),
   getTg16Tab: () => ipcRenderer.invoke('tg16-tab:get'),
   getMasterSystemTab: () => ipcRenderer.invoke('mastersystem-tab:get'),
   getJaguarTab: () => ipcRenderer.invoke('jaguar-tab:get'),

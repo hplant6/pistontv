@@ -32,6 +32,7 @@ import { loadPcfxGames, pcfxRoot } from './pcfxTab'
 import { loadThreeDoGames, threeDoRoot } from './threedoTab'
 import { amigaCd32Root, loadAmigaCd32Games } from './amigacd32Tab'
 import { loadVectrexGames, vectrexRoot } from './vectrexTab'
+import { c64Root, loadC64Games } from './c64Tab'
 import { loadTg16HuCards, loadTgCdGames, tg16Root, tgCdRoot } from './tg16Tab'
 import { loadMasterSystemGames, masterSystemRoot } from './mastersystemTab'
 import { jaguarRoot, loadJaguarGames } from './jaguarTab'
@@ -76,6 +77,7 @@ const DISC_PLATFORMS: Record<string, { load: Loader; root: (config: Config) => s
   '3do': { load: loadThreeDoGames, root: threeDoRoot },
   amigacd32: { load: loadAmigaCd32Games, root: amigaCd32Root },
   vectrex: { load: loadVectrexGames, root: vectrexRoot },
+  c64: { load: loadC64Games, root: c64Root },
   tg16: { load: loadTg16HuCards, root: tg16Root },
   tgcd: { load: loadTgCdGames, root: tgCdRoot },
   mastersystem: { load: loadMasterSystemGames, root: masterSystemRoot },
@@ -117,6 +119,7 @@ export const DEFAULT_EMULATORS: Record<string, { name: string; core?: string }> 
   '3do': { name: 'Opera', core: 'opera' },
   amigacd32: { name: 'PUAE', core: 'puae' },
   vectrex: { name: 'vecx', core: 'vecx' },
+  c64: { name: 'VICE', core: 'vice_x64sc' },
   tg16: { name: 'Beetle PCE', core: 'mednafen_pce' },
   tgcd: { name: 'Beetle PCE', core: 'mednafen_pce' },
   mastersystem: { name: 'Genesis Plus GX', core: 'genesis_plus_gx' },

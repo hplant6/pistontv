@@ -660,6 +660,16 @@ export function App() {
           onNavigate={setScreen}
         />
       )}
+      {screen === 'c64' && home && (
+        <Library
+          screen="c64"
+          load={window.steamtv.getC64Tab}
+          empty="No Commodore 64 games found. pistonTV looks in your EmuDeck roms/c64 folder."
+          onFavorite={window.steamtv.toggleFavorite}
+          logos={home.platformLogos}
+          onNavigate={setScreen}
+        />
+      )}
       {screen === 'neogeocd' && home && (
         <Library
           screen="neogeocd"

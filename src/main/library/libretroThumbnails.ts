@@ -62,6 +62,7 @@ const SYSTEMS: Record<string, string[]> = {
   '3do': ['The 3DO Company - 3DO'],
   amigacd32: ['Commodore - CD32'],
   vectrex: ['GCE - Vectrex'],
+  c64: ['Commodore - 64'],
   mastersystem: ['Sega - Master System - Mark III'],
   tg16: ['NEC - PC Engine - TurboGrafx 16', 'NEC - PC Engine SuperGrafx'],
   tgcd: ['NEC - PC Engine CD - TurboGrafx-CD'],

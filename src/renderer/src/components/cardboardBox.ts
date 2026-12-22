@@ -20,6 +20,7 @@ const SYSTEMS: Record<string, string> = {
   gamegear: 'GAME GEAR',
   atari7800: 'ATARI 7800',
   vectrex: 'VECTREX',
+  c64: 'COMMODORE 64',
   jaguar: 'JAGUAR',
   atarijaguar: 'JAGUAR',
   tg16: 'TURBOGRAFX-16',
@@ -281,6 +282,7 @@ const BLANK_ASPECT: Record<string, number> = {
   lynx: 0.8,
   atari7800: 0.72,
   vectrex: 0.73,
+  c64: 0.78,
   jaguar: 0.72,
   atarijaguar: 0.72,
   tg16: 0.75

@@ -76,6 +76,7 @@ const LOADERS: Record<string, () => Promise<LibraryTab>> = {
   '3do': () => window.steamtv.getThreeDoTab(),
   amigacd32: () => window.steamtv.getAmigaCd32Tab(),
   vectrex: () => window.steamtv.getVectrexTab(),
+  c64: () => window.steamtv.getC64Tab(),
   arcade: () => window.steamtv.getArcadeTab()
 }
 

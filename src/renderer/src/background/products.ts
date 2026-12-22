@@ -281,6 +281,10 @@ export const PRODUCTS: Partial<Record<string, Product>> = {
     // Built in Blender from reference photos, as the 3DO (2026-12-22). Its tube shows the list's clip (components/tvSet.ts).
     model: 'private/vectrex.vtm'
   },
+  c64: {
+    // The first, "breadbin" one. Built in Blender from reference photos, as the 3DO (2026-12-22).
+    model: 'private/c64.vtm'
+  },
   neogeocd: {
     // The top-loading Neo Geo CD (Tripo, mended in Blender 2026-12-13: Henry's logo and POWER print, the extra button off).
     model: 'private/neogeocd.vtm'

@@ -39,5 +39,6 @@ export const CONSOLE_NAMES: Record<string, string> = {
   '3do': '3DO',
   amigacd32: 'Amiga CD32',
   vectrex: 'Vectrex',
+  c64: 'Commodore 64',
   arcade: 'Arcade'
 }

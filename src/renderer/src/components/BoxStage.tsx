@@ -32,7 +32,7 @@ const DEPTH: Record<string, number> = {
   ps2: 0.24, ps3: 0.24, ps4: 0.24, xbox: 0.24, xbox360: 0.24, gamecube: 0.24, wii: 0.24, wiiu: 0.24,
   switch: 0.24, psx: 0.24, dreamcast: 0.24, saturn: 0.26, segacd: 0.26, neogeocd: 0.24, pcfx: 0.24, '3do': 0.24, amigacd32: 0.24, psp: 0.28, psvita: 0.28, nds: 0.3, n3ds: 0.3,
   // Cardboard cartridge boxes, and Sega's plastic clamshells: a little thicker.
-  nes: 0.26, snes: 0.4, n64: 0.4, gb: 0.41, gbc: 0.41, gba: 0.36, atari7800: 0.4, vectrex: 0.36, jaguar: 0.4, lynx: 0.3, tg16: 0.28,
+  nes: 0.26, snes: 0.4, n64: 0.4, gb: 0.41, gbc: 0.41, gba: 0.36, atari7800: 0.4, vectrex: 0.36, c64: 0.36, jaguar: 0.4, lynx: 0.3, tg16: 0.28,
   genesis: 0.32, mastersystem: 0.32, gamegear: 0.26, sega32x: 0.32, neogeo: 0.4, arcade: 0.36,
   cps: 0.36, model2: 0.36, model3: 0.36, naomi: 0.36, naomi2: 0.36, atomiswave: 0.36,
   // The Video tab's films and shows: a DVD case, as the disc consoles'. Music's albums: a CD's jewel case.
@@ -371,6 +371,8 @@ const SCENE_CONSOLES: Record<string, { product: string; cm: number; yaw?: number
   nes: { product: 'nes', cm: 30.6 },
   mastersystem: { product: 'mastersystem', cm: 36.5 },
   atari7800: { product: 'atari7800', cm: 33 },
+  // Wider than the consoles: a little under its 40 cm and to the left, clear of the game's box.
+  c64: { product: 'c64', cm: 34.5, dx: -0.02 },
   genesis: { product: 'genesis', cm: 34 },
   tg16: { product: 'tg16', cm: 35.6 },
   // A TurboGrafx-CD game: the TurboDuo, which played them itself. Deep, so a little under its 36 cm: clear of the case.

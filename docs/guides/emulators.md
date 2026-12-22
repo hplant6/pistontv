@@ -56,6 +56,7 @@ New games show up the next time you open their tab, or when you come back to pis
 | 3DO | 3do | RetroArch (Opera; needs a 3DO BIOS, such as panafz1.bin or panafz10.bin, in RetroArch's system folder) | .chd, .cue, .iso, .zip |
 | Amiga CD32 | amigacd32 | RetroArch (PUAE; needs kick40060.CD32 and kick40060.CD32.ext in RetroArch's system folder) | .chd, .cue, .iso, .ccd, .mds, .nrg, .m3u, .zip, .7z |
 | Vectrex | vectrex | RetroArch (vecx) | .vec, .bin, .zip, .7z |
+| Commodore 64 | c64 | RetroArch (VICE x64sc) | .d64, .d71, .d81, .g64, .nib, .t64, .tap, .crt, .prg, .p00, .m3u, .zip, .7z |
 | Atari 7800 | atari7800 | RetroArch (ProSystem) | .a78, .bin, .zip, .7z |
 | Atari Jaguar | atarijaguar | BigPEmu (else RetroArch's Virtual Jaguar) | .j64, .jag, .rom, .abs, .cof, .bin, .zip |
 | Game Boy | gb | RetroArch (Gambatte, else SameBoy or mGBA) | .gb, .gbc, .sgb, .zip, .7z |

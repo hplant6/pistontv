@@ -40,6 +40,7 @@ import { gameGearCommand, loadGameGearGames } from './gamegearTab'
 import { loadThreeDoGames, threeDoCommand } from './threedoTab'
 import { loadAmigaCd32Games, puaeCommand } from './amigacd32Tab'
 import { loadVectrexGames, vecxCommand } from './vectrexTab'
+import { c64Content, loadC64Games, viceCommand } from './c64Tab'
 import { loadSegaCdGames, segaCdCommand } from './segacdTab'
 import { pceCommand, tg16Games } from './tg16Tab'
 import { loadMasterSystemGames, masterSystemCommand } from './mastersystemTab'
@@ -909,6 +910,32 @@ describe('vectrex', () => {
     ])
     expect(vecxCommand(config, games[1])).toEqual({ command: 'retroarch', args: ['-L', '/cores/vecx_libretro.so', '-f', join(root, 'vectrex', 'Star Castle (USA).zip')] })
     expect(gameTab(games[0].id)).toBe('vectrex')
+  })
+})
+
+describe('commodore 64', () => {
+  it('lists roms/c64, one entry for a game on several disks, and opens them in VICE', async () => {
+    const root = await mkdtemp(join(tmpdir(), 'steamtv-c64-'))
+    await mkdir(join(root, 'c64'))
+    for (const name of ['Turrican (USA).zip', 'Last Ninja, The (USA) (Disk 2).d64', 'Last Ninja, The (USA) (Disk 1).d64', 'readme.txt']) await writeFile(join(root, 'c64', name), '')
+    const config = { romRoot: root, retroarch: ['retroarch'], viceCore: '/cores/vice_x64sc_libretro.so' } as Config
+    const games = await loadC64Games(config)
+    expect(games.map((g) => [g.id, g.title])).toEqual([
+      ['c64:Last Ninja, The (USA) (Disk 1).d64', 'The Last Ninja'],
+      ['c64:Turrican (USA).zip', 'Turrican']
+    ])
+    expect(games[0].discs).toHaveLength(2)
+    const content = await c64Content(games[1])
+    expect(viceCommand(config, content)).toEqual({ command: 'retroarch', args: ['-L', '/cores/vice_x64sc_libretro.so', '-f', join(root, 'c64', 'Turrican (USA).zip')] })
+    expect(gameTab(games[1].id)).toBe('c64')
+  })
+
+  it('opens the first of several zipped disks, as VICE takes each zip as a game', async () => {
+    const root = await mkdtemp(join(tmpdir(), 'steamtv-c64-'))
+    await mkdir(join(root, 'c64'))
+    for (const n of [2, 1]) await writeFile(join(root, 'c64', `Maniac Mansion (USA) (Disk ${n}).zip`), '')
+    const [game] = await loadC64Games({ romRoot: root } as Config)
+    expect(await c64Content(game)).toBe(join(root, 'c64', 'Maniac Mansion (USA) (Disk 1).zip'))
   })
 })
 

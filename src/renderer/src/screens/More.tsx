@@ -126,10 +126,11 @@ const ABOUT: Record<string, [string, string, Kind]> = {
   '3do': ['Panasonic', '1993', 'home'],
   amigacd32: ['Commodore', '1993', 'home'],
   vectrex: ['GCE', '1982', 'home'],
+  c64: ['Commodore', '1982', 'computer'],
   arcade: ['Arcade', '', 'arcade']
 }
-type Kind = 'home' | 'hybrid' | 'handheld' | 'pc' | 'arcade'
-const KIND_NAME: Record<Kind, string> = { home: 'Home console', hybrid: 'Home and handheld', handheld: 'Handheld', pc: 'PC games', arcade: 'Arcade machines' }
+type Kind = 'home' | 'computer' | 'hybrid' | 'handheld' | 'pc' | 'arcade'
+const KIND_NAME: Record<Kind, string> = { home: 'Home console', computer: 'Home computer', hybrid: 'Home and handheld', handheld: 'Handheld', pc: 'PC games', arcade: 'Arcade machines' }
 const OTHER_NAME: Record<string, string> = { apps: 'Apps', media: 'Films and TV', music: 'Music' }
 
 /** A tab in list view: its name, and what list view shows of it (it opens the tab). */
@@ -174,7 +175,7 @@ const MORE_ICON = (
 
 const LISTS: { id: string; name: string; has: (id: Screen) => boolean }[] = [
   { id: 'all', name: 'Everything', has: () => true },
-  { id: 'home', name: 'Home consoles', has: (id) => ['home', 'hybrid', 'pc', 'arcade'].includes(ABOUT[id]?.[2] ?? '') },
+  { id: 'home', name: 'Home consoles', has: (id) => ['home', 'computer', 'hybrid', 'pc', 'arcade'].includes(ABOUT[id]?.[2] ?? '') },
   { id: 'handheld', name: 'Handhelds', has: (id) => ['handheld', 'hybrid'].includes(ABOUT[id]?.[2] ?? '') },
   { id: 'other', name: 'Apps, video and music', has: (id) => !ABOUT[id] }
 ]

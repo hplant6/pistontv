@@ -66,6 +66,8 @@ const ASSETS = [
   // (components/tvSet.ts): keepAttributes, as its tube has no texture and prune would drop the UVs its picture's drawn through.
   { from: 'models/amigacd32.glb', to: 'amigacd32.vtm', name: 'Amiga CD32 model' },
   { from: 'models/vectrex.glb', to: 'vectrex.vtm', name: 'Vectrex model', keepAttributes: true },
+  // From photos as well: c64.blend, c64_build/c64_build.py.
+  { from: 'models/c64.glb', to: 'c64.vtm', name: 'Commodore 64 model' },
   { from: 'models/apps-tv.glb', to: 'apps-tv.vtm', name: 'TV stand model' },
   // The pistonTV website's retro CRT (warm-studio.glb, its backdrop taken out): the Apps tab's model since 2026-12-11.
   { from: 'models/crt-tv.glb', to: 'apps-crt.vtm', name: 'CRT TV model' },

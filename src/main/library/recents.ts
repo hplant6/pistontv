@@ -26,6 +26,7 @@ import { pcfxGames } from './pcfxTab'
 import { threeDoGames } from './threedoTab'
 import { amigaCd32Games } from './amigacd32Tab'
 import { vectrexGames } from './vectrexTab'
+import { c64Games } from './c64Tab'
 import { tg16Games } from './tg16Tab'
 import { masterSystemGames } from './mastersystemTab'
 import { jaguarGames } from './jaguarTab'
@@ -177,6 +178,7 @@ export async function emulatedGames(config: Config): Promise<EmulatedGame[]> {
     ...(await threeDoGames(config)),
     ...(await amigaCd32Games(config)),
     ...(await vectrexGames(config)),
+    ...(await c64Games(config)),
     ...(await tg16Games(config)),
     ...(await masterSystemGames(config)),
     ...(await jaguarGames(config)),

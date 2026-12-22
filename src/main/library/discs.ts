@@ -21,7 +21,7 @@ export interface DiscGame {
  */
 export function dumpName(game: DiscGame): string {
   const file = basename(game.discs[0] ?? game.path)
-  return file.slice(0, file.length - extname(file).length).replace(/\s*\(Disc \d+\)/i, '')
+  return file.slice(0, file.length - extname(file).length).replace(/\s*\(Dis[ck] \d+\)/i, '')
 }
 
 export interface DiscOptions {
@@ -46,7 +46,7 @@ const NOT_A_GAME = /add-on content|bonus disc|demo disc|preview disc/i
 const INSTALL_DISC = /install(ation)? disc/i
 // The disc a multi-disc game boots from, when it's labelled.
 const PLAY_DISC = /\((play|game disc)\)/i
-const DISC = /\(disc\s*(\d+)\)/i
+const DISC = /\(dis[ck]\s*(\d+)\)/i
 
 /**
  * A title from a No-Intro style name: "BioShock 2 (USA, Europe) (En,Fr,Es).iso"

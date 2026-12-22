@@ -40,6 +40,7 @@ export const TAB_LIST: { id: 'home' | HideableTab; label: string }[] = [
   { id: '3do', label: '3DO' },
   { id: 'amigacd32', label: 'Amiga CD32' },
   { id: 'vectrex', label: 'Vectrex' },
+  { id: 'c64', label: 'Commodore 64' },
   { id: 'atari7800', label: 'Atari 7800' },
   { id: 'jaguar', label: 'Jaguar' },
   { id: 'gb', label: 'Game Boy' },
