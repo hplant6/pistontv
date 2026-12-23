@@ -8,7 +8,7 @@ import { loadModel } from '../background/product/scene'
 // the 80s' systems on a Hitachi CRT, the 90s' on a Sony PVM monitor, the 2000s' on a flat screen. Private models,
 // each exported with its screen mapped edge to edge.
 
-export type TvKind = 'flat' | 'crt80' | 'crt90' | 'cabinet' | 'upright' | 'gameboy' | 'gameboycolor' | 'gba' | 'nds' | 'n3ds' | 'gamegear' | 'lynx' | 'ngpc' | 'psp' | 'psvita' | 'switch' | 'steamdeck' | 'vectrex'
+export type TvKind = 'flat' | 'crt80' | 'crt90' | 'cabinet' | 'upright' | 'gameboy' | 'gameboycolor' | 'gba' | 'nds' | 'n3ds' | 'gamegear' | 'lynx' | 'ngpc' | 'psp' | 'psvita' | 'switch' | 'steamdeck' | 'vectrex' | 'amiga'
 
 interface Spec {
   url: string
@@ -39,6 +39,8 @@ interface Spec {
   standUp?: number
   /** The glass's reflection of the room, added over the picture (3 if not said). */
   gloss?: number
+  /** How sharply the glass mirrors the lights (1 if not said): less for a satin tube. */
+  shine?: number
   /** The screen's buried under other parts (a handheld modelled with its LCD under a white frame): the picture's
    *  drawn on a plane over its rectangle at this height instead (in the model's space, the model on its back). */
   overlay?: number
@@ -322,13 +324,28 @@ const SPECS: Record<TvKind, Spec> = {
     gloss: 1,
     // Black, as the real one: the stage's light greyed it.
     tone: 0.5
+  },
+  amiga: {
+    // The backdrops' Amiga 1000 with its own monitor, a Commodore 1081, on top (Henry 2026-12-22, not on the TV). The
+    // glass's UVs are the visible picture's.
+    url: 'private/amiga1000.vtm',
+    width: 0,
+    bottom: 0,
+    screen: { x: 0, y: 0, w: 0, h: 0, z: 0 },
+    picture: 'surface',
+    screenMaterial: 'Amiga Screen',
+    standUp: 0,
+    gloss: 1,
+    // Its nearly flat glass caught the key light square on.
+    shine: 0.02,
+    tone: 0.5
   }
 }
 
 /** Which TV a system's clip plays on (none: no TV scene; the handhelds keep their board). */
 const ERA: Record<string, TvKind> = {
   // The 80s.
-  nes: 'crt80', famicom: 'crt80', fds: 'crt80', 'sg-1000': 'crt80', mastersystem: 'crt80', atari2600: 'crt80', atari5200: 'crt80', atari7800: 'crt80', amiga: 'crt80', c64: 'crt80', tg16: 'crt80',
+  nes: 'crt80', famicom: 'crt80', fds: 'crt80', 'sg-1000': 'crt80', mastersystem: 'crt80', atari2600: 'crt80', atari5200: 'crt80', atari7800: 'crt80', c64: 'crt80', tg16: 'crt80',
   // The CD add-on with the console it plugged into (Henry's TG16 tab holds both).
   tgcd: 'crt80', pcengine: 'crt80', pcenginecd: 'crt80',
   genesis: 'crt80', megadrive: 'crt80', megadrivejp: 'crt80',
@@ -343,6 +360,8 @@ const ERA: Record<string, TvKind> = {
   xboxone: 'flat', wiiu: 'flat', steam: 'flat',
   // Its own screen, built in.
   vectrex: 'vectrex',
+  // Its own monitor.
+  amiga: 'amiga',
   // The handhelds: themselves.
   gb: 'gameboy',
   gbc: 'gameboycolor',
@@ -580,7 +599,8 @@ export function makeTv(kind: TvKind, model: THREE.Group, envMap: THREE.Texture |
           color: 0x000000,
           roughness: 0.06,
           metalness: 0,
-          clearcoat: 1,
+          specularIntensity: spec.shine ?? 1,
+          clearcoat: spec.shine ?? 1,
           clearcoatRoughness: 0.04,
           envMap,
           envMapIntensity: spec.gloss ?? 3,

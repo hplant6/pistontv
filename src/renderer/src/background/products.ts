@@ -292,7 +292,7 @@ const PRODUCT_LIST: Partial<Record<string, Product>> = {
     model: 'private/vectrex.vtm'
   },
   amiga: {
-    // The Amiga 1000 with its keyboard and mouse. Built in Blender, measured from photos (2026-12-22).
+    // The Amiga 1000 with its Commodore 1081 monitor, keyboard and mouse. Built in Blender, measured from photos (2026-12-22).
     model: 'private/amiga1000.vtm'
   },
   c64: {
