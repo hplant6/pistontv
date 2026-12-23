@@ -36,7 +36,7 @@ const ASSETS = [
   // mean grey as white or black, its alpha that distance), so it can lie on glass. WebP. (textures/noise.png, the film grain tried first, is kept there unused.)
   { from: 'textures/cardboard.webp', to: 'card-texture.webp', name: 'Card texture' },
   { from: 'models/ps3.glb', to: 'ps3.vtm', name: 'PS3 model' },
-  { from: 'models/switch.glb', to: 'switch.vtm', name: 'Switch model' },
+  { from: 'models/switch.glb', to: 'switch.vtm', name: 'Switch model', keepAttributes: true },
   // Henry's Steam Machine (steammachine.blend), its faceplate woodgrain (his wood.png) at export.
   { from: 'models/steam-machine.glb', to: 'steam-machine.vtm', name: 'Steam Machine model', keepAttributes: true },
   { from: 'models/wii.glb', to: 'wii.vtm', name: 'Wii model' },
@@ -99,7 +99,7 @@ const ASSETS = [
   { from: 'models/gba.glb', to: 'gba.vtm', name: 'Game Boy Advance model', keepAttributes: true },
   { from: 'models/ps4.glb', to: 'ps4.vtm', name: 'PS4 model' },
   { from: 'models/psvita.glb', to: 'psvita.vtm', name: 'PS Vita model', keepAttributes: true },
-  { from: 'models/lynx.glb', to: 'lynx.vtm', name: 'Atari Lynx model' },
+  { from: 'models/lynx.glb', to: 'lynx.vtm', name: 'Atari Lynx model', keepAttributes: true },
   { from: 'models/nds.glb', to: 'nds.vtm', name: 'Nintendo DS Lite model', keepAttributes: true },
   { from: 'models/atari7800.glb', to: 'atari7800.vtm', name: 'Atari 7800 model' },
   { from: 'models/atari2600.glb', to: 'atari2600.vtm', name: 'Atari 2600 model' },

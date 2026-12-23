@@ -185,19 +185,16 @@ const SPECS: Record<TvKind, Spec> = {
     tone: 0.8
   },
   switch: {
-    // The backdrops' Switch (background/products.ts), Joy-Cons on, on its back: stood up. Its display mesh lost its
-    // UVs, so the clip's laid over it (ns_main_body_3's bounds, 0.137 x 0.081: 16:9).
+    // The backdrops' Switch (background/products.ts), Joy-Cons on, modelled standing, as the Vita. Its LCD's UVs are
+    // the picture's.
     url: 'private/switch.vtm',
     width: 0,
     bottom: 0,
     screen: { x: 0, y: 0, w: 0, h: 0, z: 0 },
     picture: 'surface',
-    screenMaterial: '-',
-    screenRect: { x: 0.8595, z: 3.1995, w: 0.137, h: 0.081, y: 0.0572 },
-    standUp: Math.PI / 2,
-    fix: (material) => {
-      if (material.name.startsWith('ns_alpha_')) material.normalMap = null
-    }
+    screenMaterial: 'LCD',
+    standUp: 0,
+    gloss: 1
   },
   steamdeck: {
     // Steam's games on a Steam Deck (Henry 2026-12-13): the Deck itself, as the Switch on its tab, not the TV and
@@ -225,16 +222,15 @@ const SPECS: Record<TvKind, Spec> = {
     gloss: 1
   },
   lynx: {
-    // The backdrops' Lynx (background/products.ts), on its back: stood up. One material for every part: its screen
-    // is the Screen_geo mesh, its UVs the shared atlas's: the clip's laid just over it (its face at 0.004).
+    // The backdrops' Lynx (background/products.ts), modelled standing, as the Vita. Its LCD's UVs are the picture's.
     url: 'private/lynx.vtm',
     width: 0,
     bottom: 0,
     screen: { x: 0, y: 0, w: 0, h: 0, z: 0 },
     picture: 'surface',
-    screenMesh: 'Screen_geo_AtariLynx_mat_0',
-    standUp: Math.PI / 2,
-    overlay: 0.0045
+    screenMaterial: 'LCD',
+    standUp: 0,
+    gloss: 1
   },
   ngpc: {
     // The backdrops' Neo Geo Pocket Color (background/products.ts), modelled standing (standUp 0, so it's still

@@ -154,16 +154,11 @@ const PRODUCT_LIST: Partial<Record<string, Product>> = {
     model: 'private/ps4.vtm'
   },
   switch: {
+    // The first Switch with its blue and red Joy-Cons on, built in Blender from public-domain photos, as the 3DO
+    // (2026-12-22), standing up.
     model: 'private/switch.vtm',
     zoom: 1.25,
-    white: 0.6,
-    spinTilt: 45,
-    // The display's material is on the Joy-Cons too (their rail strips); only the console's own.
-    screen: { image: 'private/screen-switch.jpg', material: 'ns_display', node: 'ns_main_body', flipY: true },
-    // The button labels' bump came out as a normal map, which shades them wrong.
-    fix: (material) => {
-      if (material.name.startsWith('ns_alpha_')) material.normalMap = null
-    }
+    screen: { image: 'private/screen-switch.jpg', material: 'LCD' }
   },
   wiiu: {
     // The black 32 GB one. Built in Blender from reference photos, as the 3DO (2026-12-22).
@@ -345,11 +340,9 @@ const PRODUCT_LIST: Partial<Record<string, Product>> = {
     screen: { image: 'private/screen-gameboy.jpg', material: 'GB Screen', flipY: true }
   },
   lynx: {
-    // "Atari Lynx Mk1" by Prix Studios (CC BY 4.0, see NOTICE.md). Laid on its back at conversion (it was modelled standing).
+    // The first Lynx (PAG-0201), built in Blender from public-domain photos, as the 3DO (2026-12-22), standing up.
     model: 'private/lynx.vtm',
-    spinTilt: 45,
-    // Every part shares one material: the screen is the Screen_geo node's.
-    screen: { image: 'private/screen-lynx.jpg', material: 'AtariLynx_mat', node: 'Screen_geo_AtariLynx_mat_0' }
+    screen: { image: 'private/screen-lynx.jpg', material: 'LCD' }
   },
   atari7800: {
     // Built in Blender from reference photos, as the 3DO (2026-12-22).
