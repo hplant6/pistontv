@@ -6,7 +6,9 @@ so write for the people using it: what's new, what's fixed. Start a version's se
 as `## <version>` (as in package.json), then `### Added`, `### Fixed` or `### Changed`
 groups of `- ` points. Collect changes under `## Unreleased` until then.
 
-## Unreleased
+## 1.5.0
+
+Twenty-four more systems have tabs of their own, and nearly every console, handheld and arcade cabinet in pistonTV is now a new 3D model of our own. A tab shows by itself once its games and its emulator are there.
 
 ### Added
 - **3DO** tab: games in roms/3do open in RetroArch's Opera, zipped dumps included. It has a turning Panasonic FZ-1 of its own. Opera can't change discs, so a game on several discs opens its first.
