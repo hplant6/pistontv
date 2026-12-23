@@ -72,11 +72,11 @@ function cyclingLed(material: MeshStandardMaterial): void {
  */
 const STEAM_DECK: Product = {
   model: 'private/steamdeck.vtm',
-  // A Steam Deck: long and thin, so it looks small at the others' distance, and flat, so it sits high.
+  // A Steam Deck (the LCD one), built in Blender from photos, as the 3DO, standing up: long and thin, so it looks
+  // small at the others' distance.
   zoom: 1.1,
   shiftDown: 0.05,
-  spinTilt: 45,
-  screen: { image: 'private/screen-steamdeck.jpg', material: 'M_Screen', flipX: true }
+  screen: { image: 'private/screen-steamdeck.jpg', material: 'LCD' }
 }
 
 export const STEAM_MACHINE: Product = {

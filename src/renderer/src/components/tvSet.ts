@@ -41,25 +41,13 @@ interface Spec {
   gloss?: number
   /** How sharply the glass mirrors the lights (1 if not said): less for a satin tube. */
   shine?: number
-  /** The screen's buried under other parts (a handheld modelled with its LCD under a white frame): the picture's
-   *  drawn on a plane over its rectangle at this height instead (in the model's space, the model on its back). */
-  overlay?: number
   /** Two screens (a DS): every screenMaterial mesh shows the clip, their UVs (one atlas tile, the top screen
    *  over the bottom) splitting it: a tall clip top and bottom, a wide one left and right, a one-screen clip on
    *  the top screen alone. */
   dual?: boolean
-  /** The screen's UVs are off in another tile of an atlas: fitted to 0..1 by their own bounds. */
-  fitUv?: boolean
-  /** The screen, by its mesh's name (screenMaterial's then unused): a Lynx's (its material
-   *  every part's). Without overlay its picture's laid flat in the mesh's own space, just over it (its UVs pruned;
-   *  its tilt the mesh's own). */
-  screenMesh?: string
   /** The other screens' still image, by mesh (the backdrop's own, laid as it lays it: across the mesh's two
    *  longest sides, cropped to the screen's shape; background/product/scene.ts showScreen). */
   stills?: Record<string, { image: string; swapAxes?: boolean; flipX?: boolean; flipY?: boolean }>
-  /** A screen painted into the model's texture (no mesh of its own): the clip's laid on a plane at this rectangle,
-   *  facing up (the model on its back, its top towards -z), in the model's space. */
-  screenRect?: { x: number; z: number; w: number; h: number; y: number }
   /** Mends a material (its clone) the export got wrong, as the backdrops' own fix for the same model. */
   fix?: (material: THREE.MeshStandardMaterial) => void
   /** Materials' colours (by name), in place of the model's: a shell modelled pure white that should be beige. */
@@ -198,17 +186,16 @@ const SPECS: Record<TvKind, Spec> = {
   },
   steamdeck: {
     // Steam's games on a Steam Deck (Henry 2026-12-13): the Deck itself, as the Switch on its tab, not the TV and
-    // Steam Machine. The backdrops' Deck (background/products.ts), on its back: stood up. Its screen (M_Screen) lost
-    // its UVs in the asset build: the clip's laid over its rectangle (0.210 x 0.131, 16:10), just above it.
+    // Steam Machine. The backdrops' Deck (background/products.ts), modelled standing. Its LCD's UVs are the picture's.
     url: 'private/steamdeck.vtm',
     width: 0,
     bottom: 0,
     screen: { x: 0, y: 0, w: 0, h: 0, z: 0 },
     picture: 'surface',
-    // Matching none: the rectangle's the screen, as the Switch's.
-    screenMaterial: '-',
-    screenRect: { x: 0.8602, z: 3.1179, w: 0.2102, h: 0.1305, y: -0.0398 },
-    standUp: Math.PI / 2
+    screenMaterial: 'LCD',
+    standUp: 0,
+    gloss: 1,
+    tone: 0.7
   },
   psvita: {
     // The backdrops' Vita (background/products.ts), modelled standing, as the PSP. Its LCD's UVs are the picture's.
@@ -429,7 +416,6 @@ export function makeTv(kind: TvKind, model: THREE.Group, envMap: THREE.Texture |
   const ownTextures: THREE.Texture[] = []
   let surface: THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial> | null = null
   let quadScreen: THREE.Mesh | null = null
-  const overlays: THREE.Mesh[] = []
   // A DS's screens: each's own copy of its geometry, its UVs as the clip's (x across, y up; the top screen y 0.5..1).
   const screens: { mesh: THREE.Mesh; geometry: THREE.BufferGeometry; raw: Float32Array; top: boolean }[] = []
   // The picture the stage sets is a stand-in (never drawn): its texture is the board's, cropped to a DS clip's top
@@ -446,28 +432,12 @@ export function makeTv(kind: TvKind, model: THREE.Group, envMap: THREE.Texture |
       mesh.visible = false
       return
     }
-    // A screen: a still's mesh, or by its mesh's name when it's given, else by its material's.
+    // A screen: a still's mesh, or by its material's name.
     const still = spec.stills?.[mesh.name]
-    const isScreen = spec.screenMesh
-      ? mesh.name === spec.screenMesh
-      : spec.screenMaterial
-        ? material.name === spec.screenMaterial
-        : /^(Screen|CRT Screen)$/.test(material.name)
+    const isScreen = spec.screenMaterial
+      ? material.name === spec.screenMaterial
+      : /^(Screen|CRT Screen)$/.test(material.name)
     if (still || isScreen) {
-      if (spec.overlay !== undefined) {
-        const box = new THREE.Box3().setFromObject(mesh)
-        const geometry = new THREE.PlaneGeometry(box.max.x - box.min.x, box.max.z - box.min.z)
-        ownGeometry.push(geometry)
-        const basic = new THREE.MeshBasicMaterial({ color: 0x000000 })
-        own.push(basic)
-        const over = new THREE.Mesh(geometry, basic)
-        // Facing up (the model on its back), its top towards -z, the device's top.
-        over.rotation.x = -Math.PI / 2
-        over.position.set((box.min.x + box.max.x) / 2, spec.overlay, (box.min.z + box.max.z) / 2)
-        overlays.push(over)
-        surface = over
-        return
-      }
       if (still) {
         const geometry = mesh.geometry.clone()
         geometry.computeBoundingBox()
@@ -510,21 +480,6 @@ export function makeTv(kind: TvKind, model: THREE.Group, envMap: THREE.Texture |
         })
         return
       }
-      if (spec.screenMesh) {
-        mesh.geometry.computeBoundingBox()
-        const box = mesh.geometry.boundingBox!
-        const geometry = new THREE.PlaneGeometry(box.max.x - box.min.x, box.max.z - box.min.z)
-        ownGeometry.push(geometry)
-        const basic = new THREE.MeshBasicMaterial({ color: 0x000000, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })
-        own.push(basic)
-        const over = new THREE.Mesh(geometry, basic)
-        // Facing the mesh's -y (its front, the viewer's side), the picture's top towards its -z, unmirrored.
-        over.rotation.set(Math.PI / 2, 0, Math.PI)
-        over.position.set((box.min.x + box.max.x) / 2, box.min.y - (box.max.x - box.min.x) * 0.002, (box.min.z + box.max.z) / 2)
-        mesh.add(over)
-        surface = over
-        return
-      }
       if (spec.dual) {
         const geometry = mesh.geometry.clone()
         const uv = geometry.getAttribute('uv') as THREE.BufferAttribute
@@ -552,19 +507,9 @@ export function makeTv(kind: TvKind, model: THREE.Group, envMap: THREE.Texture |
         const geometry = mesh.geometry.clone()
         const uv = geometry.getAttribute('uv') as THREE.BufferAttribute
         const flipped = new Float32Array(uv.count * 2)
-        let [u0, v0, u1, v1] = [0, 0, 1, 1]
-        if (spec.fitUv) {
-          ;[u0, v0, u1, v1] = [Infinity, Infinity, -Infinity, -Infinity]
-          for (let i = 0; i < uv.count; i++) {
-            u0 = Math.min(u0, uv.getX(i))
-            u1 = Math.max(u1, uv.getX(i))
-            v0 = Math.min(v0, uv.getY(i))
-            v1 = Math.max(v1, uv.getY(i))
-          }
-        }
         for (let i = 0; i < uv.count; i++) {
-          flipped[i * 2] = (uv.getX(i) - u0) / (u1 - u0 || 1)
-          flipped[i * 2 + 1] = 1 - (uv.getY(i) - v0) / (v1 - v0 || 1)
+          flipped[i * 2] = uv.getX(i)
+          flipped[i * 2 + 1] = 1 - uv.getY(i)
         }
         geometry.setAttribute('uv', new THREE.BufferAttribute(flipped, 2))
         mesh.geometry = geometry
@@ -626,19 +571,6 @@ export function makeTv(kind: TvKind, model: THREE.Group, envMap: THREE.Texture |
       own.push(lit)
     }
   })
-  if (spec.screenRect) {
-    const r = spec.screenRect
-    const geometry = new THREE.PlaneGeometry(r.w, r.h)
-    ownGeometry.push(geometry)
-    const basic = new THREE.MeshBasicMaterial({ color: 0x000000 })
-    own.push(basic)
-    const over = new THREE.Mesh(geometry, basic)
-    over.rotation.x = -Math.PI / 2
-    over.position.set(r.x, r.y, r.z)
-    overlays.push(over)
-    surface = over
-  }
-  for (const over of overlays) tv.add(over)
   let marquee: THREE.MeshBasicMaterial | null = null
   if (spec.marquee) {
     const m = spec.marquee

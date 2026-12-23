@@ -51,7 +51,7 @@ const ASSETS = [
   { from: 'models/ps2.glb', to: 'ps2.vtm', name: 'PS2 model' },
   { from: 'models/psx.glb', to: 'psx.vtm', name: 'PlayStation model' },
   { from: 'models/snes.glb', to: 'snes.vtm', name: 'SNES model' },
-  { from: 'models/steamdeck.glb', to: 'steamdeck.vtm', name: 'Steam Deck model' },
+  { from: 'models/steamdeck.glb', to: 'steamdeck.vtm', name: 'Steam Deck model', keepAttributes: true },
   { from: 'models/nes.glb', to: 'nes.vtm', name: 'NES model' },
   { from: 'models/genesis.glb', to: 'genesis.vtm', name: 'Genesis model' },
   { from: 'models/xbox.glb', to: 'xbox.vtm', name: 'Xbox model' },
