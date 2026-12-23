@@ -910,15 +910,15 @@ function makeStage(): Stage {
       return
     }
     if (!url) {
-      void Promise.all([loadKeepCase(blankModel ?? 'keep'), blankModel === 'vhs' ? blankSleeve(title) : undefined]).then(([model, stock]) => {
+      void Promise.all([loadKeepCase(look), blankModel === 'vhs' ? blankSleeve(title) : undefined]).then(([model, stock]) => {
         if (wanted !== id) return
         if (blankModel === 'vhs' && !stock) return swap(null)
         if (!model || !look) return swap(null)
-        stuck(makeKeepCase(model, look, null, title, roomTexture(), stock ?? undefined), (m) => swap(makeKeepBox(m)))
+        stuck(makeKeepCase(model, look, null, title, roomTexture(), stock ?? undefined, null, studioTexture()), (m) => swap(makeKeepBox(m)))
       })
       return
     }
-    void Promise.all([loadCover(url), look ? loadKeepCase(look.model) : null, isCardboard(console) ? loadCardboardLogo(console) : null]).then(async ([loaded, model, logo]) => {
+    void Promise.all([loadCover(url), look ? loadKeepCase(look) : null, isCardboard(console) ? loadCardboardLogo(console) : null]).then(async ([loaded, model, logo]) => {
       if (wanted !== id) return
       // A clear spine bar's print (PlayStation's, Dreamcast's), chosen by the cover.
       const print = await spinePrintFor(look, loaded?.image ?? null)
@@ -935,7 +935,7 @@ function makeStage(): Stage {
       }
       if (console === 'music') return swap(makeKeepBox(makeRecord(loaded.image, title, 0.8 / (1 + DISC_OUT), roomTexture()), true))
       if (!look || !model) return swap(makeBox(loaded, console))
-      const made = makeKeepCase(model, look, loaded.image, title, roomTexture(), undefined, print)
+      const made = makeKeepCase(model, look, loaded.image, title, roomTexture(), undefined, print, studioTexture())
       // Games' cases only: a film's tape sleeve stays as printed.
       if (look.model === 'vhs') return swap(makeKeepBox(made))
       covered(made, (m) => swap(makeKeepBox(m)))

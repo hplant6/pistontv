@@ -35,6 +35,13 @@ Grouping systems by the physical object keeps this to seven builds rather than f
 | 6 | **Record sleeve** (Music tab) | Albums | Thin square jacket in a loose clear outer sleeve, the LP slid out of its right side | Card jacket + poly sleeve (built in code: components/recordSleeve.ts, no model) | Built 2026-12-11 |
 | 7 | **Standard box** | Apps | Today's rounded card, unchanged | — | Done |
 
+## Our own case models (2026-12-23)
+
+The downloaded DVD case, jewel case and tape are gone. In their place, built by scripts in `~/pistontv-models/cases`
+(`cases.py`: case-dvd, -bluray, -switch, -ds, -psp, -vita; `discs.py`: case-jewel, -jewel-long, -vhs), each at its real
+size, soft shadows baked on a second UV set, in the repo's `models/`. Same parts and print layouts as below, plus the
+jewel case's `Hinge` (its ribbed bar) and the tape's `Label`. The rest of this section is the history.
+
 ## Keep case model (built 2026-12-11)
 
 Split from Henry's BlenderKit "PS5 games" set (`OneDrive/Desktop/vaporTV assets/3D/game-dvd.blend`;

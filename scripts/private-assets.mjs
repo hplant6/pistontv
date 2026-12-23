@@ -96,12 +96,18 @@ const ASSETS = [
   { from: 'models/apps-tv.glb', to: 'apps-tv.vtm', name: 'TV stand model' },
   // The pistonTV website's retro CRT (warm-studio.glb, its backdrop taken out): the Apps tab's model since 2026-12-11.
   { from: 'models/crt-tv.glb', to: 'apps-crt.vtm', name: 'CRT TV model' },
-  // The keep case the list view's game boxes are built on (components/BoxStage.tsx): split from a BlenderKit set of PS5 cases; its Case recoloured per system at runtime.
+  // The keep case the list view's game boxes are built on (components/BoxStage.tsx): our own, each real size its own (~/pistontv-models/cases/cases.py); its Case recoloured per system at runtime.
   // keepAttributes: its insert has no texture (the app paints one), so prune would drop the UVs it's painted through;
   // and its parts are found by material name, so dedup mustn't merge the plain (identical) ones into one.
-  { from: 'models/cases/dvd-case-black.glb', to: 'dvd-case.vtm', name: 'DVD case model', keepAttributes: true },
-  { from: 'models/cases/jewel-case.glb', to: 'jewel-case.vtm', name: 'Jewel case model', keepAttributes: true },
-  { from: 'models/cases/vhs-case.glb', to: 'vhs-case.vtm', name: 'VHS case model', keepAttributes: true },
+  { from: 'models/cases/case-dvd.glb', to: 'case-dvd.vtm', name: 'DVD case model', keepAttributes: true },
+  { from: 'models/cases/case-bluray.glb', to: 'case-bluray.vtm', name: 'Blu-ray case model', keepAttributes: true },
+  { from: 'models/cases/case-switch.glb', to: 'case-switch.vtm', name: 'Switch case model', keepAttributes: true },
+  { from: 'models/cases/case-ds.glb', to: 'case-ds.vtm', name: 'DS case model', keepAttributes: true },
+  { from: 'models/cases/case-psp.glb', to: 'case-psp.vtm', name: 'PSP case model', keepAttributes: true },
+  { from: 'models/cases/case-vita.glb', to: 'case-vita.vtm', name: 'PS Vita case model', keepAttributes: true },
+  { from: 'models/cases/case-jewel.glb', to: 'case-jewel.vtm', name: 'Jewel case model', keepAttributes: true },
+  { from: 'models/cases/case-jewel-long.glb', to: 'case-jewel-long.vtm', name: 'Long jewel case model', keepAttributes: true },
+  { from: 'models/cases/case-vhs.glb', to: 'case-vhs.vtm', name: 'VHS tape model', keepAttributes: true },
   // The 2000s' systems' TV, a Sony BRAVIA XR A80L (tvflat_build/SOURCES.md).
   { from: 'models/cases/tv-flat.glb', to: 'tv-flat.vtm', name: 'Flat-screen TV model', keepAttributes: true },
   { from: 'models/cases/tv-crt80.glb', to: 'tv-crt80.vtm', name: 'Hitachi CT1937 TV model', keepAttributes: true, textureSize: 2048 },
@@ -175,7 +181,7 @@ const ASSETS = [
 ]
 
 /** Not built by us, so never in the repo: the downloaded props, cases, TVs and head. (Henry's Steam Machine is in it: his say, 2026-12-23.) */
-const NOT_OURS = new Set(['joystick', 'apps-tv', 'apps-crt', 'dvd-case', 'jewel-case', 'vhs-case', 'claude-head', 'apps', 'music'].map((name) => `${name}.vtm`))
+const NOT_OURS = new Set(['joystick', 'apps-tv', 'apps-crt', 'claude-head', 'apps', 'music'].map((name) => `${name}.vtm`))
 const OURS = (asset) => asset.to.endsWith('.vtm') && !asset.mine && !NOT_OURS.has(asset.to)
 const REPO_MODELS = 'models'
 

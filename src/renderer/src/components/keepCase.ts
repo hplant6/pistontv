@@ -2,17 +2,18 @@ import * as THREE from 'three'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js'
 import { loadModel } from '../background/product/scene'
+import { studioLit } from './studioRoom'
 
 // The keep case (docs/physical-media-plan.md): the list view's game box for the disc systems and Steam
-// (Henry, 2026-12-11), in place of a cover on a black block. One model (private/dvd-case.vtm, split from a
-// BlenderKit set of PS5 cases): the plastic shell (Case), the printed insert (Insert) and the clear sleeve over
-// it (Film, left out: it clipped in and out of the cover art, Henry 2026-12-11). Each system recolours the shell and sizes it to its real case; the insert is painted here, as a
+// (Henry, 2026-12-11), in place of a cover on a black block. Our own models (~/pistontv-models/cases, 2026-12-23), one
+// for each real size of case (private/case-<shape>.vtm): the plastic shell (Case), the printed insert (Insert) and the
+// clear sleeve over it (Film: its shine only). Each system recolours the shell; the insert is painted here, as a
 // real one is printed: back | spine | front, left to right, on one sheet. Without the model (anyone else's
 // build) BoxStage keeps its plain block.
-// The CD systems' jewel case (Henry 2026-12-11, private/jewel-case.vtm, from his cd.blend, no disc): the clear
+// The CD systems' jewel case (Henry 2026-12-11; ours since 2026-12-23, private/case-jewel.vtm and the Saturn's long box, no disc): the clear
 // lid and base (Case), the tray (Tray), the booklet (Cover) and the back insert (Inlay), printed spine | back |
 // spine as a real one is, its ends folded up either side.
-// Films and shows: a VHS tape in its cardboard sleeve (Henry 2026-12-11, private/vhs-case.vtm, one tape split from
+// Films and shows: a VHS tape in its cardboard sleeve (Henry 2026-12-11, private/case-vhs.vtm, ours since 2026-12-23; first one tape split from
 // his apps.blend): the sleeve (Sleeve), printed back | spine | front | inside, open down its right edge, where the
 // cassette (Tape) shows, slid partway out (TAPE_OUT; Henry: so it reads as a tape). Only the front and that right
 // edge are seen.
@@ -134,19 +135,27 @@ const SPINE_END = 0.5238
 const SHEET_ASPECT = 1.6718
 const SHEET_H = 1024
 
-type PartName = 'Case' | 'Insert' | 'Film' | 'Tray' | 'Hinge' | 'Cover' | 'Inlay' | 'Sleeve' | 'Tape'
+type PartName = 'Case' | 'Insert' | 'Film' | 'Tray' | 'Hinge' | 'Cover' | 'Inlay' | 'Sleeve' | 'Tape' | 'Label'
 
 interface Template {
   model: CaseModel
+  /** The solid parts' baked soft shadows, on their second UVs. */
+  shade: Partial<Record<PartName, THREE.Texture | null>>
+  /** The long box's: the standard case too, for a game whose cover is square. */
+  standard?: Template | null
   /** Each part, as a unit cube (−0.5…0.5 on every axis), the front facing +z and the spine at −x. */
   parts: { name: PartName; geometry: THREE.BufferGeometry }[]
 }
 
+/** The plastic case of each real size (height × width, mm), the keep cases' models. */
+const SHAPES: Record<string, string> = { '190x135': 'dvd', '171x135': 'bluray', '170x105': 'switch', '135x122': 'ds', '168x99': 'psp', '135x105': 'vita' }
+const shapeOf = (look?: CaseLook): string => look?.model === 'jewel' ? (look.size === LONG_JEWEL ? 'jewel-long' : 'jewel') : (look && SHAPES[`${look.size[0]}x${look.size[1]}`]) || 'dvd'
+
 const MODELS: Record<CaseModel, { url: string; parts: PartName[]; needs: PartName }> = {
-  // Film: the clear sleeve, on a blank case only (over a cover it clipped in and out of the art).
-  keep: { url: 'private/dvd-case.vtm', parts: ['Case', 'Insert', 'Film'], needs: 'Insert' },
-  jewel: { url: 'private/jewel-case.vtm', parts: ['Case', 'Tray', 'Cover', 'Inlay'], needs: 'Cover' },
-  vhs: { url: 'private/vhs-case.vtm', parts: ['Sleeve', 'Tape'], needs: 'Sleeve' }
+  // (Its shape in place of the star.)
+  keep: { url: 'private/case-*.vtm', parts: ['Case', 'Insert', 'Film'], needs: 'Insert' },
+  jewel: { url: 'private/case-*.vtm', parts: ['Case', 'Tray', 'Hinge', 'Cover', 'Inlay'], needs: 'Cover' },
+  vhs: { url: 'private/case-vhs.vtm', parts: ['Sleeve', 'Tape', 'Label'], needs: 'Sleeve' }
 }
 
 /**
@@ -170,98 +179,8 @@ function unpacked(source: THREE.BufferGeometry): THREE.BufferGeometry {
 const HINGE_LEFT = -0.499
 const HINGE_RIGHT = -0.41
 const HINGE_TOP = 0.49
-/** Just behind the bar's front (0.5), in front of its inner face (0.453): the print, seen through the clear bar. */
-const HINGE_PRINT_Z = 0.485
-
-/** `geometry`'s triangles in two: those `pick` doesn't take (by their corners' x), and those it does. */
-function splitTriangles(geometry: THREE.BufferGeometry, pick: (xs: number[]) => boolean): [THREE.BufferGeometry, THREE.BufferGeometry] {
-  const flat = geometry.index ? geometry.toNonIndexed() : geometry
-  const keep: number[] = []
-  const taken: number[] = []
-  const position = flat.attributes.position
-  for (let i = 0; i < position.count; i += 3) (pick([position.getX(i), position.getX(i + 1), position.getX(i + 2)]) ? taken : keep).push(i)
-  const build = (starts: number[]): THREE.BufferGeometry => {
-    const out = new THREE.BufferGeometry()
-    for (const [name, attr] of Object.entries(flat.attributes)) {
-      const a = attr as THREE.BufferAttribute
-      const array = new Float32Array(starts.length * 3 * a.itemSize)
-      starts.forEach((start, t) => {
-        for (let k = 0; k < 3; k++) for (let c = 0; c < a.itemSize; c++) array[(t * 3 + k) * a.itemSize + c] = a.getComponent(start + k, c)
-      })
-      out.setAttribute(name, new THREE.BufferAttribute(array, a.itemSize))
-    }
-    return out
-  }
-  return [build(keep), build(taken)]
-}
-
-/**
- * A taller, thicker jewel case from the standard one (Henry: the long box is the same case, bigger), as maps from the
- * standard case's unit cube to the long one's. Not stretched whole: the case's detail (corners, hinge knuckles, rims) is
- * in its top and bottom tenths, so the height goes into the plain runs between them (`tall`); the depth into a band of the
- * base's walls with next to nothing in it (`deep`).
- */
-function longJewel(size: [number, number, number]): { tall: (y: number) => number; deep: (z: number) => number; extraH: number } {
-  const [baseH, , baseD] = JEWEL
-  const [h, , d] = size
-  const extraH = (h - baseH) / baseH / 2
-  const extraD = (d - baseD) / baseD
-  // Height: the middle to 0.15 kept, the runs from 0.15 to 0.42 out taking the extra, the ends moved by all of it.
-  const HUB = 0.15
-  const RUN = 0.42
-  const tall = (y: number): number => {
-    const a = Math.abs(y)
-    const out = a <= HUB ? a : a <= RUN ? HUB + (a - HUB) * (1 + extraH / (RUN - HUB)) : a + extraH
-    return (Math.sign(y) * out) / (1 + extraH * 2)
-  }
-  // Depth: the band from −0.32 to −0.2 (the base's walls) taking the extra; the front half and the base's back moved.
-  const BAND_BACK = -0.32
-  const BAND_FRONT = -0.2
-  const deep = (z: number): number =>
-    (z >= BAND_FRONT ? z + extraD / 2 : z <= BAND_BACK ? z - extraD / 2 : BAND_BACK - extraD / 2 + (z - BAND_BACK) * (1 + extraD / (BAND_FRONT - BAND_BACK))) / (1 + extraD)
-  return { tall, deep, extraH }
-}
-
-/**
- * A part of the long box. The tray keeps its height (Henry: its disc well stays a CD's, round; flat plates fill the rest,
- * longTrayPlates); the booklet, back insert and spine bar, flat, stretch evenly (their art not bent); the case as `tall`.
- */
-function stretchJewel(geometry: THREE.BufferGeometry, part: PartName, size: [number, number, number]): THREE.BufferGeometry {
-  const { tall, deep, extraH } = longJewel(size)
-  const out = geometry.clone()
-  const position = out.attributes.position as THREE.BufferAttribute
-  out.computeBoundingBox()
-  const top = Math.max(Math.abs(out.boundingBox!.min.y), Math.abs(out.boundingBox!.max.y))
-  const sheetScale = tall(top) / top
-  const flat = part === 'Cover' || part === 'Inlay' || part === 'Hinge'
-  for (let i = 0; i < position.count; i++) {
-    const y = position.getY(i)
-    position.setY(i, part === 'Tray' ? y / (1 + extraH * 2) : flat ? y * sheetScale : tall(y))
-    position.setZ(i, deep(position.getZ(i)))
-  }
-  out.computeVertexNormals()
-  out.computeBoundingBox()
-  return out
-}
-
-/** The standard tray's ends, its top face's depth and its back's, and its sides (past the spine bar), in its unit cube. */
-const TRAY_END = 0.49
-const TRAY_TOP = 0.15
-const TRAY_BACK = -0.46
-const TRAY_LEFT = -0.41
-const TRAY_RIGHT = 0.484
-
-/** A long box's tray past the standard one's ends: a flat plate above and below, level with its top, out to the case's ends. */
-function longTrayPlates(size: [number, number, number]): THREE.BufferGeometry[] {
-  const { tall, deep, extraH } = longJewel(size)
-  const inner = (TRAY_END - 0.004) / (1 + extraH * 2)
-  const outer = tall(TRAY_END)
-  const back = deep(TRAY_BACK)
-  const front = deep(TRAY_TOP)
-  return [1, -1].map((sign) =>
-    new THREE.BoxGeometry(TRAY_RIGHT - TRAY_LEFT, outer - inner, front - back).translate((TRAY_LEFT + TRAY_RIGHT) / 2, (sign * (inner + outer)) / 2, (front + back) / 2)
-  )
-}
+/** Just behind the clear strip over the bar: the print, seen through it. */
+const HINGE_PRINT_Z = 0.45
 
 const prints = new Map<string, Promise<HTMLImageElement | null>>()
 function loadPrint(name: string): Promise<HTMLImageElement | null> {
@@ -301,13 +220,16 @@ export async function spinePrintFor(look: CaseLook | undefined, cover: HTMLImage
   return loadPrint(mean > 170 && spread < 35 ? light : dark)
 }
 
-const templates = new Map<CaseModel, Promise<Template | null>>()
+const templates = new Map<string, Promise<Template | null>>()
 
-/** A case model, loaded once (null if it isn't in this build). */
-export function loadKeepCase(model: CaseModel = 'keep'): Promise<Template | null> {
+/** The model of `look`'s case, loaded once (null if it isn't in this build). */
+export function loadKeepCase(look?: CaseLook): Promise<Template | null> {
+  const model = look?.model ?? 'keep'
   const spec = MODELS[model]
-  if (!templates.has(model)) templates.set(model, (async () => {
-    const gltf = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(await loadModel(spec.url), '')
+  const url = spec.url.replace('*', shapeOf(look))
+  if (!templates.has(url)) templates.set(url, (async () => {
+    const gltf = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(await loadModel(url), '')
+    const shade: Template['shade'] = {}
     gltf.scene.updateMatrixWorld(true)
     // Blender's front (+X) is glTF's +X: turned a quarter so it faces +z, the spine to the left.
     const turn = new THREE.Matrix4().makeRotationY(-Math.PI / 2)
@@ -319,6 +241,7 @@ export function loadKeepCase(model: CaseModel = 'keep'): Promise<Template | null
       // Blender's numbered duplicates (Case.001) are the part all the same.
       const name = (mesh.material as THREE.Material).name.replace(/\.\d+$/, '') as PartName
       if (!spec.parts.includes(name)) return
+      shade[name] = (mesh.material as THREE.MeshStandardMaterial).aoMap ?? null
       const geometry = unpacked(mesh.geometry).applyMatrix4(mesh.matrixWorld).applyMatrix4(turn)
       geometry.computeBoundingBox()
       // The case's size is its shell and insert's, as before the film came back: it lies over them.
@@ -330,21 +253,13 @@ export function loadKeepCase(model: CaseModel = 'keep'): Promise<Template | null
     const centre = bounds.getCenter(new THREE.Vector3())
     const size = bounds.getSize(new THREE.Vector3())
     for (const p of parts) p.geometry.translate(-centre.x, -centre.y, -centre.z).scale(1 / size.x, 1 / size.y, 1 / size.z)
-    if (model === 'jewel') {
-      // The tray's spine bar (its ribbed strip down the front's left edge) a part of its own, for its own plastic.
-      const tray = parts.find((p) => p.name === 'Tray')
-      if (tray) {
-        const [rest, bar] = splitTriangles(tray.geometry, (xs) => Math.max(...xs) < HINGE_RIGHT + 0.005)
-        tray.geometry = rest
-        parts.push({ name: 'Hinge', geometry: bar })
-      }
-    }
-    return { model, parts }
+    if (look?.size === LONG_JEWEL) return { model, parts, shade, standard: await loadKeepCase({ ...look, size: JEWEL }) }
+    return { model, parts, shade }
   })().catch((err) => {
-    console.warn(`case model ${model}:`, err)
+    console.warn(`case model ${url}:`, err)
     return null
   }))
-  return templates.get(model)!
+  return templates.get(url)!
 }
 
 /** Fits `text` on one line no wider than `width`, shrinking from `size`. */
@@ -480,6 +395,30 @@ function paintSleeve(image: HTMLImageElement, look: CaseLook, title: string): HT
   return canvas
 }
 
+/** The faint light a jewel case's clear walls give off. */
+const CLEAR_TINT = 0x14161a
+
+/** The tape's own label, on the edge that shows: paper, the title written down it. */
+function paintLabel(title: string): HTMLCanvasElement {
+  const [canvas, ctx] = sheet(SHEET_H * (18.8 / 149.4), SHEET_H)
+  const { width: w, height: h } = canvas
+  ctx.fillStyle = '#e4dfd2'
+  ctx.fillRect(0, 0, w, h)
+  ctx.fillStyle = '#b3402f'
+  ctx.fillRect(0, 0, w, h * 0.035)
+  ctx.translate(w / 2, 0)
+  ctx.rotate(Math.PI / 2)
+  ctx.fillStyle = '#1d1c1f'
+  ctx.textBaseline = 'middle'
+  const { body } = fonts()
+  ctx.font = `600 ${fit(ctx, title, h * 0.86, Math.round(w * 0.5), body)}px ${body}`
+  ctx.fillText(title, h * 0.07, 0)
+  return canvas
+}
+
+/** How strongly a keep case's clear sleeve reflects the studio. */
+const FILM_SHINE = 1.4
+
 function texture(canvas: HTMLCanvasElement): THREE.CanvasTexture {
   const t = new THREE.CanvasTexture(canvas)
   t.colorSpace = THREE.SRGBColorSpace
@@ -515,8 +454,9 @@ export interface CaseFront {
  * `image` null: a blank case (a game with no cover; DVD and jewel cases), nothing printed (Henry 2026-12-12): a DVD case's
  * shell under its clear sleeve; a jewel case's clear lid and base over its tray, empty.
  */
-export function makeKeepCase(model: Template, look: CaseLook, image: HTMLImageElement | null, title: string, envMap: THREE.Texture | null, stockSleeve?: HTMLImageElement, spinePrint?: HTMLImageElement | null): KeepCase {
+export function makeKeepCase(model: Template, look: CaseLook, image: HTMLImageElement | null, title: string, envMap: THREE.Texture | null, stockSleeve?: HTMLImageElement, spinePrint?: HTMLImageElement | null, studio: THREE.Texture | null = null): KeepCase {
   const size = jewelSize(look, image)
+  if (size === JEWEL && model.standard) return makeKeepCase(model.standard, look, image, title, envMap, stockSleeve, spinePrint, studio)
   const [mmH, mmW, mmD] = size
   const aspect = mmW / mmH
   const height = Math.min(1, 0.8 / aspect)
@@ -542,20 +482,39 @@ export function makeKeepCase(model: Template, look: CaseLook, image: HTMLImageEl
     return new THREE.MeshBasicMaterial({ map, side: THREE.DoubleSide })
   }
   const materials: Partial<Record<PartName, THREE.Material>> = { Case: shell }
+  // Plastic in the photo studio's light, as the consoles are, its own soft shadows on it.
+  const lit = (material: THREE.MeshStandardMaterial, part: PartName): THREE.MeshStandardMaterial => {
+    material.aoMap = model.shade[part] ?? null
+    if (studio) studioLit(material, studio)
+    return material
+  }
+  if (model.model === 'keep') {
+    lit(shell, 'Case')
+    // The clear sleeve: black and added on, so all it does is shine (never greying the cover under it).
+    const film = new THREE.MeshStandardMaterial({ color: 0x000000, roughness: 0.16, metalness: 0, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, envMap: studio ?? envMap, envMapIntensity: FILM_SHINE })
+    materials.Film = film
+  }
   if (!image && model.model === 'keep') {
     // Nothing printed: the insert's place is the case's own plastic inside, solid (else it's see-through: Henry), lit
     // as the shell is; the clear sleeve over it.
-    materials.Insert = new THREE.MeshStandardMaterial({ color: look.colour, roughness: Math.max(look.roughness, 0.35), metalness: 0, side: THREE.DoubleSide, envMap })
-    materials.Film = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.1, metalness: 0, transparent: true, opacity: 0.1, depthWrite: false, envMap })
+    const inside = new THREE.MeshStandardMaterial({ color: look.colour, roughness: Math.max(look.roughness, 0.35), metalness: 0, side: THREE.DoubleSide, envMap })
+    if (studio) studioLit(inside, studio)
+    // (More of the sleeve's shine, with nothing printed under it.)
+    ;(materials.Film as THREE.MeshStandardMaterial).envMapIntensity = FILM_SHINE * 3
+    materials.Insert = inside
   } else if (model.model === 'jewel') {
-    materials.Tray =
-      look.tray === 'clear'
-        ? new THREE.MeshStandardMaterial({ color: 0xe8edf3, roughness: 0.08, metalness: 0, transparent: true, opacity: 0.3, depthWrite: false, envMap })
-        : new THREE.MeshStandardMaterial({ color: look.tray ?? 0x141416, roughness: 0.45, metalness: 0, envMap })
-    // The spine bar: its plastic; or, with a print (Henry: the ribs are the print's, inside the case), none: the
-    // case's own clear front over the print.
-    // A clear-spined case's blank has none either (its print is a game's).
-    if (!look.prints) materials.Hinge = new THREE.MeshStandardMaterial({ color: look.hinge ?? (typeof look.tray === 'number' ? look.tray : 0x141416), roughness: 0.45, metalness: 0, envMap })
+    // Clear plastic only adds light (its shine, its edges where the walls stack up): as paint it greyed a black tray.
+    shell.color.set(CLEAR_TINT)
+    shell.opacity = 1
+    shell.blending = THREE.AdditiveBlending
+    if (studio) shell.envMap = studio
+    shell.envMapIntensity = image ? 0.9 : 1.5
+    const clear = (): THREE.MeshStandardMaterial => new THREE.MeshStandardMaterial({ color: 0xe8edf3, roughness: 0.08, metalness: 0, transparent: true, opacity: 0.3, depthWrite: false, envMap: studio ?? envMap })
+    const solid = (colour: number, part: PartName): THREE.MeshStandardMaterial => lit(new THREE.MeshStandardMaterial({ color: colour, roughness: 0.45, metalness: 0, envMap }), part)
+    materials.Tray = look.tray === 'clear' ? clear() : solid(look.tray ?? 0x141416, 'Tray')
+    // The ribbed bar by the spine: its plastic; or, over a print (Henry: the ribs are the print's, inside the case), none.
+    if (!look.prints) materials.Hinge = solid(look.hinge ?? (typeof look.tray === 'number' ? look.tray : 0x141416), 'Hinge')
+    else if (!image) materials.Hinge = clear()
     if (image) {
       // A long box's sheets are taller by as much as the case (the booklet 122 × 119 in the standard case; the back insert 154 × 120).
       const extra = mmH - JEWEL[0]
@@ -564,7 +523,8 @@ export function makeKeepCase(model: Template, look: CaseLook, image: HTMLImageEl
     }
   } else if (!image && model.model === 'vhs') {
     // A blank tape: a stock sleeve, already in the sleeve's layout (blankSleeve).
-    materials.Tape = shell
+    materials.Tape = lit(shell, 'Tape')
+    materials.Label = printed(paintLabel(title))
     if (stockSleeve) {
       const [canvas, ctx] = sheet(SHEET_H * SLEEVE_ASPECT, SHEET_H)
       ctx.drawImage(stockSleeve, 0, 0, canvas.width, canvas.height)
@@ -573,30 +533,22 @@ export function makeKeepCase(model: Template, look: CaseLook, image: HTMLImageEl
   } else if (!image) {
     // (Nothing else has a blank: BoxStage asks for none.)
   } else if (model.model === 'vhs') {
-    materials.Tape = shell
+    materials.Tape = lit(shell, 'Tape')
+    materials.Label = printed(paintLabel(title))
     materials.Sleeve = printed(paintSleeve(image, look, title))
   } else materials.Insert = printed(paintInsert(image, look, title))
   const object = new THREE.Group()
   // Its scale (units per mm), and a sticker's lift off its front.
   const perMm = height / mmH
   const lift = perMm * 0.5
-  const long = model.model === 'jewel' && (mmH !== JEWEL[0] || mmD !== JEWEL[2])
   for (const part of model.parts) {
     const material = materials[part.name]
     if (!material) continue
-    const mesh = new THREE.Mesh(long ? stretchJewel(part.geometry, part.name, size) : part.geometry.clone(), material)
+    const mesh = new THREE.Mesh(part.geometry.clone(), material)
     mesh.scale.set(width, height, depth)
     // The shell, then what's printed on or under it.
     mesh.renderOrder = part.name === 'Case' ? (model.model === 'jewel' ? 2 : 0) : part.name === 'Tape' ? 0 : part.name === 'Film' ? 2 : 1
     object.add(mesh)
-  }
-  if (long && materials.Tray) {
-    for (const geometry of longTrayPlates(size)) {
-      const plate = new THREE.Mesh(geometry, materials.Tray)
-      plate.scale.set(width, height, depth)
-      plate.renderOrder = 1
-      object.add(plate)
-    }
   }
   if (model.model === 'jewel' && spinePrint && image) {
     // The print behind the clear spine bar, filling its front (Henry's prints are its shape), read from the front.
@@ -617,7 +569,7 @@ export function makeKeepCase(model: Template, look: CaseLook, image: HTMLImageEl
   if (model.model === 'vhs') {
     // The tape slid out to the right; the whole thing moved back by half that, so it stays centred in its space.
     const out = width * TAPE_OUT
-    for (const mesh of object.children) mesh.position.x = (mesh as THREE.Mesh).material === shell ? out / 2 : -out / 2
+    for (const mesh of object.children) mesh.position.x = (mesh as THREE.Mesh).material === materials.Sleeve ? -out / 2 : out / 2
     return { object, materials: Object.values(materials), textures, width: width + out, height, front: { x: -out / 2, y: 0, width, height, z: depth / 2 + lift, perMm } }
   }
   // A jewel case's front: its lid, right of the spine bar.
