@@ -324,7 +324,7 @@ const TV: Record<TvKind, { width: number; x: number; z: number; yaw: number }> =
   astrocity: { width: 0.55, x: -0.118, z: 0.12, yaw: -0.3 },
   naomicab: { width: 0.41, x: -0.118, z: 0.12, yaw: -0.34 },
   atomiscab: { width: 0.43, x: -0.118, z: 0.12, yaw: -0.34 },
-  upright: { width: 0.4, x: -0.1, z: 0.05, yaw: 0.5 },
+  upright: { width: 0.38, x: -0.118, z: 0.12, yaw: -0.3 },
   // In front of its box, to the right, covering the box's side, facing the viewer (Henry).
   gameboy: { width: 0.4, x: 0.16, z: 0.2, yaw: -0.05 },
   gameboycolor: { width: 0.38, x: 0.16, z: 0.2, yaw: -0.05 },

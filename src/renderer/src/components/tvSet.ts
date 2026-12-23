@@ -153,6 +153,8 @@ const SPECS: Record<TvKind, Spec> = {
     screen: { x: 0, y: 1.153, w: 0.508, h: 0.386, z: 0.02 },
     picture: 'surface',
     screenMaterial: 'Upright Screen',
+    // Its glass leans just so that the key light glares straight off it.
+    shine: 0.02,
     // The control panel and the card round the tube: shiny black, not a grey mirror of the room.
     reflect: { 'UP panel': 0.12, 'UP bezel': 0.12, 'UP bezel wall': 0.12 },
     tone: 0.9,
