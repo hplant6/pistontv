@@ -243,6 +243,16 @@ const api: SteamTvApi = {
     connect: (ssid, password) => ipcRenderer.invoke('wifi:connect', ssid, password),
     forget: (ssid) => ipcRenderer.invoke('wifi:forget', ssid)
   },
+  tv: {
+    status: () => ipcRenderer.invoke('tv:status'),
+    find: () => ipcRenderer.invoke('tv:find'),
+    check: (address) => ipcRenderer.invoke('tv:check', address),
+    add: (id) => ipcRenderer.invoke('tv:add', id),
+    finish: (pin) => ipcRenderer.invoke('tv:finish', pin),
+    set: (patch) => ipcRenderer.invoke('tv:set', patch),
+    test: () => ipcRenderer.invoke('tv:test'),
+    forget: () => ipcRenderer.invoke('tv:forget')
+  },
   bluetooth: {
     status: () => ipcRenderer.invoke('bluetooth:status'),
     setPowered: (on) => ipcRenderer.invoke('bluetooth:power', on),

@@ -217,7 +217,12 @@ async function launchedBySteamtv(): Promise<number[]> {
   return candidates.filter((pid) => !runtime.has(pid))
 }
 
+/** A controller's Home (Guide, PS) button. */
+const BTN_MODE = 0x13c
+
 export interface HotkeyOptions {
+  /** A button was pressed on a controller; `home` for its Home button. */
+  onButton?: (home: boolean) => void
   /** Brings the steamtv window to the front. */
   bringBack: () => void
   /** Name of what steamtv launched for a Steam app id, or of its running emulator game. */
@@ -364,7 +369,10 @@ export function startHotkey(options: HotkeyOptions): Foreground {
     })
     readKeys(
       path,
-      decoder.key,
+      (code, value) => {
+        if (value === 1) options.onButton?.(code === BTN_MODE)
+        decoder.key(code, value)
+      },
       () => {
         watched.delete(path)
         update()

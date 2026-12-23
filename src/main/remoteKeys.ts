@@ -31,6 +31,8 @@ const AFTER_WAKE_MS = 15_000
 /** A game closes when Home is pressed again within this long. */
 const HOME_AGAIN_MS = 3000
 const RESCAN_MS = 5000
+/** A controller gone for less than this only lost its connection for a moment. */
+const BLINK_MS = 5000
 /**
  * Asleep at least this long between ticks: the box slept. A stall doesn't count (both
  * clocks run through it), and suspending and resuming aren't asleep either, so a 6 s
@@ -88,6 +90,16 @@ export function remoteKeyboards(devices: string): { path: string; remote: boolea
     .map((d) => ({ path: `/dev/input/${d.event}`, remote: d.remote }))
 }
 
+/** Real controllers' names: not Steam's copies of them (vendor 28de) or other programs' virtual ones. */
+export function realControllersIn(devices: string): string[] {
+  return controllersIn(
+    devices
+      .split('\n\n')
+      .filter((block) => !/^I: .*\bVendor=28de\b/im.test(block) && !/^S: Sysfs=\/devices\/virtual\/input\//m.test(block))
+      .join('\n\n')
+  )
+}
+
 /** Controllers' names (devices with a joystick handler), from the kernel's device list. */
 export function controllersIn(devices: string): string[] {
   return devices
@@ -97,25 +109,24 @@ export function controllersIn(devices: string): string[] {
     .filter(Boolean)
 }
 
-async function controllerNames(): Promise<string[]> {
-  return controllersIn(await readFile('/proc/bus/input/devices', 'utf8').catch(() => ''))
-}
-
 /**
  * `foreground`: what's in front, and closing it, as Select + Start does (from startHotkey).
  * `backIsEscape`: whether the app in front wants Escape for a remote's Back (YouTube).
  */
-export function startRemoteKeys(log: Log, foreground: Foreground, backIsEscape: () => Promise<boolean>, menu: MenuActions): void {
+export function startRemoteKeys(log: Log, foreground: Foreground, backIsEscape: () => Promise<boolean>, menu: MenuActions, controllerOn: (name: string) => void): void {
   if (process.platform !== 'linux') return
   const watched = new Set<string>()
   // The monotonic clock stops while the box sleeps; the boot clock doesn't (sleepClock.ts: not the wall clock,
   // which NTP steps after a wake). Their difference between ticks is time asleep, which a stalled process doesn't have.
   let last: ClockReading | undefined // (the first tick's)
   let awokeAt = 0
+  let started = false
   let sleepingUntil = 0
   /** Controllers on at the last tick, and at the last one before the box slept. */
   let controllers: string[] = []
   let controllersBeforeSleep: string[] = []
+  /** When each real controller was last seen (Date.now), for telling one switched on from one that blinked. */
+  const seen = new Map<string, number>()
   /** When pistonTV last put the box back to sleep after a bounce, and how many in a row. */
   let resleptAt = 0
   let resleeps = 0
@@ -151,7 +162,16 @@ export function startRemoteKeys(log: Log, foreground: Foreground, backIsEscape: 
         resleepTimer = setTimeout(() => sleepAgain(), RESLEEP_DELAY_MS)
       } else if (asleep < BOUNCE_MS) log(`sleep: woke after ${secs} s, bounced ${resleeps} times in a row, staying awake`)
     }
-    controllers = await controllerNames()
+    const devices = await readFile('/proc/bus/input/devices', 'utf8').catch(() => '')
+    controllers = controllersIn(devices)
+    for (const name of realControllersIn(devices)) {
+      // Not at pistonTV's own start (the first look). Around a wake, one on before the box slept
+      // may only be back from the wake itself: its first button press says someone's there.
+      const back = now - awokeAt < AFTER_WAKE_MS && controllersBeforeSleep.includes(name)
+      if (started && !back && now - (seen.get(name) ?? 0) > BLINK_MS) controllerOn(name)
+      seen.set(name, now)
+    }
+    started = true
     const switchedOn = controllers.find((name) => !controllersBeforeSleep.includes(name))
     if (switchedOn) cancelResleep(`a controller came on (${switchedOn})`)
   }, 1000)

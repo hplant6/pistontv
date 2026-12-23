@@ -156,6 +156,7 @@ import { dislikedPaths, musicFavorites, toggleDislike, toggleFavoriteAlbum, togg
 import { albumSongs, freshenMusic, hasOwnMusic, serverMusic, indexedSong, songLoudness, songGrooveMeasured, libraryAlbums, musicIndexStatus, placeCounts, scanMusic, setMusicIndexListener } from './musicIndex'
 import { addBackdrop, BACKDROP_FOLDER, customBackdrops, removeBackdrop } from './backdrops'
 import { chooseDriveFolder, driveFolders, driveStatus, forgetDrive, startDriveSync, syncDrive } from './addons/googleDrive'
+import { addTv, awake, checkTv, controllerButton, controllerOn, finishTv, forgetTv, goingToSleep, searchTvs, setTv, startTv, testTv, turnTvOff, tvStatus } from './tv'
 import { connectWifi, forgetWifi, rescanWifi, setWifiEnabled, wifiStatus } from './wifi'
 import { bluetoothStatus, connectBluetooth, disconnectBluetooth, findBluetoothDevices, forgetBluetooth, pairBluetooth, setBluetoothPowered } from './bluetooth'
 import { cancelPick, clearPhotos, googlePhotosStatus, signIn as googleSignIn, signOut as googleSignOut, startPick } from './addons/googlePhotos'
@@ -1396,6 +1397,14 @@ ipcMain.handle('wifi:enabled', (_event, on: boolean) => setWifiEnabled(on))
 ipcMain.handle('wifi:rescan', () => rescanWifi())
 ipcMain.handle('wifi:connect', (_event, ssid: string, password?: string) => connectWifi(ssid, password))
 ipcMain.handle('wifi:forget', (_event, ssid: string) => forgetWifi(ssid))
+ipcMain.handle('tv:status', () => tvStatus())
+ipcMain.handle('tv:find', () => searchTvs())
+ipcMain.handle('tv:check', (_event, address: string) => checkTv(address))
+ipcMain.handle('tv:add', (_event, id: string) => addTv(id))
+ipcMain.handle('tv:finish', (_event, pin: string) => finishTv(pin))
+ipcMain.handle('tv:set', (_event, patch: { input?: number; turnOn?: boolean; turnOff?: boolean }) => setTv(patch))
+ipcMain.handle('tv:test', () => testTv())
+ipcMain.handle('tv:forget', () => forgetTv())
 ipcMain.handle('bluetooth:status', () => bluetoothStatus())
 ipcMain.handle('bluetooth:power', (_event, on: boolean) => setBluetoothPowered(on))
 ipcMain.handle('bluetooth:find', () => findBluetoothDevices())
@@ -1740,7 +1749,11 @@ ipcMain.handle('switch-tab:get', async () => {
 
 // Give the select sound a moment to play before the window goes.
 ipcMain.handle('quit', () => setTimeout(() => app.quit(), 400))
-ipcMain.handle('power', (_event, action: PowerAction) => power(action))
+ipcMain.handle('power', async (_event, action: PowerAction) => {
+  // Sleep turns the TV off as it happens, whoever starts it (powerMonitor's suspend).
+  if (action === 'poweroff') await Promise.race([turnTvOff(), new Promise((resolve) => setTimeout(resolve, 5000))])
+  return power(action)
+})
 ipcMain.handle('power:sleepBlocker', () => sleepBlocker())
 ipcMain.handle('volume:step', (_event, direction: 1 | -1) => stepVolume(direction === 1 ? 1 : -1))
 
@@ -1812,10 +1825,12 @@ app.whenReady().then(async () => {
   // nothing (black): the page starts them again (gpuRecovery.ts).
   powerMonitor.on('suspend', () => {
     lastSleep = new Date().toISOString()
+    goingToSleep()
   })
   powerMonitor.on('resume', () => {
     lastWake = new Date().toISOString()
     logInput('power: woke from sleep')
+    awake()
     win?.webContents.send('power:resume')
   })
   // A new intro in this version: Steam's startup movie copy follows it.
@@ -1844,6 +1859,7 @@ app.whenReady().then(async () => {
       if (win && !win.isDestroyed()) win.webContents.send(channel, ...args)
     }
     const foreground = startHotkey({
+      onButton: controllerButton,
       bringBack: () => {
         win?.focus()
         ensureSteamtvInFront(logInput)
@@ -1870,7 +1886,8 @@ app.whenReady().then(async () => {
       hold: async () => {
         if (await foreground.ownInFront()) send('menu:held')
       }
-    })
+    }, controllerOn)
+    startTv(logInput)
     watchSteamFocus((away) => {
       logInput(away ? 'steam focus: away' : 'steam focus: back')
       send('steam-focus', away)

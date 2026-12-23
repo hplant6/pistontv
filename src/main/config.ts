@@ -1,3 +1,4 @@
+import type { TvConfig } from './tv/link'
 import type { BackdropQuality, PanelEffects, PerformanceTier } from '../shared/performance'
 import { app } from 'electron'
 import { chmod, mkdir, readFile, rename, writeFile } from 'node:fs/promises'
@@ -528,6 +529,8 @@ export interface Config {
   welcomeSeen?: boolean
   /** The intro as pistonTV opens: 'default' (pistonTV's own, the default), 'off', or a file in ~/Videos/pistonTV Intros. */
   introVideo?: string
+  /** Settings → TV: the TV that comes on with a controller and goes off with the box. */
+  tv?: TvConfig
   /** Tabs switched off in Settings → Tabs. */
   tabsHidden?: HideableTab[]
   /** Where tabs go and in what order, once arranged in Settings → Tabs (before that, bar order fills the bar, then More). */

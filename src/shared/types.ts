@@ -1080,6 +1080,18 @@ export interface BluetoothStatus {
   devices: BluetoothDevice[]
 }
 
+/** A TV found on the network (Settings → TV). */
+export interface FoundTvInfo {
+  id: string
+  name: string
+  ip: string
+}
+
+export interface TvStatus {
+  /** The TV set up, if there is one. */
+  tv: { name: string; ip: string; input: number; turnOn: boolean; turnOff: boolean } | null
+}
+
 export interface WifiNetwork {
   ssid: string
   /** 0-100 */
@@ -1921,6 +1933,21 @@ export interface SteamTvApi {
     connect(address: string): Promise<void>
     disconnect(address: string): Promise<void>
     forget(address: string): Promise<void>
+  }
+  /** Settings → TV. Each action rejects with a message to show if it fails. */
+  tv: {
+    status(): Promise<TvStatus>
+    /** TVs on the network it can control; takes a few seconds. */
+    find(): Promise<FoundTvInfo[]>
+    /** The TV at an address typed in. */
+    check(address: string): Promise<FoundTvInfo>
+    /** Sets up a found TV; true if it's now showing a PIN for finish(). */
+    add(id: string): Promise<boolean>
+    finish(pin: string): Promise<void>
+    set(patch: { input?: number; turnOn?: boolean; turnOff?: boolean }): Promise<void>
+    /** Turns it off and on again. */
+    test(): Promise<void>
+    forget(): Promise<void>
   }
   /** Settings → Wi-Fi. Each action rejects with a message to show if it fails. */
   wifi: {

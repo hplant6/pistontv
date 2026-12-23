@@ -21,6 +21,7 @@ import { HelpSettings } from '../components/HelpSettings'
 import { TabsSettings } from '../components/TabsSettings'
 import { ClockSettings } from '../components/ClockSettings'
 import { BluetoothSettings } from '../components/Bluetooth'
+import { TvSettings } from '../components/TvSettings'
 import { WifiSettings } from '../components/Wifi'
 import { GooglePhotosSettings } from '../components/GooglePhotos'
 import { SCREENSAVER_EVENT } from '../components/Screensaver'
@@ -155,7 +156,7 @@ const FAVORITES_LAYOUTS: { id: SteamLayout; name: string; detail: string }[] = [
 /** The included playlists, in the order Settings lists them before yours. */
 const INCLUDED_ORDER = ['retro', 'zabriskie']
 
-type Category = 'general' | 'theme' | 'tabs' | 'consoles' | 'home' | 'backdrop' | 'sounds' | 'performance' | 'screensaver' | 'controller' | 'wifi' | 'bluetooth' | 'artwork' | 'help'
+type Category = 'general' | 'theme' | 'tabs' | 'consoles' | 'home' | 'backdrop' | 'sounds' | 'performance' | 'screensaver' | 'controller' | 'tv' | 'wifi' | 'bluetooth' | 'artwork' | 'help'
 
 const CATEGORIES: { id: Category; name: string }[] = [
   { id: 'general', name: 'General' },
@@ -168,6 +169,7 @@ const CATEGORIES: { id: Category; name: string }[] = [
   { id: 'screensaver', name: 'Screensaver' },
   { id: 'performance', name: 'Performance' },
   { id: 'controller', name: 'Controller' },
+  { id: 'tv', name: 'TV' },
   { id: 'wifi', name: 'Wi-Fi' },
   { id: 'bluetooth', name: 'Bluetooth' },
   { id: 'artwork', name: 'Artwork' },
@@ -943,6 +945,7 @@ export function Settings({ onNavigate }: { onNavigate: (screen: Screen) => void 
         )}
       </>
     ),
+    tv: <TvSettings />,
     wifi: <WifiSettings />,
     bluetooth: <BluetoothSettings />,
     artwork: (

@@ -1,0 +1,179 @@
+import { useEffect, useState } from 'react'
+import type { FoundTvInfo, TvStatus } from '../../../shared/types'
+import { focus } from '../input/focus'
+import { ActionRow, errorText } from './GooglePhotos'
+import { OnScreenKeyboard } from './Keyboard'
+import { toast } from './Toast'
+
+// Settings → TV: finding the TV, pairing with it, and what it does with the box.
+
+type Step = { kind: 'idle' } | { kind: 'address' } | { kind: 'pin'; name: string }
+
+const INPUTS = [1, 2, 3, 4]
+
+function Toggle({ label, detail, on, onChange }: { label: string; detail: string; on: boolean; onChange: (on: boolean) => void }) {
+  return (
+    <button
+      className={`setting-row${on ? ' on' : ''}`}
+      tabIndex={-1}
+      role="switch"
+      aria-checked={on}
+      aria-label={label}
+      data-focusable=""
+      data-select-sound="move"
+      onClick={() => onChange(!on)}
+    >
+      <span className="toggle" aria-hidden="true">
+        <span className="toggle-knob" />
+      </span>
+      <span className="setting-name display">{label}</span>
+      <span className="setting-detail">{detail}</span>
+    </button>
+  )
+}
+
+export function TvSettings() {
+  const [status, setStatus] = useState<TvStatus | null>(null)
+  /** Null while searching. */
+  const [found, setFound] = useState<FoundTvInfo[] | null>(null)
+  const [step, setStep] = useState<Step>({ kind: 'idle' })
+  const [busy, setBusy] = useState(false)
+  const [confirming, setConfirming] = useState(false)
+
+  const refresh = (): Promise<void> => window.steamtv.tv.status().then(setStatus, () => undefined)
+  const search = (): void => {
+    setFound(null)
+    window.steamtv.tv.find().then(setFound, () => setFound([]))
+  }
+  useEffect(() => {
+    window.steamtv.tv.status().then((now) => {
+      setStatus(now)
+      if (!now.tv) search()
+    }, () => undefined)
+  }, [])
+
+  /** Back to the page's first row, once the keyboard (or the row the cursor was on) has gone. */
+  const refocus = (): void => {
+    setTimeout(() => {
+      const row = document.querySelector<HTMLElement>('.settings-pane .setting-row')
+      if (row) focus(row)
+    })
+  }
+  const idle = (): void => {
+    setStep({ kind: 'idle' })
+    refocus()
+  }
+  /** Runs one thing at a time, showing what went wrong if it did. */
+  const act = (work: Promise<unknown>, done?: string): Promise<void> => {
+    setBusy(true)
+    return work
+      .then(
+        () => {
+          if (done) toast(done)
+        },
+        (err: unknown) => toast(errorText(err))
+      )
+      .then(refresh)
+      .finally(() => setBusy(false))
+  }
+
+  const add = (tv: FoundTvInfo): void => {
+    if (busy) return
+    act(
+      window.steamtv.tv.add(tv.id).then((needsPin) => {
+        if (needsPin) return setStep({ kind: 'pin', name: tv.name })
+        toast(`${tv.name} is set up`)
+        refocus()
+      })
+    )
+  }
+
+  if (step.kind === 'address')
+    return (
+      <OnScreenKeyboard
+        key="address"
+        title="Add a TV"
+        prompt="Its address, e.g. 192.168.1.50 (in the TV’s network settings)"
+        onDone={(text) => {
+          idle()
+          if (text.trim()) act(window.steamtv.tv.check(text).then((tv) => setFound([tv])))
+        }}
+        onCancel={idle}
+      />
+    )
+  if (step.kind === 'pin')
+    return (
+      <OnScreenKeyboard
+        key="pin"
+        title={step.name}
+        prompt="The PIN the TV is showing"
+        onDone={(pin) => {
+          idle()
+          if (pin.trim()) act(window.steamtv.tv.finish(pin), `${step.name} is set up`).then(refocus)
+        }}
+        onCancel={idle}
+      />
+    )
+
+  if (!status) return null
+  const { tv } = status
+
+  if (!tv)
+    return (
+      <div className="settings-group">
+        <h3 className="settings-heading display">TV</h3>
+        <p className="settings-help">
+          Pick up a controller and the TV comes on, on the right input; put the box to sleep and it goes off. It works over your home
+          network with Sony TVs, and TVs with Roku built in (TCL, Hisense and others). Have the TV on for this.
+        </p>
+        <div className="setting-list" data-focus-memory="settings-tv-found">
+          {found?.map((f) => <ActionRow key={f.id} label={`Set up ${f.name}`} detail={f.ip} onSelect={() => add(f)} />)}
+          <ActionRow
+            label={found === null ? 'Looking for TVs…' : 'Search again'}
+            detail={found?.length === 0 ? 'None found yet' : undefined}
+            onSelect={() => found !== null && search()}
+          />
+          <ActionRow label="Add a TV by its address" detail="For one that isn’t found" onSelect={() => setStep({ kind: 'address' })} />
+        </div>
+      </div>
+    )
+
+  const set = (patch: { input?: number; turnOn?: boolean; turnOff?: boolean }): void => {
+    setStatus({ tv: { ...tv, ...patch } })
+    act(window.steamtv.tv.set(patch))
+  }
+
+  return (
+    <>
+      <div className="settings-group">
+        <h3 className="settings-heading display">{tv.name}</h3>
+        <p className="settings-help">Something else on the TV is left alone, unless you press the controller’s Home button.</p>
+        <div className="setting-list" data-focus-memory="settings-tv">
+          <Toggle label="On with a controller" detail="Turns on, on this box’s input" on={tv.turnOn} onChange={(turnOn) => set({ turnOn })} />
+          <Toggle label="Off with the box" detail="When the box sleeps or shuts down, if it’s on screen" on={tv.turnOff} onChange={(turnOff) => set({ turnOff })} />
+          <ActionRow
+            label="This box’s input"
+            detail={`HDMI ${tv.input} · A for the next`}
+            onSelect={() => set({ input: INPUTS[(INPUTS.indexOf(tv.input) + 1) % INPUTS.length] })}
+          />
+          <ActionRow
+            label={busy ? 'Trying it…' : 'Try it'}
+            detail="The TV goes off, then comes back to pistonTV"
+            onSelect={() => !busy && act(window.steamtv.tv.test(), 'It works')}
+          />
+          <ActionRow
+            label={confirming ? 'Press A again to forget' : 'Forget this TV'}
+            onSelect={() => {
+              if (!confirming) return setConfirming(true)
+              setConfirming(false)
+              act(window.steamtv.tv.forget()).then(() => {
+                search()
+                refocus()
+              })
+            }}
+          />
+        </div>
+      </div>
+    </>
+  )
+}

@@ -11,6 +11,7 @@ groups of `- ` points. Collect changes under `## Unreleased` until then.
 Twenty-four more systems have tabs of their own, and nearly every console, handheld and arcade cabinet in pistonTV is now a new 3D model of our own. A tab shows by itself once its games and its emulator are there.
 
 ### Added
+- **Settings → TV**: pick up a controller and the TV comes on, on the right input; put the box to sleep and the TV goes off. It works over your home network with Sony TVs, and TVs with Roku built in (TCL, Hisense and others), with nothing else to install. If the TV is showing something else it's left alone, unless you press the controller's Home button.
 - **3DO** tab: games in roms/3do open in RetroArch's Opera, zipped dumps included. It has a turning Panasonic FZ-1 of its own. Opera can't change discs, so a game on several discs opens its first.
 - **Amiga** tab: games in roms/amiga (floppies, hard disks and WHDLoad installs, zipped or not) open in RetroArch's PUAE, which needs the Amiga's Kickstart files. It has a turning Amiga 1000 of its own, with its monitor, keyboard and mouse, and in the 3D game view each game's clip plays on that monitor.
 - **Amiga CD32** tab: games in roms/amigacd32 open in RetroArch's PUAE, zipped dumps included. It has a turning CD32 of its own.
