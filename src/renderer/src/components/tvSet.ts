@@ -174,23 +174,17 @@ const SPECS: Record<TvKind, Spec> = {
     tone: 0.5
   },
   psp: {
-    // The backdrops' PSP (background/products.ts), on its back: stood up. Its screen's a quad whose UVs are part of
-    // its texture (v 0.44..1): fitted to 0..1.
+    // The backdrops' PSP (background/products.ts), modelled standing (standUp 0, so it's still measured). Its LCD's
+    // UVs are the picture's.
     url: 'private/psp.vtm',
     width: 0,
     bottom: 0,
     screen: { x: 0, y: 0, w: 0, h: 0, z: 0 },
     picture: 'surface',
-    screenMaterial: 'Screen',
-    standUp: Math.PI / 2,
-    fitUv: true,
+    screenMaterial: 'LCD',
+    standUp: 0,
     gloss: 1,
-    // Its fingerprint roughness maps read as blotches (as the backdrop mends them).
-    fix: (material) => {
-      if (material.name !== 'Body') return
-      material.roughnessMap = null
-      material.roughness = 0.3
-    }
+    tone: 0.8
   },
   switch: {
     // The backdrops' Switch (background/products.ts), Joy-Cons on, on its back: stood up. Its display mesh lost its

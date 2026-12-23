@@ -150,16 +150,8 @@ const PRODUCT_LIST: Partial<Record<string, Product>> = {
     spinTilt: 45
   },
   ps4: {
-    // The launch PS4, simplified at export from a 1.7M-triangle body (glb-simplify.mjs, error 0.0005).
-    model: 'private/ps4.vtm',
-    // The lid's piano-black third mixes a tiled logo image over near-black in Blender; glTF kept only the
-    // image, so it came out white. Plain gloss black instead (the material's name has a trailing space).
-    fix: (material) => {
-      if (material.name.trim() !== 'glossy plastic') return
-      material.map = null
-      material.color.setScalar(0.01)
-      material.roughness = 0.08
-    }
+    // The launch PS4 (CUH-1000), built in Blender from public-domain photos, as the 3DO (2026-12-22).
+    model: 'private/ps4.vtm'
   },
   switch: {
     model: 'private/switch.vtm',
@@ -228,6 +220,7 @@ const PRODUCT_LIST: Partial<Record<string, Product>> = {
     model: 'private/jaguar.vtm'
   },
   mastersystem: {
+    // Built in Blender from public-domain photos, as the 3DO (2026-12-22).
     model: 'private/mastersystem.vtm'
   },
   tg16: {
@@ -337,16 +330,9 @@ const PRODUCT_LIST: Partial<Record<string, Product>> = {
     white: 0.7
   },
   psp: {
+    // The PSP-1000, built in Blender from public-domain photos, as the 3DO (2026-12-22), standing up.
     model: 'private/psp.vtm',
-    spinTilt: 45,
-    screen: { image: 'private/screen-psp.jpg', material: 'Screen', flipY: true },
-    // Its roughness maps are fingerprints and smudges, which read as haze on the screen and blotches on the
-    // shell: one even gloss instead (the body keeps its metalness map, which glTF packs in the same texture).
-    fix: (material) => {
-      if (material.name !== 'Screen' && material.name !== 'Body') return
-      material.roughnessMap = null
-      material.roughness = material.name === 'Screen' ? 0.05 : 0.3
-    }
+    screen: { image: 'private/screen-psp.jpg', material: 'LCD' }
   },
   gb: {
     // The DMG-01, built in Blender from reference photos, as the 3DO (2026-12-22).
