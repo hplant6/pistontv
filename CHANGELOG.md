@@ -16,6 +16,9 @@ groups of `- ` points. Collect changes under `## Unreleased` until then.
 - **Famicom** and **Famicom Disk System** tabs: games in roms/famicom and roms/fds open in RetroArch's Mesen, zipped or not (the Disk System needs its BIOS, disksys.rom). Each has a turning model of its own: the Famicom, and the Disk System with the Famicom and its RAM adapter on top.
 - **Mega Drive**, **Mega Drive (Japan)**, **PC Engine**, **Saturn (Japan)** and **Super Famicom** tabs, as ES-DE has them: games in roms/megadrive, megadrivejp, pcengine and pcenginecd, saturnjp and sfc, which pistonTV didn't show before. Each opens in the same emulator as its Western twin, and shows only if its folder has games.
 - **SG-1000** tab, for Sega's first console: games in roms/sg-1000 open in RetroArch's Genesis Plus GX, no BIOS needed. It has a turning SG-1000 of its own, and the Super Famicom has one too.
+- **Atari 2600** tab: games in roms/atari2600 open in RetroArch's Stella, zipped or not. It has a turning woodgrain Atari of its own.
+- **Virtual Boy** tab: games in roms/virtualboy open in RetroArch's Beetle VB, zipped or not. It has a turning Virtual Boy of its own, on its stand.
+- **Neo Geo Pocket Color** tab: games in roms/ngpc open in RetroArch's Beetle NeoPop, zipped or not, no BIOS needed. It has a turning Platinum Blue one of its own, and in the 3D game view each game's clip plays on its screen.
 - TurboGrafx-CD games have a **TurboDuo** beside the TV in the 3D game view; HuCard games keep the TurboGrafx-16.
 
 ### Changed

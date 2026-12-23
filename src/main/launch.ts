@@ -21,6 +21,9 @@ import { loadGbaGames, mgbaCommand } from './library/gbaTab'
 import { loadLynxGames, lynxCommand } from './library/lynxTab'
 import { loadNdsGames, melondsCommand } from './library/ndsTab'
 import { loadAtari7800Games, prosystemCommand } from './library/atari7800Tab'
+import { loadAtari2600Games, stellaCommand } from './library/atari2600Tab'
+import { loadVirtualBoyGames, beetleVbCommand } from './library/virtualboyTab'
+import { loadNgpcGames, beetleNgpCommand } from './library/ngpcTab'
 import { azaharCommand, loadN3dsGames } from './library/n3dsTab'
 import { gameGearCommand, loadGameGearGames } from './library/gamegearTab'
 import { loadSegaCdGames, segaCdCommand, segaCdContent } from './library/segacdTab'
@@ -590,6 +593,42 @@ async function launchAtari7800(config: Config, id: string): Promise<boolean> {
   return true
 }
 
+async function launchAtari2600(config: Config, id: string): Promise<boolean> {
+  const game = (await loadAtari2600Games(config)).find((g) => g.id === id)
+  if (!game) return false
+  const { command, args } = stellaCommand(config, game)
+  console.log(`steamtv: launching ${game.path} in Stella`)
+  if (!(await run(command, args, { played: id }))) return false
+  emulatorGame = game.title
+  directIsApp = false
+  await recordPlay(id)
+  return true
+}
+
+async function launchVirtualBoy(config: Config, id: string): Promise<boolean> {
+  const game = (await loadVirtualBoyGames(config)).find((g) => g.id === id)
+  if (!game) return false
+  const { command, args } = beetleVbCommand(config, game)
+  console.log(`steamtv: launching ${game.path} in Beetle VB`)
+  if (!(await run(command, args, { played: id }))) return false
+  emulatorGame = game.title
+  directIsApp = false
+  await recordPlay(id)
+  return true
+}
+
+async function launchNgpc(config: Config, id: string): Promise<boolean> {
+  const game = (await loadNgpcGames(config)).find((g) => g.id === id)
+  if (!game) return false
+  const { command, args } = beetleNgpCommand(config, game)
+  console.log(`steamtv: launching ${game.path} in Beetle NeoPop`)
+  if (!(await run(command, args, { played: id }))) return false
+  emulatorGame = game.title
+  directIsApp = false
+  await recordPlay(id)
+  return true
+}
+
 /** Nintendo DS games open in melonDS. */
 async function launchNds(config: Config, id: string): Promise<boolean> {
   const game = (await loadNdsGames(config)).find((g) => g.id === id)
@@ -771,6 +810,9 @@ export async function launch(config: Config, kind: LaunchKind, id: string, name?
   if (id.startsWith('lynx:')) return launchLynx(config, id)
   if (id.startsWith('nds:')) return launchNds(config, id)
   if (id.startsWith('atari7800:')) return launchAtari7800(config, id)
+  if (id.startsWith('atari2600:')) return launchAtari2600(config, id)
+  if (id.startsWith('virtualboy:')) return launchVirtualBoy(config, id)
+  if (id.startsWith('ngpc:')) return launchNgpc(config, id)
   if (id.startsWith('n3ds:')) return launchN3ds(config, id)
   if (id.startsWith('gamegear:')) return launchGameGear(config, id)
   if (id.startsWith('segacd:')) return launchSegaCd(config, id)

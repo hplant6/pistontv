@@ -196,6 +196,12 @@ export interface Config {
   ndsLayout?: SteamLayout
   /** How the Atari 7800 tab lays out its games (default rows). Set from Settings. */
   atari7800Layout?: SteamLayout
+  /** How the Atari 2600 tab lays out its games (default rows). Set from Settings. */
+  atari2600Layout?: SteamLayout
+  /** How the Virtual Boy tab lays out its games (default rows). Set from Settings. */
+  virtualboyLayout?: SteamLayout
+  /** How the Neo Geo Pocket Color tab lays out its games (default rows). Set from Settings. */
+  ngpcLayout?: SteamLayout
   /** How the Nintendo 3DS tab lays out its games (default rows). Set from Settings. */
   n3dsLayout?: SteamLayout
   /** How the Game Gear tab lays out its games (default rows). Set from Settings. */
@@ -278,6 +284,12 @@ export interface Config {
   ndsTitles?: Record<string, string>
   /** Name overrides for Atari 7800 games, by file name (relative to roms/atari7800). */
   atari7800Titles?: Record<string, string>
+  /** Name overrides for Atari 2600 games, by file name (relative to roms/atari2600). */
+  atari2600Titles?: Record<string, string>
+  /** Name overrides for Virtual Boy games, by file name (relative to roms/virtualboy). */
+  virtualboyTitles?: Record<string, string>
+  /** Name overrides for Neo Geo Pocket Color games, by file name (relative to roms/ngpc). */
+  ngpcTitles?: Record<string, string>
   /** Name overrides for Nintendo 3DS games, by file name (relative to roms/n3ds). */
   n3dsTitles?: Record<string, string>
   /** Name overrides for Game Gear games, by file name (relative to roms/gamegear). */
@@ -347,6 +359,12 @@ export interface Config {
   melonds?: string[]
   /** RetroArch's ProSystem core for the Atari 7800 tab (default: the Flatpak's cores folder). */
   prosystemCore?: string
+  /** RetroArch's Stella core for the Atari 2600 tab (default: the Flatpak's cores folder). */
+  stellaCore?: string
+  /** RetroArch's Beetle VB core for the Virtual Boy tab (default: the Flatpak's cores folder). */
+  beetleVbCore?: string
+  /** RetroArch's Beetle NeoPop core for the Neo Geo Pocket Color tab (default: the Flatpak's cores folder). */
+  beetleNgpCore?: string
   /** RetroArch core for the TurboGrafx-16 tab (default Beetle PCE, else Beetle PCE Fast, from the Flatpak's cores folder). */
   pceCore?: string
   /** BigPEmu, for the Atari Jaguar tab (default ~/Applications/BigPEmu/bigpemu, as EmuDeck installs it). */

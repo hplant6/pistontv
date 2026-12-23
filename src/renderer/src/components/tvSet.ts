@@ -8,7 +8,7 @@ import { loadModel } from '../background/product/scene'
 // the 80s' systems on a Hitachi CRT, the 90s' on a Sony PVM monitor, the 2000s' on a flat screen. Private models,
 // each exported with its screen mapped edge to edge.
 
-export type TvKind = 'flat' | 'crt80' | 'crt90' | 'cabinet' | 'upright' | 'gameboy' | 'gameboycolor' | 'gba' | 'nds' | 'n3ds' | 'gamegear' | 'lynx' | 'psp' | 'psvita' | 'switch' | 'steamdeck' | 'vectrex'
+export type TvKind = 'flat' | 'crt80' | 'crt90' | 'cabinet' | 'upright' | 'gameboy' | 'gameboycolor' | 'gba' | 'nds' | 'n3ds' | 'gamegear' | 'lynx' | 'ngpc' | 'psp' | 'psvita' | 'switch' | 'steamdeck' | 'vectrex'
 
 interface Spec {
   url: string
@@ -243,6 +243,19 @@ const SPECS: Record<TvKind, Spec> = {
     standUp: Math.PI / 2,
     overlay: 0.0045
   },
+  ngpc: {
+    // The backdrops' Neo Geo Pocket Color (background/products.ts), modelled standing (standUp 0, so it's still
+    // measured). Its LCD's UVs are the picture's.
+    url: 'private/ngpc.vtm',
+    width: 0,
+    bottom: 0,
+    screen: { x: 0, y: 0, w: 0, h: 0, z: 0 },
+    picture: 'surface',
+    screenMaterial: 'LCD',
+    standUp: 0,
+    gloss: 1,
+    tone: 0.8
+  },
   n3ds: {
     // The backdrops' 3DS (background/products.ts), open on its base. Its clips are the top screen's alone (400x240):
     // that screen shows it, the bottom one stays dark.
@@ -320,7 +333,7 @@ const ERA: Record<string, TvKind> = {
   tgcd: 'crt80', pcengine: 'crt80', pcenginecd: 'crt80',
   genesis: 'crt80', megadrive: 'crt80', megadrivejp: 'crt80',
   // The 90s.
-  snes: 'crt90', sfc: 'crt90', neogeo: 'crt90', segacd: 'crt90', neogeocd: 'crt90', pcfx: 'crt90', '3do': 'crt90', amigacd32: 'crt90', sega32x: 'crt90', jaguar: 'crt90', atarijaguar: 'crt90',
+  snes: 'crt90', sfc: 'crt90', neogeo: 'crt90', segacd: 'crt90', neogeocd: 'crt90', pcfx: 'crt90', '3do': 'crt90', amigacd32: 'crt90', sega32x: 'crt90', jaguar: 'crt90', virtualboy: 'crt90', atarijaguar: 'crt90',
   saturn: 'crt90', saturnjp: 'crt90', psx: 'crt90', n64: 'crt90', dreamcast: 'crt90',
   // The Arcade tab's games (each carries its board; MAME's are 'arcade'): on the arcade cabinet (Henry).
   arcade: 'cabinet', cps: 'cabinet', model2: 'cabinet', model3: 'cabinet', naomi: 'cabinet', naomi2: 'cabinet',
@@ -338,6 +351,7 @@ const ERA: Record<string, TvKind> = {
   n3ds: 'n3ds',
   gamegear: 'gamegear',
   lynx: 'lynx',
+  ngpc: 'ngpc',
   psp: 'psp',
   psvita: 'psvita',
   // A handheld too (Henry 2026-12-12), not on the flat TV.

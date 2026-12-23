@@ -30,6 +30,7 @@ export const TAB_LIST: { id: 'home' | HideableTab; label: string }[] = [
   { id: 'saturn', label: 'Saturn' },
   { id: 'saturnjp', label: 'Saturn (Japan)' },
   { id: 'n64', label: 'N64' },
+  { id: 'virtualboy', label: 'Virtual Boy' },
   { id: 'nes', label: 'NES' },
   { id: 'famicom', label: 'Famicom' },
   { id: 'fds', label: 'Famicom Disk System' },
@@ -49,6 +50,7 @@ export const TAB_LIST: { id: 'home' | HideableTab; label: string }[] = [
   { id: 'amigacd32', label: 'Amiga CD32' },
   { id: 'vectrex', label: 'Vectrex' },
   { id: 'c64', label: 'Commodore 64' },
+  { id: 'atari2600', label: 'Atari 2600' },
   { id: 'atari7800', label: 'Atari 7800' },
   { id: 'jaguar', label: 'Jaguar' },
   { id: 'gb', label: 'Game Boy' },
@@ -58,6 +60,7 @@ export const TAB_LIST: { id: 'home' | HideableTab; label: string }[] = [
   { id: 'n3ds', label: '3DS' },
   { id: 'gamegear', label: 'Game Gear' },
   { id: 'lynx', label: 'Lynx' },
+  { id: 'ngpc', label: 'Neo Geo Pocket Color' },
   { id: 'neogeo', label: 'Neo Geo' },
   { id: 'neogeocd', label: 'Neo Geo CD' },
   { id: 'arcade', label: 'Arcade' }

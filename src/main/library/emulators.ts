@@ -94,6 +94,9 @@ export function jaguarEmulator(config: Config): string | undefined {
 }
 
 export const PROSYSTEM_CORE = join(CORES, 'prosystem_libretro.so')
+export const STELLA_CORE = join(CORES, 'stella_libretro.so')
+export const BEETLE_VB_CORE = join(CORES, 'mednafen_vb_libretro.so')
+export const BEETLE_NGP_CORE = join(CORES, 'mednafen_ngp_libretro.so')
 export const MGBA_CORE = join(CORES, 'mgba_libretro.so')
 /** RetroArch cores for the Game Boy tab, best first (EmuDeck installs Gambatte; SameBoy and mGBA run both models too). */
 export const GAMEBOY_CORES = ['gambatte', 'sameboy', 'mgba'].map((core) => join(CORES, `${core}_libretro.so`))
@@ -202,6 +205,12 @@ export function emulatorInstalled(config: Config, tab: Exclude<LayoutTab, 'steam
       return !!jaguarEmulator(config) || (canRun(config.retroarch ?? RETROARCH) && existsSync(config.virtualJaguarCore ?? VIRTUALJAGUAR_CORE))
     case 'atari7800':
       return canRun(config.retroarch ?? RETROARCH) && existsSync(config.prosystemCore ?? PROSYSTEM_CORE)
+    case 'atari2600':
+      return canRun(config.retroarch ?? RETROARCH) && existsSync(config.stellaCore ?? STELLA_CORE)
+    case 'virtualboy':
+      return canRun(config.retroarch ?? RETROARCH) && existsSync(config.beetleVbCore ?? BEETLE_VB_CORE)
+    case 'ngpc':
+      return canRun(config.retroarch ?? RETROARCH) && existsSync(config.beetleNgpCore ?? BEETLE_NGP_CORE)
     case 'nds':
       return canRun(config.melonds ?? MELONDS)
     case 'lynx':

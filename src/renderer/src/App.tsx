@@ -633,6 +633,36 @@ export function App() {
           onNavigate={setScreen}
         />
       )}
+      {screen === 'atari2600' && home && (
+        <Library
+          screen="atari2600"
+          load={window.steamtv.getAtari2600Tab}
+          empty="No Atari 2600 games found. pistonTV looks in your EmuDeck roms/atari2600 folder."
+          onFavorite={window.steamtv.toggleFavorite}
+          logos={home.platformLogos}
+          onNavigate={setScreen}
+        />
+      )}
+      {screen === 'virtualboy' && home && (
+        <Library
+          screen="virtualboy"
+          load={window.steamtv.getVirtualBoyTab}
+          empty="No Virtual Boy games found. pistonTV looks in your EmuDeck roms/virtualboy folder."
+          onFavorite={window.steamtv.toggleFavorite}
+          logos={home.platformLogos}
+          onNavigate={setScreen}
+        />
+      )}
+      {screen === 'ngpc' && home && (
+        <Library
+          screen="ngpc"
+          load={window.steamtv.getNgpcTab}
+          empty="No Neo Geo Pocket Color games found. pistonTV looks in your EmuDeck roms/ngpc folder."
+          onFavorite={window.steamtv.toggleFavorite}
+          logos={home.platformLogos}
+          onNavigate={setScreen}
+        />
+      )}
       {screen === 'n3ds' && home && (
         <Library
           screen="n3ds"

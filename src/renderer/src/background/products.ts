@@ -373,6 +373,18 @@ const PRODUCT_LIST: Partial<Record<string, Product>> = {
     // Built in Blender from reference photos, as the 3DO (2026-12-22).
     model: 'private/atari7800.vtm'
   },
+  atari2600: {
+    // Built in Blender from public-domain photos, as the 3DO (2026-12-22): the woodgrain four-switch model.
+    model: 'private/atari2600.vtm'
+  },
+  virtualboy: {
+    // Built in Blender from public-domain photos, as the 3DO (2026-12-22), on its stand.
+    model: 'private/virtualboy.vtm'
+  },
+  ngpc: {
+    // Built in Blender from public-domain photos, as the 3DO (2026-12-22): the Platinum Blue one, standing up.
+    model: 'private/ngpc.vtm'
+  },
   gamegear: {
     // Modelled standing up, laid on its back at conversion. Its LCD is painted into the shell's texture: a
     // screen panel (GG_LCD) was added over it for the export only, and the glass pane over it left out.

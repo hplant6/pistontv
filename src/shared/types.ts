@@ -685,14 +685,14 @@ export interface SpotlightDetails {
 export const REGIONAL_TABS = ['megadrive', 'megadrivejp', 'pcengine', 'saturnjp', 'sfc', 'sg-1000'] as const
 export type RegionalTab = (typeof REGIONAL_TABS)[number]
 
-export type LayoutTab = 'steam' | 'media' | 'music' | 'switch' | 'ps2' | 'psx' | 'psp' | 'psvita' | 'ps3' | 'ps4' | 'xbox' | 'xbox360' | 'gamecube' | 'wii' | 'wiiu' | 'dreamcast' | 'saturn' | 'saturnjp' | 'n64' | 'nes' | 'famicom' | 'fds' | 'snes' | 'sfc' | 'sg-1000' | 'mastersystem' | 'genesis' | 'megadrive' | 'megadrivejp' | 'sega32x' | 'segacd' | 'tg16' | 'pcengine' | 'atari7800' | 'jaguar' | 'gb' | 'gbc' | 'nds' | 'n3ds' | 'gba' | 'gamegear' | 'lynx' | 'neogeo' | 'neogeocd' | 'pcfx' | '3do' | 'amigacd32' | 'vectrex' | 'c64' | 'arcade'
+export type LayoutTab = 'steam' | 'media' | 'music' | 'switch' | 'ps2' | 'psx' | 'psp' | 'psvita' | 'ps3' | 'ps4' | 'xbox' | 'xbox360' | 'gamecube' | 'wii' | 'wiiu' | 'dreamcast' | 'saturn' | 'saturnjp' | 'n64' | 'nes' | 'famicom' | 'fds' | 'snes' | 'sfc' | 'sg-1000' | 'mastersystem' | 'genesis' | 'megadrive' | 'megadrivejp' | 'sega32x' | 'segacd' | 'tg16' | 'pcengine' | 'atari2600' | 'atari7800' | 'virtualboy' | 'ngpc' | 'jaguar' | 'gb' | 'gbc' | 'nds' | 'n3ds' | 'gba' | 'gamegear' | 'lynx' | 'neogeo' | 'neogeocd' | 'pcfx' | '3do' | 'amigacd32' | 'vectrex' | 'c64' | 'arcade'
 /** Tabs that can be switched off in Settings (Home always shows). */
 export type HideableTab = LayoutTab | 'apps'
 /** Where the tabs go, in order: the top bar (after Home) and the More screen. */
 export type TabArrangement = { bar: HideableTab[]; more: HideableTab[] }
 
 /** Screens with a recently played row, which can be laid out apart from the rest. */
-export type RecentsTab = 'home' | 'steam' | 'switch' | 'ps2' | 'psx' | 'psp' | 'psvita' | 'ps3' | 'ps4' | 'xbox' | 'xbox360' | 'gamecube' | 'wii' | 'wiiu' | 'dreamcast' | 'saturn' | 'saturnjp' | 'n64' | 'nes' | 'famicom' | 'fds' | 'snes' | 'sfc' | 'sg-1000' | 'mastersystem' | 'genesis' | 'megadrive' | 'megadrivejp' | 'sega32x' | 'segacd' | 'tg16' | 'pcengine' | 'atari7800' | 'jaguar' | 'gb' | 'gbc' | 'nds' | 'n3ds' | 'gba' | 'gamegear' | 'lynx' | 'neogeo' | 'neogeocd' | 'pcfx' | '3do' | 'amigacd32' | 'vectrex' | 'c64' | 'arcade'
+export type RecentsTab = 'home' | 'steam' | 'switch' | 'ps2' | 'psx' | 'psp' | 'psvita' | 'ps3' | 'ps4' | 'xbox' | 'xbox360' | 'gamecube' | 'wii' | 'wiiu' | 'dreamcast' | 'saturn' | 'saturnjp' | 'n64' | 'nes' | 'famicom' | 'fds' | 'snes' | 'sfc' | 'sg-1000' | 'mastersystem' | 'genesis' | 'megadrive' | 'megadrivejp' | 'sega32x' | 'segacd' | 'tg16' | 'pcengine' | 'atari2600' | 'atari7800' | 'virtualboy' | 'ngpc' | 'jaguar' | 'gb' | 'gbc' | 'nds' | 'n3ds' | 'gba' | 'gamegear' | 'lynx' | 'neogeo' | 'neogeocd' | 'pcfx' | '3do' | 'amigacd32' | 'vectrex' | 'c64' | 'arcade'
 
 /** A library tab (Steam, Switch): sections of games and how to lay them out. */
 /** Select on a console game: the game options window. */
@@ -901,6 +901,9 @@ export interface Settings {
   lynxLayout: SteamLayout
   ndsLayout: SteamLayout
   atari7800Layout: SteamLayout
+  atari2600Layout: SteamLayout
+  virtualboyLayout: SteamLayout
+  ngpcLayout: SteamLayout
   n3dsLayout: SteamLayout
   gamegearLayout: SteamLayout
   segacdLayout: SteamLayout
@@ -1435,6 +1438,12 @@ export interface SteamTvApi {
   getNdsTab(): Promise<LibraryTab>
   /** The Atari 7800 tab: games for ProSystem. */
   getAtari7800Tab(): Promise<LibraryTab>
+  /** The Atari 2600 tab: games for Stella. */
+  getAtari2600Tab(): Promise<LibraryTab>
+  /** The Virtual Boy tab: games for Beetle VB. */
+  getVirtualBoyTab(): Promise<LibraryTab>
+  /** The Neo Geo Pocket Color tab: games for Beetle NeoPop. */
+  getNgpcTab(): Promise<LibraryTab>
   /** The Nintendo 3DS tab: games for Azahar. */
   getN3dsTab(): Promise<LibraryTab>
   /** The Game Gear tab: games for Genesis Plus GX. */

@@ -35,6 +35,9 @@ import { gbaGames, loadGbaGames, mgbaCommand } from './gbaTab'
 import { loadLynxGames, lynxCommand } from './lynxTab'
 import { loadNdsGames, melondsCommand } from './ndsTab'
 import { loadAtari7800Games, prosystemCommand } from './atari7800Tab'
+import { loadAtari2600Games, stellaCommand } from './atari2600Tab'
+import { loadVirtualBoyGames, beetleVbCommand } from './virtualboyTab'
+import { loadNgpcGames, beetleNgpCommand } from './ngpcTab'
 import { azaharCommand, loadN3dsGames } from './n3dsTab'
 import { gameGearCommand, loadGameGearGames } from './gamegearTab'
 import { loadThreeDoGames, threeDoCommand } from './threedoTab'
@@ -1025,6 +1028,45 @@ describe('atari 7800', () => {
     expect(games.map((g) => [g.id, g.title])).toEqual([['atari7800:Ms. Pac-Man (USA).a78', 'Ms. Pac-Man']])
     expect(prosystemCommand(config, games[0])).toEqual({ command: 'retroarch', args: ['-L', '/cores/prosystem_libretro.so', '-f', join(root, 'atari7800', 'Ms. Pac-Man (USA).a78')] })
     expect(gameTab(games[0].id)).toBe('atari7800')
+  })
+})
+
+describe('atari 2600', () => {
+  it('lists roms/atari2600 and opens them in Stella', async () => {
+    const root = await mkdtemp(join(tmpdir(), 'steamtv-atari2600-'))
+    await mkdir(join(root, 'atari2600'))
+    await writeFile(join(root, 'atari2600', 'Pitfall! (USA).a26'), '')
+    const config = { romRoot: root, retroarch: ['retroarch'], stellaCore: '/cores/stella_libretro.so' } as Config
+    const games = await loadAtari2600Games(config)
+    expect(games.map((g) => [g.id, g.title])).toEqual([['atari2600:Pitfall! (USA).a26', 'Pitfall!']])
+    expect(stellaCommand(config, games[0])).toEqual({ command: 'retroarch', args: ['-L', '/cores/stella_libretro.so', '-f', join(root, 'atari2600', 'Pitfall! (USA).a26')] })
+    expect(gameTab(games[0].id)).toBe('atari2600')
+  })
+})
+
+describe('virtual boy', () => {
+  it('lists roms/virtualboy and opens them in Beetle VB', async () => {
+    const root = await mkdtemp(join(tmpdir(), 'steamtv-virtualboy-'))
+    await mkdir(join(root, 'virtualboy'))
+    await writeFile(join(root, 'virtualboy', 'Mario Clash (Japan, USA).vb'), '')
+    const config = { romRoot: root, retroarch: ['retroarch'], beetleVbCore: '/cores/mednafen_vb_libretro.so' } as Config
+    const games = await loadVirtualBoyGames(config)
+    expect(games.map((g) => [g.id, g.title])).toEqual([['virtualboy:Mario Clash (Japan, USA).vb', 'Mario Clash']])
+    expect(beetleVbCommand(config, games[0])).toEqual({ command: 'retroarch', args: ['-L', '/cores/mednafen_vb_libretro.so', '-f', join(root, 'virtualboy', 'Mario Clash (Japan, USA).vb')] })
+    expect(gameTab(games[0].id)).toBe('virtualboy')
+  })
+})
+
+describe('neo geo pocket color', () => {
+  it('lists roms/ngpc and opens them in Beetle NeoPop', async () => {
+    const root = await mkdtemp(join(tmpdir(), 'steamtv-ngpc-'))
+    await mkdir(join(root, 'ngpc'))
+    await writeFile(join(root, 'ngpc', 'Metal Slug - 1st Mission (World) (En,Ja).ngc'), '')
+    const config = { romRoot: root, retroarch: ['retroarch'], beetleNgpCore: '/cores/mednafen_ngp_libretro.so' } as Config
+    const games = await loadNgpcGames(config)
+    expect(games.map((g) => [g.id, g.title])).toEqual([['ngpc:Metal Slug - 1st Mission (World) (En,Ja).ngc', 'Metal Slug - 1st Mission']])
+    expect(beetleNgpCommand(config, games[0])).toEqual({ command: 'retroarch', args: ['-L', '/cores/mednafen_ngp_libretro.so', '-f', join(root, 'ngpc', 'Metal Slug - 1st Mission (World) (En,Ja).ngc')] })
+    expect(gameTab(games[0].id)).toBe('ngpc')
   })
 })
 
