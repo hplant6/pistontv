@@ -224,6 +224,7 @@ export function emulatorInstalled(config: Config, tab: Exclude<LayoutTab, 'steam
       return canRun(config.retroarch ?? RETROARCH) && existsSync(config.pcfxCore ?? PCFX_CORE)
     case '3do':
       return canRun(config.retroarch ?? RETROARCH) && existsSync(config.operaCore ?? OPERA_CORE)
+    case 'amiga':
     case 'amigacd32':
       return canRun(config.retroarch ?? RETROARCH) && existsSync(config.puaeCore ?? PUAE_CORE)
     case 'vectrex':

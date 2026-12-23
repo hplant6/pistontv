@@ -291,6 +291,10 @@ const PRODUCT_LIST: Partial<Record<string, Product>> = {
     // Built in Blender from reference photos, as the 3DO (2026-12-22). Its tube shows the list's clip (components/tvSet.ts).
     model: 'private/vectrex.vtm'
   },
+  amiga: {
+    // The Amiga 1000 with its keyboard and mouse. Built in Blender, measured from photos (2026-12-22).
+    model: 'private/amiga1000.vtm'
+  },
   c64: {
     // The first, "breadbin" one. Built in Blender from reference photos, as the 3DO (2026-12-22).
     model: 'private/c64.vtm'

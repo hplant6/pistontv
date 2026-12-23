@@ -773,6 +773,16 @@ export function App() {
           onNavigate={setScreen}
         />
       )}
+      {screen === 'amiga' && home && (
+        <Library
+          screen="amiga"
+          load={window.steamtv.getAmigaTab}
+          empty="No Amiga games found. pistonTV looks in your EmuDeck roms/amiga folder."
+          onFavorite={window.steamtv.toggleFavorite}
+          logos={home.platformLogos}
+          onNavigate={setScreen}
+        />
+      )}
       {screen === 'c64' && home && (
         <Library
           screen="c64"

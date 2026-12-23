@@ -218,6 +218,8 @@ export interface Config {
   amigacd32Layout?: SteamLayout
   /** How the Vectrex tab lays out its games (default rows). Set from Settings. */
   vectrexLayout?: SteamLayout
+  /** How the Amiga tab lays out its games (default rows). Set from Settings. */
+  amigaLayout?: SteamLayout
   /** How the Commodore 64 tab lays out its games (default rows). Set from Settings. */
   c64Layout?: SteamLayout
   /** How the TurboGrafx-16 tab lays out its games (default rows). Set from Settings. */
@@ -306,6 +308,8 @@ export interface Config {
   amigacd32Titles?: Record<string, string>
   /** Name overrides for Vectrex games, by file name (relative to roms/vectrex). */
   vectrexTitles?: Record<string, string>
+  /** Name overrides for Amiga games, by file name (relative to roms/amiga). */
+  amigaTitles?: Record<string, string>
   /** Name overrides for Commodore 64 games, by file name (relative to roms/c64). */
   c64Titles?: Record<string, string>
   /** Name overrides for TurboGrafx-16 HuCards, by file name (relative to roms/tg16). */
@@ -341,7 +345,7 @@ export interface Config {
   pcfxCore?: string
   /** Opera's libretro core (the 3DO tab). */
   operaCore?: string
-  /** PUAE's libretro core (the Amiga CD32 tab). */
+  /** PUAE's libretro core (the Amiga and Amiga CD32 tabs). */
   puaeCore?: string
   /** vecx's libretro core (the Vectrex tab). */
   vecxCore?: string

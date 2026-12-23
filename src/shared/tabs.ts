@@ -47,6 +47,7 @@ export const TAB_LIST: { id: 'home' | HideableTab; label: string }[] = [
   { id: 'pcengine', label: 'PC Engine' },
   { id: 'pcfx', label: 'PC-FX' },
   { id: '3do', label: '3DO' },
+  { id: 'amiga', label: 'Amiga' },
   { id: 'amigacd32', label: 'Amiga CD32' },
   { id: 'vectrex', label: 'Vectrex' },
   { id: 'c64', label: 'Commodore 64' },

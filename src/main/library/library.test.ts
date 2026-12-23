@@ -42,6 +42,7 @@ import { azaharCommand, loadN3dsGames } from './n3dsTab'
 import { gameGearCommand, loadGameGearGames } from './gamegearTab'
 import { loadThreeDoGames, threeDoCommand } from './threedoTab'
 import { loadAmigaCd32Games, puaeCommand } from './amigacd32Tab'
+import { amigaContent, loadAmigaGames } from './amigaTab'
 import { loadVectrexGames, vecxCommand } from './vectrexTab'
 import { c64Content, loadC64Games, viceCommand } from './c64Tab'
 import { loadFamicomGames, loadFdsGames } from './famicomTab'
@@ -962,6 +963,24 @@ describe('famicom and disk system', () => {
     expect([zelda.id, zelda.title]).toEqual(['fds:Zelda no Densetsu (Japan).fds', 'Zelda no Densetsu'])
     expect(mesenCommand(config, zelda)).toEqual({ command: 'retroarch', args: ['-L', '/cores/mesen_libretro.so', '-f', join(root, 'fds', 'Zelda no Densetsu (Japan).fds')] })
     expect(gameTab(zelda.id)).toBe('fds')
+  })
+})
+
+describe('amiga', () => {
+  it('lists roms/amiga, one entry for a game on several disks, and opens them in PUAE', async () => {
+    const root = await mkdtemp(join(tmpdir(), 'steamtv-amiga-'))
+    await mkdir(join(root, 'amiga'))
+    for (const name of ['Turrican II - The Final Fight (Europe).zip', 'Chaos Engine, The (Europe) (Disk 2).adf', 'Chaos Engine, The (Europe) (Disk 1).adf', 'Zool.lha', 'readme.txt']) await writeFile(join(root, 'amiga', name), '')
+    const config = { romRoot: root, retroarch: ['retroarch'], puaeCore: '/cores/puae_libretro.so' } as Config
+    const games = await loadAmigaGames(config)
+    expect(games.map((g) => [g.id, g.title])).toEqual([
+      ['amiga:Chaos Engine, The (Europe) (Disk 1).adf', 'The Chaos Engine'],
+      ['amiga:Turrican II - The Final Fight (Europe).zip', 'Turrican II - The Final Fight'],
+      ['amiga:Zool.lha', 'Zool']
+    ])
+    expect(games[0].discs).toHaveLength(2)
+    expect(puaeCommand(config, { ...games[1], path: await amigaContent(games[1]) })).toEqual({ command: 'retroarch', args: ['-L', '/cores/puae_libretro.so', '-f', join(root, 'amiga', 'Turrican II - The Final Fight (Europe).zip')] })
+    expect(gameTab(games[1].id)).toBe('amiga')
   })
 })
 

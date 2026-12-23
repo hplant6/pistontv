@@ -61,6 +61,7 @@ New games show up the next time you open their tab, or when you come back to pis
 | TurboGrafx-16 | tg16 (HuCards), tg-cd (CDs) | RetroArch (Beetle PCE, else Beetle PCE Fast; CDs need syscard3.pce in RetroArch's system folder) | .pce, .sgx, .zip, .7z; .chd, .cue, .ccd |
 | PC Engine | pcengine (HuCards), pcenginecd (CDs) | RetroArch (Beetle PCE, as the TurboGrafx-16) | .pce, .sgx, .zip, .7z; .chd, .cue, .ccd |
 | 3DO | 3do | RetroArch (Opera; needs a 3DO BIOS, such as panafz1.bin or panafz10.bin, in RetroArch's system folder) | .chd, .cue, .iso, .zip |
+| Amiga | amiga | RetroArch (PUAE; needs kick34005.A500, and kick40068.A1200 for AGA games, in RetroArch's system folder) | .adf, .adz, .ipf, .dms, .fdi, .hdf, .hdz, .lha, .m3u, .zip, .7z |
 | Amiga CD32 | amigacd32 | RetroArch (PUAE; needs kick40060.CD32 and kick40060.CD32.ext in RetroArch's system folder) | .chd, .cue, .iso, .ccd, .mds, .nrg, .m3u, .zip, .7z |
 | Vectrex | vectrex | RetroArch (vecx) | .vec, .bin, .zip, .7z |
 | Commodore 64 | c64 | RetroArch (VICE x64sc) | .d64, .d71, .d81, .g64, .nib, .t64, .tap, .crt, .prg, .p00, .m3u, .zip, .7z |

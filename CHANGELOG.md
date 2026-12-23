@@ -10,6 +10,7 @@ groups of `- ` points. Collect changes under `## Unreleased` until then.
 
 ### Added
 - **3DO** tab: games in roms/3do open in RetroArch's Opera, zipped dumps included. It has a turning Panasonic FZ-1 of its own. Opera can't change discs, so a game on several discs opens its first.
+- **Amiga** tab: games in roms/amiga (floppies, hard disks and WHDLoad installs, zipped or not) open in RetroArch's PUAE, which needs the Amiga's Kickstart files. It has a turning Amiga 1000 of its own, with its keyboard and mouse.
 - **Amiga CD32** tab: games in roms/amigacd32 open in RetroArch's PUAE, zipped dumps included. It has a turning CD32 of its own.
 - **Vectrex** tab: games in roms/vectrex open in RetroArch's vecx, no BIOS needed. It has a turning Vectrex of its own, and in the 3D game view each game's clip plays on the Vectrex's own screen.
 - **Commodore 64** tab: games in roms/c64 (disks, tapes, cartridges and programs, zipped or not) open in RetroArch's VICE, no BIOS needed. It has a turning breadbin C64 of its own.

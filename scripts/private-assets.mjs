@@ -67,6 +67,9 @@ const ASSETS = [
   // (components/tvSet.ts): keepAttributes, as its tube has no texture and prune would drop the UVs its picture's drawn through.
   { from: 'models/amigacd32.glb', to: 'amigacd32.vtm', name: 'Amiga CD32 model' },
   { from: 'models/vectrex.glb', to: 'vectrex.vtm', name: 'Vectrex model', keepAttributes: true },
+  // The Amiga 1000 with its keyboard and mouse: amiga1000.blend, amiga1000_build/_amiga.py. Measured from CC BY-SA photos (none of
+  // their pixels are in it: amiga1000_build/SOURCES.md), unlike the public-domain ones. Decide on it before giving models away.
+  { from: 'models/amiga1000.glb', to: 'amiga1000.vtm', name: 'Amiga 1000 model' },
   // From photos as well: c64.blend, c64_build/c64_build.py.
   { from: 'models/c64.glb', to: 'c64.vtm', name: 'Commodore 64 model' },
   // From photos as well: famicom_build and fds_build (the console's script, _fami.py, is in both).

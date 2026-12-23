@@ -137,6 +137,7 @@ const ABOUT: Record<string, [string, string, Kind]> = {
   '3do': ['Panasonic', '1993', 'home'],
   amigacd32: ['Commodore', '1993', 'home'],
   vectrex: ['GCE', '1982', 'home'],
+  amiga: ['Commodore', '1985', 'computer'],
   c64: ['Commodore', '1982', 'computer'],
   arcade: ['Arcade', '', 'arcade']
 }

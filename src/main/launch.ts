@@ -32,6 +32,7 @@ import { loadPcfxGames, pcfxCommand, pcfxContent } from './library/pcfxTab'
 import { loadThreeDoGames, threeDoCommand } from './library/threedoTab'
 import { loadAmigaCd32Games, puaeCommand } from './library/amigacd32Tab'
 import { loadVectrexGames, vecxCommand } from './library/vectrexTab'
+import { amigaContent, loadAmigaGames } from './library/amigaTab'
 import { c64Content, loadC64Games, viceCommand } from './library/c64Tab'
 import { loadTg16Games, pceCommand, tg16Content } from './library/tg16Tab'
 import { loadMasterSystemGames, masterSystemCommand } from './library/mastersystemTab'
@@ -528,6 +529,19 @@ async function launchVectrex(config: Config, id: string): Promise<boolean> {
   return true
 }
 
+/** Amiga games open in RetroArch's PUAE core. */
+async function launchAmiga(config: Config, id: string): Promise<boolean> {
+  const game = (await loadAmigaGames(config)).find((g) => g.id === id)
+  if (!game) return false
+  const { command, args } = puaeCommand(config, { ...game, path: await amigaContent(game) })
+  console.log(`steamtv: launching ${game.path} in PUAE`)
+  if (!(await run(command, args, { played: id }))) return false
+  emulatorGame = game.title
+  directIsApp = false
+  await recordPlay(id)
+  return true
+}
+
 /** Commodore 64 games open in RetroArch's VICE core. */
 async function launchC64(config: Config, id: string): Promise<boolean> {
   const game = (await loadC64Games(config)).find((g) => g.id === id)
@@ -821,6 +835,7 @@ export async function launch(config: Config, kind: LaunchKind, id: string, name?
   if (id.startsWith('3do:')) return launchThreeDo(config, id)
   if (id.startsWith('amigacd32:')) return launchAmigaCd32(config, id)
   if (id.startsWith('vectrex:')) return launchVectrex(config, id)
+  if (id.startsWith('amiga:')) return launchAmiga(config, id)
   if (id.startsWith('c64:')) return launchC64(config, id)
   if (id.startsWith('tg16:') || id.startsWith('tgcd:')) return launchTg16(config, id)
   if (id.startsWith('mastersystem:')) return launchMasterSystem(config, id)
