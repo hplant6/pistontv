@@ -231,9 +231,9 @@ const PRODUCT_LIST: Partial<Record<string, Product>> = {
   segacd: { model: 'private/segacd.vtm' },
   sega32x: { model: 'private/sega32x.vtm' },
   arcade: {
-    // A Taito Egret 29 cabinet (the stool left out), the Taito logo on its CRT (1.12:1).
-    model: 'private/arcade.vtm',
-    screen: { image: 'private/screen-arcade.jpg', material: 'Egret29_Screen.001', modelUv: true },
+    // The Taito Egret 29, built in Blender from reference pictures (2026-12-23), the Taito logo on its CRT (4:3).
+    model: 'private/egret29.vtm',
+    screen: { image: 'private/screen-arcade.jpg', material: 'Egret Screen', modelUv: true },
     // Tall and thin, so its height sets its size: seen more face-on, closer, in a taller view.
     spin: { elevation: 6, margin: 1.03, tall: true }
   },

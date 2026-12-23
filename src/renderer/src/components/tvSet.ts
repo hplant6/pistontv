@@ -90,19 +90,18 @@ const SPECS: Record<TvKind, Spec> = {
     tone: 0.5
   },
   cabinet: {
-    // The arcade boards' clips on the Arcade tab's own cabinet (Henry): the Taito Egret 29 (background/products.ts),
-    // its screen mapped edge to edge by the model; it stands off the origin as exported.
-    url: 'private/arcade.vtm',
-    width: 0.097,
-    bottom: -0.0136,
-    screen: { x: 0, y: 0.114, w: 0.068, h: 0.049, z: 0.02 },
+    // The Taito Egret 29, built in Blender from reference pictures (2026-12-23): the arcade games from 1990 on, and the
+    // Arcade tab's own model (background/products.ts). The game's logo is on the card in the sign holder on its header.
+    url: 'private/egret29.vtm',
+    width: 0.748,
+    bottom: 0,
+    screen: { x: 0, y: 0.937, w: 0.518, h: 0.388, z: 0.02 },
     picture: 'surface',
-    screenMaterial: 'Egret29_Screen.001',
-    hide: ['Egret29_Glass.001'],
-    origin: [0.8512, 3.2802],
-    tone: 0.7,
-    // The header's front panel (printed EGRET 29), leaning forward over the player, its ends curving back.
-    marquee: { x: 0.85145, y: 0.1987, z: 3.2831, w: 0.066, h: 0.0096, tilt: 0.606, bow: 0.0024 }
+    screenMaterial: 'Egret Screen',
+    // No white glare off its panels from the stage's key light.
+    shine: 0.02,
+    tone: 0.8,
+    marquee: { x: 0, y: 1.766, z: 0.084, w: 0.454, h: 0.266, tilt: 0, material: 'EG marquee' }
   },
   astrocity: {
     // The Sega New Astro City, built in Blender from reference photos (2026-12-23): the Sega and Capcom boards' games.

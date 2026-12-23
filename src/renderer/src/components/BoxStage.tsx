@@ -320,7 +320,7 @@ const TV: Record<TvKind, { width: number; x: number; z: number; yaw: number }> =
   crt80: { width: 0.78, x: -0.058, z: -0.75, yaw: -0.14 },
   // Set back (from -0.52) for its console, as the Hitachi.
   crt90: { width: 0.82, x: -0.06, z: -0.75, yaw: -0.14 },
-  cabinet: { width: 0.48, x: -0.118, z: 0.12, yaw: -0.14 },
+  cabinet: { width: 0.39, x: -0.118, z: 0.12, yaw: -0.3 },
   astrocity: { width: 0.55, x: -0.118, z: 0.12, yaw: -0.3 },
   naomicab: { width: 0.41, x: -0.118, z: 0.12, yaw: -0.34 },
   atomiscab: { width: 0.43, x: -0.118, z: 0.12, yaw: -0.34 },

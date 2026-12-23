@@ -57,7 +57,7 @@ const ASSETS = [
   { from: 'models/megadrive.glb', to: 'megadrive.vtm', name: 'Mega Drive model', keepAttributes: true },
   { from: 'models/megadrivejp.glb', to: 'megadrivejp.vtm', name: 'Mega Drive (Japan) model', keepAttributes: true },
   { from: 'models/xbox.glb', to: 'xbox.vtm', name: 'Xbox model' },
-  { from: 'models/arcade.glb', to: 'arcade.vtm', name: 'Arcade cabinet model' },
+  { from: 'models/egret29.glb', to: 'egret29.vtm', name: 'Arcade cabinet model', keepAttributes: true, textureSize: 2048 },
   // The Sega New Astro City, from photos (measuring only: astrocity_build/SOURCES.md). keepAttributes: its tube has no texture.
   { from: 'models/astrocity.glb', to: 'astrocity.vtm', name: 'Astro City cabinet model', keepAttributes: true },
   // Sega's Naomi Universal Cabinet, likewise (naomicab_build/SOURCES.md).
@@ -134,7 +134,7 @@ const ASSETS = [
   { from: 'screens/psvita.jpg', to: 'screen-psvita.jpg', name: 'PS Vita screen' },
   { from: 'screens/steamdeck.jpg', to: 'screen-steamdeck.jpg', name: 'Steam Deck screen' },
   { from: 'screens/switch.jpg', to: 'screen-switch.jpg', name: 'Switch screen' },
-  { from: 'screens/arcade.jpg', to: 'screen-arcade.jpg', name: 'Arcade cabinet screen' },
+  { from: 'screens/arcade-43.jpg', to: 'screen-arcade.jpg', name: 'Arcade cabinet screen' },
   { from: 'screens/apps.jpg', to: 'screen-apps.jpg', name: 'Apps TV screen' },
   { from: 'screens/apps-pistontv.jpg', to: 'screen-apps-pistontv.jpg', name: 'Apps TV screen (pistonTV logo, on the Sony PVM)' },
   { from: 'screens/gameboy.jpg', to: 'screen-gameboy.jpg', name: 'Game Boy screen' },
