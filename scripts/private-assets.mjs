@@ -53,7 +53,9 @@ const ASSETS = [
   { from: 'models/snes.glb', to: 'snes.vtm', name: 'SNES model' },
   { from: 'models/steamdeck.glb', to: 'steamdeck.vtm', name: 'Steam Deck model', keepAttributes: true },
   { from: 'models/nes.glb', to: 'nes.vtm', name: 'NES model' },
-  { from: 'models/genesis.glb', to: 'genesis.vtm', name: 'Genesis model' },
+  { from: 'models/genesis.glb', to: 'genesis.vtm', name: 'Genesis model', keepAttributes: true },
+  { from: 'models/megadrive.glb', to: 'megadrive.vtm', name: 'Mega Drive model', keepAttributes: true },
+  { from: 'models/megadrivejp.glb', to: 'megadrivejp.vtm', name: 'Mega Drive (Japan) model', keepAttributes: true },
   { from: 'models/xbox.glb', to: 'xbox.vtm', name: 'Xbox model' },
   { from: 'models/arcade.glb', to: 'arcade.vtm', name: 'Arcade cabinet model' },
   // The Studio backdrop's arcade stick (background/StudioBackdrop.tsx).
@@ -108,8 +110,8 @@ const ASSETS = [
   { from: 'models/ngpc.glb', to: 'ngpc.vtm', name: 'Neo Geo Pocket Color model', keepAttributes: true },
   { from: 'models/3ds.glb', to: '3ds.vtm', name: 'Nintendo 3DS model', keepAttributes: true },
   { from: 'models/gamegear.glb', to: 'gamegear.vtm', name: 'Game Gear model', keepAttributes: true },
-  { from: 'models/sega32x.glb', to: 'sega32x.vtm', name: 'Genesis + 32X model' },
-  { from: 'models/segacd.glb', to: 'segacd.vtm', name: 'Genesis + Sega CD model' },
+  { from: 'models/sega32x.glb', to: 'sega32x.vtm', name: 'Genesis + 32X model', keepAttributes: true },
+  { from: 'models/segacd.glb', to: 'segacd.vtm', name: 'Genesis + Sega CD model', keepAttributes: true },
   { from: 'models/tg16.glb', to: 'tg16.vtm', name: 'TurboGrafx-16 model' },
   { from: 'models/pcengine.glb', to: 'pcengine.vtm', name: 'PC Engine model' },
   // The NEC TurboDuo, built from photos (turboduo.blend, turboduo_build/turboduo_build.py).

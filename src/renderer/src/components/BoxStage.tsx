@@ -384,8 +384,8 @@ const SCENE_CONSOLES: Record<string, { product: string; cm: number; yaw?: number
   // Wider than the consoles: a little under its 40 cm and to the left, clear of the game's box.
   c64: { product: 'c64', cm: 34.5, dx: -0.02 },
   genesis: { product: 'genesis', cm: 34 },
-  megadrive: { product: 'genesis', cm: 34 },
-  megadrivejp: { product: 'genesis', cm: 34 },
+  megadrive: { product: 'megadrive', cm: 34 },
+  megadrivejp: { product: 'megadrivejp', cm: 34 },
   tg16: { product: 'tg16', cm: 35.6 },
   // A tiny 14 cm, the smallest console there is: larger than to scale, still the smallest here.
   pcengine: { product: 'pcengine', cm: 24 },

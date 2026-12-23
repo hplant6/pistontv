@@ -33,7 +33,7 @@ interface Shot {
 
 let shotKeys = 0
 
-/** The consoles you have tabs for, in the bar's order, each once (the 32X shares the Genesis). */
+/** The consoles you have tabs for, in the bar's order, each model once. */
 function yourConsoles(studio: boolean): string[] {
   const skip = studio ? NOT_IN_STUDIO : NOT_CONSOLES
   const seen = new Set<Product>()

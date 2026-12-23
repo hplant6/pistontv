@@ -96,15 +96,6 @@ export const STEAM_MACHINE: Product = {
   }
 }
 
-const GENESIS: Product = {
-  model: 'private/genesis.vtm',
-  zoom: 0.85,
-  // The shell's fine plastic grain was scaled down in Blender, which glTF drops: at full size it reads as dents.
-  fix: (material) => {
-    if (material.name === 'Shell.001') material.normalMap = null
-  }
-}
-
 const PRODUCT_LIST: Partial<Record<string, Product>> = {
   apps: {
     // The Sony PVM the 90s consoles play on (Henry, 2026-12-13: the website's retro CRT had vaporTV's logo on it),
@@ -204,7 +195,11 @@ const PRODUCT_LIST: Partial<Record<string, Product>> = {
     white: 0.35,
     exposure: 0.85
   },
-  genesis: GENESIS,
+  // The Genesis (model 1) and its Mega Drive twins, one shell in each region's colors, and the Genesis on a Sega CD
+  // (model 1) and under a 32X: built in Blender from reference photos (2026-12-23).
+  genesis: { model: 'private/genesis.vtm' },
+  megadrive: { model: 'private/megadrive.vtm' },
+  megadrivejp: { model: 'private/megadrivejp.vtm' },
   // No 32X model: it sat on top of a Genesis anyway.
   // The Genesis with a 32X in its cartridge slot: the 32X (an AI-generated mesh, decimated at export) added to
   // the Genesis glb under its Empty.005, so the Genesis keeps its glb patches. Its framing and fixes too.
@@ -233,23 +228,8 @@ const PRODUCT_LIST: Partial<Record<string, Product>> = {
     // The NEC TurboDuo, built in Blender from reference photos (2026-12-22), as the 3DO.
     model: 'private/turboduo.vtm'
   },
-  segacd: {
-    ...GENESIS,
-    model: 'private/segacd.vtm',
-    fix: (material) => {
-      GENESIS.fix?.(material)
-      if (material.name.startsWith('tripo_mat')) material.color.setScalar(0.35)
-    }
-  },
-  sega32x: {
-    ...GENESIS,
-    model: 'private/sega32x.vtm',
-    fix: (material) => {
-      GENESIS.fix?.(material)
-      // Tripo textured the 32X mid-grey; darkened to the Genesis's black plastic, keeping its texture's detail.
-      if (material.name.startsWith('tripo_mat')) material.color.setScalar(0.3)
-    }
-  },
+  segacd: { model: 'private/segacd.vtm' },
+  sega32x: { model: 'private/sega32x.vtm' },
   arcade: {
     // A Taito Egret 29 cabinet (the stool left out), the Taito logo on its CRT (1.12:1).
     model: 'private/arcade.vtm',
@@ -430,9 +410,4 @@ const PRODUCT_LIST: Partial<Record<string, Product>> = {
 /** Tabs with a backdrop of their own that isn't a console: Apps' TV, Video's VHS tapes, Music's turntable (Henry 2026-12-08). */
 export const NOT_CONSOLES = new Set(['apps', 'media', 'music'])
 
-/** The consoles sold under another name elsewhere turn as their Western twins do, until they have models of their own. */
-export const PRODUCTS: Partial<Record<string, Product>> = {
-  ...PRODUCT_LIST,
-  megadrive: PRODUCT_LIST.genesis,
-  megadrivejp: PRODUCT_LIST.genesis
-}
+export const PRODUCTS: Partial<Record<string, Product>> = PRODUCT_LIST
