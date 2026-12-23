@@ -38,6 +38,7 @@ Twenty-four more systems have tabs of their own, and nearly every console, handh
 - TurboGrafx-CD games have a **TurboDuo** beside the TV in the 3D game view; HuCard games keep the TurboGrafx-16.
 
 ### Changed
+- The flat-screen TV in the 3D game view is a new model of our own, of Sony's 55-inch BRAVIA XR A80L.
 - The **NES**, **Super Nintendo**, **Nintendo 64**, **Xbox**, **PlayStation 2**, **Wii**, **Game Boy**, **TurboGrafx-16**, **Neo Geo**, **Neo Geo CD**, **Atari 7800**, **Atari Jaguar**, **Saturn**, **PC-FX**, **PlayStation**, **Dreamcast**, **GameCube**, **Xbox 360**, **PlayStation 3** (now the original, not the Slim), **PlayStation 4**, **PSP**, **Master System**, **Genesis**, **Sega CD**, **32X**, **Game Boy Color** (now the see-through Atomic Purple one), **Game Boy Advance** (now the original purple one, not the SP), **Game Gear**, **Nintendo DS**, **Nintendo 3DS**, **Nintendo Switch**, **Steam Deck**, **Atari Lynx**, **PS Vita** and **Wii U** have new, more detailed models, made from photos of the real consoles. The **PC Engine** has its own, in place of the TurboGrafx-16's, and **Saturn (Japan)** the grey Japanese Saturn with its blue buttons. The **Mega Drive** and **Mega Drive (Japan)** now show their own consoles, not the Genesis.
 
 ## 1.4.0

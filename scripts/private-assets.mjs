@@ -100,6 +100,7 @@ const ASSETS = [
   { from: 'models/cases/dvd-case-black.glb', to: 'dvd-case.vtm', name: 'DVD case model', keepAttributes: true },
   { from: 'models/cases/jewel-case.glb', to: 'jewel-case.vtm', name: 'Jewel case model', keepAttributes: true },
   { from: 'models/cases/vhs-case.glb', to: 'vhs-case.vtm', name: 'VHS case model', keepAttributes: true },
+  // The 2000s' systems' TV, a Sony BRAVIA XR A80L (tvflat_build/SOURCES.md).
   { from: 'models/cases/tv-flat.glb', to: 'tv-flat.vtm', name: 'Flat-screen TV model', keepAttributes: true },
   { from: 'models/cases/tv-crt80.glb', to: 'tv-crt80.vtm', name: 'Hitachi CRT TV model', keepAttributes: true, textureSize: 2048 },
   // The PVM: itshenry.me's (Cathode page) model, its KTX2 textures decoded to PNG for this pipeline, the screen re-mapped.
@@ -165,7 +166,7 @@ const ASSETS = [
 ]
 
 /** Not built by us, so never in the repo: the downloaded props, cases, TVs and head. (Henry's Steam Machine is in it: his say, 2026-12-23.) */
-const NOT_OURS = new Set(['joystick', 'apps-tv', 'apps-crt', 'dvd-case', 'jewel-case', 'vhs-case', 'tv-flat', 'tv-crt80', 'tv-crt90', 'claude-head', 'apps', 'music'].map((name) => `${name}.vtm`))
+const NOT_OURS = new Set(['joystick', 'apps-tv', 'apps-crt', 'dvd-case', 'jewel-case', 'vhs-case', 'tv-crt80', 'tv-crt90', 'claude-head', 'apps', 'music'].map((name) => `${name}.vtm`))
 const OURS = (asset) => asset.to.endsWith('.vtm') && !asset.mine && !NOT_OURS.has(asset.to)
 const REPO_MODELS = 'models'
 
