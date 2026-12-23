@@ -61,7 +61,7 @@ const ASSETS = [
   // The Studio backdrop's arcade stick (background/StudioBackdrop.tsx).
   { from: 'models/arcade-8bitdo.glb', to: 'joystick.vtm', name: '8BitDo arcade stick model' },
   { from: 'models/neogeo.glb', to: 'neogeo.vtm', name: 'Neo Geo model' },
-  { from: 'models/neogeocd.glb', to: 'neogeocd.vtm', name: 'Neo Geo CD model' },
+  { from: 'models/neogeocd.glb', to: 'neogeocd.vtm', name: 'Neo Geo CD model', keepAttributes: true },
   { from: 'models/pcfx.glb', to: 'pcfx.vtm', name: 'PC-FX model' },
   // The Panasonic FZ-1, built from photos (3do.blend, 3do_build/3do_build.py).
   { from: 'models/3do.glb', to: '3do.vtm', name: '3DO model' },

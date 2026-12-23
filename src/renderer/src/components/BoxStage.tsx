@@ -400,7 +400,7 @@ const SCENE_CONSOLES: Record<string, { product: string; cm: number; yaw?: number
   sfc: { product: 'sfc', cm: 24.5, dx: -0.02 },
   // Stacked on the Genesis, tall: smaller, under the screen.
   segacd: { product: 'segacd', cm: 29 },
-  neogeocd: { product: 'neogeocd', cm: 31 },
+  neogeocd: { product: 'neogeocd', cm: 26.4 },
   // A tower, narrow across its front: smaller than to scale and turned to show its vented side, so it
   // doesn't hide the screen (to scale it stood nearly as tall as the PVM).
   pcfx: { product: 'pcfx', cm: 11.5, yaw: 0.2, dx: -0.02 },

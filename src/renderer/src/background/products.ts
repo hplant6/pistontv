@@ -280,7 +280,7 @@ const PRODUCT_LIST: Partial<Record<string, Product>> = {
     exposure: 0.75
   },
   neogeocd: {
-    // The top-loading Neo Geo CD (Tripo, mended in Blender 2026-12-13: Henry's logo and POWER print, the extra button off).
+    // The top-loading Neo Geo CD, built in Blender from reference photos, as the 3DO (2026-12-23).
     model: 'private/neogeocd.vtm'
   },
   n64: {
