@@ -35,6 +35,7 @@ const SYSTEMS: Record<string, string> = {
   arcade: 'ARCADE',
   // The Arcade tab's other boards (its games carry their board, not 'arcade'): the same box, the board named.
   cps: 'CAPCOM CPS',
+  mvs: 'NEO GEO',
   model2: 'SEGA MODEL 2',
   model3: 'SEGA MODEL 3',
   naomi: 'NAOMI',
@@ -62,6 +63,7 @@ const LOGO_AS: Record<string, string> = {
   atarijaguar: 'jaguar',
   arcade: 'arcade-arcade',
   cps: 'arcade-cps2',
+  mvs: 'neogeo',
   model2: 'arcade-model2',
   model3: 'arcade-model3',
   naomi: 'arcade-naomi',

@@ -21,6 +21,8 @@ export interface EmulatedGame {
   title: string
   /** Platform key for the card's footer logo. */
   platform: string
+  /** An arcade game's own cabinet, where its folder doesn't say (RecentItem's). */
+  cabinet?: RecentItem['cabinet']
   /** SteamGridDB cache key. */
   artKey: string
   /** What to search SteamGridDB for, when not the title (an arcade clone: its parent's). */
@@ -64,6 +66,7 @@ export async function emulatedItem(game: EmulatedGame, lastPlayed?: number, favo
     id: game.id,
     title: game.title,
     platform: game.platform,
+    cabinet: game.cabinet,
     favorite,
     lastPlayed: lastPlayed ? isoDate(lastPlayed) : undefined,
     playtime: minutes(played),

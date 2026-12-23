@@ -644,7 +644,7 @@ export function useGameSelected(item: RecentItem | null, tab?: string): ListSele
     facts: item ? shelfFactsOf(item, undefined, d) : [],
     cover: art === 'both' || art === 'poster' ? (item?.box ?? item?.cover) : undefined,
     blankCase: !!item && (art === 'both' || art === 'poster'),
-    caseKind: item?.platform ?? '',
+    caseKind: item?.cabinet ?? item?.platform ?? '',
     // A game without a clip: its screenshot on the TV (Game art: Box art and video), rather than a dark screen.
     // Video (Henry 2026-12-17): the clip on the TV or handheld alone, as Screenshot, not floating on its own board;
     // a game without one shows its picture there rather than a dark screen.

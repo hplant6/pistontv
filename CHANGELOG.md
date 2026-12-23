@@ -23,7 +23,7 @@ groups of `- ` points. Collect changes under `## Unreleased` until then.
 - The Arcade tab has three more cabinets in the 3D game view: games for Sega's Model 2 and Model 3 boards and Capcom's CPS boards play on a **Sega New Astro City**, NAOMI and NAOMI 2 games on a **Naomi Universal Cabinet**, and Atomiswave games on an **Atomiswave cabinet**, each with the game's logo lit in its sign.
 - The Arcade tab shows **Sega ST-V** games (the `stv` roms folder, with `stvbios.zip` in it). They open in RetroArch's MAME core and play on the Astro City.
 - Arcade games from before 1990 play on a new wood-sided upright cabinet in the 3D game view.
-- **Neo Geo** games play on a red **Neo Geo MVS** arcade cabinet in the 3D game view, with the game's logo on its lit sign.
+- Neo Geo games in the arcade folders (arcade, mame and fbneo) play on a red **Neo Geo MVS** arcade cabinet in the 3D game view, with the game's logo on its lit sign, and Capcom CPS games there on the Astro City. The Neo Geo tab keeps its TV and Neo Geo.
 - The Arcade tab's **Taito Egret 29** is a new, more detailed model, on the tab and in the 3D game view, with the game's logo in the lime sign holder on top.
 - TurboGrafx-CD games have a **TurboDuo** beside the TV in the 3D game view; HuCard games keep the TurboGrafx-16.
 

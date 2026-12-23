@@ -1243,6 +1243,32 @@ describe('arcade', () => {
     }
   })
 
+  it("gives Neo Geo and Capcom games in the MAME folders their own cabinets, a Neo Geo folder's none", async () => {
+    const root = await mkdtemp(join(tmpdir(), 'steamtv-cabinets-'))
+    // kof98k and sf2ce are clones; Ikari Warriors is SNK's, but from before the Neo Geo.
+    const files: Record<string, string[]> = { neogeo: ['mslug.zip'], arcade: ['svc.zip'], mame: ['kof98k.zip', 'sf2ce.zip', 'ikari.zip', '720.zip'] }
+    for (const [dir, names] of Object.entries(files)) {
+      await mkdir(join(root, dir), { recursive: true })
+      for (const name of names) await writeFile(join(root, dir, name), '')
+    }
+    process.env.STEAMTV_ARCADE_ROMS = root
+    try {
+      const games = await arcadeGames({} as Config)
+      expect(Object.fromEntries(games.map((g) => [g.id, g.cabinet]))).toEqual({
+        'arcade:neogeo/mslug': undefined,
+        'arcade:arcade/svc': 'mvs',
+        'arcade:mame/kof98k': 'mvs',
+        'arcade:mame/sf2ce': 'cps',
+        'arcade:mame/ikari': undefined,
+        'arcade:mame/720': undefined
+      })
+      const all = (await loadArcadeTab({} as Config)).rows.find((row) => row.id === 'all')!
+      expect(all.items.find((item) => item.id === 'arcade:arcade/svc')?.cabinet).toBe('mvs')
+    } finally {
+      delete process.env.STEAMTV_ARCADE_ROMS
+    }
+  })
+
   it('finds sets across the boards, names them and leaves BIOS out', async () => {
     const root = await mkdtemp(join(tmpdir(), 'steamtv-arcade-'))
     const files: Record<string, string[]> = {

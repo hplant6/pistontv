@@ -86,15 +86,17 @@ interface Names {
   skip: string[]
   /** Capcom's sets by the CPS board they run on (MAME's driver for them). */
   cps: Record<string, 1 | 2 | 3>
+  /** The Neo Geo's sets. */
+  neogeo: string[]
 }
 
-let names: { games: Names['games']; skip: Set<string>; cps: Names['cps'] } | null = null
+let names: { games: Names['games']; skip: Set<string>; cps: Names['cps']; neogeo: Set<string> } | null = null
 
 async function arcadeNames(): Promise<NonNullable<typeof names>> {
   if (!names) {
     // 2 MB of names: read only when the Arcade tab or Recents needs them.
     const data = (await import('./arcade-names.json')).default as unknown as Names
-    names = { games: data.games, skip: new Set(data.skip), cps: data.cps ?? {} }
+    names = { games: data.games, skip: new Set(data.skip), cps: data.cps ?? {}, neogeo: new Set(data.neogeo) }
   }
   return names
 }
@@ -148,7 +150,7 @@ export function arcadeCoreChoices(config: Config, game: ArcadeGame): { id: strin
 const ROM_SET = /\.(zip|7z)$/i
 
 export async function arcadeGames(config: Config): Promise<ArcadeGame[]> {
-  const { games: known, skip, cps } = await arcadeNames()
+  const { games: known, skip, cps, neogeo } = await arcadeNames()
   const root = process.env.STEAMTV_ARCADE_ROMS ?? romRoot(config)
   const titles = config.arcadeTitles ?? {}
   const found: ArcadeGame[] = []
@@ -171,6 +173,7 @@ export async function arcadeGames(config: Config): Promise<ArcadeGame[]> {
         const parent = entry?.[2]
         const description = titles[set] ?? entry?.[0] ?? OLD_SET_TITLES[set] ?? set
         // Clones share their parent's art: one search for sf2, sf2ce, sf2hf...
+        const board = cps[set] ?? (parent ? cps[parent] : undefined)
         const artTitle = parent && known[parent] ? arcadeTitle(known[parent][0]) : arcadeTitle(description)
         found.push({
           id,
@@ -182,7 +185,9 @@ export async function arcadeGames(config: Config): Promise<ArcadeGame[]> {
           thumbnailNames: [description, ...(parent && known[parent] ? [known[parent][0]] : [])],
           system: system.id,
           // A set MAME doesn't know in a CPS folder: its parent's board, else the folder's (cps2/), else CPS1's.
-          board: cps[set] ?? (parent ? cps[parent] : undefined) ?? (system.id === 'cps' ? ((Number(dir.slice(3)) || 1) as 1 | 2 | 3) : undefined),
+          board: board ?? (system.id === 'cps' ? ((Number(dir.slice(3)) || 1) as 1 | 2 | 3) : undefined),
+          // In the MAME folders, Capcom's and the Neo Geo's games still play on their own cabinets (Henry 2026-12-23).
+          cabinet: system.id !== 'arcade' ? undefined : board ? 'cps' : neogeo.has(set) || (parent && neogeo.has(parent)) ? 'mvs' : undefined,
           year: Number(entry?.[1]) || undefined,
           path: join(root, dir, file),
           // A standalone emulator's sets have no other core to choose.
