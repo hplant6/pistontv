@@ -73,12 +73,13 @@ const SPECS: Record<TvKind, Spec> = {
     tone: 0.5
   },
   crt80: {
+    // Hitachi's CT1937, a 19-inch set of 1983 in a walnut cabinet, built in Blender from measurements of photos (2026-12-23).
     url: 'private/tv-crt80.vtm',
-    width: 1,
+    width: 0.63,
     bottom: 0,
-    screen: { x: -0.0033, y: 0.6873, w: 0.6892, h: 0.5132, z: 0.595 },
+    screen: { x: -0.063, y: 0.2591, w: 0.4117, h: 0.3034, z: 0.204 },
     picture: 'surface',
-    // Its cream plastic glared under the stage's key light (Henry).
+    // Toned down to sit in the stage's light, as the others.
     tone: 0.5
   },
   crt90: {

@@ -102,7 +102,7 @@ const ASSETS = [
   { from: 'models/cases/vhs-case.glb', to: 'vhs-case.vtm', name: 'VHS case model', keepAttributes: true },
   // The 2000s' systems' TV, a Sony BRAVIA XR A80L (tvflat_build/SOURCES.md).
   { from: 'models/cases/tv-flat.glb', to: 'tv-flat.vtm', name: 'Flat-screen TV model', keepAttributes: true },
-  { from: 'models/cases/tv-crt80.glb', to: 'tv-crt80.vtm', name: 'Hitachi CRT TV model', keepAttributes: true, textureSize: 2048 },
+  { from: 'models/cases/tv-crt80.glb', to: 'tv-crt80.vtm', name: 'Hitachi CT1937 TV model', keepAttributes: true, textureSize: 2048 },
   // The 90s' systems' TV and the Apps tab's model, a Sony PVM-1354Q (tvpvm_build/SOURCES.md).
   { from: 'models/cases/tv-crt90.glb', to: 'tv-crt90.vtm', name: 'Sony PVM monitor model', keepAttributes: true, textureSize: 2048 },
   // The arcade folders' Neo Geo games' MVS cabinet (neogeomvs_build/SOURCES.md).
@@ -166,7 +166,7 @@ const ASSETS = [
 ]
 
 /** Not built by us, so never in the repo: the downloaded props, cases, TVs and head. (Henry's Steam Machine is in it: his say, 2026-12-23.) */
-const NOT_OURS = new Set(['joystick', 'apps-tv', 'apps-crt', 'dvd-case', 'jewel-case', 'vhs-case', 'tv-crt80', 'claude-head', 'apps', 'music'].map((name) => `${name}.vtm`))
+const NOT_OURS = new Set(['joystick', 'apps-tv', 'apps-crt', 'dvd-case', 'jewel-case', 'vhs-case', 'claude-head', 'apps', 'music'].map((name) => `${name}.vtm`))
 const OURS = (asset) => asset.to.endsWith('.vtm') && !asset.mine && !NOT_OURS.has(asset.to)
 const REPO_MODELS = 'models'
 

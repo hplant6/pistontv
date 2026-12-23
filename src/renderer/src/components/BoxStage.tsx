@@ -316,8 +316,8 @@ const FLAT_OPACITY = 0.82
 const TV_FLOOR = -0.5
 const TV: Record<TvKind, { width: number; x: number; z: number; yaw: number }> = {
   flat: { width: 1.26, x: -0.03, z: -0.5, yaw: -0.12 },
-  // Set back (from -0.45) to make room for its console in front (Henry).
-  crt80: { width: 0.78, x: -0.058, z: -0.75, yaw: -0.14 },
+  // Set back (from -0.45) to make room for its console in front (Henry); to the left, so the case leaves its name clear.
+  crt80: { width: 0.94, x: -0.145, z: -0.75, yaw: -0.14 },
   // Set back (from -0.52) for its console, as the Hitachi.
   crt90: { width: 0.82, x: -0.06, z: -0.75, yaw: -0.14 },
   cabinet: { width: 0.39, x: -0.118, z: 0.12, yaw: -0.3 },
@@ -451,9 +451,9 @@ const SCENE_CONSOLES: Record<string, { product: string; cm: number; yaw?: number
 /** Where a TV's console stands (on the floor: its left end, so a wide one reaches towards the TV, never off the
  *  stage), its turn, and the TV's own width in cm, for scale. */
 const CONSOLE_SPOT: Partial<Record<TvKind, { x: number; z: number; yaw: number; tvCm: number }>> = {
-  // 15% larger than to scale (Henry): the TV taken as 39 cm, not 45.
-  crt80: { x: -0.62, z: 0.22, yaw: 0.3, tvCm: 39 },
-  // The same scale as the Hitachi's (it's 0.82 wide to the Hitachi's 0.78).
+  // Larger than to scale (Henry): 50 cm to the stage's unit, the same for all three TVs.
+  crt80: { x: -0.62, z: 0.22, yaw: 0.3, tvCm: 47 },
+  // The same scale as the Hitachi's (0.82 wide).
   crt90: { x: -0.62, z: 0.22, yaw: 0.3, tvCm: 41 },
   // The same scale again (1.26 wide: 63 cm).
   flat: { x: -0.62, z: 0.22, yaw: 0.3, tvCm: 63 }
