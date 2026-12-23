@@ -1,8 +1,9 @@
 import { execFile } from 'node:child_process'
 import { readdir, readFile, readlink } from 'node:fs/promises'
 import { readKeys } from './evdev'
-import { heldDecoder } from './media/padInput'
+import { heldDecoder, padDecoder, type PadDirection } from './media/padInput'
 import { isOwnHelper } from './helpers'
+import type { VolumeHold } from './tv/volumeHold'
 
 // Hold Select + Start to always get back to steamtv: it closes whatever is in front
 // (a game, a streaming app, an emulator), or just brings steamtv forward over
@@ -223,6 +224,8 @@ const BTN_MODE = 0x13c
 export interface HotkeyOptions {
   /** A button was pressed on a controller; `home` for its Home button. */
   onButton?: (home: boolean) => void
+  /** The TV's volume, on a held button and the D-pad. */
+  volume?: VolumeHold
   /** Brings the steamtv window to the front. */
   bringBack: () => void
   /** Name of what steamtv launched for a Steam app id, or of its running emulator game. */
@@ -365,19 +368,31 @@ export function startHotkey(options: HotkeyOptions): Foreground {
     // Any two buttons can be the combo (Settings → Controller), the triggers too, so every button's tracked.
     const decoder = heldDecoder((held) => {
       device.held = held
+      options.volume?.update(path, held, direction)
       update()
+    })
+    let direction: PadDirection | null = null
+    const dpad = padDecoder((what) => {
+      if (!('direction' in what)) return
+      direction = what.direction
+      options.volume?.update(path, device.held, direction)
     })
     readKeys(
       path,
       (code, value) => {
         if (value === 1) options.onButton?.(code === BTN_MODE)
         decoder.key(code, value)
+        dpad.key(code, value)
       },
       () => {
         watched.delete(path)
+        options.volume?.gone(path)
         update()
       },
-      decoder.abs
+      (code, value) => {
+        decoder.abs(code, value)
+        dpad.abs(code, value)
+      }
     )
     watched.set(path, device)
     options.log(`hotkey: watching ${path}`)

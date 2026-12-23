@@ -60,6 +60,7 @@ export function rokuLink(ip: string, mac: string): TvLink {
     },
     turnOff: () => press('PowerOff'),
     input: async () => rokuPort(await get(ip, 'query/active-app')),
-    setInput: (port) => press(`InputHDMI${port}`)
+    setInput: (port) => press(`InputHDMI${port}`),
+    stepVolume: (direction) => press(direction > 0 ? 'VolumeUp' : 'VolumeDown')
   }
 }

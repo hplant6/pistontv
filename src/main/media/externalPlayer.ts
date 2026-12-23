@@ -17,6 +17,7 @@ import { OSD_H, OSD_W, renderOsd, subtitleMargin, type OsdFonts } from './player
 import { SUBTITLE_FONTS, subtitleProperties, subtitleStyleOf } from '../../shared/subtitleStyle'
 import { app } from 'electron'
 import { loadConfig, saveConfig } from '../config'
+import { tvVolume } from '../tv'
 
 // Movies and shows play in mpv (a Flatpak, installed from Flathub the first time): it plays the
 // server's file as it is (H.265, any audio, picture subtitles) with the GPU decoding, so the
@@ -499,7 +500,10 @@ export async function playInMpv(play: ExternalPlay, hooks: PlayerHooks): Promise
         const what = padInput(hooks.controls, button)
         if (what) input(what)
       },
-      direction: (direction: PadDirection) => input(direction)
+      // Held with its button, the D-pad is the TV's volume (Settings → TV).
+      direction: (direction: PadDirection) => {
+        if (!tvVolume.holding()) input(direction)
+      }
     },
     log
   )

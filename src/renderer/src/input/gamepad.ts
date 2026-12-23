@@ -69,6 +69,10 @@ export const ON_PRESS: Partial<Record<ControlAction, () => void>> = {
  * pressing a pair doesn't also do what each button does alone.
  */
 let combos: Combos = DEFAULT_COMBOS
+/** Held with the D-pad, this button is the TV's volume (Settings → TV); main does that, over games too. Null: none. */
+let volumeButton: number | null = null
+/** The D-pad was the volume's: it's nobody else's until it's let go. */
+let volumeTurning = false
 const COMBO_HOLD_MS = 1000
 /** Actions on a combo's button, pressed and waiting for their release. */
 const releaseWaiting = new Set<ControlAction>()
@@ -237,6 +241,16 @@ function poll(now: number): void {
     for (const { id } of CONTROL_ACTIONS) if (down(pad, id)) pressed.add(id)
   }
 
+  if (volumeButton !== null && (direction === 'up' || direction === 'down')) {
+    if (pads().some((pad) => pad.buttons[volumeButton!]?.pressed && (pad.buttons[DPAD.up]?.pressed || pad.buttons[DPAD.down]?.pressed))) {
+      if (!volumeTurning) noteActivity()
+      volumeTurning = true
+      // Letting go of the button afterwards isn't a press of it.
+      for (const { id } of CONTROL_ACTIONS) if (controls[id] === volumeButton) releaseWaiting.delete(id)
+    }
+    if (volumeTurning) direction = null
+  } else volumeTurning = false
+
   if (waitForRelease) {
     if (direction || pressed.size) return
     waitForRelease = false
@@ -290,6 +304,7 @@ function poll(now: number): void {
   actionsDown = pressed
   const buttonDown = (button: number): boolean => pads().some((pad) => !hooked.has(button) && !!pad.buttons[button]?.pressed)
   const onCombo = comboButtons(combos)
+  if (volumeButton !== null) onCombo.add(volumeButton)
   const comboActive = comboSince.size > 0
   for (const { id } of CONTROL_ACTIONS) {
     if (!onCombo.has(controls[id])) {
@@ -395,6 +410,7 @@ function loadControls(): void {
     controls = s.controls
     combos = s.combos ?? DEFAULT_COMBOS
   })
+  window.steamtv.tv.status().then(({ tv }) => (volumeButton = tv?.volumeButton ?? null), () => undefined)
 }
 
 export function startGamepad(): void {

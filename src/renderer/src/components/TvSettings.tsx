@@ -1,6 +1,9 @@
 import { useEffect, useState } from 'react'
-import type { FoundTvInfo, TvStatus } from '../../../shared/types'
+import { buttonName } from '../../../shared/controls'
+import type { FoundTvInfo, TvPatch, TvStatus } from '../../../shared/types'
 import { focus } from '../input/focus'
+import { CONTROLS_CHANGED_EVENT } from '../input/gamepad'
+import { ButtonIcon, useControllerFamily } from './ButtonIcon'
 import { ActionRow, errorText } from './GooglePhotos'
 import { OnScreenKeyboard } from './Keyboard'
 import { toast } from './Toast'
@@ -10,6 +13,9 @@ import { toast } from './Toast'
 type Step = { kind: 'idle' } | { kind: 'address' } | { kind: 'pin'; name: string }
 
 const INPUTS = [1, 2, 3, 4]
+/** Buttons that can be held for the volume: ones games seldom use with the D-pad (Select, Start, the sticks' clicks), or none. */
+const VOLUME_BUTTONS: (number | null)[] = [8, 9, 10, 11, null]
+const next = <T,>(list: T[], now: T): T => list[(list.indexOf(now) + 1) % list.length]
 
 function Toggle({ label, detail, on, onChange }: { label: string; detail: string; on: boolean; onChange: (on: boolean) => void }) {
   return (
@@ -33,6 +39,7 @@ function Toggle({ label, detail, on, onChange }: { label: string; detail: string
 }
 
 export function TvSettings() {
+  const family = useControllerFamily()
   const [status, setStatus] = useState<TvStatus | null>(null)
   /** Null while searching. */
   const [found, setFound] = useState<FoundTvInfo[] | null>(null)
@@ -63,6 +70,11 @@ export function TvSettings() {
     setStep({ kind: 'idle' })
     refocus()
   }
+  /** A TV's set up: the controller has its volume now. */
+  const added = (): void => {
+    window.dispatchEvent(new Event(CONTROLS_CHANGED_EVENT))
+    refocus()
+  }
   /** Runs one thing at a time, showing what went wrong if it did. */
   const act = (work: Promise<unknown>, done?: string): Promise<void> => {
     setBusy(true)
@@ -83,7 +95,7 @@ export function TvSettings() {
       window.steamtv.tv.add(tv.id).then((needsPin) => {
         if (needsPin) return setStep({ kind: 'pin', name: tv.name })
         toast(`${tv.name} is set up`)
-        refocus()
+        added()
       })
     )
   }
@@ -109,7 +121,7 @@ export function TvSettings() {
         prompt="The PIN the TV is showing"
         onDone={(pin) => {
           idle()
-          if (pin.trim()) act(window.steamtv.tv.finish(pin), `${step.name} is set up`).then(refocus)
+          if (pin.trim()) act(window.steamtv.tv.finish(pin), `${step.name} is set up`).then(added)
         }}
         onCancel={idle}
       />
@@ -138,9 +150,9 @@ export function TvSettings() {
       </div>
     )
 
-  const set = (patch: { input?: number; turnOn?: boolean; turnOff?: boolean }): void => {
+  const set = (patch: TvPatch): void => {
     setStatus({ tv: { ...tv, ...patch } })
-    act(window.steamtv.tv.set(patch))
+    act(window.steamtv.tv.set(patch)).then(() => window.dispatchEvent(new Event(CONTROLS_CHANGED_EVENT)))
   }
 
   return (
@@ -154,7 +166,12 @@ export function TvSettings() {
           <ActionRow
             label="This box’s input"
             detail={`HDMI ${tv.input} · A for the next`}
-            onSelect={() => set({ input: INPUTS[(INPUTS.indexOf(tv.input) + 1) % INPUTS.length] })}
+            onSelect={() => set({ input: next(INPUTS, tv.input) })}
+          />
+          <ActionRow
+            label="Volume on the controller"
+            detail={`${tv.volumeButton === null ? 'Off' : `Hold ${buttonName(tv.volumeButton, family)}, then D-pad up or down`} · A for the next`}
+            onSelect={() => set({ volumeButton: next(VOLUME_BUTTONS, tv.volumeButton) })}
           />
           <ActionRow
             label={busy ? 'Trying it…' : 'Try it'}
@@ -167,6 +184,7 @@ export function TvSettings() {
               if (!confirming) return setConfirming(true)
               setConfirming(false)
               act(window.steamtv.tv.forget()).then(() => {
+                window.dispatchEvent(new Event(CONTROLS_CHANGED_EVENT))
                 search()
                 refocus()
               })

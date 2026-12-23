@@ -1089,7 +1089,15 @@ export interface FoundTvInfo {
 
 export interface TvStatus {
   /** The TV set up, if there is one. */
-  tv: { name: string; ip: string; input: number; turnOn: boolean; turnOff: boolean } | null
+  tv: { name: string; ip: string; input: number; turnOn: boolean; turnOff: boolean; volumeButton: number | null } | null
+}
+
+export interface TvPatch {
+  input?: number
+  turnOn?: boolean
+  turnOff?: boolean
+  /** The controller button that makes the D-pad the TV's volume while held; null for none. */
+  volumeButton?: number | null
 }
 
 export interface WifiNetwork {
@@ -1944,7 +1952,7 @@ export interface SteamTvApi {
     /** Sets up a found TV; true if it's now showing a PIN for finish(). */
     add(id: string): Promise<boolean>
     finish(pin: string): Promise<void>
-    set(patch: { input?: number; turnOn?: boolean; turnOff?: boolean }): Promise<void>
+    set(patch: TvPatch): Promise<void>
     /** Turns it off and on again. */
     test(): Promise<void>
     forget(): Promise<void>

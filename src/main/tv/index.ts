@@ -1,6 +1,6 @@
 import { type ChildProcess, spawn } from 'node:child_process'
 import { randomUUID } from 'node:crypto'
-import type { TvStatus } from '../../shared/types'
+import type { TvPatch, TvStatus } from '../../shared/types'
 import { loadConfig, saveConfig } from '../config'
 import { ownHelper } from '../helpers'
 import { onSteamOS } from '../power'
@@ -8,7 +8,9 @@ import { findTvs, tvAt } from './find'
 import { hideBox, showBox } from './follow'
 import { type FoundTv, homeAddress, type TvConfig, TvError, type TvLink } from './link'
 import { rokuLink } from './roku'
+import { ASSIGNABLE_BUTTONS } from '../../shared/controls'
 import { finishSonyPairing, sonyLink, startSonyPairing } from './sony'
+import { volumeHold } from './volumeHold'
 
 // Settings → TV: the TV comes on, on this box's input, when a controller does, and goes off
 // when the box sleeps. Only a controller (or its Home button) turns it on, never just the box
@@ -120,6 +122,36 @@ async function holdIfWanted(): Promise<void> {
   else letSleep()
 }
 
+/** After the TV's settings change, and at the start. */
+async function settle(): Promise<void> {
+  volumeButton = (await loadConfig()).tv?.volumeButton ?? null
+  await holdIfWanted()
+}
+
+/** Standard-mapping Select (View, Share, −). */
+const SELECT = 8
+let volumeButton: number | null = null
+let stepping = false
+
+/** The TV's volume, from the controller: a step still on its way isn't queued behind. */
+async function stepVolume(direction: 1 | -1): Promise<void> {
+  if (stepping) return
+  stepping = true
+  try {
+    const { tv } = await loadConfig()
+    if (tv) await linkTo(tv).stepVolume(direction)
+  } catch (err) {
+    log(`tv: volume: ${reason(err)}`)
+  } finally {
+    stepping = false
+  }
+}
+
+export const tvVolume = volumeHold(
+  () => volumeButton,
+  (direction) => void stepVolume(direction)
+)
+
 export function goingToSleep(): void {
   const timer = setTimeout(letSleep, HOLD_MS)
   turnTvOff().finally(() => {
@@ -135,7 +167,7 @@ export function awake(): void {
 
 export function startTv(logger: Log): void {
   log = logger
-  holdIfWanted().catch(() => undefined)
+  settle().catch(() => undefined)
 }
 
 // Settings → TV.
@@ -144,7 +176,7 @@ export async function tvStatus(): Promise<TvStatus> {
   const { tv } = await loadConfig()
   if (!tv) return { tv: null }
   // Not the sign-in: the page has no use for it.
-  return { tv: { name: tv.name, ip: tv.ip, input: tv.input, turnOn: tv.turnOn, turnOff: tv.turnOff } }
+  return { tv: { name: tv.name, ip: tv.ip, input: tv.input, turnOn: tv.turnOn, turnOff: tv.turnOff, volumeButton: tv.volumeButton } }
 }
 
 export async function searchTvs(): Promise<FoundTv[]> {
@@ -171,7 +203,7 @@ export async function addTv(id: string): Promise<boolean> {
     pairing = { tv, clientId }
     return true
   }
-  await keep({ ...tv, input: 1, turnOn: true, turnOff: true })
+  await keep({ ...tv, input: 1, turnOn: true, turnOff: true, volumeButton: SELECT })
   return false
 }
 
@@ -180,7 +212,7 @@ export async function finishTv(pin: string): Promise<void> {
   const { tv, clientId } = pairing
   const sony = await finishSonyPairing(tv.ip, clientId, pin.trim())
   pairing = null
-  await keep({ ...tv, input: 1, turnOn: true, turnOff: true, sony })
+  await keep({ ...tv, input: 1, turnOn: true, turnOff: true, volumeButton: SELECT, sony })
 }
 
 /** Saves a TV. It's most likely showing this box right now, which says which input that is. */
@@ -191,21 +223,22 @@ async function keep(tv: TvConfig): Promise<void> {
     .catch(() => null)
   if (input) await patchTv({ input })
   log(`tv: set up ${tv.name}, input ${input ?? 'not known: HDMI 1 until chosen'}`)
-  await holdIfWanted()
+  await settle()
 }
 
-export async function setTv(patch: { input?: number; turnOn?: boolean; turnOff?: boolean }): Promise<void> {
+export async function setTv(patch: TvPatch): Promise<void> {
   const clean: Partial<TvConfig> = {}
   if (typeof patch.turnOn === 'boolean') clean.turnOn = patch.turnOn
   if (typeof patch.turnOff === 'boolean') clean.turnOff = patch.turnOff
   if (Number.isInteger(patch.input) && patch.input! >= 1 && patch.input! <= 4) clean.input = patch.input
+  if (patch.volumeButton === null || (Number.isInteger(patch.volumeButton) && ASSIGNABLE_BUTTONS.includes(patch.volumeButton!))) clean.volumeButton = patch.volumeButton
   await patchTv(clean)
-  await holdIfWanted()
+  await settle()
 }
 
 export async function forgetTv(): Promise<void> {
   await saveConfig({ tv: undefined })
-  letSleep()
+  await settle()
 }
 
 /** Try it: off, a pause, then on again and back to this box, saying what went wrong if it did. */

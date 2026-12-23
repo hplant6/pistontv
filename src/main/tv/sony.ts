@@ -3,6 +3,10 @@ import { type FoundTv, REQUEST_MS, type SonyAuth, TvError, type TvLink, wake } f
 // Sony BRAVIA TVs, through the control Sony builds in (the BRAVIA REST API, pro-bravia.sony.net).
 // Pairing: the TV shows a PIN, which gives a cookie good for two weeks; the PIN gets the next one.
 
+/** Its remote's volume buttons, as the TV itself lists them (getRemoteControllerInfo). */
+const VOLUME_UP = 'AAAAAQAAAAEAAAASAw=='
+const VOLUME_DOWN = 'AAAAAQAAAAEAAAATAw=='
+
 type Reply = { result?: unknown[]; error?: [number, string] }
 
 async function post(ip: string, service: string, method: string, params: unknown[], headers: Record<string, string> = {}): Promise<Response> {
@@ -75,15 +79,19 @@ export function sonyPort(uri: string | undefined): number | null {
 /** `renewed` keeps the new sign-in when the old one runs out. */
 export function sonyLink(ip: string, mac: string, auth: SonyAuth, renewed: (auth: SonyAuth) => Promise<void>): TvLink {
   let current = auth
+  /** A new sign-in with the PIN, the old one having run out. */
+  const renew = async (): Promise<void> => {
+    current = await finishSonyPairing(ip, current.clientId, current.pin).catch((err) => {
+      throw err instanceof TvError ? new TvError('The TV no longer knows pistonTV. Pair with it again in Settings → TV.') : err
+    })
+    await renewed(current)
+  }
   const call = async (service: string, method: string, params: unknown[]): Promise<Reply> => {
     let reply = await post(ip, service, method, params, { Cookie: current.cookie })
     let body = (await reply.json().catch(() => ({}))) as Reply
     const refused = (): boolean => [401, 403].includes(reply.status) || [401, 403].includes(body.error?.[0] ?? 0)
     if (refused()) {
-      current = await finishSonyPairing(ip, current.clientId, current.pin).catch((err) => {
-        throw err instanceof TvError ? new TvError('The TV no longer knows pistonTV. Pair with it again in Settings → TV.') : err
-      })
-      await renewed(current)
+      await renew()
       reply = await post(ip, service, method, params, { Cookie: current.cookie })
       body = (await reply.json().catch(() => ({}))) as Reply
       if (refused()) throw new TvError('The TV refused. Pair with it again in Settings → TV.')
@@ -93,6 +101,23 @@ export function sonyLink(ip: string, mac: string, auth: SonyAuth, renewed: (auth
   const must = async (service: string, method: string, params: unknown[]): Promise<void> => {
     const { error } = await call(service, method, params)
     if (error) throw new Error(`${method}: ${error[1]} (${error[0]})`)
+  }
+  /** Presses a button of the TV's own remote (IRCC-IP). */
+  const press = async (code: string): Promise<void> => {
+    const send = (): Promise<Response> =>
+      fetch(`http://${ip}/sony/ircc`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/xml; charset=UTF-8', SOAPACTION: '"urn:schemas-sony-com:service:IRCC:1#X_SendIRCC"', Cookie: current.cookie },
+        body: `<?xml version="1.0"?><s:Envelope xmlns:s="http://schemas.xmlsoap.org/soap/envelope/" s:encodingStyle="http://schemas.xmlsoap.org/soap/encoding/"><s:Body><u:X_SendIRCC xmlns:u="urn:schemas-sony-com:service:IRCC:1"><IRCCCode>${code}</IRCCCode></u:X_SendIRCC></s:Body></s:Envelope>`,
+        redirect: 'error',
+        signal: AbortSignal.timeout(REQUEST_MS)
+      })
+    let reply = await send()
+    if (reply.status === 401 || reply.status === 403) {
+      await renew()
+      reply = await send()
+    }
+    if (!reply.ok) throw new Error(`remote button: ${reply.status}`)
   }
   return {
     isOn: async () => {
@@ -113,6 +138,7 @@ export function sonyLink(ip: string, mac: string, auth: SonyAuth, renewed: (auth
       const playing = (await call('avContent', 'getPlayingContentInfo', [])).result?.[0] as { uri?: string } | undefined
       return sonyPort(playing?.uri)
     },
-    setInput: (port) => must('avContent', 'setPlayContent', [{ uri: `extInput:hdmi?port=${port}` }])
+    setInput: (port) => must('avContent', 'setPlayContent', [{ uri: `extInput:hdmi?port=${port}` }]),
+    stepVolume: (direction) => press(direction > 0 ? VOLUME_UP : VOLUME_DOWN)
   }
 }

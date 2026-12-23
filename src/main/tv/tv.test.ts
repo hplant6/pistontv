@@ -24,7 +24,8 @@ function pretend(start: { on: boolean; input: number | null; deafFor?: number; s
     setInput: async (port) => {
       calls.push(`input ${port}`)
       if (misses-- <= 0) input = port
-    }
+    },
+    stepVolume: async () => undefined
   }
   const time = { now: () => clock, sleep: async (ms: number) => void (clock += ms) }
   return { link, calls, time, state: () => ({ on, input }) }

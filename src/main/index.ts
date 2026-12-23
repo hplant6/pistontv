@@ -11,7 +11,7 @@ import { EXTRAS } from '../shared/build'
 import { DEFAULT_COMBOS, resolveCombos, resolveControls, resolveKeys, type Combos, type Controls, type KeyBinds } from '../shared/controls'
 import { sunTimes, type SunTimes } from '../shared/sun'
 import { REGIONAL_TABS, type RegionalTab } from '../shared/types'
-import type { AppDetails, AssistantKind, ClaudeLoginState, MediaChoice, MediaPlayback, MediaLibrary, MediaServer, MediaSort, PlaylistChoice, PlaylistPlace, SearchContext, GameOptions, SteamGameDetails, PlaceMatch, Playlist, TemperatureUnit, BackdropStyle, BrowseKind, ConsoleStatus, CustomBackdrop, DriveFolder, InstallOptions, ScreensaverClockSpot, ScreensaverSources, ScreensaverStyle, BackdropTime, ClockCorners, ConsoleBackdropQuality, HomeData, LaunchKind, LayoutTab, VisualizerLook, CoverMotion, VisualizerPower, MusicKind, MusicVolume, PowerAction, RecentsTab, Settings, SteamLayout, TabArrangement, UpdateInfo, UpdateState, HideableTab, VoicePurpose, BugReportInput, TranslatorSettings, ThemeId, ThemeOptions } from '../shared/types'
+import type { AppDetails, AssistantKind, ClaudeLoginState, MediaChoice, MediaPlayback, MediaLibrary, MediaServer, MediaSort, PlaylistChoice, PlaylistPlace, SearchContext, GameOptions, SteamGameDetails, PlaceMatch, Playlist, TemperatureUnit, BackdropStyle, BrowseKind, ConsoleStatus, CustomBackdrop, DriveFolder, InstallOptions, ScreensaverClockSpot, ScreensaverSources, ScreensaverStyle, BackdropTime, ClockCorners, ConsoleBackdropQuality, HomeData, LaunchKind, LayoutTab, VisualizerLook, CoverMotion, VisualizerPower, MusicKind, MusicVolume, PowerAction, RecentsTab, Settings, SteamLayout, TabArrangement, UpdateInfo, UpdateState, HideableTab, VoicePurpose, BugReportInput, TranslatorSettings, TvPatch, ThemeId, ThemeOptions } from '../shared/types'
 import { slateOptions } from '../shared/theme'
 import { clampLevel, LEVEL_FROM_VOLUME } from '../shared/musicLevel'
 import { configPath, loadConfig, recentsLayout, retireConsoleBackdrops, saveConfig, type Config } from './config'
@@ -156,7 +156,7 @@ import { dislikedPaths, musicFavorites, toggleDislike, toggleFavoriteAlbum, togg
 import { albumSongs, freshenMusic, hasOwnMusic, serverMusic, indexedSong, songLoudness, songGrooveMeasured, libraryAlbums, musicIndexStatus, placeCounts, scanMusic, setMusicIndexListener } from './musicIndex'
 import { addBackdrop, BACKDROP_FOLDER, customBackdrops, removeBackdrop } from './backdrops'
 import { chooseDriveFolder, driveFolders, driveStatus, forgetDrive, startDriveSync, syncDrive } from './addons/googleDrive'
-import { addTv, awake, checkTv, controllerButton, controllerOn, finishTv, forgetTv, goingToSleep, searchTvs, setTv, startTv, testTv, turnTvOff, tvStatus } from './tv'
+import { addTv, awake, checkTv, controllerButton, controllerOn, finishTv, forgetTv, goingToSleep, searchTvs, setTv, startTv, testTv, turnTvOff, tvStatus, tvVolume } from './tv'
 import { connectWifi, forgetWifi, rescanWifi, setWifiEnabled, wifiStatus } from './wifi'
 import { bluetoothStatus, connectBluetooth, disconnectBluetooth, findBluetoothDevices, forgetBluetooth, pairBluetooth, setBluetoothPowered } from './bluetooth'
 import { cancelPick, clearPhotos, googlePhotosStatus, signIn as googleSignIn, signOut as googleSignOut, startPick } from './addons/googlePhotos'
@@ -1402,7 +1402,7 @@ ipcMain.handle('tv:find', () => searchTvs())
 ipcMain.handle('tv:check', (_event, address: string) => checkTv(address))
 ipcMain.handle('tv:add', (_event, id: string) => addTv(id))
 ipcMain.handle('tv:finish', (_event, pin: string) => finishTv(pin))
-ipcMain.handle('tv:set', (_event, patch: { input?: number; turnOn?: boolean; turnOff?: boolean }) => setTv(patch))
+ipcMain.handle('tv:set', (_event, patch: TvPatch) => setTv(patch))
 ipcMain.handle('tv:test', () => testTv())
 ipcMain.handle('tv:forget', () => forgetTv())
 ipcMain.handle('bluetooth:status', () => bluetoothStatus())
@@ -1860,6 +1860,7 @@ app.whenReady().then(async () => {
     }
     const foreground = startHotkey({
       onButton: controllerButton,
+      volume: tvVolume,
       bringBack: () => {
         win?.focus()
         ensureSteamtvInFront(logInput)

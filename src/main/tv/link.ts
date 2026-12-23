@@ -18,6 +18,8 @@ export interface TvConfig {
   turnOn: boolean
   /** Turn it off when the box goes to sleep, if it's showing this box. */
   turnOff: boolean
+  /** The controller button (standard-mapping number) that makes the D-pad its volume, or null for none. */
+  volumeButton: number | null
   /** Sony: what pairing gave. */
   sony?: SonyAuth
 }
@@ -42,6 +44,8 @@ export interface TvLink {
   /** The HDMI input on screen, or null for anything else (an app, live TV, its home screen). */
   input(): Promise<number | null>
   setInput(port: number): Promise<void>
+  /** One step up (1) or down (-1), as its remote does it: a sound system on the TV follows. */
+  stepVolume(direction: 1 | -1): Promise<void>
 }
 
 /** A failure worth showing as it is. */

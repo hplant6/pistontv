@@ -8,7 +8,13 @@ function bravia() {
   let given = 0
   let knows = true
   let port = 2
+  const pressed: string[] = []
   vi.stubGlobal('fetch', async (url: string, init: { headers: Record<string, string>; body: string }) => {
+    if (url.endsWith('/sony/ircc')) {
+      if (init.headers.Cookie !== cookie) return new Response('', { status: 403 })
+      pressed.push(/<IRCCCode>(.*)<\/IRCCCode>/.exec(init.body)?.[1] ?? '')
+      return new Response('<ok/>')
+    }
     const { method, params } = JSON.parse(init.body)
     const json = (body: unknown, status = 200, headers = {}): Response => new Response(JSON.stringify(body), { status, headers })
     if (method === 'actRegister') {
@@ -22,7 +28,7 @@ function bravia() {
     if (method === 'setPlayContent') port = Number(params[0].uri.at(-1))
     return json({ result: [] })
   })
-  return { expire: () => (cookie = 'auth=expired'), forget: () => ((cookie = 'auth=x'), (knows = false)), app: () => (port = 0) }
+  return { pressed, expire: () => (cookie = 'auth=expired'), forget: () => ((cookie = 'auth=x'), (knows = false)), app: () => (port = 0) }
 }
 
 afterEach(() => vi.unstubAllGlobals())
@@ -46,6 +52,14 @@ describe('a Sony TV', () => {
     expect(kept.map((k) => k.cookie)).toEqual(['auth=c2'])
     tv.app()
     expect(await link.input()).toBe(null)
+  })
+  it('turns the volume with its remote’s own buttons, signing in again if need be', async () => {
+    const tv = bravia()
+    const link = sonyLink(ip, '', await finishSonyPairing(ip, 'id', '1234'), async () => undefined)
+    await link.stepVolume(1)
+    tv.expire()
+    await link.stepVolume(-1)
+    expect(tv.pressed).toEqual(['AAAAAQAAAAEAAAASAw==', 'AAAAAQAAAAEAAAATAw=='])
   })
   it('asks to be paired again when the TV has forgotten it', async () => {
     const tv = bravia()
