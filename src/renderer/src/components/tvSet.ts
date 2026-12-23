@@ -82,10 +82,11 @@ const SPECS: Record<TvKind, Spec> = {
     tone: 0.5
   },
   crt90: {
+    // Sony's PVM-1354Q, built in Blender from measurements of photos and Sony's instructions (2026-12-23).
     url: 'private/tv-crt90.vtm',
-    width: 0.3474,
+    width: 0.346,
     bottom: 0,
-    screen: { x: 0, y: 0.1945, w: 0.272, h: 0.2042, z: 0.2096 },
+    screen: { x: 0, y: 0.1985, w: 0.271, h: 0.199, z: 0.207 },
     picture: 'surface',
     // As the Hitachi: too bright under the stage's key light (Henry).
     tone: 0.5
