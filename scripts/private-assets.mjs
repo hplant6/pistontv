@@ -96,9 +96,9 @@ const ASSETS = [
   // keepAttributes: its screen has no texture, so prune would drop the UVs its picture's drawn through (as the Vectrex's).
   { from: 'models/gameboy.glb', to: 'gameboy.vtm', name: 'Game Boy model', keepAttributes: true },
   { from: 'models/gameboycolor.glb', to: 'gameboycolor.vtm', name: 'Game Boy Color model', keepAttributes: true },
-  { from: 'models/gba.glb', to: 'gba.vtm', name: 'Game Boy Advance SP model' },
+  { from: 'models/gba.glb', to: 'gba.vtm', name: 'Game Boy Advance model', keepAttributes: true },
   { from: 'models/ps4.glb', to: 'ps4.vtm', name: 'PS4 model' },
-  { from: 'models/psvita.glb', to: 'psvita.vtm', name: 'PS Vita model' },
+  { from: 'models/psvita.glb', to: 'psvita.vtm', name: 'PS Vita model', keepAttributes: true },
   { from: 'models/lynx.glb', to: 'lynx.vtm', name: 'Atari Lynx model' },
   { from: 'models/nds.glb', to: 'nds.vtm', name: 'Nintendo DS Lite model', keepAttributes: true },
   { from: 'models/atari7800.glb', to: 'atari7800.vtm', name: 'Atari 7800 model' },
@@ -106,7 +106,7 @@ const ASSETS = [
   { from: 'models/virtualboy.glb', to: 'virtualboy.vtm', name: 'Virtual Boy model' },
   // keepAttributes: its LCD has no texture, and prune would drop the UVs its clips are drawn through.
   { from: 'models/ngpc.glb', to: 'ngpc.vtm', name: 'Neo Geo Pocket Color model', keepAttributes: true },
-  { from: 'models/3ds.glb', to: '3ds.vtm', name: 'Nintendo 3DS model' },
+  { from: 'models/3ds.glb', to: '3ds.vtm', name: 'Nintendo 3DS model', keepAttributes: true },
   { from: 'models/gamegear.glb', to: 'gamegear.vtm', name: 'Game Gear model', keepAttributes: true },
   { from: 'models/sega32x.glb', to: 'sega32x.vtm', name: 'Genesis + 32X model' },
   { from: 'models/segacd.glb', to: 'segacd.vtm', name: 'Genesis + Sega CD model' },
@@ -123,6 +123,7 @@ const ASSETS = [
   { from: 'models/music.glb', to: 'music.vtm', name: 'Turntable model' },
   // What the handhelds' screens show (their home screens), laid on the models' screens.
   { from: 'screens/psp.jpg', to: 'screen-psp.jpg', name: 'PSP screen' },
+  { from: 'screens/psvita.jpg', to: 'screen-psvita.jpg', name: 'PS Vita screen' },
   { from: 'screens/steamdeck.jpg', to: 'screen-steamdeck.jpg', name: 'Steam Deck screen' },
   { from: 'screens/switch.jpg', to: 'screen-switch.jpg', name: 'Switch screen' },
   { from: 'screens/arcade.jpg', to: 'screen-arcade.jpg', name: 'Arcade cabinet screen' },

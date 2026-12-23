@@ -145,9 +145,9 @@ const PRODUCT_LIST: Partial<Record<string, Product>> = {
     zoom: 0.88
   },
   psvita: {
-    // One textured mesh (its screen is in the texture), exported lying on its back like the PSP.
+    // The first Vita (PCH-1101), built in Blender from public-domain photos, as the 3DO (2026-12-22), standing up.
     model: 'private/psvita.vtm',
-    spinTilt: 45
+    screen: { image: 'private/screen-psvita.jpg', material: 'LCD' }
   },
   ps4: {
     // The launch PS4 (CUH-1000), built in Blender from public-domain photos, as the 3DO (2026-12-22).
@@ -373,12 +373,11 @@ const PRODUCT_LIST: Partial<Record<string, Product>> = {
     screen: { image: 'private/screen-gamegear.jpg', material: 'LCD' }
   },
   n3ds: {
-    // A Nintendo 3DS, opened: on its base with its screens up, so no tilt. Turned to face the camera at export;
-    // its screens' Glass (Blender glass, opaque white in glTF) dropped from the glb (glb-drop.cjs).
+    // An Aqua Blue Nintendo 3DS, opened, on its base: built in Blender from public-domain photos, as the 3DO (2026-12-22).
     model: 'private/3ds.vtm',
     screen: [
-      { image: 'private/screen-3ds-top.jpg', material: 'Screen', node: 'Top_Screen', flipX: true, flipY: true },
-      { image: 'private/screen-3ds-bottom.jpg', material: 'Screen', node: 'Bottom_Screen', swapAxes: true, flipX: true }
+      { image: 'private/screen-3ds-top.jpg', material: 'LCD', node: 'LCD_Top_Screen' },
+      { image: 'private/screen-3ds-bottom.jpg', material: 'LCD', node: 'LCD_Bottom_Screen' }
     ]
   },
   nds: {
@@ -391,9 +390,9 @@ const PRODUCT_LIST: Partial<Record<string, Product>> = {
     ]
   },
   gba: {
-    // A Game Boy Advance SP, opened: it sits on its base with its screen already up, so no tilt.
+    // The first Game Boy Advance (AGB-001, Indigo), built in Blender from public-domain photos, as the 3DO (2026-12-22), standing up.
     model: 'private/gba.vtm',
-    screen: { image: 'private/screen-gba.jpg', material: 'Screen' }
+    screen: { image: 'private/screen-gba.jpg', material: 'LCD' }
   },
   gbc: {
     // The see-through Atomic Purple one, built in Blender from public-domain photos, as the 3DO (2026-12-22), standing up.
