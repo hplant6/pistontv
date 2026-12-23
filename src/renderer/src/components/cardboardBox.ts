@@ -30,6 +30,7 @@ const SYSTEMS: Record<string, string> = {
   vectrex: 'VECTREX',
   amiga: 'AMIGA',
   c64: 'COMMODORE 64',
+  dos: 'DOS',
   jaguar: 'JAGUAR',
   atarijaguar: 'JAGUAR',
   tg16: 'TURBOGRAFX-16',
@@ -305,6 +306,7 @@ const BLANK_ASPECT: Record<string, number> = {
   vectrex: 0.73,
   amiga: 0.78,
   c64: 0.78,
+  dos: 0.78,
   jaguar: 0.72,
   atarijaguar: 0.72,
   tg16: 0.75

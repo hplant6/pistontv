@@ -228,6 +228,8 @@ export interface Config {
   amigaLayout?: SteamLayout
   /** How the Commodore 64 tab lays out its games (default rows). Set from Settings. */
   c64Layout?: SteamLayout
+  /** How the DOS tab lays out its games (default rows). Set from Settings. */
+  dosLayout?: SteamLayout
   /** How the TurboGrafx-16 tab lays out its games (default rows). Set from Settings. */
   tg16Layout?: SteamLayout
   /** How the Master System tab lays out its games (default rows). Set from Settings. */
@@ -324,6 +326,8 @@ export interface Config {
   amigaTitles?: Record<string, string>
   /** Name overrides for Commodore 64 games, by file name (relative to roms/c64). */
   c64Titles?: Record<string, string>
+  /** Name overrides for DOS games, by file name (relative to roms/dos). */
+  dosTitles?: Record<string, string>
   /** Name overrides for TurboGrafx-16 HuCards, by file name (relative to roms/tg16). */
   tg16Titles?: Record<string, string>
   /** Name overrides for TurboGrafx-CD games, by file name (relative to roms/tg-cd). */
@@ -363,6 +367,8 @@ export interface Config {
   vecxCore?: string
   /** VICE's libretro core (the Commodore 64 tab). */
   viceCore?: string
+  /** DOSBox Pure's libretro core (the DOS tab). */
+  dosboxCore?: string
   /** RetroArch's PicoDrive core for the 32X tab (default: the Flatpak's cores folder). */
   picodriveCore?: string
   /** RetroArch core for the Game Boy and Game Boy Color tabs (default Gambatte, else SameBoy or mGBA, from the Flatpak's cores folder). */

@@ -42,6 +42,7 @@ import { amigaCd32Root, loadAmigaCd32Games } from './amigacd32Tab'
 import { loadVectrexGames, vectrexRoot } from './vectrexTab'
 import { amigaRoot, loadAmigaGames } from './amigaTab'
 import { c64Root, loadC64Games } from './c64Tab'
+import { dosRoot, loadDosGames } from './dosTab'
 import { loadTg16HuCards, loadTgCdGames, tg16Root, tgCdRoot } from './tg16Tab'
 import { loadMasterSystemGames, masterSystemRoot } from './mastersystemTab'
 import { jaguarRoot, loadJaguarGames } from './jaguarTab'
@@ -96,6 +97,7 @@ const DISC_PLATFORMS: Record<string, { load: Loader; root: (config: Config) => s
   vectrex: { load: loadVectrexGames, root: vectrexRoot },
   amiga: { load: loadAmigaGames, root: amigaRoot },
   c64: { load: loadC64Games, root: c64Root },
+  dos: { load: loadDosGames, root: dosRoot },
   tg16: { load: loadTg16HuCards, root: tg16Root },
   tgcd: { load: loadTgCdGames, root: tgCdRoot },
   mastersystem: { load: loadMasterSystemGames, root: masterSystemRoot },
@@ -153,6 +155,7 @@ export const DEFAULT_EMULATORS: Record<string, { name: string; core?: string }> 
   vectrex: { name: 'vecx', core: 'vecx' },
   amiga: { name: 'PUAE', core: 'puae' },
   c64: { name: 'VICE', core: 'vice_x64sc' },
+  dos: { name: 'DOSBox Pure', core: 'dosbox_pure' },
   tg16: { name: 'Beetle PCE', core: 'mednafen_pce' },
   pcengine: { name: 'Beetle PCE', core: 'mednafen_pce' },
   tgcd: { name: 'Beetle PCE', core: 'mednafen_pce' },

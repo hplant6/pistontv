@@ -8,7 +8,7 @@ import { loadModel } from '../background/product/scene'
 // the 80s' systems on a Hitachi CRT, the 90s' on a Sony PVM monitor, the 2000s' on a flat screen. Private models,
 // each exported with its screen mapped edge to edge.
 
-export type TvKind = 'flat' | 'crt80' | 'crt90' | 'cabinet' | 'astrocity' | 'naomicab' | 'atomiscab' | 'upright' | 'mvs' | 'gameboy' | 'gameboycolor' | 'gba' | 'nds' | 'n3ds' | 'gamegear' | 'lynx' | 'ngpc' | 'ngage' | 'psp' | 'psvita' | 'switch' | 'steamdeck' | 'vectrex' | 'amiga'
+export type TvKind = 'flat' | 'crt80' | 'crt90' | 'cabinet' | 'astrocity' | 'naomicab' | 'atomiscab' | 'upright' | 'mvs' | 'gameboy' | 'gameboycolor' | 'gba' | 'nds' | 'n3ds' | 'gamegear' | 'lynx' | 'ngpc' | 'ngage' | 'psp' | 'psvita' | 'switch' | 'steamdeck' | 'vectrex' | 'amiga' | 'dos'
 
 interface Spec {
   url: string
@@ -369,6 +369,20 @@ const SPECS: Record<TvKind, Spec> = {
     // Its nearly flat glass caught the key light square on.
     shine: 0.02,
     tone: 0.5
+  },
+  dos: {
+    // The backdrops' 486 with its own SVGA monitor. The glass's UVs are the visible picture's.
+    url: 'private/dospc.vtm',
+    width: 0,
+    bottom: 0,
+    screen: { x: 0, y: 0, w: 0, h: 0, z: 0 },
+    picture: 'surface',
+    screenMaterial: 'PC Screen',
+    standUp: 0,
+    gloss: 1,
+    // Its nearly flat glass caught the key light square on.
+    shine: 0.02,
+    tone: 0.72
   }
 }
 
@@ -395,6 +409,7 @@ const ERA: Record<string, TvKind> = {
   vectrex: 'vectrex',
   // Its own monitor.
   amiga: 'amiga',
+  dos: 'dos',
   // The handhelds: themselves.
   gb: 'gameboy',
   gbc: 'gameboycolor',

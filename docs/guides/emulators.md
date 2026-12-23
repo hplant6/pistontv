@@ -64,6 +64,7 @@ New games show up the next time you open their tab, or when you come back to pis
 | Amiga | amiga | RetroArch (PUAE; needs kick34005.A500, and kick40068.A1200 for AGA games, in RetroArch's system folder) | .adf, .adz, .ipf, .dms, .fdi, .hdf, .hdz, .lha, .m3u, .zip, .7z |
 | Amiga CD32 | amigacd32 | RetroArch (PUAE; needs kick40060.CD32 and kick40060.CD32.ext in RetroArch's system folder) | .chd, .cue, .iso, .ccd, .mds, .nrg, .m3u, .zip, .7z |
 | Vectrex | vectrex | RetroArch (vecx) | .vec, .bin, .zip, .7z |
+| DOS | dos | RetroArch (DOSBox Pure; it asks which program to start the first time) | .zip, .dosz (a game's folder, zipped), .cue, .iso, .chd, .img, .ima, .vhd, .conf, .m3u |
 | Commodore 64 | c64 | RetroArch (VICE x64sc) | .d64, .d71, .d81, .g64, .nib, .t64, .tap, .crt, .prg, .p00, .m3u, .zip, .7z |
 | Atari 7800 | atari7800 | RetroArch (ProSystem) | .a78, .bin, .zip, .7z |
 | N-Gage | ngage | EKA2L1, with the N-Gage's ROM installed in it. Name each file as the game is named on the phone | .ngage, .zip |

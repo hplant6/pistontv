@@ -78,6 +78,8 @@ const ASSETS = [
   // The Amiga 1000 with its monitor, keyboard and mouse: amiga1000.blend, amiga1000_build/_amiga.py and _cmon.py. Measured from CC BY-SA photos (none of
   // their pixels are in it: amiga1000_build/SOURCES.md), unlike the public-domain ones. Decide on it before giving models away.
   { from: 'models/amiga1000.glb', to: 'amiga1000.vtm', name: 'Amiga 1000 model', keepAttributes: true },
+  // The DOS tab's 486 with its monitor, keyboard and mouse: dospc.blend, dospc_build/_dos.py. Our own design: no photos, no real make's logos.
+  { from: 'models/dospc.glb', to: 'dospc.vtm', name: 'DOS PC model', keepAttributes: true },
   // From photos as well: c64.blend, c64_build/c64_build.py.
   { from: 'models/c64.glb', to: 'c64.vtm', name: 'Commodore 64 model' },
   // From photos as well: famicom_build and fds_build (the console's script, _fami.py, is in both).

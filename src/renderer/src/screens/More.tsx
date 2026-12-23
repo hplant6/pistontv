@@ -142,6 +142,7 @@ const ABOUT: Record<string, [string, string, Kind]> = {
   vectrex: ['GCE', '1982', 'home'],
   amiga: ['Commodore', '1985', 'computer'],
   c64: ['Commodore', '1982', 'computer'],
+  dos: ['IBM PC', '1981', 'computer'],
   arcade: ['Arcade', '', 'arcade']
 }
 type Kind = 'home' | 'computer' | 'hybrid' | 'handheld' | 'pc' | 'arcade'

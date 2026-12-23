@@ -56,5 +56,6 @@ export const CONSOLE_NAMES: Record<string, string> = {
   vectrex: 'Vectrex',
   amiga: 'Amiga',
   c64: 'Commodore 64',
+  dos: 'DOS',
   arcade: 'Arcade'
 }

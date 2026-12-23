@@ -48,6 +48,7 @@ import { loadAmigaCd32Games, puaeCommand } from './amigacd32Tab'
 import { amigaContent, loadAmigaGames } from './amigaTab'
 import { loadVectrexGames, vecxCommand } from './vectrexTab'
 import { c64Content, loadC64Games, viceCommand } from './c64Tab'
+import { dosContent, loadDosGames, dosboxCommand } from './dosTab'
 import { loadFamicomGames, loadFdsGames } from './famicomTab'
 import { regionalCommand, regionalGames, regionalPlatform, loadRegionalGames } from './regionalTab'
 import { mesenCommand } from './nesTab'
@@ -984,6 +985,19 @@ describe('amiga', () => {
     expect(games[0].discs).toHaveLength(2)
     expect(puaeCommand(config, { ...games[1], path: await amigaContent(games[1]) })).toEqual({ command: 'retroarch', args: ['-L', '/cores/puae_libretro.so', '-f', join(root, 'amiga', 'Turrican II - The Final Fight (Europe).zip')] })
     expect(gameTab(games[1].id)).toBe('amiga')
+  })
+})
+
+describe('dos', () => {
+  it('lists roms/dos, zips and disc images but no loose programs, and opens them in DOSBox Pure', async () => {
+    const root = await mkdtemp(join(tmpdir(), 'steamtv-dos-'))
+    await mkdir(join(root, 'dos', 'Doom'), { recursive: true })
+    for (const name of ['Jazz Jackrabbit (USA).zip', 'Blood [b1] (1997)(GT Interactive Software Corp.) [Action].zip', 'Commander Keen Combo CD (USA).cue', 'Commander Keen Combo CD (USA).bin', 'HEXEN.WAD', 'Doom/SETUP.EXE']) await writeFile(join(root, 'dos', name), '')
+    const config = { romRoot: root, retroarch: ['retroarch'], dosboxCore: '/cores/dosbox_pure_libretro.so' } as Config
+    const games = await loadDosGames(config)
+    expect(games.map((g) => g.title)).toEqual(['Blood', 'Commander Keen Combo CD', 'Jazz Jackrabbit'])
+    expect(dosboxCommand(config, await dosContent(games[2]))).toEqual({ command: 'retroarch', args: ['-L', '/cores/dosbox_pure_libretro.so', '-f', join(root, 'dos', 'Jazz Jackrabbit (USA).zip')] })
+    expect(gameTab(games[2].id)).toBe('dos')
   })
 })
 

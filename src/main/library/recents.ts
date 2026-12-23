@@ -36,6 +36,7 @@ import { amigaCd32Games } from './amigacd32Tab'
 import { vectrexGames } from './vectrexTab'
 import { amigaGames } from './amigaTab'
 import { c64Games } from './c64Tab'
+import { dosGames } from './dosTab'
 import { tg16Games } from './tg16Tab'
 import { masterSystemGames } from './mastersystemTab'
 import { jaguarGames } from './jaguarTab'
@@ -198,6 +199,7 @@ export async function emulatedGames(config: Config): Promise<EmulatedGame[]> {
     ...(await vectrexGames(config)),
     ...(await amigaGames(config)),
     ...(await c64Games(config)),
+    ...(await dosGames(config)),
     ...(await tg16Games(config)),
     ...(await masterSystemGames(config)),
     ...(await jaguarGames(config)),

@@ -823,6 +823,16 @@ export function App() {
           onNavigate={setScreen}
         />
       )}
+      {screen === 'dos' && home && (
+        <Library
+          screen="dos"
+          load={window.steamtv.getDosTab}
+          empty="No DOS games found. pistonTV looks in your EmuDeck roms/dos folder."
+          onFavorite={window.steamtv.toggleFavorite}
+          logos={home.platformLogos}
+          onNavigate={setScreen}
+        />
+      )}
       {screen === 'neogeocd' && home && (
         <Library
           screen="neogeocd"

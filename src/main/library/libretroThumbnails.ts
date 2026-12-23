@@ -71,6 +71,7 @@ const SYSTEMS: Record<string, string[]> = {
   vectrex: ['GCE - Vectrex'],
   amiga: ['Commodore - Amiga'],
   c64: ['Commodore - 64'],
+  dos: ['DOS'],
   'sg-1000': ['Sega - SG-1000'],
   mastersystem: ['Sega - Master System - Mark III'],
   tg16: ['NEC - PC Engine - TurboGrafx 16', 'NEC - PC Engine SuperGrafx'],

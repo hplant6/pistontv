@@ -51,6 +51,7 @@ export const TAB_LIST: { id: 'home' | HideableTab; label: string }[] = [
   { id: 'amigacd32', label: 'Amiga CD32' },
   { id: 'vectrex', label: 'Vectrex' },
   { id: 'c64', label: 'Commodore 64' },
+  { id: 'dos', label: 'DOS' },
   { id: 'atari2600', label: 'Atari 2600' },
   { id: 'colecovision', label: 'ColecoVision' },
   { id: 'cdimono1', label: 'CD-i' },

@@ -37,6 +37,7 @@ import { loadAmigaCd32Games, puaeCommand } from './library/amigacd32Tab'
 import { loadVectrexGames, vecxCommand } from './library/vectrexTab'
 import { amigaContent, loadAmigaGames } from './library/amigaTab'
 import { c64Content, loadC64Games, viceCommand } from './library/c64Tab'
+import { dosContent, loadDosGames, dosboxCommand } from './library/dosTab'
 import { loadTg16Games, pceCommand, tg16Content } from './library/tg16Tab'
 import { loadMasterSystemGames, masterSystemCommand } from './library/mastersystemTab'
 import { jaguarCommand, loadJaguarGames } from './library/jaguarTab'
@@ -558,6 +559,19 @@ async function launchC64(config: Config, id: string): Promise<boolean> {
   return true
 }
 
+/** DOS games open in RetroArch's DOSBox Pure core. */
+async function launchDos(config: Config, id: string): Promise<boolean> {
+  const game = (await loadDosGames(config)).find((g) => g.id === id)
+  if (!game) return false
+  const { command, args } = dosboxCommand(config, await dosContent(game))
+  console.log(`steamtv: launching ${game.path} in DOSBox Pure`)
+  if (!(await run(command, args, { played: id }))) return false
+  emulatorGame = game.title
+  directIsApp = false
+  await recordPlay(id)
+  return true
+}
+
 /** Neo Geo CD games open in RetroArch's NeoCD core. */
 async function launchNeoGeoCd(config: Config, id: string): Promise<boolean> {
   const game = (await loadNeoGeoCdGames(config)).find((g) => g.id === id)
@@ -882,6 +896,7 @@ export async function launch(config: Config, kind: LaunchKind, id: string, name?
   if (id.startsWith('vectrex:')) return launchVectrex(config, id)
   if (id.startsWith('amiga:')) return launchAmiga(config, id)
   if (id.startsWith('c64:')) return launchC64(config, id)
+  if (id.startsWith('dos:')) return launchDos(config, id)
   if (id.startsWith('tg16:') || id.startsWith('tgcd:')) return launchTg16(config, id)
   if (id.startsWith('mastersystem:')) return launchMasterSystem(config, id)
   if (id.startsWith('jaguar:')) return launchJaguar(config, id)

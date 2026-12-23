@@ -92,6 +92,7 @@ const LOADERS: Record<string, () => Promise<LibraryTab>> = {
   vectrex: () => window.steamtv.getVectrexTab(),
   amiga: () => window.steamtv.getAmigaTab(),
   c64: () => window.steamtv.getC64Tab(),
+  dos: () => window.steamtv.getDosTab(),
   arcade: () => window.steamtv.getArcadeTab()
 }
 
