@@ -140,12 +140,9 @@ const PRODUCT_LIST: Partial<Record<string, Product>> = {
   // On a Steam Deck, the Deck; anywhere else, the Steam Machine (Henry 2026-12-12).
   steam: typeof window !== 'undefined' && window.steamtv?.isSteamDeck ? STEAM_DECK : STEAM_MACHINE,
   ps3: {
-    model: 'private/ps3-slim.vtm',
-    white: 0.9,
-    // The PS logo's colour ran through a ColorRamp.
-    fix: (material) => {
-      if (material.name === 'ps_icon') material.color.setScalar(0.8)
-    }
+    // The original with the chrome trim (CECHA01), not the Slim. Built in Blender from reference photos, as the 3DO (2026-12-22).
+    model: 'private/ps3.vtm',
+    zoom: 0.88
   },
   psvita: {
     // One textured mesh (its screen is in the texture), exported lying on its back like the PSP.
@@ -177,17 +174,11 @@ const PRODUCT_LIST: Partial<Record<string, Product>> = {
     }
   },
   wiiu: {
+    // The black 32 GB one. Built in Blender from reference photos, as the 3DO (2026-12-22).
     model: 'private/wiiu.vtm',
     zoom: 0.88,
     elevation: 15,
-    shiftRight: 0.05,
-    // Its top panel's normal map is a coarse pattern its mirror finish turns into blocks.
-    // A blue light strip by its disc slot, exported glowing at 6×, turned the whole black console a pale glowing
-    // blue (even at 0.6 it tinted all of it). The real one has no such light: off.
-    fix: (material) => {
-      if (material.name === 'Material.015' || material.name === 'Material.002') material.normalMap = null
-      if (material.name === 'Material.016') material.emissiveIntensity = 0
-    }
+    shiftRight: 0.05
   },
   wii: {
     // In its stand, on the clear foot. Built in Blender from reference photos, as the 3DO (2026-12-22).
@@ -329,6 +320,7 @@ const PRODUCT_LIST: Partial<Record<string, Product>> = {
     zoom: 0.85
   },
   xbox360: {
+    // The white Pro with its hard drive. Built in Blender from reference photos, as the 3DO (2026-12-22).
     model: 'private/xbox360.vtm',
     zoom: 0.82,
     elevation: 15

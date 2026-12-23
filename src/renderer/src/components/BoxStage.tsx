@@ -415,7 +415,7 @@ const SCENE_CONSOLES: Record<string, { product: string; cm: number; yaw?: number
   neogeo: { product: 'neogeo', cm: 32.5 },
   // Before the flat screen. The small cubes (GameCube, Wii, the Steam Machine) a little smaller than the rest.
   ps2: { product: 'ps2', cm: 30 },
-  ps3: { product: 'ps3', cm: 29 },
+  ps3: { product: 'ps3', cm: 30 },
   ps4: { product: 'ps4', cm: 28 },
   xbox: { product: 'xbox', cm: 32 },
   xbox360: { product: 'xbox360', cm: 30 },
@@ -423,7 +423,7 @@ const SCENE_CONSOLES: Record<string, { product: string; cm: number; yaw?: number
   // Standing in its stand (the width is its clear foot's), turned to show its side.
   wii: { product: 'wii', cm: 14.5, yaw: -0.62 },
   // Deep: set back, or its front ran off the bottom of the stage (Henry: it looked sunk into the floor).
-  wiiu: { product: 'wiiu', cm: 25, dz: -0.1 },
+  wiiu: { product: 'wiiu', cm: 22, dz: -0.1 },
   // The Steam Machine on a desktop, the Deck on a Deck (PRODUCTS.steam picks).
   // The Machine's front is its model's +x: turned a quarter to face out. A 15 cm cube; a little larger.
   steam: { product: 'steam', cm: 17, yaw: -Math.PI / 2 }

@@ -35,7 +35,7 @@ const ASSETS = [
   // seamless) as light and dark specks on clear (each pixel's distance from the
   // mean grey as white or black, its alpha that distance), so it can lie on glass. WebP. (textures/noise.png, the film grain tried first, is kept there unused.)
   { from: 'textures/cardboard.webp', to: 'card-texture.webp', name: 'Card texture' },
-  { from: 'models/ps3-slim.glb', to: 'ps3-slim.vtm', name: 'PS3 Slim model' },
+  { from: 'models/ps3.glb', to: 'ps3.vtm', name: 'PS3 model' },
   { from: 'models/switch.glb', to: 'switch.vtm', name: 'Switch model' },
   // Henry's Steam Machine (steammachine.blend), its faceplate woodgrain (his wood.png) at export.
   { from: 'models/steam-machine.glb', to: 'steam-machine.vtm', name: 'Steam Machine model', keepAttributes: true },
