@@ -105,6 +105,7 @@ const ASSETS = [
   { from: 'models/cases/tv-crt80.glb', to: 'tv-crt80.vtm', name: 'Hitachi CT1937 TV model', keepAttributes: true, textureSize: 2048 },
   // The 90s' systems' TV and the Apps tab's model, a Sony PVM-1354Q (tvpvm_build/SOURCES.md).
   { from: 'models/cases/tv-crt90.glb', to: 'tv-crt90.vtm', name: 'Sony PVM monitor model', keepAttributes: true, textureSize: 2048 },
+  { from: 'models/cases/tv-crt00.glb', to: 'tv-crt00.vtm', name: 'Sony WEGA TV model', keepAttributes: true, textureSize: 2048 },
   // The arcade folders' Neo Geo games' MVS cabinet (neogeomvs_build/SOURCES.md).
   { from: 'models/neogeomvs.glb', to: 'neogeomvs.vtm', name: 'Neo Geo MVS cabinet model', keepAttributes: true, textureSize: 2048 },
   // The classic arcade games' wood-sided upright, our own design (uprightcab_build/SOURCES.md).

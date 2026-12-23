@@ -5,10 +5,11 @@ import { loadModel } from '../background/product/scene'
 
 // The television a game's clip plays on (Henry 2026-12-12): with Game art showing the clip, the stage pulls back
 // to a TV with the case stood in front of it; poster only, the big case alone as before. One set per era (Henry):
-// the 80s' systems on a Hitachi CRT, the 90s' on a Sony PVM monitor, the 2000s' on a flat screen. Private models,
+// the 80s' systems on a Hitachi CRT, the 90s' on a Sony PVM monitor, the early 2000s' on a Sony WEGA (Henry
+// 2026-12-23), the HD ones on a flat screen. Private models,
 // each exported with its screen mapped edge to edge.
 
-export type TvKind = 'flat' | 'crt80' | 'crt90' | 'cabinet' | 'astrocity' | 'naomicab' | 'atomiscab' | 'upright' | 'mvs' | 'gameboy' | 'gameboycolor' | 'gba' | 'nds' | 'n3ds' | 'gamegear' | 'lynx' | 'ngpc' | 'ngp' | 'wonderswan' | 'ngage' | 'psp' | 'psvita' | 'switch' | 'switch2' | 'steamdeck' | 'vectrex' | 'amiga' | 'dos'
+export type TvKind = 'flat' | 'crt80' | 'crt90' | 'crt00' | 'cabinet' | 'astrocity' | 'naomicab' | 'atomiscab' | 'upright' | 'mvs' | 'gameboy' | 'gameboycolor' | 'gba' | 'nds' | 'n3ds' | 'gamegear' | 'lynx' | 'ngpc' | 'ngp' | 'wonderswan' | 'ngage' | 'psp' | 'psvita' | 'switch' | 'switch2' | 'steamdeck' | 'vectrex' | 'amiga' | 'dos'
 
 interface Spec {
   url: string
@@ -81,6 +82,18 @@ const SPECS: Record<TvKind, Spec> = {
     picture: 'surface',
     // Toned down to sit in the stage's light, as the others.
     tone: 0.5
+  },
+  crt00: {
+    // Sony's KV-27FV310, a 27-inch FD Trinitron WEGA of 2003, built in Blender from measurements of photos and its
+    // published size (2026-12-23).
+    url: 'private/tv-crt00.vtm',
+    width: 0.784,
+    bottom: 0,
+    screen: { x: 0, y: 0.331, w: 0.553, h: 0.416, z: 0.195 },
+    // Its flat glass: a widescreen clip (most of the Wii's) letterboxed, as the real set shows it.
+    picture: 'quad',
+    // Its silver toned down to sit in the stage's light, as the others.
+    tone: 0.6
   },
   crt90: {
     // Sony's PVM-1354Q, built in Blender from measurements of photos and Sony's instructions (2026-12-23).
@@ -443,8 +456,10 @@ const ERA: Record<string, TvKind> = {
   atomiswave: 'atomiscab',
   // Neo Geo games in the MAME folders (RecentItem.cabinet); the Neo Geo tab's stay on the TV, with the AES (Henry 2026-12-23).
   mvs: 'mvs',
-  // The 2000s on.
-  ps2: 'flat', gamecube: 'flat', xbox: 'flat', wii: 'flat', ps3: 'flat', ps4: 'flat', ps5: 'flat', xbox360: 'flat',
+  // The early 2000s, 4:3 (Henry 2026-12-23).
+  ps2: 'crt00', gamecube: 'crt00', xbox: 'crt00', wii: 'crt00',
+  // HD.
+  ps3: 'flat', ps4: 'flat', ps5: 'flat', xbox360: 'flat',
   xboxone: 'flat', wiiu: 'flat', steam: 'flat',
   // Its own screen, built in.
   vectrex: 'vectrex',
