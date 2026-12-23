@@ -99,6 +99,8 @@ const ASSETS = [
   { from: 'models/cases/tv-crt80.glb', to: 'tv-crt80.vtm', name: 'Hitachi CRT TV model', keepAttributes: true, textureSize: 2048 },
   // The PVM: itshenry.me's (Cathode page) model, its KTX2 textures decoded to PNG for this pipeline, the screen re-mapped.
   { from: 'models/cases/tv-crt90.glb', to: 'tv-crt90.vtm', name: 'Sony PVM monitor model', keepAttributes: true, textureSize: 2048 },
+  // The Neo Geo games' MVS cabinet (neogeomvs_build/SOURCES.md).
+  { from: 'models/neogeomvs.glb', to: 'neogeomvs.vtm', name: 'Neo Geo MVS cabinet model', keepAttributes: true, textureSize: 2048 },
   // The classic arcade games' wood-sided upright, our own design (uprightcab_build/SOURCES.md).
   { from: 'models/uprightcab.glb', to: 'uprightcab.vtm', name: 'Upright arcade cabinet model', keepAttributes: true, textureSize: 2048 },
   // keepAttributes: its screen has no texture, so prune would drop the UVs its picture's drawn through (as the Vectrex's).

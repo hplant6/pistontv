@@ -8,7 +8,7 @@ import { loadModel } from '../background/product/scene'
 // the 80s' systems on a Hitachi CRT, the 90s' on a Sony PVM monitor, the 2000s' on a flat screen. Private models,
 // each exported with its screen mapped edge to edge.
 
-export type TvKind = 'flat' | 'crt80' | 'crt90' | 'cabinet' | 'astrocity' | 'naomicab' | 'atomiscab' | 'upright' | 'gameboy' | 'gameboycolor' | 'gba' | 'nds' | 'n3ds' | 'gamegear' | 'lynx' | 'ngpc' | 'psp' | 'psvita' | 'switch' | 'steamdeck' | 'vectrex' | 'amiga'
+export type TvKind = 'flat' | 'crt80' | 'crt90' | 'cabinet' | 'astrocity' | 'naomicab' | 'atomiscab' | 'upright' | 'mvs' | 'gameboy' | 'gameboycolor' | 'gba' | 'nds' | 'n3ds' | 'gamegear' | 'lynx' | 'ngpc' | 'psp' | 'psvita' | 'switch' | 'steamdeck' | 'vectrex' | 'amiga'
 
 interface Spec {
   url: string
@@ -143,6 +143,19 @@ const SPECS: Record<TvKind, Spec> = {
     reflect: { 'AW bezel': 0.12, 'AW panel': 0.1 },
     // The lit sign on top, its lower corners cut away: the model's own panel.
     marquee: { x: 0, y: 1.836, z: 0, w: 0.714, h: 0.174, tilt: 0, material: 'AW marquee' }
+  },
+  mvs: {
+    // SNK's Neo Geo MVS four-slot, built in Blender from reference photos (2026-12-23): the Neo Geo tab's games. The game's
+    // logo is on the card under the NEO·GEO on its lit sign.
+    url: 'private/neogeomvs.vtm',
+    width: 0.661,
+    bottom: 0,
+    screen: { x: 0, y: 1.19, w: 0.5, h: 0.375, z: 0.02 },
+    picture: 'surface',
+    screenMaterial: 'MVS Screen',
+    shine: 0.02,
+    tone: 0.8,
+    marquee: { x: 0, y: 1.66, z: 0.241, w: 0.546, h: 0.149, tilt: 0, material: 'NG marquee' }
   },
   upright: {
     // MAME's older games (before 1990) on a classic wood-sided upright (Henry): our own design, built in Blender (2026-12-23).
@@ -354,12 +367,14 @@ const ERA: Record<string, TvKind> = {
   tgcd: 'crt80', pcengine: 'crt80', pcenginecd: 'crt80',
   genesis: 'crt80', megadrive: 'crt80', megadrivejp: 'crt80',
   // The 90s.
-  snes: 'crt90', sfc: 'crt90', neogeo: 'crt90', segacd: 'crt90', neogeocd: 'crt90', pcfx: 'crt90', '3do': 'crt90', amigacd32: 'crt90', sega32x: 'crt90', jaguar: 'crt90', virtualboy: 'crt90', atarijaguar: 'crt90',
+  snes: 'crt90', sfc: 'crt90', segacd: 'crt90', neogeocd: 'crt90', pcfx: 'crt90', '3do': 'crt90', amigacd32: 'crt90', sega32x: 'crt90', jaguar: 'crt90', virtualboy: 'crt90', atarijaguar: 'crt90',
   saturn: 'crt90', saturnjp: 'crt90', psx: 'crt90', n64: 'crt90', dreamcast: 'crt90',
   // The Arcade tab's games (each carries its board; MAME's are 'arcade'): on an arcade cabinet (Henry): the Model 2 and 3
   // and Capcom's boards on the Astro City, NAOMI's and Atomiswave's each on its own, the rest on the Egret (Henry 2026-12-23).
   arcade: 'cabinet', cps: 'astrocity', model2: 'astrocity', model3: 'astrocity', stv: 'astrocity', naomi: 'naomicab', naomi2: 'naomicab',
   atomiswave: 'atomiscab',
+  // The Neo Geo tab's sets are the arcade board's own (Henry 2026-12-23).
+  neogeo: 'mvs',
   // The 2000s on.
   ps2: 'flat', gamecube: 'flat', xbox: 'flat', wii: 'flat', ps3: 'flat', ps4: 'flat', ps5: 'flat', xbox360: 'flat',
   xboxone: 'flat', wiiu: 'flat', steam: 'flat',
