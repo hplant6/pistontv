@@ -90,7 +90,7 @@ const SPECS: Record<TvKind, Spec> = {
     width: 0.784,
     bottom: 0,
     screen: { x: 0, y: 0.331, w: 0.553, h: 0.416, z: 0.195 },
-    // Its flat glass: a widescreen clip (most of the Wii's) letterboxed, as the real set shows it.
+    // Its flat glass: a widescreen clip (some of the Xbox's) letterboxed, as the real set shows it.
     picture: 'quad',
     // Its silver toned down to sit in the stage's light, as the others.
     tone: 0.6
@@ -457,9 +457,9 @@ const ERA: Record<string, TvKind> = {
   // Neo Geo games in the MAME folders (RecentItem.cabinet); the Neo Geo tab's stay on the TV, with the AES (Henry 2026-12-23).
   mvs: 'mvs',
   // The early 2000s, 4:3 (Henry 2026-12-23).
-  ps2: 'crt00', gamecube: 'crt00', xbox: 'crt00', wii: 'crt00',
-  // HD.
-  ps3: 'flat', ps4: 'flat', ps5: 'flat', xbox360: 'flat',
+  ps2: 'crt00', gamecube: 'crt00', xbox: 'crt00',
+  // Flat screens; the Wii too, its clips mostly widescreen (Henry 2026-12-23).
+  wii: 'flat', ps3: 'flat', ps4: 'flat', ps5: 'flat', xbox360: 'flat',
   xboxone: 'flat', wiiu: 'flat', steam: 'flat',
   // Its own screen, built in.
   vectrex: 'vectrex',
