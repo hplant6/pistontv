@@ -31,6 +31,8 @@ export interface EmulatedGame {
   thumbnailNames?: string[]
   /** Local 16:9-ish art to fall back on when SteamGridDB has none (a file path). */
   localWide?: string
+  /** A cover of its own, for when there's no other (a PICO-8 cartridge is a picture; a file path). */
+  localPortrait?: string
   /** SteamGridDB art to fetch, when more than a game's (an app's icon too). */
   artKinds?: ArtKind[]
   /** Its file (or folder): when it was added, for the left bar's sort. */
@@ -46,13 +48,13 @@ export function withNames<T extends EmulatedGame>(config: Config, games: T[]): T
 
 /**
  * A game's art. Covers: SteamGridDB's (or one picked by hand), then ES-DE's scraped box art, then
- * the libretro thumbnails'. The hero (Spotlight, Shelf): SteamGridDB's, then ES-DE's fanart.
+ * the libretro thumbnails', then the game's own (localPortrait). The hero (Spotlight, Shelf): SteamGridDB's, then ES-DE's fanart.
  */
 async function art(game: EmulatedGame): Promise<Played['art'] & { hero?: string; box?: string }> {
   const cached = await cachedArt(game.artKey)
   const local = game.localWide && existsSync(game.localWide) ? game.localWide : undefined
   const esde = await gameMedia(game, ['covers', 'fanart']).catch(() => ({}) as Awaited<ReturnType<typeof gameMedia>>)
-  const portrait = cached.portrait && cached.portraitFrom !== 'libretro' ? cached.portrait : (esde.covers ?? cached.portrait)
+  const portrait = cached.portrait && cached.portraitFrom !== 'libretro' ? cached.portrait : (esde.covers ?? cached.portrait ?? game.localPortrait)
   return { portrait, wide: cached.wide ?? local, hero: cached.hero ?? esde.fanart, box: esde.covers }
 }
 

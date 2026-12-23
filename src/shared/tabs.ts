@@ -58,6 +58,8 @@ export const TAB_LIST: { id: 'home' | HideableTab; label: string }[] = [
   { id: 'gx4000', label: 'GX4000' },
   { id: 'cdimono1', label: 'CD-i' },
   { id: 'ngage', label: 'N-Gage' },
+  { id: 'pico8', label: 'PICO-8' },
+  { id: 'wasm4', label: 'WASM-4' },
   { id: 'atari7800', label: 'Atari 7800' },
   { id: 'jaguar', label: 'Jaguar' },
   { id: 'gb', label: 'Game Boy' },

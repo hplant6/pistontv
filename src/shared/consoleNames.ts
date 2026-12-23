@@ -34,6 +34,8 @@ export const CONSOLE_NAMES: Record<string, string> = {
   pcenginecd: 'PC Engine CD',
   tgcd: 'TurboGrafx-CD',
   atari7800: 'Atari 7800',
+  pico8: 'PICO-8',
+  wasm4: 'WASM-4',
   ngage: 'N-Gage',
   cdimono1: 'CD-i',
   colecovision: 'ColecoVision',

@@ -21,6 +21,8 @@ import { loadGbaGames, mgbaCommand } from './library/gbaTab'
 import { loadLynxGames, lynxCommand } from './library/lynxTab'
 import { loadNdsGames, melondsCommand } from './library/ndsTab'
 import { loadAtari7800Games, prosystemCommand } from './library/atari7800Tab'
+import { loadPico8Games, pico8Command } from './library/pico8Tab'
+import { loadWasm4Games, wasm4Command } from './library/wasm4Tab'
 import { loadNgageGames, eka2l1Command } from './library/ngageTab'
 import { loadCdIGames, cdiCommand } from './library/cdimono1Tab'
 import { loadColecoVisionGames, colecoCommand } from './library/colecovisionTab'
@@ -628,6 +630,32 @@ async function launchAtari7800(config: Config, id: string): Promise<boolean> {
   return true
 }
 
+/** PICO-8 games open in PICO-8 itself, else in RetroArch's Retro8 core. */
+async function launchPico8(config: Config, id: string): Promise<boolean> {
+  const game = (await loadPico8Games(config)).find((g) => g.id === id)
+  if (!game) return false
+  const { command, args } = pico8Command(config, game)
+  console.log(`steamtv: launching ${game.path} in ${command}`)
+  if (!(await run(command, args, { played: id }))) return false
+  emulatorGame = game.title
+  directIsApp = false
+  await recordPlay(id)
+  return true
+}
+
+/** WASM-4 games open in RetroArch's own WASM-4 core. */
+async function launchWasm4(config: Config, id: string): Promise<boolean> {
+  const game = (await loadWasm4Games(config)).find((g) => g.id === id)
+  if (!game) return false
+  const { command, args } = wasm4Command(config, game)
+  console.log(`steamtv: launching ${game.path} in WASM-4`)
+  if (!(await run(command, args, { played: id }))) return false
+  emulatorGame = game.title
+  directIsApp = false
+  await recordPlay(id)
+  return true
+}
+
 /** N-Gage games open in EKA2L1. */
 async function launchNgage(config: Config, id: string): Promise<boolean> {
   const game = (await loadNgageGames(config)).find((g) => g.id === id)
@@ -935,6 +963,8 @@ export async function launch(config: Config, kind: LaunchKind, id: string, name?
   if (id.startsWith('lynx:')) return launchLynx(config, id)
   if (id.startsWith('nds:')) return launchNds(config, id)
   if (id.startsWith('atari7800:')) return launchAtari7800(config, id)
+  if (id.startsWith('pico8:')) return launchPico8(config, id)
+  if (id.startsWith('wasm4:')) return launchWasm4(config, id)
   if (id.startsWith('ngage:')) return launchNgage(config, id)
   if (id.startsWith('cdimono1:')) return launchCdI(config, id)
   if (id.startsWith('colecovision:')) return launchColecoVision(config, id)

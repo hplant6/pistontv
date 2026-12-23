@@ -9,7 +9,7 @@ import { loadModel } from '../background/product/scene'
 // 2026-12-23), the HD ones on a flat screen. Private models,
 // each exported with its screen mapped edge to edge.
 
-export type TvKind = 'flat' | 'crt80' | 'crt90' | 'crt00' | 'cabinet' | 'astrocity' | 'naomicab' | 'atomiscab' | 'upright' | 'mvs' | 'gameboy' | 'gameboycolor' | 'gba' | 'nds' | 'n3ds' | 'gamegear' | 'lynx' | 'ngpc' | 'ngp' | 'wonderswan' | 'ngage' | 'psp' | 'psvita' | 'switch' | 'switch2' | 'steamdeck' | 'vectrex' | 'amiga' | 'dos'
+export type TvKind = 'flat' | 'crt80' | 'crt90' | 'crt00' | 'cabinet' | 'astrocity' | 'naomicab' | 'atomiscab' | 'upright' | 'mvs' | 'gameboy' | 'gameboycolor' | 'gba' | 'nds' | 'n3ds' | 'gamegear' | 'lynx' | 'ngpc' | 'rgrotate' | 'ngp' | 'wonderswan' | 'ngage' | 'psp' | 'psvita' | 'switch' | 'switch2' | 'steamdeck' | 'vectrex' | 'amiga' | 'dos'
 
 interface Spec {
   url: string
@@ -340,6 +340,19 @@ const SPECS: Record<TvKind, Spec> = {
     gloss: 1,
     tone: 0.8
   },
+  rgrotate: {
+    // The backdrops' RG Rotate (background/products.ts), PICO-8's and WASM-4's, modelled standing (standUp 0, so it's
+    // still measured). Its LCD's UVs are the picture's, a square one as theirs is.
+    url: 'private/pico8.vtm',
+    width: 0,
+    bottom: 0,
+    screen: { x: 0, y: 0, w: 0, h: 0, z: 0 },
+    picture: 'surface',
+    screenMaterial: 'LCD',
+    standUp: 0,
+    gloss: 1,
+    tone: 0.8
+  },
   ngage: {
     // The backdrops' N-Gage (background/products.ts), modelled standing (standUp 0, so it's still
     // measured). Its LCD's UVs are the picture's, a tall one (176 by 208).
@@ -480,6 +493,8 @@ const ERA: Record<string, TvKind> = {
   wonderswancolor: 'wonderswan',
   wonderswan: 'wonderswan',
   ngage: 'ngage',
+  pico8: 'rgrotate',
+  wasm4: 'rgrotate',
   psp: 'psp',
   psvita: 'psvita',
   // A handheld too (Henry 2026-12-12), not on the flat TV.

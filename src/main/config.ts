@@ -197,6 +197,10 @@ export interface Config {
   ndsLayout?: SteamLayout
   /** How the Atari 7800 tab lays out its games (default rows). Set from Settings. */
   atari7800Layout?: SteamLayout
+  /** How the PICO-8 tab lays out its games (default rows). Set from Settings. */
+  pico8Layout?: SteamLayout
+  /** How the WASM-4 tab lays out its games (default rows). Set from Settings. */
+  wasm4Layout?: SteamLayout
   /** How the N-Gage tab lays out its games (default rows). Set from Settings. */
   ngageLayout?: SteamLayout
   /** How the CD-i tab lays out its games (default rows). Set from Settings. */
@@ -299,6 +303,10 @@ export interface Config {
   ndsTitles?: Record<string, string>
   /** Name overrides for Atari 7800 games, by file name (relative to roms/atari7800). */
   atari7800Titles?: Record<string, string>
+  /** Name overrides for PICO-8 games, by file name (relative to roms/pico8). */
+  pico8Titles?: Record<string, string>
+  /** Name overrides for WASM-4 games, by file name (relative to roms/wasm4). */
+  wasm4Titles?: Record<string, string>
   /** Name overrides for N-Gage games, by file name (relative to roms/ngage). */
   ngageTitles?: Record<string, string>
   /** Name overrides for CD-i games, by file name (relative to roms/cdimono1). */
@@ -396,6 +404,12 @@ export interface Config {
   melonds?: string[]
   /** RetroArch's ProSystem core for the Atari 7800 tab (default: the Flatpak's cores folder). */
   prosystemCore?: string
+  /** RetroArch's Retro8 core for the PICO-8 tab (default: the Flatpak's cores folder). */
+  retro8Core?: string
+  /** PICO-8 itself, used rather than Retro8 (default: found where ES-DE looks, ~/Applications/pico-8/pico8 first). */
+  pico8?: string
+  /** RetroArch's own WASM-4 core for the WASM-4 tab (default: the Flatpak's cores folder). */
+  wasm4Core?: string
   /** EKA2L1, for the N-Gage tab (default: its AppImage in ~/Applications). */
   eka2l1?: string
   /** RetroArch's core for the CD-i tab (default: SAME CDi, else CDi 2015, from the Flatpak's cores folder). */

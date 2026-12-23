@@ -68,6 +68,8 @@ const LOADERS: Record<string, () => Promise<LibraryTab>> = {
   lynx: () => window.steamtv.getLynxTab(),
   nds: () => window.steamtv.getNdsTab(),
   atari7800: () => window.steamtv.getAtari7800Tab(),
+  pico8: () => window.steamtv.getPico8Tab(),
+  wasm4: () => window.steamtv.getWasm4Tab(),
   ngage: () => window.steamtv.getNgageTab(),
   cdimono1: () => window.steamtv.getCdITab(),
   colecovision: () => window.steamtv.getColecoVisionTab(),

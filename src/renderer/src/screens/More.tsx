@@ -121,6 +121,8 @@ const ABOUT: Record<string, [string, string, Kind]> = {
   pcengine: ['NEC', '1987', 'home'],
   atari7800: ['Atari', '1986', 'home'],
   ngage: ['Nokia', '2003', 'handheld'],
+  pico8: ['Lexaloffle', '2015', 'handheld'],
+  wasm4: ['Aduros', '2021', 'handheld'],
   cdimono1: ['Philips', '1991', 'home'],
   colecovision: ['Coleco', '1982', 'home'],
   atari2600: ['Atari', '1977', 'home'],

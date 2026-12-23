@@ -120,6 +120,8 @@ const ASSETS = [
   { from: 'models/nds.glb', to: 'nds.vtm', name: 'Nintendo DS Lite model', keepAttributes: true },
   { from: 'models/atari7800.glb', to: 'atari7800.vtm', name: 'Atari 7800 model' },
   // keepAttributes: its LCD has no texture, and prune would drop the UVs its clips are drawn through.
+  // The PICO-8 and WASM-4 tabs' handheld, an Anbernic RG Rotate: pico8.blend, pico8_build/_rot.py.
+  { from: 'models/pico8.glb', to: 'pico8.vtm', name: 'RG Rotate model', keepAttributes: true },
   { from: 'models/ngage.glb', to: 'ngage.vtm', name: 'N-Gage model', keepAttributes: true },
   { from: 'models/cdimono1.glb', to: 'cdimono1.vtm', name: 'CD-i model' },
   { from: 'models/colecovision.glb', to: 'colecovision.vtm', name: 'ColecoVision model' },

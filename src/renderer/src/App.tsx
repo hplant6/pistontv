@@ -633,6 +633,26 @@ export function App() {
           onNavigate={setScreen}
         />
       )}
+      {screen === 'pico8' && home && (
+        <Library
+          screen="pico8"
+          load={window.steamtv.getPico8Tab}
+          empty="No PICO-8 games found. pistonTV looks in your EmuDeck roms/pico8 folder."
+          onFavorite={window.steamtv.toggleFavorite}
+          logos={home.platformLogos}
+          onNavigate={setScreen}
+        />
+      )}
+      {screen === 'wasm4' && home && (
+        <Library
+          screen="wasm4"
+          load={window.steamtv.getWasm4Tab}
+          empty="No WASM-4 games found. pistonTV looks in your EmuDeck roms/wasm4 folder."
+          onFavorite={window.steamtv.toggleFavorite}
+          logos={home.platformLogos}
+          onNavigate={setScreen}
+        />
+      )}
       {screen === 'ngage' && home && (
         <Library
           screen="ngage"

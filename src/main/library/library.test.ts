@@ -35,6 +35,8 @@ import { gbaGames, loadGbaGames, mgbaCommand } from './gbaTab'
 import { loadLynxGames, lynxCommand } from './lynxTab'
 import { loadNdsGames, melondsCommand } from './ndsTab'
 import { loadAtari7800Games, prosystemCommand } from './atari7800Tab'
+import { loadPico8Games, pico8Command, pico8Games } from './pico8Tab'
+import { loadWasm4Games, wasm4Command } from './wasm4Tab'
 import { loadNgageGames, eka2l1Command } from './ngageTab'
 import { loadCdIGames, cdiCommand } from './cdimono1Tab'
 import { loadColecoVisionGames, colecoCommand } from './colecovisionTab'
@@ -45,7 +47,7 @@ import { loadNgpGames } from './ngpTab'
 import { beetleWswanCommand, loadWonderSwanGames } from './wonderswanTab'
 import { cap32Command, loadGx4000Games, setCap32Options } from './gx4000Tab'
 import { loadSwitch2Games } from './switch2Tab'
-import { switch2Path } from './emulators'
+import { pico8Path, switch2Path } from './emulators'
 import { azaharCommand, loadN3dsGames } from './n3dsTab'
 import { gameGearCommand, loadGameGearGames } from './gamegearTab'
 import { loadThreeDoGames, threeDoCommand } from './threedoTab'
@@ -1125,6 +1127,36 @@ describe('atari 7800', () => {
     expect(games.map((g) => [g.id, g.title])).toEqual([['atari7800:Ms. Pac-Man (USA).a78', 'Ms. Pac-Man']])
     expect(prosystemCommand(config, games[0])).toEqual({ command: 'retroarch', args: ['-L', '/cores/prosystem_libretro.so', '-f', join(root, 'atari7800', 'Ms. Pac-Man (USA).a78')] })
     expect(gameTab(games[0].id)).toBe('atari7800')
+  })
+})
+
+describe('pico-8', () => {
+  it('lists roms/pico8 by name and opens them in Retro8, or in PICO-8 itself', async () => {
+    const root = await mkdtemp(join(tmpdir(), 'steamtv-pico8-'))
+    await mkdir(join(root, 'pico8'))
+    for (const file of ['Acceler-8 (v3.0).p8.png', 'Celeste.p8', 'readme.txt']) await writeFile(join(root, 'pico8', file), '')
+    const config = { romRoot: root, retroarch: ['retroarch'], retro8Core: '/cores/retro8_libretro.so' } as Config
+    const games = await loadPico8Games(config)
+    expect(games.map((g) => [g.id, g.title])).toEqual([['pico8:Acceler-8 (v3.0).p8.png', 'Acceler-8'], ['pico8:Celeste.p8', 'Celeste']])
+    const file = join(root, 'pico8', 'Celeste.p8')
+    if (!pico8Path(config)) expect(pico8Command(config, games[1])).toEqual({ command: 'retroarch', args: ['-L', '/cores/retro8_libretro.so', '-f', file] })
+    expect(pico8Command({ ...config, pico8: '/apps/pico8' }, games[1])).toEqual({ command: '/apps/pico8', args: ['-root_path', join(root, 'pico8'), '-run', file] })
+    expect(gameTab(games[0].id)).toBe('pico8')
+    // A cartridge saved as a picture is its own cover when there's no other.
+    expect((await pico8Games(config)).map((g) => g.localPortrait)).toEqual([join(root, 'pico8', 'Acceler-8 (v3.0).p8.png'), undefined])
+  })
+})
+
+describe('wasm-4', () => {
+  it('lists roms/wasm4 and opens them in the WASM-4 core', async () => {
+    const root = await mkdtemp(join(tmpdir(), 'steamtv-wasm4-'))
+    await mkdir(join(root, 'wasm4'))
+    await writeFile(join(root, 'wasm4', 'Watris.wasm'), '')
+    const config = { romRoot: root, retroarch: ['retroarch'], wasm4Core: '/cores/wasm4_libretro.so' } as Config
+    const games = await loadWasm4Games(config)
+    expect(games.map((g) => [g.id, g.title])).toEqual([['wasm4:Watris.wasm', 'Watris']])
+    expect(wasm4Command(config, games[0])).toEqual({ command: 'retroarch', args: ['-L', '/cores/wasm4_libretro.so', '-f', join(root, 'wasm4', 'Watris.wasm')] })
+    expect(gameTab(games[0].id)).toBe('wasm4')
   })
 })
 

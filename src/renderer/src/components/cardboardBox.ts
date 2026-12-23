@@ -25,6 +25,8 @@ const SYSTEMS: Record<string, string> = {
   atari7800: 'ATARI 7800',
   colecovision: 'COLECOVISION',
   ngage: 'N-GAGE',
+  pico8: 'PICO-8',
+  wasm4: 'WASM-4',
   virtualboy: 'VIRTUAL BOY',
   ngpc: 'NEO GEO POCKET COLOR',
   ngp: 'NEO GEO POCKET',
@@ -190,7 +192,7 @@ const inkFor = ([r, g, b]: [number, number, number]): string => (0.299 * r + 0.5
 
 /** A cartridge game's cardboard box, `width` × `height` × `depth`, centred on the origin, the front facing +z. */
 /** A cartridge box's longer side, in mm (for stickers' size): a console game's about 180, a handheld's smaller. */
-const LONG_SIDE_MM: Record<string, number> = { fds: 130, gb: 125, gbc: 125, gba: 125, gamegear: 150, lynx: 150, ngpc: 125, ngp: 125, wonderswancolor: 125, wonderswan: 125, ngage: 150, virtualboy: 150 }
+const LONG_SIDE_MM: Record<string, number> = { fds: 130, gb: 125, gbc: 125, gba: 125, gamegear: 150, lynx: 150, ngpc: 125, ngp: 125, wonderswancolor: 125, wonderswan: 125, ngage: 150, pico8: 125, wasm4: 125, virtualboy: 150 }
 
 export function makeCardboardBox(
   image: HTMLImageElement,
@@ -305,6 +307,9 @@ const BLANK_ASPECT: Record<string, number> = {
   atari7800: 0.72,
   colecovision: 0.76,
   ngage: 0.74,
+  // ScreenScraper's covers, 497 by 680.
+  pico8: 0.73,
+  wasm4: 0.73,
   virtualboy: 1.12,
   ngpc: 0.86,
   ngp: 0.86,

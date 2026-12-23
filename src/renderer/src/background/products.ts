@@ -360,6 +360,15 @@ const PRODUCT_LIST: Partial<Record<string, Product>> = {
     // Built in Blender from public-domain photos, as the 3DO (2026-12-23): the see-through blue one, standing up.
     model: 'private/wonderswancolor.vtm'
   },
+  pico8: {
+    // Neither is a real console: they play on an Anbernic RG Rotate, whose screen is square as their pictures are (Henry
+    // 2026-12-23). Built in Blender from measurements of the maker's pictures, screen swivelled up.
+    model: 'private/pico8.vtm'
+  },
+  wasm4: {
+    // The PICO-8 tab's.
+    model: 'private/pico8.vtm'
+  },
   gx4000: {
     // Built in Blender from public-domain photos, as the 3DO (2026-12-23).
     model: 'private/gx4000.vtm'

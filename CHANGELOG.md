@@ -8,7 +8,7 @@ groups of `- ` points. Collect changes under `## Unreleased` until then.
 
 ## 1.5.0
 
-Twenty-four more systems have tabs of their own, and nearly every console, handheld and arcade cabinet in pistonTV is now a new 3D model of our own. A tab shows by itself once its games and its emulator are there.
+Twenty-six more systems have tabs of their own, and nearly every console, handheld and arcade cabinet in pistonTV is now a new 3D model of our own. A tab shows by itself once its games and its emulator are there.
 
 ### Added
 - **Settings → TV**: pick up a controller and the TV comes on, on the right input; put the box to sleep and the TV goes off. It works over your home network with Sony TVs, and TVs with Roku built in (TCL, Hisense and others), with nothing else to install. If the TV is showing something else it's left alone, unless you press the controller's Home button. Hold Select and press the D-pad up or down for the TV's volume, in games and films too; a soundbar or amplifier on the TV follows as it does with the TV's own remote.
@@ -28,6 +28,8 @@ Twenty-four more systems have tabs of their own, and nearly every console, handh
 - **Atari 2600** tab: games in roms/atari2600 open in RetroArch's Stella, zipped or not. It has a turning woodgrain Atari of its own.
 - **Virtual Boy** tab: games in roms/virtualboy open in RetroArch's Beetle VB, zipped or not. It has a turning Virtual Boy of its own, on its stand.
 - **Neo Geo Pocket Color** tab: games in roms/ngpc open in RetroArch's Beetle NeoPop, zipped or not, no BIOS needed. It has a turning Platinum Blue one of its own, and in the 3D game view each game's clip plays on its screen.
+- **PICO-8** tab: cartridges in roms/pico8 open in PICO-8 itself if it's in ~/Applications/pico-8, else in RetroArch's Retro8, which can't play every one of them. A cartridge with no box art shows its own picture. It has a turning silver Anbernic RG Rotate, and in the 3D game view each game's clip plays on its square screen.
+- **WASM-4** tab: games in roms/wasm4 open in RetroArch's WASM-4 core. It shares the PICO-8 tab's RG Rotate.
 - **N-Gage** tab: games in roms/ngage (zipped game cards, each named as the game is on the phone) open in EKA2L1, which needs the N-Gage's own ROM. It has a turning N-Gage of its own, and in the 3D game view each game's clip plays on its screen.
 - **CD-i** tab: discs in roms/cdimono1 open in RetroArch's SAME CDi, which needs the player's ROMs (cdimono1.zip). It has a turning Philips CDI 220 of its own.
 - **ColecoVision** tab: games in roms/colecovision open in RetroArch's Gearcoleco, zipped or not; it needs the console's BIOS (colecovision.rom). It has a turning ColecoVision of its own.

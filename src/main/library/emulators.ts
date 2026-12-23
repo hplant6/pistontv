@@ -27,6 +27,12 @@ export function switch2Path(config: Config, folder = join(homedir(), 'Applicatio
   return name && join(folder, name)
 }
 
+/** PICO-8 itself (Lexaloffle's, for sale): set in config, else in one of the folders ES-DE looks in; undefined where it isn't. */
+export function pico8Path(config: Config, home = homedir()): string | undefined {
+  if (config.pico8) return config.pico8
+  return [['Applications'], ['.local', 'share', 'applications'], ['.local', 'bin'], ['bin']].map((dir) => join(home, ...dir, 'pico-8', 'pico8')).find((path) => existsSync(path))
+}
+
 /** ShadPS4 (PS4): set in config, else the AppImage EmuDeck installs (its Qt build, under either name it has used). */
 export function shadps4Path(config: Config): string {
   if (config.shadps4) return config.shadps4
@@ -129,6 +135,8 @@ export function eka2l1Path(config: Config): string {
 }
 
 export const PROSYSTEM_CORE = join(CORES, 'prosystem_libretro.so')
+export const RETRO8_CORE = join(CORES, 'retro8_libretro.so')
+export const WASM4_CORE = join(CORES, 'wasm4_libretro.so')
 export const STELLA_CORE = join(CORES, 'stella_libretro.so')
 export const BEETLE_VB_CORE = join(CORES, 'mednafen_vb_libretro.so')
 export const BEETLE_NGP_CORE = join(CORES, 'mednafen_ngp_libretro.so')
@@ -248,6 +256,10 @@ export function emulatorInstalled(config: Config, tab: Exclude<LayoutTab, 'steam
       return canRun(config.retroarch ?? RETROARCH) && existsSync(colecoCoreFile(config))
     case 'atari7800':
       return canRun(config.retroarch ?? RETROARCH) && existsSync(config.prosystemCore ?? PROSYSTEM_CORE)
+    case 'pico8':
+      return !!pico8Path(config) || (canRun(config.retroarch ?? RETROARCH) && existsSync(config.retro8Core ?? RETRO8_CORE))
+    case 'wasm4':
+      return canRun(config.retroarch ?? RETROARCH) && existsSync(config.wasm4Core ?? WASM4_CORE)
     case 'atari2600':
       return canRun(config.retroarch ?? RETROARCH) && existsSync(config.stellaCore ?? STELLA_CORE)
     case 'virtualboy':
