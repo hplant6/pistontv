@@ -2,7 +2,7 @@ import { execFileSync } from 'node:child_process'
 import { existsSync } from 'node:fs'
 import { mkdir, mkdtemp, readdir, readFile, rm, utimes, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { dirname, join } from 'node:path'
 import { describe, expect, it, vi } from 'vitest'
 import { launchUrl, shortcutGameId } from '../launch'
 
@@ -41,6 +41,11 @@ import { loadColecoVisionGames, colecoCommand } from './colecovisionTab'
 import { loadAtari2600Games, stellaCommand } from './atari2600Tab'
 import { loadVirtualBoyGames, beetleVbCommand } from './virtualboyTab'
 import { loadNgpcGames, beetleNgpCommand } from './ngpcTab'
+import { loadNgpGames } from './ngpTab'
+import { beetleWswanCommand, loadWonderSwanGames } from './wonderswanTab'
+import { cap32Command, loadGx4000Games } from './gx4000Tab'
+import { loadSwitch2Games } from './switch2Tab'
+import { switch2Path } from './emulators'
 import { azaharCommand, loadN3dsGames } from './n3dsTab'
 import { gameGearCommand, loadGameGearGames } from './gamegearTab'
 import { loadThreeDoGames, threeDoCommand } from './threedoTab'
@@ -985,6 +990,51 @@ describe('amiga', () => {
     expect(games[0].discs).toHaveLength(2)
     expect(puaeCommand(config, { ...games[1], path: await amigaContent(games[1]) })).toEqual({ command: 'retroarch', args: ['-L', '/cores/puae_libretro.so', '-f', join(root, 'amiga', 'Turrican II - The Final Fight (Europe).zip')] })
     expect(gameTab(games[1].id)).toBe('amiga')
+  })
+})
+
+describe('the systems added 2026-12-23', () => {
+  const library = async (files: string[]): Promise<Config> => {
+    const root = await mkdtemp(join(tmpdir(), 'steamtv-new-'))
+    for (const file of files) {
+      await mkdir(dirname(join(root, file)), { recursive: true })
+      await writeFile(join(root, file), '')
+    }
+    return { romRoot: root, retroarch: ['retroarch'], beetleNgpCore: '/cores/ngp.so', beetleWswanCore: '/cores/wswan.so', cap32Core: '/cores/cap32.so' } as Config
+  }
+
+  it('lists roms/ngp apart from the Color', async () => {
+    const config = await library(['ngp/King of Fighters R-1 (Japan, Europe).ngp', 'ngpc/Sonic (World).ngc'])
+    const games = await loadNgpGames(config)
+    expect(games.map((g) => [g.id, g.title])).toEqual([['ngp:King of Fighters R-1 (Japan, Europe).ngp', 'King of Fighters R-1']])
+    expect(beetleNgpCommand(config, games[0]).args).toEqual(['-L', '/cores/ngp.so', '-f', join(config.romRoot!, 'ngp', 'King of Fighters R-1 (Japan, Europe).ngp')])
+    expect(gameTab(games[0].id)).toBe('ngp')
+  })
+
+  it('lists both WonderSwans on one tab', async () => {
+    const config = await library(['wonderswancolor/Riviera (Japan).wsc', 'wonderswan/Gunpey (Japan).ws'])
+    const games = await loadWonderSwanGames(config)
+    expect(games.map((g) => g.id)).toEqual(['wonderswan:Gunpey (Japan).ws', 'wonderswancolor:Riviera (Japan).wsc'])
+    expect(games.map((g) => gameTab(g.id))).toEqual(['wonderswancolor', 'wonderswancolor'])
+    expect(beetleWswanCommand(config, games[0]).args).toEqual(['-L', '/cores/wswan.so', '-f', join(config.romRoot!, 'wonderswan', 'Gunpey (Japan).ws')])
+  })
+
+  it('lists GX4000 cartridges, not disks', async () => {
+    const config = await library(['gx4000/Pang (1990)(Ocean).cpr', 'gx4000/Klax (1990)(Domark).zip', 'gx4000/Other_Disk1.adf'])
+    const games = await loadGx4000Games(config)
+    expect(games.map((g) => g.title)).toEqual(['Klax', 'Pang'])
+    expect(cap32Command(config, games[1]).args).toEqual(['-L', '/cores/cap32.so', '-f', join(config.romRoot!, 'gx4000', 'Pang (1990)(Ocean).cpr')])
+  })
+
+  it('lists roms/switch2 apart from the Switch, and finds its emulator by name', async () => {
+    const config = await library(['switch2/Homebrew Two/Homebrew Two [0400000000010000][v0].nsp', 'switch/Homebrew One.xci', 'apps/Eden-Linux.AppImage', 'apps/Eglantine-x86_64.AppImage'])
+    const games = await loadSwitch2Games(config)
+    expect(games.map((g) => [g.id, g.title])).toEqual([['switch2:Homebrew Two', 'Homebrew Two']])
+    expect(gameTab(games[0].id)).toBe('switch2')
+    const apps = join(config.romRoot!, 'apps')
+    expect(switch2Path(config, apps)).toBe(join(apps, 'Eglantine-x86_64.AppImage'))
+    expect(switch2Path(config, join(config.romRoot!, 'switch'))).toBeUndefined()
+    expect(switch2Path({ ...config, switch2: '/opt/other' }, apps)).toBe('/opt/other')
   })
 })
 

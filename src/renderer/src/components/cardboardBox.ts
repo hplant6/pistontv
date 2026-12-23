@@ -27,6 +27,10 @@ const SYSTEMS: Record<string, string> = {
   ngage: 'N-GAGE',
   virtualboy: 'VIRTUAL BOY',
   ngpc: 'NEO GEO POCKET COLOR',
+  ngp: 'NEO GEO POCKET',
+  wonderswancolor: 'WONDERSWAN COLOR',
+  wonderswan: 'WONDERSWAN',
+  gx4000: 'AMSTRAD GX4000',
   vectrex: 'VECTREX',
   amiga: 'AMIGA',
   c64: 'COMMODORE 64',
@@ -186,7 +190,7 @@ const inkFor = ([r, g, b]: [number, number, number]): string => (0.299 * r + 0.5
 
 /** A cartridge game's cardboard box, `width` × `height` × `depth`, centred on the origin, the front facing +z. */
 /** A cartridge box's longer side, in mm (for stickers' size): a console game's about 180, a handheld's smaller. */
-const LONG_SIDE_MM: Record<string, number> = { fds: 130, gb: 125, gbc: 125, gba: 125, gamegear: 150, lynx: 150, ngpc: 125, ngage: 150, virtualboy: 150 }
+const LONG_SIDE_MM: Record<string, number> = { fds: 130, gb: 125, gbc: 125, gba: 125, gamegear: 150, lynx: 150, ngpc: 125, ngp: 125, wonderswancolor: 125, wonderswan: 125, ngage: 150, virtualboy: 150 }
 
 export function makeCardboardBox(
   image: HTMLImageElement,
@@ -303,6 +307,10 @@ const BLANK_ASPECT: Record<string, number> = {
   ngage: 0.74,
   virtualboy: 1.12,
   ngpc: 0.86,
+  ngp: 0.86,
+  wonderswancolor: 0.72,
+  wonderswan: 0.72,
+  gx4000: 0.72,
   vectrex: 0.73,
   amiga: 0.78,
   c64: 0.78,

@@ -352,6 +352,22 @@ const PRODUCT_LIST: Partial<Record<string, Product>> = {
     // Built in Blender from public-domain photos, as the 3DO (2026-12-22), on its stand.
     model: 'private/virtualboy.vtm'
   },
+  ngp: {
+    // Built in Blender from public-domain photos, as the 3DO (2026-12-23): the Carbon Black one, standing up.
+    model: 'private/ngp.vtm'
+  },
+  wonderswancolor: {
+    // Built in Blender from public-domain photos, as the 3DO (2026-12-23): the see-through blue one, standing up.
+    model: 'private/wonderswancolor.vtm'
+  },
+  gx4000: {
+    // Built in Blender from public-domain photos, as the 3DO (2026-12-23).
+    model: 'private/gx4000.vtm'
+  },
+  switch2: {
+    // Built in Blender, measured from photos (2026-12-23), its Joy-Con 2 on, standing up.
+    model: 'private/switch2.vtm'
+  },
   ngpc: {
     // Built in Blender from public-domain photos, as the 3DO (2026-12-22): the Platinum Blue one, standing up.
     model: 'private/ngpc.vtm'

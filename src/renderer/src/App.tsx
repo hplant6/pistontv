@@ -693,6 +693,46 @@ export function App() {
           onNavigate={setScreen}
         />
       )}
+      {screen === 'ngp' && home && (
+        <Library
+          screen="ngp"
+          load={window.steamtv.getNgpTab}
+          empty="No Neo Geo Pocket games found. pistonTV looks in your EmuDeck roms/ngp folder."
+          onFavorite={window.steamtv.toggleFavorite}
+          logos={home.platformLogos}
+          onNavigate={setScreen}
+        />
+      )}
+      {screen === 'wonderswancolor' && home && (
+        <Library
+          screen="wonderswancolor"
+          load={window.steamtv.getWonderSwanTab}
+          empty="No WonderSwan Color games found. pistonTV looks in your EmuDeck roms/wonderswancolor and roms/wonderswan folders."
+          onFavorite={window.steamtv.toggleFavorite}
+          logos={home.platformLogos}
+          onNavigate={setScreen}
+        />
+      )}
+      {screen === 'gx4000' && home && (
+        <Library
+          screen="gx4000"
+          load={window.steamtv.getGx4000Tab}
+          empty="No Amstrad GX4000 games found. pistonTV looks in your EmuDeck roms/gx4000 folder."
+          onFavorite={window.steamtv.toggleFavorite}
+          logos={home.platformLogos}
+          onNavigate={setScreen}
+        />
+      )}
+      {screen === 'switch2' && home && (
+        <Library
+          screen="switch2"
+          load={window.steamtv.getSwitch2Tab}
+          empty="No Switch 2 games found. pistonTV looks in roms/switch2, beside your EmuDeck roms/switch folder."
+          onFavorite={window.steamtv.toggleFavorite}
+          logos={home.platformLogos}
+          onNavigate={setScreen}
+        />
+      )}
       {screen === 'n3ds' && home && (
         <Library
           screen="n3ds"

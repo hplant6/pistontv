@@ -208,6 +208,10 @@ export interface Config {
   virtualboyLayout?: SteamLayout
   /** How the Neo Geo Pocket Color tab lays out its games (default rows). Set from Settings. */
   ngpcLayout?: SteamLayout
+  ngpLayout?: SteamLayout
+  wonderswancolorLayout?: SteamLayout
+  gx4000Layout?: SteamLayout
+  switch2Layout?: SteamLayout
   /** How the Nintendo 3DS tab lays out its games (default rows). Set from Settings. */
   n3dsLayout?: SteamLayout
   /** How the Game Gear tab lays out its games (default rows). Set from Settings. */
@@ -306,6 +310,16 @@ export interface Config {
   virtualboyTitles?: Record<string, string>
   /** Name overrides for Neo Geo Pocket Color games, by file name (relative to roms/ngpc). */
   ngpcTitles?: Record<string, string>
+  /** Name overrides for Neo Geo Pocket games, by file name (relative to roms/ngp). */
+  ngpTitles?: Record<string, string>
+  /** Name overrides for WonderSwan Color games, by file name (relative to roms/wonderswancolor). */
+  wonderswancolorTitles?: Record<string, string>
+  /** Name overrides for WonderSwan games, by file name (relative to roms/wonderswan). */
+  wonderswanTitles?: Record<string, string>
+  /** Name overrides for Amstrad GX4000 games, by file name (relative to roms/gx4000). */
+  gx4000Titles?: Record<string, string>
+  /** Name overrides for Switch 2 games, by file name (relative to roms/switch2). */
+  switch2Titles?: Record<string, string>
   /** Name overrides for Nintendo 3DS games, by file name (relative to roms/n3ds). */
   n3dsTitles?: Record<string, string>
   /** Name overrides for Game Gear games, by file name (relative to roms/gamegear). */
@@ -393,6 +407,12 @@ export interface Config {
   beetleVbCore?: string
   /** RetroArch's Beetle NeoPop core for the Neo Geo Pocket Color tab (default: the Flatpak's cores folder). */
   beetleNgpCore?: string
+  /** RetroArch's Beetle Cygne core for the WonderSwan Color tab (default: the Flatpak's cores folder). */
+  beetleWswanCore?: string
+  /** RetroArch's Caprice32 core for the GX4000 tab (default: the Flatpak's cores folder). */
+  cap32Core?: string
+  /** The Switch 2 emulator (default: a known one's AppImage in ~/Applications). Opened as Eden is: `-f -g <game>`. */
+  switch2?: string
   /** RetroArch core for the TurboGrafx-16 tab (default Beetle PCE, else Beetle PCE Fast, from the Flatpak's cores folder). */
   pceCore?: string
   /** BigPEmu, for the Atari Jaguar tab (default ~/Applications/BigPEmu/bigpemu, as EmuDeck installs it). */

@@ -95,6 +95,7 @@ const CASES: Record<string, CaseLook> = {
   wii: { ...WHITE, size: DVD, band: '#f4f4f4', bandText: '#8a8a8e', label: 'Wii', ...light },
   wiiu: { ...CERULEAN, size: DVD, band: '#2f9be6', bandText: '#ffffff', label: 'Wii U', ...light },
   switch: { ...RED, size: [170, 105, 10], band: '#d0222a', bandText: '#ffffff', label: 'SWITCH', ...light },
+  switch2: { ...RED, size: [170, 105, 10], band: '#d0222a', bandText: '#ffffff', label: 'SWITCH 2', ...light },
   nds: { ...WHITE, size: [135, 122, 12], band: '#f4f4f4', bandText: '#202024', label: 'DS', ...light },
   n3ds: { ...WHITE, size: [135, 122, 12], band: '#d0222a', bandText: '#ffffff', label: '3DS', ...light },
   psp: { ...CLEAR, size: [168, 99, 14], band: '#111114', bandText: '#ffffff', label: 'PSP', ...dark },

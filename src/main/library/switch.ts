@@ -2,7 +2,7 @@ import { readdir } from 'node:fs/promises'
 import { join } from 'node:path'
 
 export interface SwitchGame {
-  /** `switch:<folder or file name>`, stable across rescans. */
+  /** `switch:<folder or file name>` (or `switch2:`), stable across rescans. */
   id: string
   title: string
   /** 16-hex-digit Switch title id of the base game, when the file name carries one. */
@@ -52,9 +52,9 @@ function baseFile(files: string[]): { file: string; title?: string; titleId?: st
 
 /**
  * Switch games under `root`: one per folder (base game plus its updates/DLC), or a
- * loose game file. `titles` overrides names by folder or file name.
+ * loose game file. `titles` overrides names by folder or file name. The Switch 2's are kept the same way.
  */
-export async function scanSwitch(root: string, titles: Record<string, string> = {}): Promise<SwitchGame[]> {
+export async function scanSwitch(root: string, titles: Record<string, string> = {}, platform: 'switch' | 'switch2' = 'switch'): Promise<SwitchGame[]> {
   const entries = await readdir(root, { withFileTypes: true }).catch(() => [])
   const games: SwitchGame[] = []
   for (const entry of entries) {
@@ -63,7 +63,7 @@ export async function scanSwitch(root: string, titles: Record<string, string> = 
       const base = baseFile(files)
       if (!base) continue
       games.push({
-        id: `switch:${entry.name}`,
+        id: `${platform}:${entry.name}`,
         title: titles[entry.name] ?? base.title ?? cleanTitle(entry.name),
         titleId: base.titleId,
         path: join(root, entry.name, base.file)
@@ -72,7 +72,7 @@ export async function scanSwitch(root: string, titles: Record<string, string> = 
       const tagged = TAGGED.exec(entry.name)
       if (tagged?.[3] && tagged[3] !== 'BASE') continue
       games.push({
-        id: `switch:${entry.name}`,
+        id: `${platform}:${entry.name}`,
         title: titles[entry.name] ?? tagged?.[1]?.trim() ?? cleanTitle(entry.name),
         titleId: tagged?.[2]?.toUpperCase(),
         path: join(root, entry.name)

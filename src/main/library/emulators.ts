@@ -1,4 +1,4 @@
-import { existsSync } from 'node:fs'
+import { existsSync, readdirSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 import type { LayoutTab } from '../../shared/types'
@@ -15,6 +15,17 @@ export const rpcs3Path = (config: Config): string => config.rpcs3 ?? join(homedi
 export const pcsx2Path = (config: Config): string => config.pcsx2 ?? join(homedir(), 'Applications', 'pcsx2-Qt.AppImage')
 export const cemuPath = (config: Config): string => config.cemu ?? join(homedir(), 'Applications', 'Cemu.AppImage')
 export const duckstationPath = (config: Config): string => config.duckstation ?? join(homedir(), 'Applications', 'DuckStation.AppImage')
+
+// The Switch 2 emulators there are so far (2026-12), all made from Eden, by their AppImages' names.
+const SWITCH2_EMULATORS = /^(eglantine|eden[-_. ]?nx2|lichii).*\.appimage$/i
+
+/** The Switch 2's emulator: set in config, else the first known one's AppImage in `folder`; undefined with none there. */
+export function switch2Path(config: Config, folder = join(homedir(), 'Applications')): string | undefined {
+  if (config.switch2) return config.switch2
+  if (!existsSync(folder)) return undefined
+  const name = readdirSync(folder).sort().find((file) => SWITCH2_EMULATORS.test(file))
+  return name && join(folder, name)
+}
 
 /** ShadPS4 (PS4): set in config, else the AppImage EmuDeck installs (its Qt build, under either name it has used). */
 export function shadps4Path(config: Config): string {
@@ -121,6 +132,8 @@ export const PROSYSTEM_CORE = join(CORES, 'prosystem_libretro.so')
 export const STELLA_CORE = join(CORES, 'stella_libretro.so')
 export const BEETLE_VB_CORE = join(CORES, 'mednafen_vb_libretro.so')
 export const BEETLE_NGP_CORE = join(CORES, 'mednafen_ngp_libretro.so')
+export const BEETLE_WSWAN_CORE = join(CORES, 'mednafen_wswan_libretro.so')
+export const CAP32_CORE = join(CORES, 'cap32_libretro.so')
 export const MGBA_CORE = join(CORES, 'mgba_libretro.so')
 /** RetroArch cores for the Game Boy tab, best first (EmuDeck installs Gambatte; SameBoy and mGBA run both models too). */
 export const GAMEBOY_CORES = ['gambatte', 'sameboy', 'mgba'].map((core) => join(CORES, `${core}_libretro.so`))
@@ -239,6 +252,13 @@ export function emulatorInstalled(config: Config, tab: Exclude<LayoutTab, 'steam
       return canRun(config.retroarch ?? RETROARCH) && existsSync(config.stellaCore ?? STELLA_CORE)
     case 'virtualboy':
       return canRun(config.retroarch ?? RETROARCH) && existsSync(config.beetleVbCore ?? BEETLE_VB_CORE)
+    case 'wonderswancolor':
+      return canRun(config.retroarch ?? RETROARCH) && existsSync(config.beetleWswanCore ?? BEETLE_WSWAN_CORE)
+    case 'gx4000':
+      return canRun(config.retroarch ?? RETROARCH) && existsSync(config.cap32Core ?? CAP32_CORE)
+    case 'switch2':
+      return existsSync(switch2Path(config) ?? '')
+    case 'ngp':
     case 'ngpc':
       return canRun(config.retroarch ?? RETROARCH) && existsSync(config.beetleNgpCore ?? BEETLE_NGP_CORE)
     case 'nds':

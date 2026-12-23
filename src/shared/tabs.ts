@@ -14,6 +14,7 @@ export const TAB_LIST: { id: 'home' | HideableTab; label: string }[] = [
   // Video (its id stays media: saved tab layouts and playlists use it).
   { id: 'media', label: 'Video' },
   { id: 'music', label: 'Music' },
+  { id: 'switch2', label: 'Switch 2' },
   { id: 'switch', label: 'Switch' },
   { id: 'ps3', label: 'PS3' },
   { id: 'ps4', label: 'PS4' },
@@ -54,6 +55,7 @@ export const TAB_LIST: { id: 'home' | HideableTab; label: string }[] = [
   { id: 'dos', label: 'DOS' },
   { id: 'atari2600', label: 'Atari 2600' },
   { id: 'colecovision', label: 'ColecoVision' },
+  { id: 'gx4000', label: 'GX4000' },
   { id: 'cdimono1', label: 'CD-i' },
   { id: 'ngage', label: 'N-Gage' },
   { id: 'atari7800', label: 'Atari 7800' },
@@ -66,6 +68,8 @@ export const TAB_LIST: { id: 'home' | HideableTab; label: string }[] = [
   { id: 'gamegear', label: 'Game Gear' },
   { id: 'lynx', label: 'Lynx' },
   { id: 'ngpc', label: 'Neo Geo Pocket Color' },
+  { id: 'ngp', label: 'Neo Geo Pocket' },
+  { id: 'wonderswancolor', label: 'WonderSwan Color' },
   { id: 'neogeo', label: 'Neo Geo' },
   { id: 'neogeocd', label: 'Neo Geo CD' },
   { id: 'arcade', label: 'Arcade' }
@@ -115,11 +119,11 @@ export function newPlaylistPlace(screen: string): PlaylistPlace {
 /**
  * The tab a game is listed on, for its own tab's playlists: by its id's prefix (snes:…,
  * steam:…). Non-Steam games are on Steam's; Neo Geo sets, kept as arcade:neogeo/…, on Neo
- * Geo's; TurboGrafx-CD games (tgcd:…) on the TurboGrafx-16's, PC Engine CDs on the PC Engine's. Null for anything that isn't a game on a tab (an app, a streaming service).
+ * Geo's; TurboGrafx-CD games (tgcd:…) on the TurboGrafx-16's, PC Engine CDs on the PC Engine's, WonderSwan games on the Color's. Null for anything that isn't a game on a tab (an app, a streaming service).
  */
 export function gameTab(id: string): LayoutTab | null {
   const prefix = id.slice(0, id.indexOf(':'))
-  const tab = prefix === 'shortcut' ? 'steam' : prefix === 'arcade' && id.startsWith('arcade:neogeo/') ? 'neogeo' : prefix === 'tgcd' ? 'tg16' : prefix === 'pcenginecd' ? 'pcengine' : prefix
+  const tab = prefix === 'shortcut' ? 'steam' : prefix === 'arcade' && id.startsWith('arcade:neogeo/') ? 'neogeo' : prefix === 'tgcd' ? 'tg16' : prefix === 'wonderswan' ? 'wonderswancolor' : prefix === 'pcenginecd' ? 'pcengine' : prefix
   return (PLAYLIST_TABS as string[]).includes(tab) ? (tab as LayoutTab) : null
 }
 

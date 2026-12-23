@@ -32,6 +32,7 @@ New games show up the next time you open their tab, or when you come back to pis
 | Tab | Folder | Emulator | Files |
 |---|---|---|---|
 | Switch | switch | Ryujinx | .nsp, .nsz, .xci, .xcz |
+| Switch 2 | switch2 | Eglantine, Eden-NX2 or Lichii, as an AppImage in ~/Applications (early days: few games run) | .nsp, .nsz, .xci, .xcz |
 | PS3 | (in RPCS3) | RPCS3 | installed games and disc folders |
 | PS4 | ps4 | ShadPS4 | game folders (eboot.bin and sce_sys inside) |
 | Xbox | xbox | xemu | .iso |
@@ -73,6 +74,9 @@ New games show up the next time you open their tab, or when you come back to pis
 | Atari 2600 | atari2600 | RetroArch (Stella) | .a26, .bin, .zip, .7z |
 | Virtual Boy | virtualboy | RetroArch (Beetle VB) | .vb, .vboy, .bin, .zip, .7z |
 | Neo Geo Pocket Color | ngpc | RetroArch (Beetle NeoPop) | .ngc, .ngp, .ngpc, .npc, .bin, .zip, .7z |
+| Neo Geo Pocket | ngp | RetroArch (Beetle NeoPop) | .ngp, .ngc, .bin, .zip, .7z |
+| WonderSwan Color | wonderswancolor, wonderswan | RetroArch (Beetle Cygne) | .wsc, .ws, .bin, .zip, .7z |
+| GX4000 | gx4000 | RetroArch (Caprice32; if a cartridge won't start, set its Model core option to 6128+) | .cpr, .bin, .zip, .7z |
 | Atari Jaguar | atarijaguar | BigPEmu (else RetroArch's Virtual Jaguar) | .j64, .jag, .rom, .abs, .cof, .bin, .zip |
 | Game Boy | gb | RetroArch (Gambatte, else SameBoy or mGBA) | .gb, .gbc, .sgb, .zip, .7z |
 | Game Boy Color | gbc | RetroArch (Gambatte, else SameBoy or mGBA) | .gbc, .gb, .zip, .7z |

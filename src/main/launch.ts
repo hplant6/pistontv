@@ -27,6 +27,10 @@ import { loadColecoVisionGames, colecoCommand } from './library/colecovisionTab'
 import { loadAtari2600Games, stellaCommand } from './library/atari2600Tab'
 import { loadVirtualBoyGames, beetleVbCommand } from './library/virtualboyTab'
 import { loadNgpcGames, beetleNgpCommand } from './library/ngpcTab'
+import { loadNgpGames } from './library/ngpTab'
+import { loadWonderSwanGames, beetleWswanCommand } from './library/wonderswanTab'
+import { loadGx4000Games, cap32Command } from './library/gx4000Tab'
+import { loadSwitch2Games } from './library/switch2Tab'
 import { azaharCommand, loadN3dsGames } from './library/n3dsTab'
 import { gameGearCommand, loadGameGearGames } from './library/gamegearTab'
 import { loadSegaCdGames, segaCdCommand, segaCdContent } from './library/segacdTab'
@@ -47,7 +51,7 @@ import { cemuCommand, loadWiiUGames } from './library/wiiuTab'
 import { duckstationCommand, loadPsxGames } from './library/psxTab'
 import { discContent } from './library/discs'
 import { loadPspGames, ppssppCommand } from './library/pspTab'
-import { RETROARCH, rpcs3Path, ryujinxPath } from './library/emulators'
+import { RETROARCH, rpcs3Path, ryujinxPath, switch2Path } from './library/emulators'
 import { dolphinCommand, loadGameCubeGames } from './library/gamecubeTab'
 import { loadPs2Games, pcsx2Command } from './library/ps2Tab'
 import { loadXboxGames, xemuCommand } from './library/xboxTab'
@@ -699,6 +703,56 @@ async function launchNgpc(config: Config, id: string): Promise<boolean> {
   return true
 }
 
+async function launchNgp(config: Config, id: string): Promise<boolean> {
+  const game = (await loadNgpGames(config)).find((g) => g.id === id)
+  if (!game) return false
+  const { command, args } = beetleNgpCommand(config, game)
+  console.log(`steamtv: launching ${game.path} in Beetle NeoPop`)
+  if (!(await run(command, args, { played: id }))) return false
+  emulatorGame = game.title
+  directIsApp = false
+  await recordPlay(id)
+  return true
+}
+
+async function launchWonderSwan(config: Config, id: string): Promise<boolean> {
+  const game = (await loadWonderSwanGames(config)).find((g) => g.id === id)
+  if (!game) return false
+  const { command, args } = beetleWswanCommand(config, game)
+  console.log(`steamtv: launching ${game.path} in Beetle Cygne`)
+  if (!(await run(command, args, { played: id }))) return false
+  emulatorGame = game.title
+  directIsApp = false
+  await recordPlay(id)
+  return true
+}
+
+async function launchGx4000(config: Config, id: string): Promise<boolean> {
+  const game = (await loadGx4000Games(config)).find((g) => g.id === id)
+  if (!game) return false
+  const { command, args } = cap32Command(config, game)
+  console.log(`steamtv: launching ${game.path} in Caprice32`)
+  if (!(await run(command, args, { played: id }))) return false
+  emulatorGame = game.title
+  directIsApp = false
+  await recordPlay(id)
+  return true
+}
+
+/** Switch 2 games open straight in its emulator; those there are so far come from Eden, and take its options. */
+async function launchSwitch2(config: Config, id: string): Promise<boolean> {
+  const game = (await loadSwitch2Games(config)).find((g) => g.id === id)
+  if (!game) return false
+  const emulator = switch2Path(config)
+  if (!emulator) return false
+  console.log(`steamtv: launching ${game.path} in ${emulator}`)
+  if (!(await run(emulator, ['-f', '-g', game.path], { played: id }))) return false
+  emulatorGame = game.title
+  directIsApp = false
+  await recordPlay(id)
+  return true
+}
+
 /** Nintendo DS games open in melonDS. */
 async function launchNds(config: Config, id: string): Promise<boolean> {
   const game = (await loadNdsGames(config)).find((g) => g.id === id)
@@ -886,6 +940,10 @@ export async function launch(config: Config, kind: LaunchKind, id: string, name?
   if (id.startsWith('atari2600:')) return launchAtari2600(config, id)
   if (id.startsWith('virtualboy:')) return launchVirtualBoy(config, id)
   if (id.startsWith('ngpc:')) return launchNgpc(config, id)
+  if (id.startsWith('ngp:')) return launchNgp(config, id)
+  if (id.startsWith('wonderswancolor:') || id.startsWith('wonderswan:')) return launchWonderSwan(config, id)
+  if (id.startsWith('gx4000:')) return launchGx4000(config, id)
+  if (id.startsWith('switch2:')) return launchSwitch2(config, id)
   if (id.startsWith('n3ds:')) return launchN3ds(config, id)
   if (id.startsWith('gamegear:')) return launchGameGear(config, id)
   if (id.startsWith('segacd:')) return launchSegaCd(config, id)

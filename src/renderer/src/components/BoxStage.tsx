@@ -30,9 +30,9 @@ import { CLAMSHELL_ASPECT, CLAMSHELL_YAW, isClamshell, makeClamshell } from './s
 const DEPTH: Record<string, number> = {
   // Disc cases: DVD-style keep cases and jewel cases.
   ps2: 0.24, ps3: 0.24, ps4: 0.24, xbox: 0.24, xbox360: 0.24, gamecube: 0.24, wii: 0.24, wiiu: 0.24,
-  switch: 0.24, psx: 0.24, dreamcast: 0.24, saturn: 0.26, saturnjp: 0.24, pcengine: 0.24, pcenginecd: 0.24, segacd: 0.26, neogeocd: 0.24, pcfx: 0.24, '3do': 0.24, amigacd32: 0.24, cdimono1: 0.24, psp: 0.28, psvita: 0.28, nds: 0.3, n3ds: 0.3,
+  switch: 0.24, switch2: 0.24, psx: 0.24, dreamcast: 0.24, saturn: 0.26, saturnjp: 0.24, pcengine: 0.24, pcenginecd: 0.24, segacd: 0.26, neogeocd: 0.24, pcfx: 0.24, '3do': 0.24, amigacd32: 0.24, cdimono1: 0.24, psp: 0.28, psvita: 0.28, nds: 0.3, n3ds: 0.3,
   // Cardboard cartridge boxes, and Sega's plastic clamshells: a little thicker.
-  nes: 0.26, famicom: 0.26, fds: 0.18, 'sg-1000': 0.26, snes: 0.4, sfc: 0.3, n64: 0.4, gb: 0.41, gbc: 0.41, gba: 0.36, atari7800: 0.4, colecovision: 0.3, ngage: 0.24, virtualboy: 0.26, ngpc: 0.3, vectrex: 0.36, amiga: 0.36, dos: 0.36, c64: 0.36, jaguar: 0.4, lynx: 0.3, tg16: 0.28,
+  nes: 0.26, famicom: 0.26, fds: 0.18, 'sg-1000': 0.26, snes: 0.4, sfc: 0.3, n64: 0.4, gb: 0.41, gbc: 0.41, gba: 0.36, atari7800: 0.4, colecovision: 0.3, ngage: 0.24, virtualboy: 0.26, ngpc: 0.3, ngp: 0.3, wonderswancolor: 0.28, wonderswan: 0.28, gx4000: 0.3, vectrex: 0.36, amiga: 0.36, dos: 0.36, c64: 0.36, jaguar: 0.4, lynx: 0.3, tg16: 0.28,
   genesis: 0.32, megadrive: 0.32, megadrivejp: 0.32, mastersystem: 0.32, gamegear: 0.26, sega32x: 0.32, neogeo: 0.4, arcade: 0.36,
   cps: 0.36, mvs: 0.36, model2: 0.36, model3: 0.36, naomi: 0.36, naomi2: 0.36, stv: 0.36, atomiswave: 0.36,
   // The Video tab's films and shows: a DVD case, as the disc consoles'. Music's albums: a CD's jewel case.
@@ -340,6 +340,9 @@ const TV: Record<TvKind, { width: number; x: number; z: number; yaw: number }> =
   lynx: { width: 0.92, x: 0.13, z: 0.1, yaw: -0.05 },
   // 13 cm across, its box 12 cm tall.
   ngpc: { width: 0.78, x: 0.13, z: 0.1, yaw: -0.05 },
+  // The Color's size, a little lower; the WonderSwan Color is 13 cm across as well.
+  ngp: { width: 0.78, x: 0.13, z: 0.1, yaw: -0.05 },
+  wonderswan: { width: 0.8, x: 0.13, z: 0.1, yaw: -0.05 },
   // 13 cm across too, but low.
   ngage: { width: 0.86, x: 0.13, z: 0.1, yaw: -0.05 },
   // About as wide as its UMD case is tall, as the real ones (17 cm); then both 15% back (Henry).
@@ -348,6 +351,8 @@ const TV: Record<TvKind, { width: number; x: number; z: number; yaw: number }> =
   psvita: { width: 0.95, x: 0.07, z: 0.1, yaw: -0.05 },
   // 24 cm with its Joy-Cons, its case 17 cm tall: the case about 0.7 of its width (Henry 2026-12-12, from a photo).
   switch: { width: 0.92, x: 0.11, z: 0.1, yaw: -0.05 },
+  // 27 cm across, before the same size of case.
+  switch2: { width: 0.98, x: 0.07, z: 0.1, yaw: -0.05 },
   // 30 cm across, its game's case 19 cm tall: about 1.6 times the case's height.
   steamdeck: { width: 0.98, x: 0.02, z: 0.1, yaw: -0.05 },
   // The console with its own tube: 26 cm across and 38 tall, turned a little to show its side.
@@ -360,7 +365,7 @@ const TV: Record<TvKind, { width: number; x: number; z: number; yaw: number }> =
 /** The case in the TV scene: its height, where it stands (its bottom on the floor), and its extra turn. */
 const TV_CASE = { height: 0.56, width: 0.44, x: 0.26, z: 0.3, yaw: -0.18 }
 /** The case before each TV: its size as a share of that (Henry: 10% smaller before the Hitachi, then 15% more), and a nudge across. */
-const TV_CASE_SCALE: Partial<Record<TvKind, number>> = { flat: 0.765, crt80: 0.765, crt90: 0.765, vectrex: 0.765, amiga: 0.69, dos: 0.62, cabinet: 0.48, astrocity: 0.48, naomicab: 0.48, atomiscab: 0.48, upright: 0.48, mvs: 0.48, gameboy: 1.03, gameboycolor: 1.03, gba: 1.1, nds: 0.9, n3ds: 0.9, gamegear: 1.2, lynx: 1, ngpc: 1.1, ngage: 1, psp: 1.38, psvita: 1.2, switch: 1.32, steamdeck: 1.15 }
+const TV_CASE_SCALE: Partial<Record<TvKind, number>> = { flat: 0.765, crt80: 0.765, crt90: 0.765, vectrex: 0.765, amiga: 0.69, dos: 0.62, cabinet: 0.48, astrocity: 0.48, naomicab: 0.48, atomiscab: 0.48, upright: 0.48, mvs: 0.48, gameboy: 1.03, gameboycolor: 1.03, gba: 1.1, nds: 0.9, n3ds: 0.9, gamegear: 1.2, lynx: 1, ngpc: 1.1, ngp: 1.1, wonderswan: 1.1, ngage: 1, psp: 1.38, psvita: 1.2, switch: 1.32, switch2: 1.25, steamdeck: 1.15 }
 // More turn for the case, past TV_CASE.yaw (none yet).
 /** The TV-scene kinds that are a handheld itself. */
 const HANDHELDS = new Set<TvKind>(['gameboy', 'gameboycolor', 'gba', 'nds', 'n3ds'])
@@ -370,10 +375,10 @@ const TV_CASE_YAW: Partial<Record<TvKind, number>> = {}
 // Saturn's long box a little in from the screen's right edge (Henry: the SNES box was cut off there).
 const TV_CASE_BY_SYSTEM: Record<string, { scale: number; dx: number }> = { snes: { scale: 1.3, dx: -0.11 }, saturn: { scale: 1, dx: -0.04 } }
 // The case further back (behind a handheld), past TV_CASE.z; or forward, in front of a wide console's end.
-const TV_CASE_DZ: Partial<Record<TvKind, number>> = { crt80: 0.1, crt90: 0.1, vectrex: 0.1, amiga: 0.1, dos: 0.1, gameboy: -0.45, gameboycolor: -0.45, gba: -0.65, nds: -0.65, n3ds: -0.65, gamegear: -0.65, lynx: -0.65, ngpc: -0.65, ngage: -0.65, psp: -0.65, psvita: -0.65, switch: -0.65, steamdeck: -0.65 }
+const TV_CASE_DZ: Partial<Record<TvKind, number>> = { crt80: 0.1, crt90: 0.1, vectrex: 0.1, amiga: 0.1, dos: 0.1, gameboy: -0.45, gameboycolor: -0.45, gba: -0.65, nds: -0.65, n3ds: -0.65, gamegear: -0.65, lynx: -0.65, ngpc: -0.65, ngp: -0.65, wonderswan: -0.65, ngage: -0.65, psp: -0.65, psvita: -0.65, switch: -0.65, switch2: -0.65, steamdeck: -0.65 }
 /** The arcade cabinets: no case in front (Henry 2026-12-13), the game's marquee lit on the cabinet instead. */
 const NO_CASE = new Set<TvKind>(['cabinet', 'astrocity', 'naomicab', 'atomiscab', 'upright', 'mvs'])
-const TV_CASE_DX: Partial<Record<TvKind, number>> = { flat: 0.042, crt80: 0.11, crt90: 0.11, vectrex: 0.11, amiga: 0.13, dos: 0.155, cabinet: 0.06, astrocity: 0.06, naomicab: 0.06, atomiscab: 0.06, upright: 0.06, mvs: 0.06, gameboy: -0.52, gameboycolor: -0.52, gba: -0.68, nds: -0.5, n3ds: -0.5, gamegear: -0.72, lynx: -0.76, ngpc: -0.68, ngage: -0.74, psp: -0.72, psvita: -0.72, switch: -0.75, steamdeck: -0.8 }
+const TV_CASE_DX: Partial<Record<TvKind, number>> = { flat: 0.042, crt80: 0.11, crt90: 0.11, vectrex: 0.11, amiga: 0.13, dos: 0.155, cabinet: 0.06, astrocity: 0.06, naomicab: 0.06, atomiscab: 0.06, upright: 0.06, mvs: 0.06, gameboy: -0.52, gameboycolor: -0.52, gba: -0.68, nds: -0.5, n3ds: -0.5, gamegear: -0.72, lynx: -0.76, ngpc: -0.68, ngp: -0.68, wonderswan: -0.68, ngage: -0.74, psp: -0.72, psvita: -0.72, switch: -0.75, switch2: -0.78, steamdeck: -0.8 }
 /**
  * The console itself in the TV scene (Henry 2026-12-12): its backdrop model on the floor to the TV's left, at its
  * real size beside the TV (the list's turning model put away meanwhile). By the system's tab: its model (PRODUCTS),
@@ -389,6 +394,7 @@ const SCENE_CONSOLES: Record<string, { product: string; cm: number; yaw?: number
   'sg-1000': { product: 'sg-1000', cm: 32 },
   atari7800: { product: 'atari7800', cm: 32 },
   colecovision: { product: 'colecovision', cm: 35.6 },
+  gx4000: { product: 'gx4000', cm: 30.2 },
   // The widest of all at 42 cm: under that, clear of the game's case.
   cdimono1: { product: 'cdimono1', cm: 36.5, dx: -0.01 },
   atari2600: { product: 'atari2600', cm: 33 },

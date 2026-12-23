@@ -24,6 +24,10 @@ import { colecoVisionGames } from './library/colecovisionTab'
 import { atari2600Games } from './library/atari2600Tab'
 import { virtualBoyGames } from './library/virtualboyTab'
 import { ngpcGames } from './library/ngpcTab'
+import { ngpGames } from './library/ngpTab'
+import { wonderSwanGames } from './library/wonderswanTab'
+import { gx4000Games } from './library/gx4000Tab'
+import { switch2Games } from './library/switch2Tab'
 import { n3dsGames } from './library/n3dsTab'
 import { gameGearGames } from './library/gamegearTab'
 import { segaCdGames } from './library/segacdTab'
@@ -105,7 +109,7 @@ async function gameArt(config: Config): Promise<ScreensaverPhoto[]> {
       }
     }
   }
-  const loaders = [switchGames, ps2Games, ps3Games, xboxGames, xbox360Games, gamecubeGames, wiiGames, wiiUGames, psxGames, pspGames, dreamcastGames, saturnGames, n64Games, nesGames, famicomGames, fdsGames, ...REGIONAL_LOADERS, snesGames, genesisGames, sega32xGames, gbGames, gbcGames, gbaGames, lynxGames, ndsGames, n3dsGames, gameGearGames, segaCdGames, neoGeoCdGames, pcfxGames, threeDoGames, amigaCd32Games, vectrexGames, amigaGames, c64Games, dosGames, tg16Games, masterSystemGames, jaguarGames, atari7800Games, ngageGames, cdIGames, colecoVisionGames, atari2600Games, virtualBoyGames, ngpcGames, ps4Games, vitaGames, arcadeGames]
+  const loaders = [switchGames, ps2Games, ps3Games, xboxGames, xbox360Games, gamecubeGames, wiiGames, wiiUGames, psxGames, pspGames, dreamcastGames, saturnGames, n64Games, nesGames, famicomGames, fdsGames, ...REGIONAL_LOADERS, snesGames, genesisGames, sega32xGames, gbGames, gbcGames, gbaGames, lynxGames, ndsGames, n3dsGames, gameGearGames, segaCdGames, neoGeoCdGames, pcfxGames, threeDoGames, amigaCd32Games, vectrexGames, amigaGames, c64Games, dosGames, tg16Games, masterSystemGames, jaguarGames, atari7800Games, ngageGames, cdIGames, colecoVisionGames, atari2600Games, virtualBoyGames, ngpcGames, ngpGames, wonderSwanGames, gx4000Games, switch2Games, ps4Games, vitaGames, arcadeGames]
   const emulated = (await Promise.all(loaders.map((load) => load(config).catch(() => [])))).flat()
   for (const game of emulated) {
     const { hero } = await cachedArt(game.artKey)

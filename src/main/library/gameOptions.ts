@@ -32,6 +32,9 @@ import { colecoVisionRoot, loadColecoVisionGames } from './colecovisionTab'
 import { atari2600Root, loadAtari2600Games } from './atari2600Tab'
 import { virtualBoyRoot, loadVirtualBoyGames } from './virtualboyTab'
 import { ngpcRoot, loadNgpcGames } from './ngpcTab'
+import { ngpRoot, loadNgpGames } from './ngpTab'
+import { loadWonderSwanColorGames, loadWonderSwanMonoGames, wonderSwanColorRoot, wonderSwanMonoRoot } from './wonderswanTab'
+import { gx4000Root, loadGx4000Games } from './gx4000Tab'
 import { loadN3dsGames, n3dsRoot } from './n3dsTab'
 import { gameGearRoot, loadGameGearGames } from './gamegearTab'
 import { loadSegaCdGames, segaCdRoot } from './segacdTab'
@@ -47,6 +50,7 @@ import { loadTg16HuCards, loadTgCdGames, tg16Root, tgCdRoot } from './tg16Tab'
 import { loadMasterSystemGames, masterSystemRoot } from './mastersystemTab'
 import { jaguarRoot, loadJaguarGames } from './jaguarTab'
 import { loadSnesGames, snesRoot } from './snesTab'
+import { loadSwitch2Games, switch2Root } from './switch2Tab'
 import { loadSwitchGames, switchRoot } from './switchTab'
 import { loadWiiGames, wiiRoot } from './wiiTab'
 import { loadWiiUGames, wiiURoot } from './wiiuTab'
@@ -87,6 +91,10 @@ const DISC_PLATFORMS: Record<string, { load: Loader; root: (config: Config) => s
   atari2600: { load: loadAtari2600Games, root: atari2600Root },
   virtualboy: { load: loadVirtualBoyGames, root: virtualBoyRoot },
   ngpc: { load: loadNgpcGames, root: ngpcRoot },
+  ngp: { load: loadNgpGames, root: ngpRoot },
+  wonderswancolor: { load: loadWonderSwanColorGames, root: wonderSwanColorRoot },
+  wonderswan: { load: loadWonderSwanMonoGames, root: wonderSwanMonoRoot },
+  gx4000: { load: loadGx4000Games, root: gx4000Root },
   n3ds: { load: loadN3dsGames, root: n3dsRoot },
   gamegear: { load: loadGameGearGames, root: gameGearRoot },
   segacd: { load: loadSegaCdGames, root: segaCdRoot },
@@ -108,6 +116,7 @@ const DISC_PLATFORMS: Record<string, { load: Loader; root: (config: Config) => s
 /** What each console opens in unless a game is moved, and the RetroArch core that is, if it's one. */
 export const DEFAULT_EMULATORS: Record<string, { name: string; core?: string }> = {
   switch: { name: 'Ryujinx' },
+  switch2: { name: 'Switch 2 emulator' },
   ps3: { name: 'RPCS3' },
   ps4: { name: 'ShadPS4' },
   psvita: { name: 'Vita3K' },
@@ -145,6 +154,10 @@ export const DEFAULT_EMULATORS: Record<string, { name: string; core?: string }> 
   atari2600: { name: 'Stella', core: 'stella' },
   virtualboy: { name: 'Beetle VB', core: 'mednafen_vb' },
   ngpc: { name: 'Beetle NeoPop', core: 'mednafen_ngp' },
+  ngp: { name: 'Beetle NeoPop', core: 'mednafen_ngp' },
+  wonderswancolor: { name: 'Beetle Cygne', core: 'mednafen_wswan' },
+  wonderswan: { name: 'Beetle Cygne', core: 'mednafen_wswan' },
+  gx4000: { name: 'Caprice32', core: 'cap32' },
   n3ds: { name: 'Azahar' },
   gamegear: { name: 'Genesis Plus GX', core: 'genesis_plus_gx' },
   segacd: { name: 'Genesis Plus GX', core: 'genesis_plus_gx' },
@@ -274,9 +287,9 @@ async function deleteTargets(config: Config, id: string): Promise<{ paths: strin
     if (!(await loadWiiUGames(config)).some((g) => g.id === id)) throw new Error('Game not found')
     return { paths: [join(root, key)], roots: [root] }
   }
-  if (platform === 'switch') {
-    const root = switchRoot(config)
-    const game = (await loadSwitchGames(config)).find((g) => g.id === id)
+  if (platform === 'switch' || platform === 'switch2') {
+    const root = platform === 'switch' ? switchRoot(config) : switch2Root(config)
+    const game = (await (platform === 'switch' ? loadSwitchGames : loadSwitch2Games)(config)).find((g) => g.id === id)
     if (!game) throw new Error('Game not found')
     // A release folder, or a loose file with its updates and DLC (same title id) beside it.
     if ((await stat(join(root, key)).catch(() => null))?.isDirectory()) return { paths: [join(root, key)], roots: [root] }

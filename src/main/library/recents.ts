@@ -26,6 +26,10 @@ import { colecoVisionGames } from './colecovisionTab'
 import { atari2600Games } from './atari2600Tab'
 import { virtualBoyGames } from './virtualboyTab'
 import { ngpcGames } from './ngpcTab'
+import { ngpGames } from './ngpTab'
+import { wonderSwanGames } from './wonderswanTab'
+import { gx4000Games } from './gx4000Tab'
+import { switch2Games } from './switch2Tab'
 import { n3dsGames } from './n3dsTab'
 import { gameGearGames } from './gamegearTab'
 import { segaCdGames } from './segacdTab'
@@ -189,6 +193,10 @@ export async function emulatedGames(config: Config): Promise<EmulatedGame[]> {
     ...(await atari2600Games(config)),
     ...(await virtualBoyGames(config)),
     ...(await ngpcGames(config)),
+    ...(await ngpGames(config)),
+    ...(await wonderSwanGames(config)),
+    ...(await gx4000Games(config)),
+    ...(await switch2Games(config)),
     ...(await n3dsGames(config)),
     ...(await gameGearGames(config)),
     ...(await segaCdGames(config)),

@@ -125,6 +125,11 @@ const ASSETS = [
   { from: 'models/virtualboy.glb', to: 'virtualboy.vtm', name: 'Virtual Boy model' },
   // keepAttributes: its LCD has no texture, and prune would drop the UVs its clips are drawn through.
   { from: 'models/ngpc.glb', to: 'ngpc.vtm', name: 'Neo Geo Pocket Color model', keepAttributes: true },
+  // Its and the WonderSwan's and GX4000's photos are public domain; the Switch 2's (CC BY) were only measured (each *_build/SOURCES.md).
+  { from: 'models/ngp.glb', to: 'ngp.vtm', name: 'Neo Geo Pocket model', keepAttributes: true },
+  { from: 'models/wonderswancolor.glb', to: 'wonderswancolor.vtm', name: 'WonderSwan Color model', keepAttributes: true },
+  { from: 'models/gx4000.glb', to: 'gx4000.vtm', name: 'GX4000 model' },
+  { from: 'models/switch2.glb', to: 'switch2.vtm', name: 'Switch 2 model', keepAttributes: true },
   { from: 'models/3ds.glb', to: '3ds.vtm', name: 'Nintendo 3DS model', keepAttributes: true },
   { from: 'models/gamegear.glb', to: 'gamegear.vtm', name: 'Game Gear model', keepAttributes: true },
   { from: 'models/sega32x.glb', to: 'sega32x.vtm', name: 'Genesis + 32X model', keepAttributes: true },

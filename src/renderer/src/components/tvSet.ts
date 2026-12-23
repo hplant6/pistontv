@@ -8,7 +8,7 @@ import { loadModel } from '../background/product/scene'
 // the 80s' systems on a Hitachi CRT, the 90s' on a Sony PVM monitor, the 2000s' on a flat screen. Private models,
 // each exported with its screen mapped edge to edge.
 
-export type TvKind = 'flat' | 'crt80' | 'crt90' | 'cabinet' | 'astrocity' | 'naomicab' | 'atomiscab' | 'upright' | 'mvs' | 'gameboy' | 'gameboycolor' | 'gba' | 'nds' | 'n3ds' | 'gamegear' | 'lynx' | 'ngpc' | 'ngage' | 'psp' | 'psvita' | 'switch' | 'steamdeck' | 'vectrex' | 'amiga' | 'dos'
+export type TvKind = 'flat' | 'crt80' | 'crt90' | 'cabinet' | 'astrocity' | 'naomicab' | 'atomiscab' | 'upright' | 'mvs' | 'gameboy' | 'gameboycolor' | 'gba' | 'nds' | 'n3ds' | 'gamegear' | 'lynx' | 'ngpc' | 'ngp' | 'wonderswan' | 'ngage' | 'psp' | 'psvita' | 'switch' | 'switch2' | 'steamdeck' | 'vectrex' | 'amiga' | 'dos'
 
 interface Spec {
   url: string
@@ -238,6 +238,18 @@ const SPECS: Record<TvKind, Spec> = {
     standUp: 0,
     gloss: 1
   },
+  switch2: {
+    // The backdrops' Switch 2 (background/products.ts), Joy-Con 2 on, modelled standing, as the Vita. Its LCD's UVs are
+    // the picture's.
+    url: 'private/switch2.vtm',
+    width: 0,
+    bottom: 0,
+    screen: { x: 0, y: 0, w: 0, h: 0, z: 0 },
+    picture: 'surface',
+    screenMaterial: 'LCD',
+    standUp: 0,
+    gloss: 1
+  },
   steamdeck: {
     // Steam's games on a Steam Deck (Henry 2026-12-13): the Deck itself, as the Switch on its tab, not the TV and
     // Steam Machine. The backdrops' Deck (background/products.ts), modelled standing. Its LCD's UVs are the picture's.
@@ -277,6 +289,32 @@ const SPECS: Record<TvKind, Spec> = {
     // The backdrops' Neo Geo Pocket Color (background/products.ts), modelled standing (standUp 0, so it's still
     // measured). Its LCD's UVs are the picture's.
     url: 'private/ngpc.vtm',
+    width: 0,
+    bottom: 0,
+    screen: { x: 0, y: 0, w: 0, h: 0, z: 0 },
+    picture: 'surface',
+    screenMaterial: 'LCD',
+    standUp: 0,
+    gloss: 1,
+    tone: 0.8
+  },
+  ngp: {
+    // The backdrops' Neo Geo Pocket (background/products.ts), modelled standing (standUp 0, so it's still
+    // measured). Its LCD's UVs are the picture's.
+    url: 'private/ngp.vtm',
+    width: 0,
+    bottom: 0,
+    screen: { x: 0, y: 0, w: 0, h: 0, z: 0 },
+    picture: 'surface',
+    screenMaterial: 'LCD',
+    standUp: 0,
+    gloss: 1,
+    tone: 0.8
+  },
+  wonderswan: {
+    // The backdrops' WonderSwan Color (background/products.ts), modelled standing (standUp 0, so it's still
+    // measured). Its LCD's UVs are the picture's.
+    url: 'private/wonderswancolor.vtm',
     width: 0,
     bottom: 0,
     screen: { x: 0, y: 0, w: 0, h: 0, z: 0 },
@@ -389,7 +427,7 @@ const SPECS: Record<TvKind, Spec> = {
 /** Which TV a system's clip plays on (none: no TV scene; the handhelds keep their board). */
 const ERA: Record<string, TvKind> = {
   // The 80s.
-  nes: 'crt80', famicom: 'crt80', fds: 'crt80', 'sg-1000': 'crt80', mastersystem: 'crt80', atari2600: 'crt80', atari5200: 'crt80', atari7800: 'crt80', colecovision: 'crt80', c64: 'crt80', tg16: 'crt80',
+  nes: 'crt80', famicom: 'crt80', fds: 'crt80', 'sg-1000': 'crt80', mastersystem: 'crt80', atari2600: 'crt80', atari5200: 'crt80', atari7800: 'crt80', colecovision: 'crt80', gx4000: 'crt80', c64: 'crt80', tg16: 'crt80',
   // The CD add-on with the console it plugged into (Henry's TG16 tab holds both).
   tgcd: 'crt80', pcengine: 'crt80', pcenginecd: 'crt80',
   genesis: 'crt80', megadrive: 'crt80', megadrivejp: 'crt80',
@@ -419,11 +457,16 @@ const ERA: Record<string, TvKind> = {
   gamegear: 'gamegear',
   lynx: 'lynx',
   ngpc: 'ngpc',
+  ngp: 'ngp',
+  // The Color, for the first WonderSwan's games too, which it plays.
+  wonderswancolor: 'wonderswan',
+  wonderswan: 'wonderswan',
   ngage: 'ngage',
   psp: 'psp',
   psvita: 'psvita',
   // A handheld too (Henry 2026-12-12), not on the flat TV.
-  switch: 'switch'
+  switch: 'switch',
+  switch2: 'switch2'
 }
 
 /** A system's TV; MAME's ('arcade') by its year: before 1990 (or unknown), the upright; after, the Egret. */
