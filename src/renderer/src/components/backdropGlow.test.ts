@@ -1,0 +1,26 @@
+import { expect, it, vi } from 'vitest'
+import { currentGlow, glowOf, setGlow, watchGlow, type GlowColors } from './backdropGlow'
+
+const colors: GlowColors = { dotWave: 'grey', hexField: 'emerald', diamond: 'white', tunnel: 'ice' }
+
+it("takes a backdrop's light from the colours picked for it", () => {
+  const green = glowOf('hexfield', colors)
+  const violet = glowOf('hexfield', { ...colors, hexField: 'violet' })
+  expect((green.edge >> 8) & 255).toBeGreaterThan(green.edge >> 16)
+  expect(violet.edge & 255).toBeGreaterThan((violet.edge >> 8) & 255)
+  // Your own pictures, and white light: no tint.
+  expect(glowOf('custom', colors).edge).toBe(0xffffff)
+  expect(glowOf('diamond', colors).edge).toBe(0xffffff)
+})
+
+it('tells the scenes only when it changes, and not once they stop', () => {
+  const tell = vi.fn()
+  const stop = watchGlow(tell)
+  setGlow({ floor: 1, edge: 2 })
+  setGlow({ floor: 1, edge: 2 })
+  expect(tell).toHaveBeenCalledTimes(1)
+  expect(currentGlow()).toEqual({ floor: 1, edge: 2 })
+  stop()
+  setGlow({ floor: 3, edge: 4 })
+  expect(tell).toHaveBeenCalledTimes(1)
+})

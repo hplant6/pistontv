@@ -2,6 +2,7 @@ import * as THREE from 'three'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js'
 import { loadModel } from '../background/product/scene'
+import { studioLit } from './studioRoom'
 
 // The television a game's clip plays on (Henry 2026-12-12): with Game art showing the clip, the stage pulls back
 // to a TV with the case stood in front of it; poster only, the big case alone as before. One set per era (Henry):
@@ -214,7 +215,8 @@ const SPECS: Record<TvKind, Spec> = {
     screenMaterial: 'LCD',
     standUp: 0,
     gloss: 1,
-    tone: 0.8
+    // See-through: what's behind its shell shows, so it needs more light.
+    tone: 1.25
   },
   gamegear: {
     // The backdrops' Game Gear (background/products.ts), modelled standing, as the PSP. Its LCD's UVs are the picture's.
@@ -583,8 +585,8 @@ export function loadTv(kind: TvKind): Promise<THREE.Group | null> {
   return templates.get(kind)!
 }
 
-/** A TV to put in a scene: the model, the room's reflections on it, and its picture. */
-export function makeTv(kind: TvKind, model: THREE.Group, envMap: THREE.Texture | null): TvSet {
+/** A TV to put in a scene: the model in the studio's light, the room's reflections on its glass, and its picture. */
+export function makeTv(kind: TvKind, model: THREE.Group, envMap: THREE.Texture | null, studio: THREE.Texture | null): TvSet {
   const spec = SPECS[kind]
   const object = new THREE.Group()
   const tv = model.clone(true)
@@ -736,14 +738,14 @@ export function makeTv(kind: TvKind, model: THREE.Group, envMap: THREE.Texture |
         own.push(mesh.material)
         if (spec.picture === 'quad') quadScreen = mesh
       }
-    } else if (material.isMeshStandardMaterial && (envMap || spec.tone || spec.tint || spec.fix)) {
+    } else if (material.isMeshStandardMaterial) {
       const lit = material.clone()
-      lit.envMap = envMap
-      lit.envMapIntensity = spec.reflect?.[material.name] ?? 0.5 * (spec.tone ?? 1)
       const tint = spec.tint?.[material.name]
       if (tint !== undefined) lit.color.set(tint)
       spec.fix?.(lit)
-      if (spec.tone) lit.color.multiplyScalar(spec.tone)
+      // A part kept from reflecting (a black bezel), as much less as it was of the plain room.
+      const reflect = spec.reflect?.[material.name]
+      studioLit(lit, studio, spec.tone, reflect === undefined ? undefined : reflect * 2)
       mesh.material = lit
       own.push(lit)
     }

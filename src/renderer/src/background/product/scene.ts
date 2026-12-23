@@ -13,6 +13,7 @@ import { pacer } from '../pace'
 import type { ConsoleBackdropQuality } from '../../../../shared/types'
 import type { Product, Screen } from '../products'
 import { markReleased } from '../gpuRecovery'
+import { shadeAll } from '../../components/studioRoom'
 
 // A console's backdrop: the console in black on a black mirror floor, lit at its edges by a
 // magenta tube on one side and a cyan one on the other, the camera slowly swinging round it
@@ -175,6 +176,10 @@ export async function loadConsole(product: Product): Promise<THREE.Object3D> {
     await showScreen(model, screen).catch((err) => console.error(`steamtv: ${screen.image}:`, err))
   }
   plainGlass(model)
+  model.traverse((o) => {
+    const m = o as THREE.Mesh
+    if (m.isMesh) for (const material of [m.material].flat()) shadeAll(material as THREE.MeshStandardMaterial)
+  })
   return model
 }
 

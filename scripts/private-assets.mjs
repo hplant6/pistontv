@@ -197,13 +197,13 @@ async function encrypt(data, to, key) {
 }
 
 /** Change to optimise every model again (new settings below). */
-const OPTIMISE_VERSION = 2
+const OPTIMISE_VERSION = 3
 const CACHE = join(homedir(), '.cache', 'vaportv', 'models')
 
 /**
  * `from` (a .glb) optimised: textures that are copies of another merged, and those of one colour made that
  * colour (the Wii had 41 textures, 17 different); textures to WebP at their own resolution (normal maps at quality 95,
- * the rest at the encoder's default), geometry meshopt-compressed with finer than default
+ * the baked shadows at 60, the rest at the encoder's default), geometry meshopt-compressed with finer than default
  * positions and normals, so curved surfaces' highlights don't band. Nothing simplified.
  */
 /** `textureSize`: its textures no bigger than this square (a model with 4K maps, small on screen). */
@@ -226,7 +226,9 @@ async function optimiseModel(from, keepAttributes = false, textureSize = 0) {
   await doc.transform(
     dedup({ keepUniqueNames: keepAttributes }),
     prune({ keepSolidTextures: false, keepAttributes }),
-    textureCompress({ encoder: sharp, targetFormat: 'webp', slots: /^(?!normalTexture$)/, ...(textureSize && { resize: [textureSize, textureSize] }) }),
+    textureCompress({ encoder: sharp, targetFormat: 'webp', slots: /^(?!(normal|occlusion)Texture$)/, ...(textureSize && { resize: [textureSize, textureSize] }) }),
+    // The baked soft shadows (~/pistontv-models/bake_glb.py): smooth greys.
+    textureCompress({ encoder: sharp, targetFormat: 'webp', slots: /^occlusionTexture$/, quality: 60 }),
     textureCompress({ encoder: sharp, targetFormat: 'webp', slots: /^normalTexture$/, quality: 95, ...(textureSize && { resize: [textureSize, textureSize] }) }),
     meshopt({ encoder: MeshoptEncoder, level: 'medium', quantizePosition: 16, quantizeNormal: 12 })
   )

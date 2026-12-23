@@ -2,6 +2,8 @@ import { useEffect, useRef } from 'react'
 import * as THREE from 'three'
 import { gpuGeneration, markReleased, useGpuGeneration } from '../background/gpuRecovery'
 import { pacer } from '../background/pace'
+import { currentGlow, watchGlow } from './backdropGlow'
+import { studioLit, studioRoom } from './studioRoom'
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
 import { blankSleeve, keepCaseFor, loadKeepCase, makeKeepCase, spinePrintFor, type KeepCase } from './keepCase'
 import { withStickers } from './stickers'
@@ -302,7 +304,7 @@ const LOWERED = 0.12
 /** Cover grid's case alone (compact), as a share of its size elsewhere; its bottom and right edge stay put. */
 const COMPACT_CASE = 0.84
 /** The stage's lights' strengths, and the floor colour bounced up (the Studio set's amber). */
-const STAGE_LIGHT = { ambient: 0.25, key: 3.2, bounce: 1.4, floor: 0x9a6a3c, fill: 0.9 }
+const STAGE_LIGHT = { ambient: 0.25, key: 3.2, bounce: 1.4, fill: 0.6 }
 /** The two-screen handhelds: their clips and stills are both screens, one over the other. */
 const DUAL_SCREEN = new Set(['nds', 'n3ds'])
 /** The systems whose clip plays on a flat, semi-transparent pane, not the rounded board (all of them, once it's right). */
@@ -653,8 +655,8 @@ function makeStage(): Stage {
   }
   placeCamera(0)
   // Lit as the Studio set is (its Mark's lights, Henry 2026-12-12: the objects looked pasted on): a strong
-  // light from overhead, a touch right and behind; little ambient; the amber floor's warmth bounced up from
-  // below; a soft warm fill from the front so faces still read. The same for every backdrop.
+  // light from overhead, a touch right and behind; little ambient; the floor's light bounced up from
+  // below; a soft fill from the front so faces still read. What bounces up is the backdrop's own light.
   scene.add(new THREE.AmbientLight(0xffffff, STAGE_LIGHT.ambient))
   const key = new THREE.DirectionalLight(0xffffff, STAGE_LIGHT.key)
   key.position.set(0.5, 3, -0.55)
@@ -674,8 +676,9 @@ function makeStage(): Stage {
   floor.receiveShadow = true
   floor.visible = false
   scene.add(floor)
-  scene.add(new THREE.HemisphereLight(0x000000, STAGE_LIGHT.floor, STAGE_LIGHT.bounce))
-  const fill = new THREE.DirectionalLight(0xffe6c8, STAGE_LIGHT.fill)
+  const bounce = new THREE.HemisphereLight(0x000000, currentGlow().floor, STAGE_LIGHT.bounce)
+  scene.add(bounce)
+  const fill = new THREE.DirectionalLight(0xffffff, STAGE_LIGHT.fill)
   fill.position.set(0.6, 0.5, 3)
   scene.add(fill)
 
@@ -697,6 +700,29 @@ function makeStage(): Stage {
     }
     return room
   }
+  // The photo studio the models are lit by, in the backdrop's own light.
+  let studio: THREE.Texture | null = null
+  const studioTexture = (): THREE.Texture => {
+    if (!studio) {
+      const pmrem = new THREE.PMREMGenerator(renderer)
+      studio = pmrem.fromScene(studioRoom(currentGlow()), 0.03).texture
+      pmrem.dispose()
+    }
+    return studio
+  }
+  const unwatchGlow = watchGlow(() => {
+    bounce.groundColor.set(currentGlow().floor)
+    const old = studio
+    studio = null
+    if (old) {
+      scene.traverse((o) => {
+        const material = (o as THREE.Mesh).material as THREE.MeshStandardMaterial | undefined
+        if (material && 'envMap' in material && material.envMap === old) material.envMap = studioTexture()
+      })
+      old.dispose()
+    }
+    dirty = true
+  })
 
   // The TVs, each loaded the first time a system wants it, hidden until the scene does.
   let disposed = false
@@ -729,7 +755,7 @@ function makeStage(): Stage {
     tvLoading.add(kind)
     return loadTv(kind).then((model) => {
       if (!model || disposed) return
-      const set = makeTv(kind, model, roomTexture())
+      const set = makeTv(kind, model, roomTexture(), studioTexture())
       // Its footprint in its own space, before it's placed.
       const foot = new THREE.Box3().setFromObject(set.object)
       const at = TV[kind]
@@ -793,7 +819,12 @@ function makeStage(): Stage {
         shadow.position.y = Math.max(0.002 * size.x, 0.003 / scale)
         holder.add(shadow)
         tvShadows.push(shadowMap, shadowMaterial, shadow.geometry)
-        model.traverse((o) => (o.castShadow = true))
+        model.traverse((o) => {
+          o.castShadow = true
+          const material = (o as THREE.Mesh).material as THREE.MeshStandardMaterial | undefined
+          if (!material?.isMeshStandardMaterial || material.envMap) return
+          studioLit(material, studioTexture())
+        })
         holder.scale.setScalar(scale)
         const turn = spot.yaw + (entry.yaw ?? 0)
         // Its left end at the spot: half its turned width across from it.
@@ -1411,6 +1442,8 @@ function makeStage(): Stage {
     for (const d of tvShadows) d.dispose()
     for (const holder of consoles.values()) holder?.traverse((o) => (o as THREE.Mesh).geometry?.dispose())
     room?.dispose()
+    studio?.dispose()
+    unwatchGlow()
     clip.removeEventListener('playing', onPlaying)
     floor.geometry.dispose()
     floorMaterial.dispose()
