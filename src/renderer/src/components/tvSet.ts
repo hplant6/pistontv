@@ -147,29 +147,27 @@ const SPECS: Record<TvKind, Spec> = {
     tone: 0.8
   },
   gameboycolor: {
-    // The backdrops' Game Boy Color (background/products.ts), on its back like the Game Boy's: stood up. Its
-    // screen's a flat plate (at 0.0386) whose UVs the asset build pruned: the picture's laid just over it.
+    // The backdrops' Game Boy Color (background/products.ts), modelled standing, as the PSP. Its LCD's UVs are the picture's.
     url: 'private/gameboycolor.vtm',
     width: 0,
     bottom: 0,
     screen: { x: 0, y: 0, w: 0, h: 0, z: 0 },
     picture: 'surface',
-    screenMaterial: 'M_Screen',
-    standUp: Math.PI / 2,
-    overlay: 0.0388,
+    screenMaterial: 'LCD',
+    standUp: 0,
+    gloss: 1,
     tone: 0.8
   },
   gamegear: {
-    // The backdrops' Game Gear (background/products.ts), on its back: stood up. Its LCD's a bare panel (GG_LCD,
-    // no UVs, at 0.018): the clip's laid just over it.
+    // The backdrops' Game Gear (background/products.ts), modelled standing, as the PSP. Its LCD's UVs are the picture's.
     url: 'private/gamegear.vtm',
     width: 0,
     bottom: 0,
     screen: { x: 0, y: 0, w: 0, h: 0, z: 0 },
     picture: 'surface',
-    screenMaterial: 'GG_LCD',
-    standUp: Math.PI / 2,
-    overlay: 0.0183,
+    screenMaterial: 'LCD',
+    standUp: 0,
+    gloss: 1,
     // Darker black plastic (Henry), as the DS's.
     tone: 0.5
   },
@@ -275,20 +273,11 @@ const SPECS: Record<TvKind, Spec> = {
     bottom: 0,
     screen: { x: 0, y: 0, w: 0, h: 0, z: 0 },
     picture: 'surface',
-    screenMaterial: 'Screen.002',
+    screenMaterial: 'LCD',
     standUp: 0,
     dual: true,
     // Darker (Henry): colours and the room's reflection, which greyed the black, both down.
-    tone: 0.5,
-    // Its black plastics came out white (Blender node groups): as the backdrop mends them (products.ts).
-    fix: (material) => {
-      if (/^(Black (Rough|Shiny) Plastic TEXTURE|Dark Grey Plastic)/.test(material.name)) material.color.setScalar(material.name.startsWith('Dark') ? 0.06 : 0.02)
-      if (material.name.startsWith('Glittery Plastic')) {
-        material.color.setRGB(0.01, 0.01, 0.05)
-        material.metalness = 0.3
-        material.roughness = 0.25
-      }
-    }
+    tone: 0.5
   },
   gba: {
     // The backdrops' Game Boy Advance SP (background/products.ts), already open on its base: no standing up

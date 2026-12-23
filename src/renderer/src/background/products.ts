@@ -368,11 +368,9 @@ const PRODUCT_LIST: Partial<Record<string, Product>> = {
     model: 'private/ngpc.vtm'
   },
   gamegear: {
-    // Modelled standing up, laid on its back at conversion. Its LCD is painted into the shell's texture: a
-    // screen panel (GG_LCD) was added over it for the export only, and the glass pane over it left out.
+    // Built in Blender from public-domain photos, as the 3DO (2026-12-22), standing up.
     model: 'private/gamegear.vtm',
-    spinTilt: 45,
-    screen: { image: 'private/screen-gamegear.jpg', material: 'GG_LCD' }
+    screen: { image: 'private/screen-gamegear.jpg', material: 'LCD' }
   },
   n3ds: {
     // A Nintendo 3DS, opened: on its base with its screens up, so no tilt. Turned to face the camera at export;
@@ -384,23 +382,13 @@ const PRODUCT_LIST: Partial<Record<string, Product>> = {
     ]
   },
   nds: {
-    // A Nintendo DS Lite, opened (posed by its rig): it sits on its base with its screens up, so no tilt.
+    // A black Nintendo DS Lite, opened, on its base: built in Blender from public-domain photos, as the 3DO (2026-12-22).
     model: 'private/nds.vtm',
-    // Both LCDs share one material: each is its own node's (Blender's object names, as three.js spells them).
+    // Both LCDs share one material: each is its own node's.
     screen: [
-      { image: 'private/screen-nds-top.jpg', material: 'Screen.002', node: 'LCD_Top_Screen' },
-      { image: 'private/screen-nds-bottom.jpg', material: 'Screen.002', node: 'LCD_Bottom_Screen', flipY: true }
-    ],
-    // A black DS Lite, but its plastics are Blender node groups glTF can't carry: the textured ones came out
-    // as their bare (white) albedo, and the lid's dark-navy glitter as a white mirror. Their colours back.
-    fix: (material) => {
-      if (/^(Black (Rough|Shiny) Plastic TEXTURE|Dark Grey Plastic)/.test(material.name)) material.color.setScalar(material.name.startsWith('Dark') ? 0.06 : 0.02)
-      if (material.name.startsWith('Glittery Plastic')) {
-        material.color.setRGB(0.01, 0.01, 0.05)
-        material.metalness = 0.3
-        material.roughness = 0.25
-      }
-    }
+      { image: 'private/screen-nds-top.jpg', material: 'LCD', node: 'LCD_Top_Screen' },
+      { image: 'private/screen-nds-bottom.jpg', material: 'LCD', node: 'LCD_Bottom_Screen', flipY: true }
+    ]
   },
   gba: {
     // A Game Boy Advance SP, opened: it sits on its base with its screen already up, so no tilt.
@@ -408,10 +396,9 @@ const PRODUCT_LIST: Partial<Record<string, Product>> = {
     screen: { image: 'private/screen-gba.jpg', material: 'Screen' }
   },
   gbc: {
+    // The see-through Atomic Purple one, built in Blender from public-domain photos, as the 3DO (2026-12-22), standing up.
     model: 'private/gameboycolor.vtm',
-    spinTilt: 45,
-    // The boot screen; the screen's glass is a separate dark part (M_Screen) inside its printed border (M_Border).
-    screen: { image: 'private/screen-gameboycolor.jpg', material: 'M_Screen', flipY: true }
+    screen: { image: 'private/screen-gameboycolor.jpg', material: 'LCD' }
   },
   saturn: {
     // The first US one (MK-80000), black. Built in Blender from reference photos, as the 3DO (2026-12-22).
