@@ -29,7 +29,7 @@ import { loadVirtualBoyGames, beetleVbCommand } from './library/virtualboyTab'
 import { loadNgpcGames, beetleNgpCommand } from './library/ngpcTab'
 import { loadNgpGames } from './library/ngpTab'
 import { loadWonderSwanGames, beetleWswanCommand } from './library/wonderswanTab'
-import { loadGx4000Games, cap32Command } from './library/gx4000Tab'
+import { loadGx4000Games, cap32Command, setCap32Options } from './library/gx4000Tab'
 import { loadSwitch2Games } from './library/switch2Tab'
 import { azaharCommand, loadN3dsGames } from './library/n3dsTab'
 import { gameGearCommand, loadGameGearGames } from './library/gamegearTab'
@@ -730,6 +730,7 @@ async function launchWonderSwan(config: Config, id: string): Promise<boolean> {
 async function launchGx4000(config: Config, id: string): Promise<boolean> {
   const game = (await loadGx4000Games(config)).find((g) => g.id === id)
   if (!game) return false
+  await setCap32Options(game)
   const { command, args } = cap32Command(config, game)
   console.log(`steamtv: launching ${game.path} in Caprice32`)
   if (!(await run(command, args, { played: id }))) return false

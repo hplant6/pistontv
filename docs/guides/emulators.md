@@ -76,7 +76,7 @@ New games show up the next time you open their tab, or when you come back to pis
 | Neo Geo Pocket Color | ngpc | RetroArch (Beetle NeoPop) | .ngc, .ngp, .ngpc, .npc, .bin, .zip, .7z |
 | Neo Geo Pocket | ngp | RetroArch (Beetle NeoPop) | .ngp, .ngc, .bin, .zip, .7z |
 | WonderSwan Color | wonderswancolor, wonderswan | RetroArch (Beetle Cygne) | .wsc, .ws, .bin, .zip, .7z |
-| GX4000 | gx4000 | RetroArch (Caprice32; if a cartridge won't start, set its Model core option to 6128+) | .cpr, .bin, .zip, .7z |
+| GX4000 | gx4000 | RetroArch (Caprice32; pistonTV sets it to the 6128+ model, which cartridges need) | .cpr, .bin, .zip, .7z |
 | Atari Jaguar | atarijaguar | BigPEmu (else RetroArch's Virtual Jaguar) | .j64, .jag, .rom, .abs, .cof, .bin, .zip |
 | Game Boy | gb | RetroArch (Gambatte, else SameBoy or mGBA) | .gb, .gbc, .sgb, .zip, .7z |
 | Game Boy Color | gbc | RetroArch (Gambatte, else SameBoy or mGBA) | .gbc, .gb, .zip, .7z |

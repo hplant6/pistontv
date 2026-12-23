@@ -43,7 +43,7 @@ import { loadVirtualBoyGames, beetleVbCommand } from './virtualboyTab'
 import { loadNgpcGames, beetleNgpCommand } from './ngpcTab'
 import { loadNgpGames } from './ngpTab'
 import { beetleWswanCommand, loadWonderSwanGames } from './wonderswanTab'
-import { cap32Command, loadGx4000Games } from './gx4000Tab'
+import { cap32Command, loadGx4000Games, setCap32Options } from './gx4000Tab'
 import { loadSwitch2Games } from './switch2Tab'
 import { switch2Path } from './emulators'
 import { azaharCommand, loadN3dsGames } from './n3dsTab'
@@ -1024,6 +1024,17 @@ describe('the systems added 2026-12-23', () => {
     const games = await loadGx4000Games(config)
     expect(games.map((g) => g.title)).toEqual(['Klax', 'Pang'])
     expect(cap32Command(config, games[1]).args).toEqual(['-L', '/cores/cap32.so', '-f', join(config.romRoot!, 'gx4000', 'Pang (1990)(Ocean).cpr')])
+  })
+
+  it('sets Caprice32 up for cartridges once, keeping later changes', async () => {
+    const config = await library(['gx4000/Pang (1990)(Ocean).cpr'])
+    const [game] = await loadGx4000Games(config)
+    const options = join(config.romRoot!, 'config', 'cap32')
+    await setCap32Options(game, options)
+    expect(await readFile(join(options, 'gx4000.opt'), 'utf8')).toContain('cap32_model = "6128+ (experimental)"')
+    await writeFile(join(options, 'gx4000.opt'), 'changed')
+    await setCap32Options(game, options)
+    expect(await readFile(join(options, 'gx4000.opt'), 'utf8')).toBe('changed')
   })
 
   it('lists roms/switch2 apart from the Switch, and finds its emulator by name', async () => {
