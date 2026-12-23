@@ -151,7 +151,7 @@ npm run typecheck && npm test
 npm run dist         # build the AppImage (dist/vaporTV.AppImage)
 ```
 
-`npm run dist` builds with the author's extras (a Google Photos add-on and an unofficial DuckDuckGo image search); `VAPORTV_PUBLIC=1 npm run dist` builds the public release without them. `scripts/release.sh` builds that and publishes it as a GitHub release. The console models and the display font aren't in this repository; a build without them shows the usual backdrop on the console tabs and uses free fonts.
+`npm run dist` builds with the author's extras (a Google Photos add-on and an unofficial DuckDuckGo image search); `VAPORTV_PUBLIC=1 npm run dist` builds the public release without them. `scripts/release.sh` builds that and publishes it as a GitHub release. The console models are in `models/`, encrypted: they show only in builds made with pistonTV's key (see `models/README.md`). The display font isn't in this repository. A build without them shows the usual backdrop on the console tabs and uses free fonts.
 
 ## Licence
 

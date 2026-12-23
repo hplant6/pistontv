@@ -17,9 +17,12 @@
 // ~/.config/vaportv/model-key (made here the first time), never in the repo, and electron.vite.config.ts builds
 // it into the renderer. It deters casual copying only: the key ships in the app.
 //
+// The models built for pistonTV itself (OURS) are in the repo too, in models/, encrypted the same way: a build with the
+// key but without the .glb files uses those. After changing one: node scripts/private-assets.mjs --repo, then commit.
+//
 //   node scripts/private-assets.mjs     (run by npm run dev / build / dist)
 import { copyFile, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises'
-import { createCipheriv, createHash, randomBytes } from 'node:crypto'
+import { createCipheriv, createHash, createHmac, randomBytes } from 'node:crypto'
 import { existsSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
@@ -76,7 +79,7 @@ const ASSETS = [
   { from: 'models/amigacd32.glb', to: 'amigacd32.vtm', name: 'Amiga CD32 model' },
   { from: 'models/vectrex.glb', to: 'vectrex.vtm', name: 'Vectrex model', keepAttributes: true },
   // The Amiga 1000 with its monitor, keyboard and mouse: amiga1000.blend, amiga1000_build/_amiga.py and _cmon.py. Measured from CC BY-SA photos (none of
-  // their pixels are in it: amiga1000_build/SOURCES.md), unlike the public-domain ones. Decide on it before giving models away.
+  // their pixels are in it: amiga1000_build/SOURCES.md), unlike the public-domain ones. Decide on it before giving the plain models away.
   { from: 'models/amiga1000.glb', to: 'amiga1000.vtm', name: 'Amiga 1000 model', keepAttributes: true },
   // The DOS tab's 486 with its monitor, keyboard and mouse: dospc.blend, dospc_build/_dos.py. Our own design: no photos, no real make's logos.
   { from: 'models/dospc.glb', to: 'dospc.vtm', name: 'DOS PC model', keepAttributes: true },
@@ -156,6 +159,11 @@ const ASSETS = [
   { from: 'screens/gamegear.jpg', to: 'screen-gamegear.jpg', name: 'Game Gear screen' }
 ]
 
+/** Not built by us, so never in the repo: Henry's Steam Machine, and the downloaded props, cases, TVs and head. */
+const NOT_OURS = new Set(['steam-machine', 'joystick', 'apps-tv', 'apps-crt', 'dvd-case', 'jewel-case', 'vhs-case', 'tv-flat', 'tv-crt80', 'tv-crt90', 'claude-head', 'apps', 'music'].map((name) => `${name}.vtm`))
+const OURS = (asset) => asset.to.endsWith('.vtm') && !asset.mine && !NOT_OURS.has(asset.to)
+const REPO_MODELS = 'models'
+
 const KEY_FILE = join(SOURCE, 'model-key')
 
 /** The models' key (32 bytes, as hex), made the first time there are models to encrypt. */
@@ -165,7 +173,9 @@ async function modelKey() {
 }
 
 async function encrypt(data, to, key) {
-  const iv = randomBytes(12)
+  // From the model itself: the same model gives the same file (git sees a change only when there is one), and two
+  // models never share one.
+  const iv = createHmac('sha256', key).update(data).digest().subarray(0, 12)
   const cipher = createCipheriv('aes-256-gcm', key, iv)
   const body = Buffer.concat([cipher.update(data), cipher.final()])
   await writeFile(to, Buffer.concat([iv, body, cipher.getAuthTag()]))
@@ -211,6 +221,15 @@ async function optimiseModel(from, keepAttributes = false, textureSize = 0) {
   return out
 }
 
+if (process.argv.includes('--repo')) {
+  await mkdir(REPO_MODELS, { recursive: true })
+  const ours = ASSETS.filter((asset) => OURS(asset) && existsSync(join(SOURCE, asset.from)))
+  const key = await modelKey()
+  for (const asset of ours) await encrypt(await optimiseModel(join(SOURCE, asset.from), asset.keepAttributes, asset.textureSize), join(REPO_MODELS, asset.to), key)
+  console.log(`${ours.length} models in ${REPO_MODELS}/`)
+  process.exit(0)
+}
+
 await rm(OUT, { recursive: true, force: true })
 const found = ASSETS.filter((asset) => existsSync(join(SOURCE, asset.from)) && !(asset.mine && process.env.VAPORTV_PUBLIC === '1'))
 if (found.length) await mkdir(OUT, { recursive: true })
@@ -218,6 +237,14 @@ const key = found.some((asset) => asset.to.endsWith('.vtm')) ? await modelKey() 
 for (const asset of found) {
   if (asset.to.endsWith('.vtm')) await encrypt(await optimiseModel(join(SOURCE, asset.from), asset.keepAttributes, asset.textureSize), join(OUT, asset.to), key)
   else await copyFile(join(SOURCE, asset.from), join(OUT, asset.to))
+}
+// Ours from the repo, where there's the key to open them but not the .glb.
+if (existsSync(KEY_FILE)) {
+  for (const asset of ASSETS.filter((a) => OURS(a) && !found.includes(a) && existsSync(join(REPO_MODELS, a.to)))) {
+    await mkdir(OUT, { recursive: true })
+    await copyFile(join(REPO_MODELS, asset.to), join(OUT, asset.to))
+    found.push(asset)
+  }
 }
 // The cover sleeves: whichever are there, and a list of them for the app to choose from. Not
 // in the public release (VAPORTV_PUBLIC=1): their licence is for using them, not handing them out.
