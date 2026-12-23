@@ -43,6 +43,7 @@ export const CONSOLE_NAMES: Record<string, string> = {
   msx1: 'MSX',
   msx2: 'MSX2',
   msxturbor: 'MSX turbo R',
+  x68000: 'X68000',
   atari2600: 'Atari 2600',
   virtualboy: 'Virtual Boy',
   ngpc: 'Neo Geo Pocket Color',

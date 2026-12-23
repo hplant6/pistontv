@@ -92,6 +92,7 @@ const SYSTEMS: Record<string, string[]> = {
   msx1: ['Microsoft - MSX'],
   msx2: ['Microsoft - MSX2'],
   msxturbor: ['Microsoft - MSX2'],
+  x68000: ['Sharp - X68000'],
   atari2600: ['Atari - 2600'],
   virtualboy: ['Nintendo - Virtual Boy'],
   ngpc: ['SNK - Neo Geo Pocket Color'],

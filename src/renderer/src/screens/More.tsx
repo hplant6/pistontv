@@ -114,6 +114,7 @@ const ABOUT: Record<string, [string, string, Kind]> = {
   msx1: ['Microsoft + ASCII', '1983', 'computer'],
   msx2: ['Microsoft + ASCII', '1985', 'computer'],
   msxturbor: ['Panasonic', '1990', 'computer'],
+  x68000: ['Sharp', '1987', 'computer'],
   mastersystem: ['Sega', '1985', 'home'],
   genesis: ['Sega', '1988', 'home'],
   megadrive: ['Sega', '1990', 'home'],

@@ -267,6 +267,10 @@ const PRODUCT_LIST: Partial<Record<string, Product>> = {
     // A 486 mini tower of about 1993 with a 14-inch SVGA monitor, keyboard and mouse: our own design, no real make (2026-12-23).
     model: 'private/dospc.vtm'
   },
+  x68000: {
+    // Sharp's first X68000 in black (1987) with its CZ-600D monitor, keyboard and trackball mouse. Built in Blender, measured from photos (2026-12-23).
+    model: 'private/x68000.vtm'
+  },
   c64: {
     // The first, "breadbin" one. Built in Blender from reference photos, as the 3DO (2026-12-22).
     model: 'private/c64.vtm'

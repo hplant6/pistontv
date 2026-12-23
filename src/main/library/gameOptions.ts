@@ -161,6 +161,7 @@ export const DEFAULT_EMULATORS: Record<string, { name: string; core?: string }> 
   msx1: { name: 'blueMSX', core: 'bluemsx' },
   msx2: { name: 'blueMSX', core: 'bluemsx' },
   msxturbor: { name: 'blueMSX', core: 'bluemsx' },
+  x68000: { name: 'PX68k', core: 'px68k' },
   atari2600: { name: 'Stella', core: 'stella' },
   virtualboy: { name: 'Beetle VB', core: 'mednafen_vb' },
   ngpc: { name: 'Beetle NeoPop', core: 'mednafen_ngp' },

@@ -28,6 +28,7 @@ const SYSTEMS: Record<string, string> = {
   msx1: 'MSX',
   msx2: 'MSX2',
   msxturbor: 'MSX TURBO R',
+  x68000: 'X68000',
   ngage: 'N-GAGE',
   pico8: 'PICO-8',
   wasm4: 'WASM-4',
@@ -315,6 +316,7 @@ const BLANK_ASPECT: Record<string, number> = {
   msx1: 0.71,
   msx2: 0.71,
   msxturbor: 0.71,
+  x68000: 0.71,
   ngage: 0.74,
   // ScreenScraper's covers, 497 by 680.
   pico8: 0.73,

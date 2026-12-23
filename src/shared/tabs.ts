@@ -58,6 +58,7 @@ export const TAB_LIST: { id: 'home' | HideableTab; label: string }[] = [
   { id: 'msx1', label: 'MSX' },
   { id: 'msx2', label: 'MSX2' },
   { id: 'msxturbor', label: 'MSX turbo R' },
+  { id: 'x68000', label: 'X68000' },
   { id: 'gx4000', label: 'GX4000' },
   { id: 'cdimono1', label: 'CD-i' },
   { id: 'ngage', label: 'N-Gage' },

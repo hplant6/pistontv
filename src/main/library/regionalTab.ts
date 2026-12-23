@@ -9,11 +9,13 @@ import { blueMsxCommand, setTurboRMachine } from './msx'
 import { kronosCommand } from './saturnTab'
 import { snes9xCommand } from './snesTab'
 import { pceCommand } from './tg16Tab'
+import { px68kCommand } from './x68000'
 
 // The consoles sold under another name elsewhere, as ES-DE keeps them (Henry 2026-12-22): a folder and a tab of
 // their own beside their Western twins (Genesis, TurboGrafx-16, Saturn, SNES), each opening in its twin's emulator.
 // The SG-1000, never sold in the West, opens as easily here too: in the Master System's emulator.
 // The MSX computers, sold in Japan, Europe and Brazil, are here as well: one emulator, a tab for each generation.
+// So is Sharp's X68000, sold only in Japan.
 // A tab shows only once its folder has games in it. The Famicom, whose Disk System is a console more, is famicomTab.ts.
 
 type Open = (config: Config, game: DiscGame) => Promise<{ command: string; args: string[] }>
@@ -54,7 +56,8 @@ const REGIONS = {
       await setTurboRMachine().catch((e) => console.error('steamtv: turbo R option:', e))
       return blueMsxCommand(config, game)
     }
-  }
+  },
+  x68000: { tab: 'x68000', emulator: 'PX68k', images: /\.(dim|img|d88|88d|hdm|dup|2hd|xdf|hdf|cmd|zip)$/i, discs: true, open: (config, game) => px68kCommand(config, game) }
 } satisfies Record<string, Region>
 
 export type RegionalPlatform = keyof typeof REGIONS

@@ -2,7 +2,7 @@ import { execFileSync } from 'node:child_process'
 import { existsSync } from 'node:fs'
 import { mkdir, mkdtemp, readdir, readFile, rm, utimes, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
-import { dirname, join } from 'node:path'
+import { basename, dirname, join } from 'node:path'
 import { describe, expect, it, vi } from 'vitest'
 import { launchUrl, shortcutGameId } from '../launch'
 
@@ -58,6 +58,7 @@ import { c64Content, loadC64Games, viceCommand } from './c64Tab'
 import { dosContent, loadDosGames, dosboxCommand } from './dosTab'
 import { loadFamicomGames, loadFdsGames } from './famicomTab'
 import { blueMsxCommand, setTurboRMachine } from './msx'
+import { orderDisks, px68kCommand, x68000Content } from './x68000'
 import { regionalCommand, regionalGames, regionalPlatform, loadRegionalGames } from './regionalTab'
 import { mesenCommand } from './nesTab'
 import { loadSegaCdGames, segaCdCommand } from './segacdTab'
@@ -989,6 +990,44 @@ describe('msx', () => {
     await setTurboRMachine(dir)
     expect(await readFile(file, 'utf8')).toBe('mine')
     await setTurboRMachine(join(dir, 'missing'))
+  })
+})
+
+describe('x68000', () => {
+  it('puts a game\'s disks in order, without other dumps of them', () => {
+    expect(orderDisks(['a (Disk A) [Alt 1].hdm', 'a (Disk B).hdm', 'a (Disk A).hdm', 'read.txt'])).toEqual(['a (Disk A).hdm', 'a (Disk B).hdm'])
+    expect(orderDisks(['a (Disk 10).hdm', 'a (Disk 2).hdm', 'a (System disk).hdm'])).toEqual(['a (System disk).hdm', 'a (Disk 2).hdm', 'a (Disk 10).hdm'])
+    expect(orderDisks(['a [Alt 1].hdm'])).toEqual(['a [Alt 1].hdm'])
+    expect(orderDisks(['a (Disk 1).hdm', 'a.hdf'])).toEqual(['a.hdf'])
+  })
+
+  it('opens a zip\'s disks as a list, unpacked once so saves on them stay, and loose sets too', async () => {
+    const root = await mkdtemp(join(tmpdir(), 'steamtv-x68-'))
+    const data = join(root, 'data')
+    await mkdir(join(root, 'x68000'))
+    const zip = join(root, 'x68000', 'Salamander [FD].zip')
+    execFileSync('python3', ['-c', "import sys, zipfile\nz = zipfile.ZipFile(sys.argv[1], 'w')\nfor n in ('alts/S (Disk A) [Alt 1].hdm', 'S (Disk A).hdm', '../S (Disk B).hdm', 'read.txt'): z.writestr(n, n)\nz.close()", zip])
+    for (const file of ['Mad Stalker (Disk A).hdm', 'Mad Stalker (Disk B).hdm', 'Solo.xdf', 'Zapped.zip', 'systeminfo.txt']) await writeFile(join(root, 'x68000', file), 'x')
+    const config = { romRoot: root, retroarch: ['retroarch'], px68kCore: '/cores/px68k.so' } as Config
+    const games = await loadRegionalGames(config, 'x68000')
+    expect(games.map((g) => g.title)).toEqual(['Mad Stalker', 'Salamander', 'Solo', 'Zapped'])
+    const lines = async (list: string): Promise<string[]> => (await readFile(list, 'utf8')).trim().split('\n')
+
+    const { command, args } = await px68kCommand(config, games[1], data)
+    expect([command, ...args.slice(0, 3)]).toEqual(['retroarch', '-L', '/cores/px68k.so', '-f'])
+    const disks = await lines(args[3])
+    expect(disks.map((d) => basename(d))).toEqual(['S (Disk A).hdm', 'S (Disk B).hdm'])
+    expect(disks.every((d) => d.startsWith(data))).toBe(true)
+    await writeFile(disks[1], 'saved')
+    await px68kCommand(config, games[1], data)
+    expect(await readFile(disks[1], 'utf8')).toBe('saved')
+
+    expect((await lines(await x68000Content(games[0], data))).map((d) => basename(d))).toEqual(['Mad Stalker (Disk A).hdm', 'Mad Stalker (Disk B).hdm'])
+    expect(await x68000Content(games[2], data)).toBe(games[2].path)
+    // A zip that won't open goes to the core as it is.
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {})
+    expect(await x68000Content(games[3], data)).toBe(games[3].path)
+    error.mockRestore()
   })
 })
 

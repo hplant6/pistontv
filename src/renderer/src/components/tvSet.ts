@@ -9,7 +9,7 @@ import { loadModel } from '../background/product/scene'
 // 2026-12-23), the HD ones on a flat screen. Private models,
 // each exported with its screen mapped edge to edge.
 
-export type TvKind = 'flat' | 'crt80' | 'crt90' | 'crt00' | 'cabinet' | 'astrocity' | 'naomicab' | 'atomiscab' | 'upright' | 'mvs' | 'gameboy' | 'gameboycolor' | 'gba' | 'nds' | 'n3ds' | 'gamegear' | 'lynx' | 'ngpc' | 'rgrotate' | 'ngp' | 'wonderswan' | 'ngage' | 'psp' | 'psvita' | 'switch' | 'switch2' | 'steamdeck' | 'vectrex' | 'amiga' | 'dos'
+export type TvKind = 'flat' | 'crt80' | 'crt90' | 'crt00' | 'cabinet' | 'astrocity' | 'naomicab' | 'atomiscab' | 'upright' | 'mvs' | 'gameboy' | 'gameboycolor' | 'gba' | 'nds' | 'n3ds' | 'gamegear' | 'lynx' | 'ngpc' | 'rgrotate' | 'ngp' | 'wonderswan' | 'ngage' | 'psp' | 'psvita' | 'switch' | 'switch2' | 'steamdeck' | 'vectrex' | 'amiga' | 'dos' | 'x68000'
 
 interface Spec {
   url: string
@@ -450,6 +450,20 @@ const SPECS: Record<TvKind, Spec> = {
     // Its nearly flat glass caught the key light square on.
     shine: 0.02,
     tone: 0.72
+  },
+  x68000: {
+    // The backdrops' X68000 with its own monitor, a CZ-600D. The glass's UVs are the visible picture's.
+    url: 'private/x68000.vtm',
+    width: 0,
+    bottom: 0,
+    screen: { x: 0, y: 0, w: 0, h: 0, z: 0 },
+    picture: 'surface',
+    screenMaterial: 'X68 Screen',
+    standUp: 0,
+    gloss: 1,
+    // As the PC's.
+    shine: 0.02,
+    tone: 0.72
   }
 }
 
@@ -479,6 +493,7 @@ const ERA: Record<string, TvKind> = {
   // Its own monitor.
   amiga: 'amiga',
   dos: 'dos',
+  x68000: 'x68000',
   // The handhelds: themselves.
   gb: 'gameboy',
   gbc: 'gameboycolor',

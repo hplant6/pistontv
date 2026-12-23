@@ -83,6 +83,8 @@ const ASSETS = [
   { from: 'models/amiga1000.glb', to: 'amiga1000.vtm', name: 'Amiga 1000 model', keepAttributes: true },
   // The DOS tab's 486 with its monitor, keyboard and mouse: dospc.blend, dospc_build/_dos.py. Our own design: no photos, no real make's logos.
   { from: 'models/dospc.glb', to: 'dospc.vtm', name: 'DOS PC model', keepAttributes: true },
+  // The X68000 tab's set: x68000.blend, x68000_build/ (three parts, joined).
+  { from: 'models/x68000.glb', to: 'x68000.vtm', name: 'Sharp X68000 model', keepAttributes: true },
   // From photos as well: c64.blend, c64_build/c64_build.py.
   { from: 'models/c64.glb', to: 'c64.vtm', name: 'Commodore 64 model' },
   // From photos as well: famicom_build and fds_build (the console's script, _fami.py, is in both).

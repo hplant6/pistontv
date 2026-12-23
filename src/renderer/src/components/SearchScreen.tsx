@@ -89,6 +89,7 @@ const LOADERS: Record<string, () => Promise<LibraryTab>> = {
   msx1: () => window.steamtv.getRegionalTab('msx1'),
   msx2: () => window.steamtv.getRegionalTab('msx2'),
   msxturbor: () => window.steamtv.getRegionalTab('msxturbor'),
+  x68000: () => window.steamtv.getRegionalTab('x68000'),
   mastersystem: () => window.steamtv.getMasterSystemTab(),
   jaguar: () => window.steamtv.getJaguarTab(),
   ps4: () => window.steamtv.getPs4Tab(),

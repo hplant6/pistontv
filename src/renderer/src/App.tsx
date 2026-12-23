@@ -823,6 +823,16 @@ export function App() {
           onNavigate={setScreen}
         />
       )}
+      {screen === 'x68000' && home && (
+        <Library
+          screen="x68000"
+          load={loadRegional.x68000}
+          empty="No X68000 games found. pistonTV looks in your EmuDeck roms/x68000 folder."
+          onFavorite={window.steamtv.toggleFavorite}
+          logos={home.platformLogos}
+          onNavigate={setScreen}
+        />
+      )}
       {screen === 'mastersystem' && home && (
         <Library
           screen="mastersystem"
