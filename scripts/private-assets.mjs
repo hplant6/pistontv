@@ -62,6 +62,8 @@ const ASSETS = [
   { from: 'models/astrocity.glb', to: 'astrocity.vtm', name: 'Astro City cabinet model', keepAttributes: true },
   // Sega's Naomi Universal Cabinet, likewise (naomicab_build/SOURCES.md).
   { from: 'models/naomicab.glb', to: 'naomicab.vtm', name: 'Naomi cabinet model', keepAttributes: true },
+  // Sammy's Atomiswave cabinet, likewise (atomiscab_build/SOURCES.md).
+  { from: 'models/atomiscab.glb', to: 'atomiscab.vtm', name: 'Atomiswave cabinet model', keepAttributes: true },
   // The Studio backdrop's arcade stick (background/StudioBackdrop.tsx).
   { from: 'models/arcade-8bitdo.glb', to: 'joystick.vtm', name: '8BitDo arcade stick model' },
   { from: 'models/neogeo.glb', to: 'neogeo.vtm', name: 'Neo Geo model' },

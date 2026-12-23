@@ -8,7 +8,7 @@ import { loadModel } from '../background/product/scene'
 // the 80s' systems on a Hitachi CRT, the 90s' on a Sony PVM monitor, the 2000s' on a flat screen. Private models,
 // each exported with its screen mapped edge to edge.
 
-export type TvKind = 'flat' | 'crt80' | 'crt90' | 'cabinet' | 'astrocity' | 'naomicab' | 'upright' | 'gameboy' | 'gameboycolor' | 'gba' | 'nds' | 'n3ds' | 'gamegear' | 'lynx' | 'ngpc' | 'psp' | 'psvita' | 'switch' | 'steamdeck' | 'vectrex' | 'amiga'
+export type TvKind = 'flat' | 'crt80' | 'crt90' | 'cabinet' | 'astrocity' | 'naomicab' | 'atomiscab' | 'upright' | 'gameboy' | 'gameboycolor' | 'gba' | 'nds' | 'n3ds' | 'gamegear' | 'lynx' | 'ngpc' | 'psp' | 'psvita' | 'switch' | 'steamdeck' | 'vectrex' | 'amiga'
 
 interface Spec {
   url: string
@@ -132,6 +132,18 @@ const SPECS: Record<TvKind, Spec> = {
     tone: 0.8,
     // The lit sign on top, wider at its foot: the model's own panel.
     marquee: { x: 0, y: 1.892, z: 0, w: 0.56, h: 0.226, tilt: 0, material: 'NM marquee' }
+  },
+  atomiscab: {
+    // Sammy's Atomiswave upright, built in Blender from reference photos (2026-12-23): the Atomiswave board's games.
+    url: 'private/atomiscab.vtm',
+    width: 0.762,
+    bottom: 0,
+    screen: { x: 0, y: 1.337, w: 0.512, h: 0.394, z: 0.06 },
+    picture: 'surface',
+    screenMaterial: 'Atomiswave Screen',
+    reflect: { 'AW bezel': 0.12, 'AW panel': 0.1 },
+    // The lit sign on top, its lower corners cut away: the model's own panel.
+    marquee: { x: 0, y: 1.836, z: 0, w: 0.714, h: 0.174, tilt: 0, material: 'AW marquee' }
   },
   upright: {
     // MAME's older games (before 1990) on a classic upright (Henry): generic-arcade.blend, its Mortal Kombat art taken
@@ -347,9 +359,9 @@ const ERA: Record<string, TvKind> = {
   snes: 'crt90', sfc: 'crt90', neogeo: 'crt90', segacd: 'crt90', neogeocd: 'crt90', pcfx: 'crt90', '3do': 'crt90', amigacd32: 'crt90', sega32x: 'crt90', jaguar: 'crt90', virtualboy: 'crt90', atarijaguar: 'crt90',
   saturn: 'crt90', saturnjp: 'crt90', psx: 'crt90', n64: 'crt90', dreamcast: 'crt90',
   // The Arcade tab's games (each carries its board; MAME's are 'arcade'): on an arcade cabinet (Henry): the Model 2 and 3
-  // and Capcom's boards on the Astro City, NAOMI's on its own, the rest on the Egret (Henry 2026-12-23).
+  // and Capcom's boards on the Astro City, NAOMI's and Atomiswave's each on its own, the rest on the Egret (Henry 2026-12-23).
   arcade: 'cabinet', cps: 'astrocity', model2: 'astrocity', model3: 'astrocity', naomi: 'naomicab', naomi2: 'naomicab',
-  atomiswave: 'cabinet',
+  atomiswave: 'atomiscab',
   // The 2000s on.
   ps2: 'flat', gamecube: 'flat', xbox: 'flat', wii: 'flat', ps3: 'flat', ps4: 'flat', ps5: 'flat', xbox360: 'flat',
   xboxone: 'flat', wiiu: 'flat', steam: 'flat',
