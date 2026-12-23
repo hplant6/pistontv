@@ -39,6 +39,7 @@ const SYSTEMS: Record<string, string> = {
   model3: 'SEGA MODEL 3',
   naomi: 'NAOMI',
   naomi2: 'NAOMI 2',
+  stv: 'SEGA ST-V',
   atomiswave: 'ATOMISWAVE',
   app: 'APP'
 }
@@ -65,6 +66,7 @@ const LOGO_AS: Record<string, string> = {
   model3: 'arcade-model3',
   naomi: 'arcade-naomi',
   naomi2: 'arcade-naomi2',
+  stv: 'arcade-stv',
   atomiswave: 'arcade-atomiswave'
 }
 const logos = new Map<string, Promise<HTMLImageElement | null>>()

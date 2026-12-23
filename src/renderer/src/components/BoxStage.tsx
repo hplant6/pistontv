@@ -34,7 +34,7 @@ const DEPTH: Record<string, number> = {
   // Cardboard cartridge boxes, and Sega's plastic clamshells: a little thicker.
   nes: 0.26, famicom: 0.26, fds: 0.18, 'sg-1000': 0.26, snes: 0.4, sfc: 0.3, n64: 0.4, gb: 0.41, gbc: 0.41, gba: 0.36, atari7800: 0.4, virtualboy: 0.26, ngpc: 0.3, vectrex: 0.36, amiga: 0.36, c64: 0.36, jaguar: 0.4, lynx: 0.3, tg16: 0.28,
   genesis: 0.32, megadrive: 0.32, megadrivejp: 0.32, mastersystem: 0.32, gamegear: 0.26, sega32x: 0.32, neogeo: 0.4, arcade: 0.36,
-  cps: 0.36, model2: 0.36, model3: 0.36, naomi: 0.36, naomi2: 0.36, atomiswave: 0.36,
+  cps: 0.36, model2: 0.36, model3: 0.36, naomi: 0.36, naomi2: 0.36, stv: 0.36, atomiswave: 0.36,
   // The Video tab's films and shows: a DVD case, as the disc consoles'. Music's albums: a CD's jewel case.
   media: 0.24,
   music: 0.16
@@ -324,7 +324,7 @@ const TV: Record<TvKind, { width: number; x: number; z: number; yaw: number }> =
   astrocity: { width: 0.55, x: -0.118, z: 0.12, yaw: -0.3 },
   naomicab: { width: 0.41, x: -0.118, z: 0.12, yaw: -0.34 },
   atomiscab: { width: 0.43, x: -0.118, z: 0.12, yaw: -0.34 },
-  upright: { width: 0.5, x: -0.1, z: 0.05, yaw: 0.5 },
+  upright: { width: 0.4, x: -0.1, z: 0.05, yaw: 0.5 },
   // In front of its box, to the right, covering the box's side, facing the viewer (Henry).
   gameboy: { width: 0.4, x: 0.16, z: 0.2, yaw: -0.05 },
   gameboycolor: { width: 0.38, x: 0.16, z: 0.2, yaw: -0.05 },

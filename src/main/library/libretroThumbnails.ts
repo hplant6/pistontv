@@ -102,6 +102,7 @@ const SYSTEMS: Record<string, string[]> = {
   atomiswave: ['Atomiswave', 'MAME'],
   naomi: ['Sega - Naomi', 'MAME'],
   naomi2: ['Sega - Naomi 2', 'MAME'],
+  stv: ['MAME'],
   cps: ['FBNeo - Arcade Games', 'MAME'],
   neogeo: ['SNK - Neo Geo', 'FBNeo - Arcade Games', 'MAME'],
   arcade: ['MAME', 'FBNeo - Arcade Games']

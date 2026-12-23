@@ -21,6 +21,8 @@ groups of `- ` points. Collect changes under `## Unreleased` until then.
 - **Virtual Boy** tab: games in roms/virtualboy open in RetroArch's Beetle VB, zipped or not. It has a turning Virtual Boy of its own, on its stand.
 - **Neo Geo Pocket Color** tab: games in roms/ngpc open in RetroArch's Beetle NeoPop, zipped or not, no BIOS needed. It has a turning Platinum Blue one of its own, and in the 3D game view each game's clip plays on its screen.
 - The Arcade tab has three more cabinets in the 3D game view: games for Sega's Model 2 and Model 3 boards and Capcom's CPS boards play on a **Sega New Astro City**, NAOMI and NAOMI 2 games on a **Naomi Universal Cabinet**, and Atomiswave games on an **Atomiswave cabinet**, each with the game's logo lit in its sign.
+- The Arcade tab shows **Sega ST-V** games (the `stv` roms folder, with `stvbios.zip` in it). They open in RetroArch's MAME core and play on the Astro City.
+- Arcade games from before 1990 play on a new wood-sided upright cabinet in the 3D game view.
 - TurboGrafx-CD games have a **TurboDuo** beside the TV in the 3D game view; HuCard games keep the TurboGrafx-16.
 
 ### Changed

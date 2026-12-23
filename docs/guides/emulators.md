@@ -78,7 +78,7 @@ New games show up the next time you open their tab, or when you come back to pis
 | Game Gear | gamegear | RetroArch (Genesis Plus GX) | .gg, .zip, .7z |
 | Atari Lynx | atarilynx | RetroArch (Handy, else Beetle Lynx; both need lynxboot.img in RetroArch's system folder) | .lnx, .lyx, .o, .zip, .7z |
 | Neo Geo | neogeo | RetroArch (FinalBurn Neo, MAME) | .zip, .7z |
-| Arcade | atomiswave, naomi, naomigd, naomi2, cps, cps1–3, arcade, mame, fbneo | RetroArch (Flycast, FinalBurn Neo, MAME) | .zip, .7z |
+| Arcade | atomiswave, naomi, naomigd, naomi2, stv, cps, cps1–3, arcade, mame, fbneo | RetroArch (Flycast, FinalBurn Neo, MAME) | .zip, .7z |
 | Arcade: Sega Model 2 | model2 (or model2/roms) | Model 2 Emulator, under Proton | .zip |
 | Arcade: Sega Model 3 | model3 | Supermodel | .zip |
 

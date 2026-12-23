@@ -680,6 +680,7 @@ const WEB_QUERY: Record<string, string> = {
   atomiswave: 'arcade flyer',
   naomi: 'arcade flyer',
   naomi2: 'arcade flyer',
+  stv: 'arcade flyer',
   cps: 'arcade flyer',
   neogeo: 'Neo Geo box art',
   neogeocd: 'Neo Geo CD box art',

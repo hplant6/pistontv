@@ -1247,6 +1247,7 @@ describe('arcade', () => {
     const root = await mkdtemp(join(tmpdir(), 'steamtv-arcade-'))
     const files: Record<string, string[]> = {
       naomi: ['cvs2.zip', 'naomi.zip'],
+      stv: ['astrass.zip', 'stvbios.zip'],
       cps: ['sf2ua.zip', 'dino.nv'],
       cps2: ['sfa3.zip'],
       neogeo: ['mslug.zip', 'neogeo.zip'],
@@ -1269,8 +1270,10 @@ describe('arcade', () => {
         'arcade:cps/sf2ua',
         'arcade:cps2/sfa3',
         'arcade:naomi/cvs2',
-        'arcade:neogeo/mslug'
+        'arcade:neogeo/mslug',
+        'arcade:stv/astrass'
       ])
+      expect(byId['arcade:stv/astrass']).toMatchObject({ system: 'stv', core: 'mame', title: 'Astra SuperStars' })
       expect(byId['arcade:naomi/cvs2']).toMatchObject({ system: 'naomi', core: 'flycast', title: 'Capcom Vs. SNK 2: Mark Of The Millennium 2001' })
       // A clone searches for (and shares) its parent's art.
       expect(byId['arcade:cps/sf2ua']).toMatchObject({ system: 'cps', core: 'fbneo', artTitle: 'Street Fighter II: The World Warrior' })
@@ -1288,6 +1291,7 @@ describe('arcade', () => {
       const tab = await loadArcadeTab({ arcadeRowsHidden: ['cps'] } as Config)
       expect(tab.rows.map((row) => [row.id, !!row.startsHidden])).toEqual([
         ['naomi', false],
+        ['stv', false],
         ['cps1', true],
         ['cps2', true],
         ['arcade', false],
@@ -1298,10 +1302,11 @@ describe('arcade', () => {
       const split = await loadArcadeTab({ arcadeRowsHidden: ['cps2'] } as Config)
       expect(split.rows.map((row) => [row.id, row.items.length, !!row.startsHidden])).toEqual([
         ['naomi', 1, false],
+        ['stv', 1, false],
         ['cps1', 1, false],
         ['cps2', 1, true],
         ['arcade', 3, false],
-        ['all', 6, false]
+        ['all', 7, false]
       ])
       const neoGeo = await loadNeoGeoTab({} as Config)
       expect(neoGeo.rows.map((row) => row.id)).toEqual(['all'])

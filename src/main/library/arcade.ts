@@ -19,7 +19,7 @@ import { arcadeCoreFile, model2Installed, model2Path, protonPath, RETROARCH, ste
 // favourites and chosen cores carry over) but have a tab of their own.
 
 export interface ArcadeSystem {
-  id: 'model2' | 'model3' | 'atomiswave' | 'naomi' | 'naomi2' | 'cps' | 'neogeo' | 'arcade'
+  id: 'model2' | 'model3' | 'atomiswave' | 'naomi' | 'naomi2' | 'stv' | 'cps' | 'neogeo' | 'arcade'
   name: string
   /** Folders under the ROM root (EmuDeck's names), and the core each one's sets are for. */
   folders: { dir: string; core: Core }[]
@@ -43,6 +43,8 @@ export const ARCADE_SYSTEMS: ArcadeSystem[] = [
   { id: 'atomiswave', name: 'Atomiswave', folders: [{ dir: 'atomiswave', core: 'flycast' }] },
   { id: 'naomi', name: 'NAOMI', folders: [{ dir: 'naomi', core: 'flycast' }, { dir: 'naomigd', core: 'flycast' }] },
   { id: 'naomi2', name: 'NAOMI 2', folders: [{ dir: 'naomi2', core: 'flycast' }] },
+  // Sega's Titan board, a Saturn for arcades: MAME runs it (with stvbios beside the sets).
+  { id: 'stv', name: 'ST-V', folders: [{ dir: 'stv', core: 'mame' }] },
   {
     id: 'cps',
     name: 'CPS',
@@ -124,10 +126,10 @@ export interface ArcadeGame extends EmulatedGame {
 const ARCADE_CORES: { id: string; name: string; boards: ArcadeSystem['id'][] }[] = [
   { id: 'flycast', name: 'Flycast', boards: ['atomiswave', 'naomi', 'naomi2'] },
   { id: 'fbneo', name: 'FinalBurn Neo', boards: ['cps', 'neogeo', 'arcade'] },
-  { id: 'mame', name: 'MAME (current)', boards: ['atomiswave', 'naomi', 'naomi2', 'cps', 'neogeo', 'arcade'] },
-  { id: 'mame2016', name: 'MAME 2016', boards: ['cps', 'neogeo', 'arcade'] },
-  { id: 'mame2015', name: 'MAME 2015', boards: ['cps', 'neogeo', 'arcade'] },
-  { id: 'mame2010', name: 'MAME 2010', boards: ['cps', 'neogeo', 'arcade'] },
+  { id: 'mame', name: 'MAME (current)', boards: ['atomiswave', 'naomi', 'naomi2', 'stv', 'cps', 'neogeo', 'arcade'] },
+  { id: 'mame2016', name: 'MAME 2016', boards: ['stv', 'cps', 'neogeo', 'arcade'] },
+  { id: 'mame2015', name: 'MAME 2015', boards: ['stv', 'cps', 'neogeo', 'arcade'] },
+  { id: 'mame2010', name: 'MAME 2010', boards: ['stv', 'cps', 'neogeo', 'arcade'] },
   { id: 'mame2003_plus', name: 'MAME 2003-Plus', boards: ['cps', 'neogeo', 'arcade'] },
   { id: 'mame2003', name: 'MAME 2003', boards: ['cps', 'neogeo', 'arcade'] },
   { id: 'mame2000', name: 'MAME 2000', boards: ['cps', 'neogeo', 'arcade'] },
@@ -226,7 +228,7 @@ export function arcadeList(game: ArcadeGame): ArcadeList | null {
 
 /**
  * The Arcade tab: Recently played and Favorites (when there are any), a list per system
- * (Atomiswave, NAOMI, NAOMI 2, CPS1-3, MAME) bar those hidden in Settings, then every game A–Z.
+ * (Atomiswave, NAOMI, NAOMI 2, ST-V, CPS1-3, MAME) bar those hidden in Settings, then every game A–Z.
  */
 export async function loadArcadeTab(config: Config): Promise<LibraryTab> {
   const layout = config.arcadeLayout ?? 'rows'

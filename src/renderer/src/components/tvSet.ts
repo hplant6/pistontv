@@ -146,21 +146,18 @@ const SPECS: Record<TvKind, Spec> = {
     marquee: { x: 0, y: 1.836, z: 0, w: 0.714, h: 0.174, tilt: 0, material: 'AW marquee' }
   },
   upright: {
-    // MAME's older games (before 1990) on a classic upright (Henry): generic-arcade.blend, its Mortal Kombat art taken
-    // off, the controls' colours kept. Its screen's a wide, tilted quad.
-    url: 'private/arcade-upright.vtm',
-    width: 0.1116,
-    bottom: -0.004,
-    screen: { x: 0.0062, y: 0.148, w: 0.086, h: 0.05, z: 0.01 },
-    picture: 'quad',
-    // The pane over its screen fogged the picture.
-    hide: ['Glass'],
-    // The control panel: shiny black plastic (Henry), not a grey mirror of the room.
-    reflect: { 'Game Board.001': 0.12 },
-    origin: [0.0057, 0.0116],
-    tone: 0.85,
-    // Its header's front (Plane062), leaning back.
-    marquee: { x: 0.0062, y: 0.1934, z: 0.024, w: 0.102, h: 0.0172, tilt: -0.273 }
+    // MAME's older games (before 1990) on a classic wood-sided upright (Henry): our own design, built in Blender (2026-12-23).
+    url: 'private/uprightcab.vtm',
+    width: 0.681,
+    bottom: 0,
+    screen: { x: 0, y: 1.153, w: 0.508, h: 0.386, z: 0.02 },
+    picture: 'surface',
+    screenMaterial: 'Upright Screen',
+    // The control panel and the card round the tube: shiny black, not a grey mirror of the room.
+    reflect: { 'UP panel': 0.12, 'UP bezel': 0.12, 'UP bezel wall': 0.12 },
+    tone: 0.9,
+    // The lit sign, on the model's own panel.
+    marquee: { x: 0, y: 1.624, z: 0, w: 0.628, h: 0.196, tilt: 0, material: 'UP marquee' }
   },
   gameboy: {
     // The handhelds show their own screen, not a TV (Henry): the backdrops' Game Boy (background/products.ts),
@@ -360,7 +357,7 @@ const ERA: Record<string, TvKind> = {
   saturn: 'crt90', saturnjp: 'crt90', psx: 'crt90', n64: 'crt90', dreamcast: 'crt90',
   // The Arcade tab's games (each carries its board; MAME's are 'arcade'): on an arcade cabinet (Henry): the Model 2 and 3
   // and Capcom's boards on the Astro City, NAOMI's and Atomiswave's each on its own, the rest on the Egret (Henry 2026-12-23).
-  arcade: 'cabinet', cps: 'astrocity', model2: 'astrocity', model3: 'astrocity', naomi: 'naomicab', naomi2: 'naomicab',
+  arcade: 'cabinet', cps: 'astrocity', model2: 'astrocity', model3: 'astrocity', stv: 'astrocity', naomi: 'naomicab', naomi2: 'naomicab',
   atomiswave: 'atomiscab',
   // The 2000s on.
   ps2: 'flat', gamecube: 'flat', xbox: 'flat', wii: 'flat', ps3: 'flat', ps4: 'flat', ps5: 'flat', xbox360: 'flat',

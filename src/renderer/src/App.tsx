@@ -857,7 +857,7 @@ export function App() {
         <Library
           screen="arcade"
           load={window.steamtv.getArcadeTab}
-          empty="No arcade games to show. pistonTV looks in your EmuDeck roms folders (model2, model3, atomiswave, naomi, naomi2, cps and arcade), and shows the systems switched on in the tab's Customize."
+          empty="No arcade games to show. pistonTV looks in your EmuDeck roms folders (model2, model3, atomiswave, naomi, naomi2, stv, cps and arcade), and shows the systems switched on in the tab's Customize."
           onFavorite={window.steamtv.toggleFavorite}
           logos={home.platformLogos}
           onNavigate={setScreen}
