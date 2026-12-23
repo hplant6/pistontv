@@ -1,4 +1,5 @@
 import { expect, it, vi } from 'vitest'
+import { heldMinutes, sceneAt } from '../background/timeOfDay'
 import { currentGlow, glowOf, setGlow, watchGlow, type GlowColors } from './backdropGlow'
 
 const colors: GlowColors = { dotWave: 'grey', hexField: 'emerald', diamond: 'white', tunnel: 'ice' }
@@ -11,6 +12,16 @@ it("takes a backdrop's light from the colours picked for it", () => {
   // Your own pictures, and white light: no tint.
   expect(glowOf('custom', colors).edge).toBe(0xffffff)
   expect(glowOf('diamond', colors).edge).toBe(0xffffff)
+})
+
+it("follows the Sea's time of day", () => {
+  const sun = { sunrise: 420, sunset: 1020 }
+  const at = (time: 'day' | 'sunset' | 'night') => glowOf('sea', { ...colors, sea: sceneAt(heldMinutes(time, sun)!, sun) }).edge
+  const red = (c: number) => c >> 16
+  const blue = (c: number) => c & 255
+  expect(blue(at('day'))).toBeGreaterThan(red(at('day')))
+  expect(red(at('sunset'))).toBeGreaterThan(blue(at('sunset')))
+  expect(blue(at('night'))).toBeGreaterThan(red(at('night')))
 })
 
 it('tells the scenes only when it changes, and not once they stop', () => {

@@ -17,6 +17,7 @@ import { WavesBackground } from './background/WavesBackground'
 import { BACKDROP_CHANGED_EVENT, SeaBackground } from './background/SeaBackground'
 import { useBackdropQuality } from './performanceLook'
 import { glowOf, setGlow } from './components/backdropGlow'
+import { useSeaScene } from './background/useSeaScene'
 import { StudioBackdrop } from './background/StudioBackdrop'
 import { BACK_EVENT, FAVORITE_EVENT, focus, focusDefault, keepCursorInBar, SETTINGS_EVENT, TAB_EVENT } from './input/focus'
 import { play } from './input/sounds'
@@ -123,10 +124,11 @@ export function App() {
   const [diamondColor, setDiamondColor] = useState<DiamondColor>('pistontv')
   const [dotWave, setDotWave] = useState<{ color: DotWaveColor; speed: DotWaveSpeed }>({ color: 'grey', speed: 'gentle' })
   const [custom, setCustom] = useState<{ items: CustomBackdrop[]; start: string; shuffle: boolean } | null>(null)
-  // The list view's models take some of their light from it.
+  // The list view's models take some of their light from it; the Sea's changes with its time of day.
+  const seaScene = useSeaScene(shownBackdrop === 'sea')
   useEffect(() => {
-    if (shownBackdrop) setGlow(glowOf(shownBackdrop, { dotWave: dotWave.color, hexField: hexFieldColor, diamond: diamondColor, tunnel: tunnelColors }))
-  }, [shownBackdrop, dotWave.color, hexFieldColor, diamondColor, tunnelColors])
+    if (shownBackdrop) setGlow(glowOf(shownBackdrop, { dotWave: dotWave.color, hexField: hexFieldColor, diamond: diamondColor, tunnel: tunnelColors, sea: seaScene }))
+  }, [shownBackdrop, dotWave.color, hexFieldColor, diamondColor, tunnelColors, seaScene])
   const shownRef = useRef(shownBackdrop)
   shownRef.current = shownBackdrop
   const backdropUnavailable = useCallback(() => {
