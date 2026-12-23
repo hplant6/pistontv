@@ -8,7 +8,7 @@ import { loadModel } from '../background/product/scene'
 // the 80s' systems on a Hitachi CRT, the 90s' on a Sony PVM monitor, the 2000s' on a flat screen. Private models,
 // each exported with its screen mapped edge to edge.
 
-export type TvKind = 'flat' | 'crt80' | 'crt90' | 'cabinet' | 'upright' | 'gameboy' | 'gameboycolor' | 'gba' | 'nds' | 'n3ds' | 'gamegear' | 'lynx' | 'ngpc' | 'psp' | 'psvita' | 'switch' | 'steamdeck' | 'vectrex' | 'amiga'
+export type TvKind = 'flat' | 'crt80' | 'crt90' | 'cabinet' | 'astrocity' | 'upright' | 'gameboy' | 'gameboycolor' | 'gba' | 'nds' | 'n3ds' | 'gamegear' | 'lynx' | 'ngpc' | 'psp' | 'psvita' | 'switch' | 'steamdeck' | 'vectrex' | 'amiga'
 
 interface Spec {
   url: string
@@ -101,6 +101,21 @@ const SPECS: Record<TvKind, Spec> = {
     tone: 0.7,
     // The header's front panel (printed EGRET 29), leaning forward over the player, its ends curving back.
     marquee: { x: 0.85145, y: 0.1987, z: 3.2831, w: 0.066, h: 0.0096, tilt: 0.606, bow: 0.0024 }
+  },
+  astrocity: {
+    // The Sega New Astro City, built in Blender from reference photos (2026-12-23): the Sega and Capcom boards' games.
+    url: 'private/astrocity.vtm',
+    width: 0.7495,
+    bottom: 0,
+    screen: { x: 0, y: 0.992, w: 0.562, h: 0.424, z: 0.004 },
+    picture: 'surface',
+    screenMaterial: 'Astro Screen',
+    // Its glossy black surround: black, not a grey mirror of the room.
+    reflect: { 'AC bezel': 0.12 },
+    // White plastic, bright under the stage's key light.
+    tone: 0.8,
+    // The lit card between its speakers, leaning back.
+    marquee: { x: 0, y: 1.3332, z: -0.2248, w: 0.27, h: 0.102, tilt: -0.759 }
   },
   upright: {
     // MAME's older games (before 1990) on a classic upright (Henry): generic-arcade.blend, its Mortal Kombat art taken
@@ -315,8 +330,9 @@ const ERA: Record<string, TvKind> = {
   // The 90s.
   snes: 'crt90', sfc: 'crt90', neogeo: 'crt90', segacd: 'crt90', neogeocd: 'crt90', pcfx: 'crt90', '3do': 'crt90', amigacd32: 'crt90', sega32x: 'crt90', jaguar: 'crt90', virtualboy: 'crt90', atarijaguar: 'crt90',
   saturn: 'crt90', saturnjp: 'crt90', psx: 'crt90', n64: 'crt90', dreamcast: 'crt90',
-  // The Arcade tab's games (each carries its board; MAME's are 'arcade'): on the arcade cabinet (Henry).
-  arcade: 'cabinet', cps: 'cabinet', model2: 'cabinet', model3: 'cabinet', naomi: 'cabinet', naomi2: 'cabinet',
+  // The Arcade tab's games (each carries its board; MAME's are 'arcade'): on an arcade cabinet (Henry): Sega's and Capcom's
+  // boards on the Astro City, the rest on the Egret.
+  arcade: 'cabinet', cps: 'astrocity', model2: 'astrocity', model3: 'astrocity', naomi: 'astrocity', naomi2: 'astrocity',
   atomiswave: 'cabinet',
   // The 2000s on.
   ps2: 'flat', gamecube: 'flat', xbox: 'flat', wii: 'flat', ps3: 'flat', ps4: 'flat', ps5: 'flat', xbox360: 'flat',

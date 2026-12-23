@@ -58,6 +58,8 @@ const ASSETS = [
   { from: 'models/megadrivejp.glb', to: 'megadrivejp.vtm', name: 'Mega Drive (Japan) model', keepAttributes: true },
   { from: 'models/xbox.glb', to: 'xbox.vtm', name: 'Xbox model' },
   { from: 'models/arcade.glb', to: 'arcade.vtm', name: 'Arcade cabinet model' },
+  // The Sega New Astro City, from photos (measuring only: astrocity_build/SOURCES.md). keepAttributes: its tube has no texture.
+  { from: 'models/astrocity.glb', to: 'astrocity.vtm', name: 'Astro City cabinet model', keepAttributes: true },
   // The Studio backdrop's arcade stick (background/StudioBackdrop.tsx).
   { from: 'models/arcade-8bitdo.glb', to: 'joystick.vtm', name: '8BitDo arcade stick model' },
   { from: 'models/neogeo.glb', to: 'neogeo.vtm', name: 'Neo Geo model' },

@@ -20,6 +20,7 @@ groups of `- ` points. Collect changes under `## Unreleased` until then.
 - **Atari 2600** tab: games in roms/atari2600 open in RetroArch's Stella, zipped or not. It has a turning woodgrain Atari of its own.
 - **Virtual Boy** tab: games in roms/virtualboy open in RetroArch's Beetle VB, zipped or not. It has a turning Virtual Boy of its own, on its stand.
 - **Neo Geo Pocket Color** tab: games in roms/ngpc open in RetroArch's Beetle NeoPop, zipped or not, no BIOS needed. It has a turning Platinum Blue one of its own, and in the 3D game view each game's clip plays on its screen.
+- The Arcade tab has another cabinet: in the 3D game view, games for Sega's Model 2, Model 3 and Naomi boards and Capcom's CPS boards play on a **Sega New Astro City**, with each game's logo lit in the sign over its screen.
 - TurboGrafx-CD games have a **TurboDuo** beside the TV in the 3D game view; HuCard games keep the TurboGrafx-16.
 
 ### Changed
