@@ -164,8 +164,8 @@ const ASSETS = [
   { from: 'screens/gamegear.jpg', to: 'screen-gamegear.jpg', name: 'Game Gear screen' }
 ]
 
-/** Not built by us, so never in the repo: Henry's Steam Machine, and the downloaded props, cases, TVs and head. */
-const NOT_OURS = new Set(['steam-machine', 'joystick', 'apps-tv', 'apps-crt', 'dvd-case', 'jewel-case', 'vhs-case', 'tv-flat', 'tv-crt80', 'tv-crt90', 'claude-head', 'apps', 'music'].map((name) => `${name}.vtm`))
+/** Not built by us, so never in the repo: the downloaded props, cases, TVs and head. (Henry's Steam Machine is in it: his say, 2026-12-23.) */
+const NOT_OURS = new Set(['joystick', 'apps-tv', 'apps-crt', 'dvd-case', 'jewel-case', 'vhs-case', 'tv-flat', 'tv-crt80', 'tv-crt90', 'claude-head', 'apps', 'music'].map((name) => `${name}.vtm`))
 const OURS = (asset) => asset.to.endsWith('.vtm') && !asset.mine && !NOT_OURS.has(asset.to)
 const REPO_MODELS = 'models'
 
