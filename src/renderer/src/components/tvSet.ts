@@ -8,7 +8,7 @@ import { loadModel } from '../background/product/scene'
 // the 80s' systems on a Hitachi CRT, the 90s' on a Sony PVM monitor, the 2000s' on a flat screen. Private models,
 // each exported with its screen mapped edge to edge.
 
-export type TvKind = 'flat' | 'crt80' | 'crt90' | 'cabinet' | 'astrocity' | 'upright' | 'gameboy' | 'gameboycolor' | 'gba' | 'nds' | 'n3ds' | 'gamegear' | 'lynx' | 'ngpc' | 'psp' | 'psvita' | 'switch' | 'steamdeck' | 'vectrex' | 'amiga'
+export type TvKind = 'flat' | 'crt80' | 'crt90' | 'cabinet' | 'astrocity' | 'naomicab' | 'upright' | 'gameboy' | 'gameboycolor' | 'gba' | 'nds' | 'n3ds' | 'gamegear' | 'lynx' | 'ngpc' | 'psp' | 'psvita' | 'switch' | 'steamdeck' | 'vectrex' | 'amiga'
 
 interface Spec {
   url: string
@@ -54,9 +54,11 @@ interface Spec {
   tint?: Record<string, number>
   /**
    * An arcade cabinet's marquee (Henry 2026-12-13): the lit sign over its screen, where the game's own goes, laid
-   * just in front of the model's panel (its middle, size, lean back about x, and how far its ends curve back).
+   * just in front of the model's panel (its middle, size, lean back about x, and how far its ends curve back). With
+   * `material`, drawn on the model's own panel instead (the mesh of that material, its UVs 0..1 across), whatever its
+   * shape; w and h then only give its proportions.
    */
-  marquee?: { x: number; y: number; z: number; w: number; h: number; tilt: number; bow?: number }
+  marquee?: { x: number; y: number; z: number; w: number; h: number; tilt: number; bow?: number; material?: string }
 }
 
 const SPECS: Record<TvKind, Spec> = {
@@ -116,6 +118,20 @@ const SPECS: Record<TvKind, Spec> = {
     tone: 0.8,
     // The lit card between its speakers, leaning back.
     marquee: { x: 0, y: 1.3332, z: -0.2248, w: 0.27, h: 0.102, tilt: -0.759 }
+  },
+  naomicab: {
+    // Sega's Naomi Universal Cabinet, built in Blender from reference photos (2026-12-23): the NAOMI boards' games.
+    url: 'private/naomicab.vtm',
+    width: 0.746,
+    bottom: 0,
+    screen: { x: 0, y: 1.336, w: 0.546, h: 0.41, z: 0.035 },
+    picture: 'surface',
+    screenMaterial: 'Naomi Screen',
+    reflect: { 'NM bezel': 0.12 },
+    // As the Astro City.
+    tone: 0.8,
+    // The lit sign on top, wider at its foot: the model's own panel.
+    marquee: { x: 0, y: 1.892, z: 0, w: 0.56, h: 0.226, tilt: 0, material: 'NM marquee' }
   },
   upright: {
     // MAME's older games (before 1990) on a classic upright (Henry): generic-arcade.blend, its Mortal Kombat art taken
@@ -330,9 +346,9 @@ const ERA: Record<string, TvKind> = {
   // The 90s.
   snes: 'crt90', sfc: 'crt90', neogeo: 'crt90', segacd: 'crt90', neogeocd: 'crt90', pcfx: 'crt90', '3do': 'crt90', amigacd32: 'crt90', sega32x: 'crt90', jaguar: 'crt90', virtualboy: 'crt90', atarijaguar: 'crt90',
   saturn: 'crt90', saturnjp: 'crt90', psx: 'crt90', n64: 'crt90', dreamcast: 'crt90',
-  // The Arcade tab's games (each carries its board; MAME's are 'arcade'): on an arcade cabinet (Henry): Sega's and Capcom's
-  // boards on the Astro City, the rest on the Egret.
-  arcade: 'cabinet', cps: 'astrocity', model2: 'astrocity', model3: 'astrocity', naomi: 'astrocity', naomi2: 'astrocity',
+  // The Arcade tab's games (each carries its board; MAME's are 'arcade'): on an arcade cabinet (Henry): the Model 2 and 3
+  // and Capcom's boards on the Astro City, NAOMI's on its own, the rest on the Egret (Henry 2026-12-23).
+  arcade: 'cabinet', cps: 'astrocity', model2: 'astrocity', model3: 'astrocity', naomi: 'naomicab', naomi2: 'naomicab',
   atomiswave: 'cabinet',
   // The 2000s on.
   ps2: 'flat', gamecube: 'flat', xbox: 'flat', wii: 'flat', ps3: 'flat', ps4: 'flat', ps5: 'flat', xbox360: 'flat',
@@ -590,7 +606,15 @@ export function makeTv(kind: TvKind, model: THREE.Group, envMap: THREE.Texture |
   let marquee: THREE.MeshBasicMaterial | null = null
   if (spec.marquee) {
     const m = spec.marquee
-    const geometry = new THREE.PlaneGeometry(m.w, m.h, 16, 1)
+    let panel: THREE.Mesh | null = null
+    if (m.material) {
+      tv.traverse((o) => {
+        const mesh = o as THREE.Mesh
+        if (mesh.isMesh && (mesh.material as THREE.Material).name === m.material) panel = mesh
+      })
+    }
+    const signPanel = panel as THREE.Mesh | null
+    const geometry = signPanel ? signPanel.geometry.clone() : new THREE.PlaneGeometry(m.w, m.h, 16, 1)
     if (m.bow) {
       const p = geometry.getAttribute('position') as THREE.BufferAttribute
       for (let i = 0; i < p.count; i++) p.setZ(i, -m.bow * (p.getX(i) / (m.w / 2)) ** 2)
@@ -599,10 +623,23 @@ export function makeTv(kind: TvKind, model: THREE.Group, envMap: THREE.Texture |
     ownGeometry.push(geometry)
     marquee = new THREE.MeshBasicMaterial({ color: 0x000000 })
     own.push(marquee)
-    const sign = new THREE.Mesh(geometry, marquee)
-    sign.position.set(m.x, m.y, m.z)
-    sign.rotation.x = m.tilt
-    tv.add(sign)
+    if (signPanel) {
+      // glTF's UVs run down, a canvas texture's up: flipped.
+      const uv = geometry.getAttribute('uv') as THREE.BufferAttribute
+      const flipped = new Float32Array(uv.count * 2)
+      for (let i = 0; i < uv.count; i++) {
+        flipped[i * 2] = uv.getX(i)
+        flipped[i * 2 + 1] = 1 - uv.getY(i)
+      }
+      geometry.setAttribute('uv', new THREE.BufferAttribute(flipped, 2))
+      signPanel.geometry = geometry
+      signPanel.material = marquee
+    } else {
+      const sign = new THREE.Mesh(geometry, marquee)
+      sign.position.set(m.x, m.y, m.z)
+      sign.rotation.x = m.tilt
+      tv.add(sign)
+    }
   }
   if (spec.origin) tv.position.set(-spec.origin[0], 0, -spec.origin[1])
   object.add(tv)
