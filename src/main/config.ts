@@ -196,6 +196,12 @@ export interface Config {
   ndsLayout?: SteamLayout
   /** How the Atari 7800 tab lays out its games (default rows). Set from Settings. */
   atari7800Layout?: SteamLayout
+  /** How the N-Gage tab lays out its games (default rows). Set from Settings. */
+  ngageLayout?: SteamLayout
+  /** How the CD-i tab lays out its games (default rows). Set from Settings. */
+  cdimono1Layout?: SteamLayout
+  /** How the ColecoVision tab lays out its games (default rows). Set from Settings. */
+  colecovisionLayout?: SteamLayout
   /** How the Atari 2600 tab lays out its games (default rows). Set from Settings. */
   atari2600Layout?: SteamLayout
   /** How the Virtual Boy tab lays out its games (default rows). Set from Settings. */
@@ -286,6 +292,12 @@ export interface Config {
   ndsTitles?: Record<string, string>
   /** Name overrides for Atari 7800 games, by file name (relative to roms/atari7800). */
   atari7800Titles?: Record<string, string>
+  /** Name overrides for N-Gage games, by file name (relative to roms/ngage). */
+  ngageTitles?: Record<string, string>
+  /** Name overrides for CD-i games, by file name (relative to roms/cdimono1). */
+  cdimono1Titles?: Record<string, string>
+  /** Name overrides for ColecoVision games, by file name (relative to roms/colecovision). */
+  colecovisionTitles?: Record<string, string>
   /** Name overrides for Atari 2600 games, by file name (relative to roms/atari2600). */
   atari2600Titles?: Record<string, string>
   /** Name overrides for Virtual Boy games, by file name (relative to roms/virtualboy). */
@@ -363,6 +375,12 @@ export interface Config {
   melonds?: string[]
   /** RetroArch's ProSystem core for the Atari 7800 tab (default: the Flatpak's cores folder). */
   prosystemCore?: string
+  /** EKA2L1, for the N-Gage tab (default: its AppImage in ~/Applications). */
+  eka2l1?: string
+  /** RetroArch's core for the CD-i tab (default: SAME CDi, else CDi 2015, from the Flatpak's cores folder). */
+  cdiCore?: string
+  /** RetroArch's core for the ColecoVision tab (default: Gearcoleco, else blueMSX, from the Flatpak's cores folder). */
+  colecoCore?: string
   /** RetroArch's Stella core for the Atari 2600 tab (default: the Flatpak's cores folder). */
   stellaCore?: string
   /** RetroArch's Beetle VB core for the Virtual Boy tab (default: the Flatpak's cores folder). */

@@ -25,7 +25,7 @@ const SYSTEMS: [string, string][] = [
   ['switch', 'Switch'], ['nds', 'Nintendo DS'], ['n3ds', 'Nintendo 3DS'], ['steam', 'Steam'],
   ['psx', 'PlayStation'], ['saturn', 'Saturn'], ['saturnjp', 'Saturn (Japan)'], ['segacd', 'Sega CD'], ['dreamcast', 'Dreamcast'], ['neogeocd', 'Neo Geo CD'], ['pcfx', 'PC-FX'], ['3do', '3DO'], ['amigacd32', 'Amiga CD32'],
   ['nes', 'NES'], ['famicom', 'Famicom'], ['fds', 'Famicom Disk System'], ['snes', 'Super NES'], ['sfc', 'Super Famicom'], ['sg-1000', 'SG-1000'], ['n64', 'Nintendo 64'], ['gb', 'Game Boy'], ['gbc', 'Game Boy Color'],
-  ['gba', 'Game Boy Advance'], ['lynx', 'Atari Lynx'], ['atari7800', 'Atari 7800'], ['atari2600', 'Atari 2600'], ['virtualboy', 'Virtual Boy'], ['ngpc', 'Neo Geo Pocket Color'], ['vectrex', 'Vectrex'], ['amiga', 'Amiga'], ['c64', 'Commodore 64'], ['jaguar', 'Atari Jaguar'],
+  ['gba', 'Game Boy Advance'], ['lynx', 'Atari Lynx'], ['atari7800', 'Atari 7800'], ['ngage', 'N-Gage'], ['cdimono1', 'CD-i'], ['colecovision', 'ColecoVision'], ['atari2600', 'Atari 2600'], ['virtualboy', 'Virtual Boy'], ['ngpc', 'Neo Geo Pocket Color'], ['vectrex', 'Vectrex'], ['amiga', 'Amiga'], ['c64', 'Commodore 64'], ['jaguar', 'Atari Jaguar'],
   ['tg16', 'TurboGrafx-16'], ['pcengine', 'PC Engine'], ['gamegear', 'Game Gear'],
   ['genesis', 'Genesis'], ['megadrive', 'Mega Drive'], ['sega32x', '32X'], ['mastersystem', 'Master System'], ['neogeo', 'Neo Geo']
 ]

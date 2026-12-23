@@ -85,6 +85,8 @@ const SYSTEMS: Record<string, string[]> = {
   nds: ['Nintendo - Nintendo DS'],
   n3ds: ['Nintendo - Nintendo 3DS'],
   atari7800: ['Atari - 7800'],
+  cdimono1: ['Philips - CD-i'],
+  colecovision: ['Coleco - ColecoVision'],
   atari2600: ['Atari - 2600'],
   virtualboy: ['Nintendo - Virtual Boy'],
   ngpc: ['SNK - Neo Geo Pocket Color'],

@@ -20,6 +20,9 @@ import { gbaGames } from './gbaTab'
 import { lynxGames } from './lynxTab'
 import { ndsGames } from './ndsTab'
 import { atari7800Games } from './atari7800Tab'
+import { ngageGames } from './ngageTab'
+import { cdIGames } from './cdimono1Tab'
+import { colecoVisionGames } from './colecovisionTab'
 import { atari2600Games } from './atari2600Tab'
 import { virtualBoyGames } from './virtualboyTab'
 import { ngpcGames } from './ngpcTab'
@@ -179,6 +182,9 @@ export async function emulatedGames(config: Config): Promise<EmulatedGame[]> {
     ...(await lynxGames(config)),
     ...(await ndsGames(config)),
     ...(await atari7800Games(config)),
+    ...(await ngageGames(config)),
+    ...(await cdIGames(config)),
+    ...(await colecoVisionGames(config)),
     ...(await atari2600Games(config)),
     ...(await virtualBoyGames(config)),
     ...(await ngpcGames(config)),

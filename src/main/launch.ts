@@ -21,6 +21,9 @@ import { loadGbaGames, mgbaCommand } from './library/gbaTab'
 import { loadLynxGames, lynxCommand } from './library/lynxTab'
 import { loadNdsGames, melondsCommand } from './library/ndsTab'
 import { loadAtari7800Games, prosystemCommand } from './library/atari7800Tab'
+import { loadNgageGames, eka2l1Command } from './library/ngageTab'
+import { loadCdIGames, cdiCommand } from './library/cdimono1Tab'
+import { loadColecoVisionGames, colecoCommand } from './library/colecovisionTab'
 import { loadAtari2600Games, stellaCommand } from './library/atari2600Tab'
 import { loadVirtualBoyGames, beetleVbCommand } from './library/virtualboyTab'
 import { loadNgpcGames, beetleNgpCommand } from './library/ngpcTab'
@@ -607,6 +610,45 @@ async function launchAtari7800(config: Config, id: string): Promise<boolean> {
   return true
 }
 
+/** N-Gage games open in EKA2L1. */
+async function launchNgage(config: Config, id: string): Promise<boolean> {
+  const game = (await loadNgageGames(config)).find((g) => g.id === id)
+  if (!game) return false
+  const { command, args } = eka2l1Command(config, game)
+  console.log(`steamtv: launching ${game.path} in EKA2L1`)
+  if (!(await run(command, args, { played: id }))) return false
+  emulatorGame = game.title
+  directIsApp = false
+  await recordPlay(id)
+  return true
+}
+
+/** CD-i games open in RetroArch's SAME CDi core. */
+async function launchCdI(config: Config, id: string): Promise<boolean> {
+  const game = (await loadCdIGames(config)).find((g) => g.id === id)
+  if (!game) return false
+  const { command, args } = cdiCommand(config, game)
+  console.log(`steamtv: launching ${game.path} in SAME CDi`)
+  if (!(await run(command, args, { played: id }))) return false
+  emulatorGame = game.title
+  directIsApp = false
+  await recordPlay(id)
+  return true
+}
+
+/** ColecoVision games open in RetroArch's Gearcoleco core. */
+async function launchColecoVision(config: Config, id: string): Promise<boolean> {
+  const game = (await loadColecoVisionGames(config)).find((g) => g.id === id)
+  if (!game) return false
+  const { command, args } = colecoCommand(config, game)
+  console.log(`steamtv: launching ${game.path} in Gearcoleco`)
+  if (!(await run(command, args, { played: id }))) return false
+  emulatorGame = game.title
+  directIsApp = false
+  await recordPlay(id)
+  return true
+}
+
 async function launchAtari2600(config: Config, id: string): Promise<boolean> {
   const game = (await loadAtari2600Games(config)).find((g) => g.id === id)
   if (!game) return false
@@ -824,6 +866,9 @@ export async function launch(config: Config, kind: LaunchKind, id: string, name?
   if (id.startsWith('lynx:')) return launchLynx(config, id)
   if (id.startsWith('nds:')) return launchNds(config, id)
   if (id.startsWith('atari7800:')) return launchAtari7800(config, id)
+  if (id.startsWith('ngage:')) return launchNgage(config, id)
+  if (id.startsWith('cdimono1:')) return launchCdI(config, id)
+  if (id.startsWith('colecovision:')) return launchColecoVision(config, id)
   if (id.startsWith('atari2600:')) return launchAtari2600(config, id)
   if (id.startsWith('virtualboy:')) return launchVirtualBoy(config, id)
   if (id.startsWith('ngpc:')) return launchNgpc(config, id)

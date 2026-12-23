@@ -26,6 +26,9 @@ import { gbaRoot, loadGbaGames } from './gbaTab'
 import { loadLynxGames, lynxRoot } from './lynxTab'
 import { loadNdsGames, ndsRoot } from './ndsTab'
 import { atari7800Root, loadAtari7800Games } from './atari7800Tab'
+import { ngageRoot, loadNgageGames } from './ngageTab'
+import { cdIRoot, loadCdIGames } from './cdimono1Tab'
+import { colecoVisionRoot, loadColecoVisionGames } from './colecovisionTab'
 import { atari2600Root, loadAtari2600Games } from './atari2600Tab'
 import { virtualBoyRoot, loadVirtualBoyGames } from './virtualboyTab'
 import { ngpcRoot, loadNgpcGames } from './ngpcTab'
@@ -77,6 +80,9 @@ const DISC_PLATFORMS: Record<string, { load: Loader; root: (config: Config) => s
   lynx: { load: loadLynxGames, root: lynxRoot },
   nds: { load: loadNdsGames, root: ndsRoot },
   atari7800: { load: loadAtari7800Games, root: atari7800Root },
+  ngage: { load: loadNgageGames, root: ngageRoot },
+  cdimono1: { load: loadCdIGames, root: cdIRoot },
+  colecovision: { load: loadColecoVisionGames, root: colecoVisionRoot },
   atari2600: { load: loadAtari2600Games, root: atari2600Root },
   virtualboy: { load: loadVirtualBoyGames, root: virtualBoyRoot },
   ngpc: { load: loadNgpcGames, root: ngpcRoot },
@@ -131,6 +137,9 @@ export const DEFAULT_EMULATORS: Record<string, { name: string; core?: string }> 
   lynx: { name: 'Handy', core: 'handy' },
   nds: { name: 'melonDS' },
   atari7800: { name: 'ProSystem', core: 'prosystem' },
+  ngage: { name: 'EKA2L1' },
+  cdimono1: { name: 'SAME CDi', core: 'same_cdi' },
+  colecovision: { name: 'Gearcoleco', core: 'gearcoleco' },
   atari2600: { name: 'Stella', core: 'stella' },
   virtualboy: { name: 'Beetle VB', core: 'mednafen_vb' },
   ngpc: { name: 'Beetle NeoPop', core: 'mednafen_ngp' },

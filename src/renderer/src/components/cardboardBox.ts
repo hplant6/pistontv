@@ -23,6 +23,8 @@ const SYSTEMS: Record<string, string> = {
   // Cardboard (Henry 2026-12-12), its shape the cover art's.
   gamegear: 'GAME GEAR',
   atari7800: 'ATARI 7800',
+  colecovision: 'COLECOVISION',
+  ngage: 'N-GAGE',
   virtualboy: 'VIRTUAL BOY',
   ngpc: 'NEO GEO POCKET COLOR',
   vectrex: 'VECTREX',
@@ -183,7 +185,7 @@ const inkFor = ([r, g, b]: [number, number, number]): string => (0.299 * r + 0.5
 
 /** A cartridge game's cardboard box, `width` × `height` × `depth`, centred on the origin, the front facing +z. */
 /** A cartridge box's longer side, in mm (for stickers' size): a console game's about 180, a handheld's smaller. */
-const LONG_SIDE_MM: Record<string, number> = { fds: 130, gb: 125, gbc: 125, gba: 125, gamegear: 150, lynx: 150, ngpc: 125, virtualboy: 150 }
+const LONG_SIDE_MM: Record<string, number> = { fds: 130, gb: 125, gbc: 125, gba: 125, gamegear: 150, lynx: 150, ngpc: 125, ngage: 150, virtualboy: 150 }
 
 export function makeCardboardBox(
   image: HTMLImageElement,
@@ -296,6 +298,8 @@ const BLANK_ASPECT: Record<string, number> = {
   gamegear: 0.78,
   lynx: 0.8,
   atari7800: 0.72,
+  colecovision: 0.76,
+  ngage: 0.74,
   virtualboy: 1.12,
   ngpc: 0.86,
   vectrex: 0.73,

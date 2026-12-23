@@ -93,6 +93,29 @@ export function jaguarEmulator(config: Config): string | undefined {
   return ['bigpemu', 'BigPEmu'].map((name) => join(homedir(), 'Applications', 'BigPEmu', name)).find((path) => existsSync(path))
 }
 
+/** RetroArch cores for the CD-i tab, best first. */
+export const CDI_CORES = ['same_cdi', 'cdi2015'].map((core) => join(CORES, `${core}_libretro.so`))
+
+/** The CD-i tab's core: set in config, else the first of CDI_CORES installed. */
+export function cdiCoreFile(config: Config): string {
+  return config.cdiCore ?? CDI_CORES.find((file) => existsSync(file)) ?? CDI_CORES[0]
+}
+
+/** RetroArch cores for the ColecoVision tab, best first. */
+export const COLECO_CORES = ['gearcoleco', 'bluemsx'].map((core) => join(CORES, `${core}_libretro.so`))
+
+/** The ColecoVision tab's core: set in config, else the first of COLECO_CORES installed. */
+export function colecoCoreFile(config: Config): string {
+  return config.colecoCore ?? COLECO_CORES.find((file) => existsSync(file)) ?? COLECO_CORES[0]
+}
+
+/** EKA2L1 (N-Gage): set in config, else its AppImage in ~/Applications, under any of its names; EKA2L1's own name if none is there. */
+export function eka2l1Path(config: Config): string {
+  if (config.eka2l1) return config.eka2l1
+  const candidates = ['EKA2L1-Linux-x86_64.AppImage', 'EKA2L1-x86_64.AppImage', 'EKA2L1.AppImage', 'eka2l1.AppImage'].map((name) => join(homedir(), 'Applications', name))
+  return candidates.find((path) => existsSync(path)) ?? candidates[0]
+}
+
 export const PROSYSTEM_CORE = join(CORES, 'prosystem_libretro.so')
 export const STELLA_CORE = join(CORES, 'stella_libretro.so')
 export const BEETLE_VB_CORE = join(CORES, 'mednafen_vb_libretro.so')
@@ -203,6 +226,12 @@ export function emulatorInstalled(config: Config, tab: Exclude<LayoutTab, 'steam
       return canRun(n3dsEmulator(config))
     case 'jaguar':
       return !!jaguarEmulator(config) || (canRun(config.retroarch ?? RETROARCH) && existsSync(config.virtualJaguarCore ?? VIRTUALJAGUAR_CORE))
+    case 'ngage':
+      return existsSync(eka2l1Path(config))
+    case 'cdimono1':
+      return canRun(config.retroarch ?? RETROARCH) && existsSync(cdiCoreFile(config))
+    case 'colecovision':
+      return canRun(config.retroarch ?? RETROARCH) && existsSync(colecoCoreFile(config))
     case 'atari7800':
       return canRun(config.retroarch ?? RETROARCH) && existsSync(config.prosystemCore ?? PROSYSTEM_CORE)
     case 'atari2600':

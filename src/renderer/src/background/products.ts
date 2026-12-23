@@ -324,6 +324,18 @@ const PRODUCT_LIST: Partial<Record<string, Product>> = {
     model: 'private/lynx.vtm',
     screen: { image: 'private/screen-lynx.jpg', material: 'LCD' }
   },
+  ngage: {
+    // Built in Blender from public-domain photos (2026-12-23): the original one of 2003, standing up.
+    model: 'private/ngage.vtm'
+  },
+  cdimono1: {
+    // Built in Blender from public-domain photos (2026-12-23): the CDI 220 (its extension slot closed).
+    model: 'private/cdimono1.vtm'
+  },
+  colecovision: {
+    // Built in Blender from public-domain photos (2026-12-23): with its two controllers in their wells.
+    model: 'private/colecovision.vtm'
+  },
   atari7800: {
     // Built in Blender from reference photos, as the 3DO (2026-12-22).
     model: 'private/atari7800.vtm'

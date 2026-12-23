@@ -66,6 +66,9 @@ New games show up the next time you open their tab, or when you come back to pis
 | Vectrex | vectrex | RetroArch (vecx) | .vec, .bin, .zip, .7z |
 | Commodore 64 | c64 | RetroArch (VICE x64sc) | .d64, .d71, .d81, .g64, .nib, .t64, .tap, .crt, .prg, .p00, .m3u, .zip, .7z |
 | Atari 7800 | atari7800 | RetroArch (ProSystem) | .a78, .bin, .zip, .7z |
+| N-Gage | ngage | EKA2L1, with the N-Gage's ROM installed in it. Name each file as the game is named on the phone | .ngage, .zip |
+| CD-i | cdimono1 | RetroArch (SAME CDi, else CDi 2015), with cdimono1.zip | .chd, .cue, .iso |
+| ColecoVision | colecovision | RetroArch (Gearcoleco, else blueMSX), with colecovision.rom | .col, .cv, .bin, .rom, .zip, .7z |
 | Atari 2600 | atari2600 | RetroArch (Stella) | .a26, .bin, .zip, .7z |
 | Virtual Boy | virtualboy | RetroArch (Beetle VB) | .vb, .vboy, .bin, .zip, .7z |
 | Neo Geo Pocket Color | ngpc | RetroArch (Beetle NeoPop) | .ngc, .ngp, .ngpc, .npc, .bin, .zip, .7z |

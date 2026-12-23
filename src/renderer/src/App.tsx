@@ -633,6 +633,36 @@ export function App() {
           onNavigate={setScreen}
         />
       )}
+      {screen === 'ngage' && home && (
+        <Library
+          screen="ngage"
+          load={window.steamtv.getNgageTab}
+          empty="No N-Gage games found. pistonTV looks in your EmuDeck roms/ngage folder."
+          onFavorite={window.steamtv.toggleFavorite}
+          logos={home.platformLogos}
+          onNavigate={setScreen}
+        />
+      )}
+      {screen === 'cdimono1' && home && (
+        <Library
+          screen="cdimono1"
+          load={window.steamtv.getCdITab}
+          empty="No CD-i games found. pistonTV looks in your EmuDeck roms/cdimono1 folder."
+          onFavorite={window.steamtv.toggleFavorite}
+          logos={home.platformLogos}
+          onNavigate={setScreen}
+        />
+      )}
+      {screen === 'colecovision' && home && (
+        <Library
+          screen="colecovision"
+          load={window.steamtv.getColecoVisionTab}
+          empty="No ColecoVision games found. pistonTV looks in your EmuDeck roms/colecovision folder."
+          onFavorite={window.steamtv.toggleFavorite}
+          logos={home.platformLogos}
+          onNavigate={setScreen}
+        />
+      )}
       {screen === 'atari2600' && home && (
         <Library
           screen="atari2600"

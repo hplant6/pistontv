@@ -35,6 +35,9 @@ import { gbaGames, loadGbaGames, mgbaCommand } from './gbaTab'
 import { loadLynxGames, lynxCommand } from './lynxTab'
 import { loadNdsGames, melondsCommand } from './ndsTab'
 import { loadAtari7800Games, prosystemCommand } from './atari7800Tab'
+import { loadNgageGames, eka2l1Command } from './ngageTab'
+import { loadCdIGames, cdiCommand } from './cdimono1Tab'
+import { loadColecoVisionGames, colecoCommand } from './colecovisionTab'
 import { loadAtari2600Games, stellaCommand } from './atari2600Tab'
 import { loadVirtualBoyGames, beetleVbCommand } from './virtualboyTab'
 import { loadNgpcGames, beetleNgpCommand } from './ngpcTab'
@@ -1047,6 +1050,46 @@ describe('atari 7800', () => {
     expect(games.map((g) => [g.id, g.title])).toEqual([['atari7800:Ms. Pac-Man (USA).a78', 'Ms. Pac-Man']])
     expect(prosystemCommand(config, games[0])).toEqual({ command: 'retroarch', args: ['-L', '/cores/prosystem_libretro.so', '-f', join(root, 'atari7800', 'Ms. Pac-Man (USA).a78')] })
     expect(gameTab(games[0].id)).toBe('atari7800')
+  })
+})
+
+describe('cd-i', () => {
+  it('lists roms/cdimono1 and opens them in SAME CDi', async () => {
+    const root = await mkdtemp(join(tmpdir(), 'steamtv-cdimono1-'))
+    await mkdir(join(root, 'cdimono1'))
+    await writeFile(join(root, 'cdimono1', 'Hotel Mario (USA).chd'), '')
+    const config = { romRoot: root, retroarch: ['retroarch'], cdiCore: '/cores/same_cdi_libretro.so' } as Config
+    const games = await loadCdIGames(config)
+    expect(games.map((g) => [g.id, g.title])).toEqual([['cdimono1:Hotel Mario (USA).chd', 'Hotel Mario']])
+    expect(cdiCommand(config, games[0])).toEqual({ command: 'retroarch', args: ['-L', '/cores/same_cdi_libretro.so', '-f', join(root, 'cdimono1', 'Hotel Mario (USA).chd')] })
+    expect(gameTab(games[0].id)).toBe('cdimono1')
+  })
+})
+
+describe('colecovision', () => {
+  it('lists roms/colecovision and opens them in Gearcoleco', async () => {
+    const root = await mkdtemp(join(tmpdir(), 'steamtv-colecovision-'))
+    await mkdir(join(root, 'colecovision'))
+    await writeFile(join(root, 'colecovision', 'Donkey Kong (USA).col'), '')
+    const config = { romRoot: root, retroarch: ['retroarch'], colecoCore: '/cores/gearcoleco_libretro.so' } as Config
+    const games = await loadColecoVisionGames(config)
+    expect(games.map((g) => [g.id, g.title])).toEqual([['colecovision:Donkey Kong (USA).col', 'Donkey Kong']])
+    expect(colecoCommand(config, games[0])).toEqual({ command: 'retroarch', args: ['-L', '/cores/gearcoleco_libretro.so', '-f', join(root, 'colecovision', 'Donkey Kong (USA).col')] })
+    expect(gameTab(games[0].id)).toBe('colecovision')
+  })
+})
+
+describe('n-gage', () => {
+  it('lists the zipped game cards of roms/ngage, not .rar files, and opens them in EKA2L1 by name', async () => {
+    const root = await mkdtemp(join(tmpdir(), 'steamtv-ngage-'))
+    await mkdir(join(root, 'ngage'))
+    await writeFile(join(root, 'ngage', 'Ashen.zip'), '')
+    await writeFile(join(root, 'ngage', 'Pocket Kingdom.rar'), '')
+    const config = { romRoot: root, eka2l1: '/apps/eka2l1' } as Config
+    const games = await loadNgageGames(config)
+    expect(games.map((g) => [g.id, g.title])).toEqual([['ngage:Ashen.zip', 'Ashen']])
+    expect(eka2l1Command(config, games[0])).toEqual({ command: '/apps/eka2l1', args: ['--fullscreen', '--device', 'RH-29', '--mount', join(root, 'ngage', 'Ashen.zip'), '--run', 'Ashen'] })
+    expect(gameTab(games[0].id)).toBe('ngage')
   })
 })
 

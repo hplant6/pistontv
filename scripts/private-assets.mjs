@@ -112,6 +112,10 @@ const ASSETS = [
   { from: 'models/lynx.glb', to: 'lynx.vtm', name: 'Atari Lynx model', keepAttributes: true },
   { from: 'models/nds.glb', to: 'nds.vtm', name: 'Nintendo DS Lite model', keepAttributes: true },
   { from: 'models/atari7800.glb', to: 'atari7800.vtm', name: 'Atari 7800 model' },
+  // keepAttributes: its LCD has no texture, and prune would drop the UVs its clips are drawn through.
+  { from: 'models/ngage.glb', to: 'ngage.vtm', name: 'N-Gage model', keepAttributes: true },
+  { from: 'models/cdimono1.glb', to: 'cdimono1.vtm', name: 'CD-i model' },
+  { from: 'models/colecovision.glb', to: 'colecovision.vtm', name: 'ColecoVision model' },
   { from: 'models/atari2600.glb', to: 'atari2600.vtm', name: 'Atari 2600 model' },
   { from: 'models/virtualboy.glb', to: 'virtualboy.vtm', name: 'Virtual Boy model' },
   // keepAttributes: its LCD has no texture, and prune would drop the UVs its clips are drawn through.

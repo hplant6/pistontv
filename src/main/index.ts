@@ -89,6 +89,9 @@ import { fillGbaArt, gbaGames, loadGbaTab } from './library/gbaTab'
 import { fillLynxArt, loadLynxTab, lynxGames } from './library/lynxTab'
 import { fillNdsArt, loadNdsTab, ndsGames } from './library/ndsTab'
 import { atari7800Games, fillAtari7800Art, loadAtari7800Tab } from './library/atari7800Tab'
+import { ngageGames, fillNgageArt, loadNgageTab } from './library/ngageTab'
+import { cdIGames, fillCdIArt, loadCdITab } from './library/cdimono1Tab'
+import { colecoVisionGames, fillColecoVisionArt, loadColecoVisionTab } from './library/colecovisionTab'
 import { atari2600Games, fillAtari2600Art, loadAtari2600Tab } from './library/atari2600Tab'
 import { virtualBoyGames, fillVirtualBoyArt, loadVirtualBoyTab } from './library/virtualboyTab'
 import { ngpcGames, fillNgpcArt, loadNgpcTab } from './library/ngpcTab'
@@ -535,7 +538,7 @@ const CONSOLE_GAMES: [ConsoleTab, (config: Config) => Promise<unknown[]>][] = [
   ['snes', snesGames],
   ['genesis', genesisGames], ['sega32x', sega32xGames], ['segacd', segaCdGames], ['mastersystem', masterSystemGames], ['gamegear', gameGearGames],
   ['gb', gbGames], ['gbc', gbcGames], ['gba', gbaGames], ['nds', ndsGames], ['n3ds', n3dsGames], ['lynx', lynxGames],
-  ['tg16', tg16Games], ['pcfx', pcfxGames], ['3do', threeDoGames], ['amigacd32', amigaCd32Games], ['vectrex', vectrexGames], ['amiga', amigaGames], ['c64', c64Games], ['jaguar', jaguarGames], ['atari7800', atari7800Games], ['atari2600', atari2600Games], ['virtualboy', virtualBoyGames], ['ngpc', ngpcGames],
+  ['tg16', tg16Games], ['pcfx', pcfxGames], ['3do', threeDoGames], ['amigacd32', amigaCd32Games], ['vectrex', vectrexGames], ['amiga', amigaGames], ['c64', c64Games], ['jaguar', jaguarGames], ['atari7800', atari7800Games], ['ngage', ngageGames], ['cdimono1', cdIGames], ['colecovision', colecoVisionGames], ['atari2600', atari2600Games], ['virtualboy', virtualBoyGames], ['ngpc', ngpcGames],
   ['neogeo', neoGeoGames], ['neogeocd', neoGeoCdGames], ['arcade', arcadeTabGames]
 ]
 
@@ -608,7 +611,7 @@ async function setupRun(
 
 /** The console game behind a card id (Recents or a console tab), for the Artwork window. */
 async function emulatedGame(config: Config, id: string): Promise<EmulatedGame | undefined> {
-  const loaders = [switchGames, ps2Games, psxGames, pspGames, ps3Games, xboxGames, xbox360Games, gamecubeGames, wiiGames, wiiUGames, dreamcastGames, saturnGames, n64Games, nesGames, famicomGames, fdsGames, ...REGIONAL_LOADERS, snesGames, genesisGames, sega32xGames, gbGames, gbcGames, gbaGames, lynxGames, ndsGames, n3dsGames, gameGearGames, segaCdGames, tg16Games, masterSystemGames, jaguarGames, atari7800Games, atari2600Games, virtualBoyGames, ngpcGames, ps4Games, vitaGames, arcadeGames, neoGeoCdGames, pcfxGames, threeDoGames, amigaCd32Games, vectrexGames, amigaGames, c64Games]
+  const loaders = [switchGames, ps2Games, psxGames, pspGames, ps3Games, xboxGames, xbox360Games, gamecubeGames, wiiGames, wiiUGames, dreamcastGames, saturnGames, n64Games, nesGames, famicomGames, fdsGames, ...REGIONAL_LOADERS, snesGames, genesisGames, sega32xGames, gbGames, gbcGames, gbaGames, lynxGames, ndsGames, n3dsGames, gameGearGames, segaCdGames, tg16Games, masterSystemGames, jaguarGames, atari7800Games, ngageGames, cdIGames, colecoVisionGames, atari2600Games, virtualBoyGames, ngpcGames, ps4Games, vitaGames, arcadeGames, neoGeoCdGames, pcfxGames, threeDoGames, amigaCd32Games, vectrexGames, amigaGames, c64Games]
   for (const load of loaders) {
     const game = (await load(config).catch(() => [])).find((g) => g.id === id)
     if (game) return game
@@ -667,6 +670,9 @@ const WEB_QUERY: Record<string, string> = {
   mastersystem: 'Sega Master System box art',
   jaguar: 'Atari Jaguar box art',
   atari7800: 'Atari 7800 box art',
+  ngage: 'N-Gage box art',
+  cdimono1: 'CD-i box art',
+  colecovision: 'ColecoVision box art',
   atari2600: 'Atari 2600 box art',
   virtualboy: 'Virtual Boy box art',
   ngpc: 'Neo Geo Pocket Color box art',
@@ -707,7 +713,7 @@ function favoriteAppIds(config: Config): string[] {
   return config.favoriteApps ?? DEFAULT_FAVORITE_APPS
 }
 
-const RECENTS_TABS: RecentsTab[] = ['home', 'steam', 'switch', 'ps2', 'psx', 'psp', 'psvita', 'ps3', 'ps4', 'xbox', 'xbox360', 'gamecube', 'wii', 'wiiu', 'dreamcast', 'saturn', 'n64', 'nes', 'famicom', 'fds', ...REGIONAL_TABS, 'snes', 'mastersystem', 'genesis', 'sega32x', 'segacd', 'tg16', 'atari2600', 'atari7800', 'virtualboy', 'ngpc', 'jaguar', 'gb', 'gbc', 'gba', 'nds', 'n3ds', 'gamegear', 'lynx', 'neogeo', 'neogeocd', 'pcfx', '3do', 'amigacd32', 'vectrex', 'amiga', 'c64', 'arcade']
+const RECENTS_TABS: RecentsTab[] = ['home', 'steam', 'switch', 'ps2', 'psx', 'psp', 'psvita', 'ps3', 'ps4', 'xbox', 'xbox360', 'gamecube', 'wii', 'wiiu', 'dreamcast', 'saturn', 'n64', 'nes', 'famicom', 'fds', ...REGIONAL_TABS, 'snes', 'mastersystem', 'genesis', 'sega32x', 'segacd', 'tg16', 'atari2600', 'atari7800', 'ngage', 'cdimono1', 'colecovision', 'virtualboy', 'ngpc', 'jaguar', 'gb', 'gbc', 'gba', 'nds', 'n3ds', 'gamegear', 'lynx', 'neogeo', 'neogeocd', 'pcfx', '3do', 'amigacd32', 'vectrex', 'amiga', 'c64', 'arcade']
 
 /** RetroArch's footer icon (as the RetroArch platforms use in fixtures/home.json). */
 const RETROARCH_LOGO = 'fixtures/logos/retroarch.svg'
@@ -1021,6 +1027,9 @@ ipcMain.handle('settings:get', async (): Promise<Settings> => {
     lynxLayout: config.lynxLayout ?? 'rows',
     ndsLayout: config.ndsLayout ?? 'rows',
     atari7800Layout: config.atari7800Layout ?? 'rows',
+    ngageLayout: config.ngageLayout ?? 'rows',
+    cdimono1Layout: config.cdimono1Layout ?? 'rows',
+    colecovisionLayout: config.colecovisionLayout ?? 'rows',
     atari2600Layout: config.atari2600Layout ?? 'rows',
     virtualboyLayout: config.virtualboyLayout ?? 'rows',
     ngpcLayout: config.ngpcLayout ?? 'rows',
@@ -1390,7 +1399,7 @@ function fillArt(): void {
       const updated = (): void => {
         if (win && !win.isDestroyed()) win.webContents.send('art:updated')
       }
-      ;[fillSwitchArt, fillPs2Art, fillPs3Art, fillXboxArt, fillXbox360Art, fillGameCubeArt, fillWiiArt, fillDreamcastArt, fillSaturnArt, fillN64Art, fillNesArt, fillFamicomArt, fillFdsArt, ...REGIONAL_ART_FILLERS, fillSnesArt, fillGenesisArt, fillSega32xArt, fillGbArt, fillGbcArt, fillGbaArt, fillLynxArt, fillNdsArt, fillAtari7800Art, fillAtari2600Art, fillVirtualBoyArt, fillNgpcArt, fillN3dsArt, fillGameGearArt, fillSegaCdArt, fillTg16Art, fillMasterSystemArt, fillJaguarArt, fillPs4Art, fillVitaArt, fillWiiUArt, fillPsxArt, fillPspArt, fillArcadeArt, fillNeoGeoCdArt, fillPcfxArt, fillThreeDoArt, fillAmigaCd32Art, fillVectrexArt, fillAmigaArt, fillC64Art].forEach((fill) => fill(config, updated))
+      ;[fillSwitchArt, fillPs2Art, fillPs3Art, fillXboxArt, fillXbox360Art, fillGameCubeArt, fillWiiArt, fillDreamcastArt, fillSaturnArt, fillN64Art, fillNesArt, fillFamicomArt, fillFdsArt, ...REGIONAL_ART_FILLERS, fillSnesArt, fillGenesisArt, fillSega32xArt, fillGbArt, fillGbcArt, fillGbaArt, fillLynxArt, fillNdsArt, fillAtari7800Art, fillNgageArt, fillCdIArt, fillColecoVisionArt, fillAtari2600Art, fillVirtualBoyArt, fillNgpcArt, fillN3dsArt, fillGameGearArt, fillSegaCdArt, fillTg16Art, fillMasterSystemArt, fillJaguarArt, fillPs4Art, fillVitaArt, fillWiiUArt, fillPsxArt, fillPspArt, fillArcadeArt, fillNeoGeoCdArt, fillPcfxArt, fillThreeDoArt, fillAmigaCd32Art, fillVectrexArt, fillAmigaArt, fillC64Art].forEach((fill) => fill(config, updated))
       fillEmulatedArt('services', config.steamGridDbKey, async () => serviceArtGames(), updated)
       fillShortcutArt(config, updated)
       fillSteamStoreArt(config, updated)
@@ -1656,6 +1665,9 @@ ipcMain.handle('gba-tab:get', async () => loadGbaTab(await loadConfig()))
 ipcMain.handle('lynx-tab:get', async () => loadLynxTab(await loadConfig()))
 ipcMain.handle('nds-tab:get', async () => loadNdsTab(await loadConfig()))
 ipcMain.handle('atari7800-tab:get', async () => loadAtari7800Tab(await loadConfig()))
+ipcMain.handle('ngage-tab:get', async () => loadNgageTab(await loadConfig()))
+ipcMain.handle('cdimono1-tab:get', async () => loadCdITab(await loadConfig()))
+ipcMain.handle('colecovision-tab:get', async () => loadColecoVisionTab(await loadConfig()))
 ipcMain.handle('atari2600-tab:get', async () => loadAtari2600Tab(await loadConfig()))
 ipcMain.handle('virtualboy-tab:get', async () => loadVirtualBoyTab(await loadConfig()))
 ipcMain.handle('ngpc-tab:get', async () => loadNgpcTab(await loadConfig()))

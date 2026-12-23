@@ -20,6 +20,9 @@ groups of `- ` points. Collect changes under `## Unreleased` until then.
 - **Atari 2600** tab: games in roms/atari2600 open in RetroArch's Stella, zipped or not. It has a turning woodgrain Atari of its own.
 - **Virtual Boy** tab: games in roms/virtualboy open in RetroArch's Beetle VB, zipped or not. It has a turning Virtual Boy of its own, on its stand.
 - **Neo Geo Pocket Color** tab: games in roms/ngpc open in RetroArch's Beetle NeoPop, zipped or not, no BIOS needed. It has a turning Platinum Blue one of its own, and in the 3D game view each game's clip plays on its screen.
+- **N-Gage** tab: games in roms/ngage (zipped game cards, each named as the game is on the phone) open in EKA2L1, which needs the N-Gage's own ROM. It has a turning N-Gage of its own, and in the 3D game view each game's clip plays on its screen.
+- **CD-i** tab: discs in roms/cdimono1 open in RetroArch's SAME CDi, which needs the player's ROMs (cdimono1.zip). It has a turning Philips CDI 220 of its own.
+- **ColecoVision** tab: games in roms/colecovision open in RetroArch's Gearcoleco, zipped or not; it needs the console's BIOS (colecovision.rom). It has a turning ColecoVision of its own.
 - The Arcade tab has three more cabinets in the 3D game view: games for Sega's Model 2 and Model 3 boards and Capcom's CPS boards play on a **Sega New Astro City**, NAOMI and NAOMI 2 games on a **Naomi Universal Cabinet**, and Atomiswave games on an **Atomiswave cabinet**, each with the game's logo lit in its sign.
 - The Arcade tab shows **Sega ST-V** games (the `stv` roms folder, with `stvbios.zip` in it). They open in RetroArch's MAME core and play on the Astro City.
 - Arcade games from before 1990 play on a new wood-sided upright cabinet in the 3D game view.
