@@ -793,6 +793,36 @@ export function App() {
           onNavigate={setScreen}
         />
       )}
+      {screen === 'msx1' && home && (
+        <Library
+          screen="msx1"
+          load={loadRegional.msx1}
+          empty="No MSX games found. pistonTV looks in your EmuDeck roms/msx1 or roms/msx folder."
+          onFavorite={window.steamtv.toggleFavorite}
+          logos={home.platformLogos}
+          onNavigate={setScreen}
+        />
+      )}
+      {screen === 'msx2' && home && (
+        <Library
+          screen="msx2"
+          load={loadRegional.msx2}
+          empty="No MSX2 games found. pistonTV looks in your EmuDeck roms/msx2 folder."
+          onFavorite={window.steamtv.toggleFavorite}
+          logos={home.platformLogos}
+          onNavigate={setScreen}
+        />
+      )}
+      {screen === 'msxturbor' && home && (
+        <Library
+          screen="msxturbor"
+          load={loadRegional.msxturbor}
+          empty="No MSX turbo R games found. pistonTV looks in your EmuDeck roms/msxturbor folder."
+          onFavorite={window.steamtv.toggleFavorite}
+          logos={home.platformLogos}
+          onNavigate={setScreen}
+        />
+      )}
       {screen === 'mastersystem' && home && (
         <Library
           screen="mastersystem"

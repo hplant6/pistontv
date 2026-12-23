@@ -73,6 +73,9 @@ New games show up the next time you open their tab, or when you come back to pis
 | N-Gage | ngage | EKA2L1, with the N-Gage's ROM installed in it. Name each file as the game is named on the phone | .ngage, .zip |
 | CD-i | cdimono1 | RetroArch (SAME CDi, else CDi 2015), with cdimono1.zip | .chd, .cue, .iso |
 | ColecoVision | colecovision | RetroArch (Gearcoleco, else blueMSX), with colecovision.rom | .col, .cv, .bin, .rom, .zip, .7z |
+| MSX | msx1, msx | RetroArch (blueMSX), with blueMSX's Machines and Databases folders in RetroArch's system folder | .rom, .mx1, .mx2, .dsk, .cas, .zip, .7z |
+| MSX2 | msx2 | As the MSX | .rom, .mx1, .mx2, .dsk, .cas, .zip, .7z |
+| MSX turbo R | msxturbor | As the MSX, on a turbo R machine | .rom, .mx1, .mx2, .dsk, .cas, .zip, .7z |
 | Atari 2600 | atari2600 | RetroArch (Stella) | .a26, .bin, .zip, .7z |
 | Virtual Boy | virtualboy | RetroArch (Beetle VB) | .vb, .vboy, .bin, .zip, .7z |
 | Neo Geo Pocket Color | ngpc | RetroArch (Beetle NeoPop) | .ngc, .ngp, .ngpc, .npc, .bin, .zip, .7z |

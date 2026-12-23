@@ -179,6 +179,9 @@ export interface Config {
   saturnjpLayout?: SteamLayout
   sfcLayout?: SteamLayout
   'sg-1000Layout'?: SteamLayout
+  msx1Layout?: SteamLayout
+  msx2Layout?: SteamLayout
+  msxturborLayout?: SteamLayout
   /** How the SNES tab lays out its games (default rows). Set from Settings. */
   snesLayout?: SteamLayout
   /** How the Genesis tab lays out its games (default rows). Set from Settings. */
@@ -414,6 +417,8 @@ export interface Config {
   eka2l1?: string
   /** RetroArch's core for the CD-i tab (default: SAME CDi, else CDi 2015, from the Flatpak's cores folder). */
   cdiCore?: string
+  /** RetroArch's blueMSX core, for the MSX tabs (default: the Flatpak's cores folder). */
+  blueMsxCore?: string
   /** RetroArch's core for the ColecoVision tab (default: Gearcoleco, else blueMSX, from the Flatpak's cores folder). */
   colecoCore?: string
   /** RetroArch's Stella core for the Atari 2600 tab (default: the Flatpak's cores folder). */

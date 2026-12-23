@@ -336,6 +336,18 @@ const PRODUCT_LIST: Partial<Record<string, Product>> = {
     // Built in Blender from public-domain photos (2026-12-23): the CDI 220 (its extension slot closed).
     model: 'private/cdimono1.vtm'
   },
+  msx1: {
+    // Built in Blender from measurements of collectors' photos (2026-12-23): Yamaha's CX5MII/128 music computer.
+    model: 'private/msx1.vtm'
+  },
+  msx2: {
+    // As the MSX1's: Sony's HB-F1XD, with its red floppy corner.
+    model: 'private/msx2.vtm'
+  },
+  msxturbor: {
+    // As the MSX1's: Panasonic's FS-A1ST, the first turbo R.
+    model: 'private/msxturbor.vtm'
+  },
   colecovision: {
     // Built in Blender from public-domain photos (2026-12-23): with its two controllers in their wells.
     model: 'private/colecovision.vtm'

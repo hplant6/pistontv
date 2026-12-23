@@ -119,6 +119,8 @@ export function cdiCoreFile(config: Config): string {
   return config.cdiCore ?? CDI_CORES.find((file) => existsSync(file)) ?? CDI_CORES[0]
 }
 
+export const BLUEMSX_CORE = join(CORES, 'bluemsx_libretro.so')
+
 /** RetroArch cores for the ColecoVision tab, best first. */
 export const COLECO_CORES = ['gearcoleco', 'bluemsx'].map((core) => join(CORES, `${core}_libretro.so`))
 
@@ -252,6 +254,10 @@ export function emulatorInstalled(config: Config, tab: Exclude<LayoutTab, 'steam
       return existsSync(eka2l1Path(config))
     case 'cdimono1':
       return canRun(config.retroarch ?? RETROARCH) && existsSync(cdiCoreFile(config))
+    case 'msx1':
+    case 'msx2':
+    case 'msxturbor':
+      return canRun(config.retroarch ?? RETROARCH) && existsSync(config.blueMsxCore ?? BLUEMSX_CORE)
     case 'colecovision':
       return canRun(config.retroarch ?? RETROARCH) && existsSync(colecoCoreFile(config))
     case 'atari7800':

@@ -57,6 +57,7 @@ import { loadVectrexGames, vecxCommand } from './vectrexTab'
 import { c64Content, loadC64Games, viceCommand } from './c64Tab'
 import { dosContent, loadDosGames, dosboxCommand } from './dosTab'
 import { loadFamicomGames, loadFdsGames } from './famicomTab'
+import { blueMsxCommand, setTurboRMachine } from './msx'
 import { regionalCommand, regionalGames, regionalPlatform, loadRegionalGames } from './regionalTab'
 import { mesenCommand } from './nesTab'
 import { loadSegaCdGames, segaCdCommand } from './segacdTab'
@@ -958,6 +959,36 @@ describe('regional consoles', () => {
     expect(gameTab('pcenginecd:Ys I & II (Japan).chd')).toBe('pcengine')
     expect(gameTab('sfc:Accele Brid (Japan).zip')).toBe('sfc')
     expect(gameTab('sg-1000:Bomb Jack (Japan).zip')).toBe('sg-1000')
+  })
+})
+
+describe('msx', () => {
+  it('lists ES-DE\'s folders on three tabs, all opening in blueMSX', async () => {
+    const root = await mkdtemp(join(tmpdir(), 'steamtv-msx-'))
+    for (const file of ['msx/Antarctic Adventure (Europe).zip', 'msx1/Zanac (Japan).rom', 'msx2/Aleste (Japan).zip', 'msx2/systeminfo.txt', 'msxturbor/Fray (Japan) (Disk 1).dsk', 'msxturbor/Fray (Japan) (Disk 2).dsk', 'msx2/Ys II (Japan) (Disk 1).zip', 'msx2/Ys II (Japan) (Disk 2).zip']) {
+      await mkdir(join(root, file.split('/')[0]), { recursive: true })
+      await writeFile(join(root, file), '')
+    }
+    const config = { romRoot: root, retroarch: ['retroarch'], blueMsxCore: '/cores/bluemsx.so' } as Config
+    expect((await regionalGames(config, 'msx1')).map((g) => g.id)).toEqual(['msx:Antarctic Adventure (Europe).zip', 'msx1:Zanac (Japan).rom'])
+    expect((await regionalGames(config, 'msx2')).map((g) => g.title)).toEqual(['Aleste', 'Ys II'])
+    expect(gameTab('msx:Antarctic Adventure (Europe).zip')).toBe('msx1')
+    const [aleste, ys] = await loadRegionalGames(config, 'msx2')
+    expect(await blueMsxCommand(config, aleste)).toEqual({ command: 'retroarch', args: ['-L', '/cores/bluemsx.so', '-f', aleste.path] })
+    // Loose disks open as a list, zipped ones on the first.
+    expect((await blueMsxCommand(config, ys)).args.at(-1)).toMatch(/Disk 1\)\.zip$/)
+    expect((await blueMsxCommand(config, (await loadRegionalGames(config, 'msxturbor'))[0])).args.at(-1)).toMatch(/\.m3u$/)
+  })
+
+  it('gives the turbo R folder its machine once, leaving options already set', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'steamtv-retroarch-'))
+    const file = join(dir, 'config', 'blueMSX', 'msxturbor.opt')
+    await setTurboRMachine(dir)
+    expect(await readFile(file, 'utf8')).toBe('bluemsx_msxtype = "MSXturboR"\n')
+    await writeFile(file, 'mine')
+    await setTurboRMachine(dir)
+    expect(await readFile(file, 'utf8')).toBe('mine')
+    await setTurboRMachine(join(dir, 'missing'))
   })
 })
 

@@ -124,6 +124,10 @@ const ASSETS = [
   { from: 'models/pico8.glb', to: 'pico8.vtm', name: 'RG Rotate model', keepAttributes: true },
   { from: 'models/ngage.glb', to: 'ngage.vtm', name: 'N-Gage model', keepAttributes: true },
   { from: 'models/cdimono1.glb', to: 'cdimono1.vtm', name: 'CD-i model' },
+  // The MSX computers: msx1/msx2/msxturbor.blend, their _build folders (kb.py: the keyboards).
+  { from: 'models/msx1.glb', to: 'msx1.vtm', name: 'Yamaha CX5MII/128 model' },
+  { from: 'models/msx2.glb', to: 'msx2.vtm', name: 'Sony HB-F1XD model' },
+  { from: 'models/msxturbor.glb', to: 'msxturbor.vtm', name: 'Panasonic FS-A1ST model' },
   { from: 'models/colecovision.glb', to: 'colecovision.vtm', name: 'ColecoVision model' },
   { from: 'models/atari2600.glb', to: 'atari2600.vtm', name: 'Atari 2600 model' },
   { from: 'models/virtualboy.glb', to: 'virtualboy.vtm', name: 'Virtual Boy model' },

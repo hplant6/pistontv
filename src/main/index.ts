@@ -662,6 +662,9 @@ const WEB_QUERY: Record<string, string> = {
   saturnjp: 'Saturn (Japan) box art',
   sfc: 'Super Famicom box art',
   'sg-1000': 'SG-1000 box art',
+  msx1: 'MSX box art',
+  msx2: 'MSX2 box art',
+  msxturbor: 'MSX turbo R box art',
   snes: 'SNES box art',
   genesis: 'Sega Genesis box art',
   sega32x: 'Sega 32X box art',
@@ -729,7 +732,7 @@ function favoriteAppIds(config: Config): string[] {
   return config.favoriteApps ?? DEFAULT_FAVORITE_APPS
 }
 
-const RECENTS_TABS: RecentsTab[] = ['home', 'steam', 'switch', 'ps2', 'psx', 'psp', 'psvita', 'ps3', 'ps4', 'xbox', 'xbox360', 'gamecube', 'wii', 'wiiu', 'dreamcast', 'saturn', 'n64', 'nes', 'famicom', 'fds', ...REGIONAL_TABS, 'snes', 'mastersystem', 'genesis', 'sega32x', 'segacd', 'tg16', 'atari2600', 'atari7800', 'pico8', 'wasm4', 'ngage', 'cdimono1', 'colecovision', 'virtualboy', 'ngpc', 'ngp', 'wonderswancolor', 'gx4000', 'switch2', 'jaguar', 'gb', 'gbc', 'gba', 'nds', 'n3ds', 'gamegear', 'lynx', 'neogeo', 'neogeocd', 'pcfx', '3do', 'amigacd32', 'vectrex', 'amiga', 'c64', 'dos', 'arcade']
+const RECENTS_TABS: RecentsTab[] = ['home', 'steam', 'switch', 'ps2', 'psx', 'psp', 'psvita', 'ps3', 'ps4', 'xbox', 'xbox360', 'gamecube', 'wii', 'wiiu', 'dreamcast', 'saturn', 'n64', 'nes', 'famicom', 'fds', ...REGIONAL_TABS, 'snes', 'mastersystem', 'genesis', 'sega32x', 'segacd', 'tg16', 'atari2600', 'atari7800', 'pico8', 'wasm4', 'ngage', 'cdimono1', 'colecovision', 'msx1', 'msx2', 'msxturbor', 'virtualboy', 'ngpc', 'ngp', 'wonderswancolor', 'gx4000', 'switch2', 'jaguar', 'gb', 'gbc', 'gba', 'nds', 'n3ds', 'gamegear', 'lynx', 'neogeo', 'neogeocd', 'pcfx', '3do', 'amigacd32', 'vectrex', 'amiga', 'c64', 'dos', 'arcade']
 
 /** RetroArch's footer icon (as the RetroArch platforms use in fixtures/home.json). */
 const RETROARCH_LOGO = 'fixtures/logos/retroarch.svg'
@@ -1034,6 +1037,9 @@ ipcMain.handle('settings:get', async (): Promise<Settings> => {
     saturnjpLayout: config.saturnjpLayout ?? 'rows',
     sfcLayout: config.sfcLayout ?? 'rows',
     'sg-1000Layout': config['sg-1000Layout'] ?? 'rows',
+    msx1Layout: config.msx1Layout ?? 'rows',
+    msx2Layout: config.msx2Layout ?? 'rows',
+    msxturborLayout: config.msxturborLayout ?? 'rows',
     snesLayout: config.snesLayout ?? 'rows',
     genesisLayout: config.genesisLayout ?? 'rows',
     sega32xLayout: config.sega32xLayout ?? 'rows',

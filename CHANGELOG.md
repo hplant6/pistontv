@@ -8,7 +8,7 @@ groups of `- ` points. Collect changes under `## Unreleased` until then.
 
 ## 1.5.0
 
-Twenty-six more systems have tabs of their own, and nearly every console, handheld and arcade cabinet in pistonTV is now a new 3D model of our own. A tab shows by itself once its games and its emulator are there.
+Twenty-nine more systems have tabs of their own, and nearly every console, handheld and arcade cabinet in pistonTV is now a new 3D model of our own. A tab shows by itself once its games and its emulator are there.
 
 ### Added
 - **Settings → TV**: pick up a controller and the TV comes on, on the right input; put the box to sleep and the TV goes off. It works over your home network with Sony TVs, and TVs with Roku built in (TCL, Hisense and others), with nothing else to install. If the TV is showing something else it's left alone, unless you press the controller's Home button. Hold Select and press the D-pad up or down for the TV's volume, in games and films too; a soundbar or amplifier on the TV follows as it does with the TV's own remote.
@@ -33,6 +33,7 @@ Twenty-six more systems have tabs of their own, and nearly every console, handhe
 - **N-Gage** tab: games in roms/ngage (zipped game cards, each named as the game is on the phone) open in EKA2L1, which needs the N-Gage's own ROM. It has a turning N-Gage of its own, and in the 3D game view each game's clip plays on its screen.
 - **CD-i** tab: discs in roms/cdimono1 open in RetroArch's SAME CDi, which needs the player's ROMs (cdimono1.zip). It has a turning Philips CDI 220 of its own.
 - **ColecoVision** tab: games in roms/colecovision open in RetroArch's Gearcoleco, zipped or not; it needs the console's BIOS (colecovision.rom). It has a turning ColecoVision of its own.
+- **MSX**, **MSX2** and **MSX turbo R** tabs: games in roms/msx1 (or roms/msx), roms/msx2 and roms/msxturbor open in RetroArch's blueMSX, cartridges and disks, zipped or not; it needs blueMSX's own Machines and Databases folders. Each has a turning computer of its own: a Yamaha CX5MII/128, a Sony HB-F1XD with its red floppy corner, and a Panasonic FS-A1ST.
 - The Arcade tab has three more cabinets in the 3D game view: games for Sega's Model 2 and Model 3 boards and Capcom's CPS boards play on a **Sega New Astro City**, NAOMI and NAOMI 2 games on a **Naomi Universal Cabinet**, and Atomiswave games on an **Atomiswave cabinet**, each with the game's logo lit in its sign.
 - The Arcade tab shows **Sega ST-V** games (the `stv` roms folder, with `stvbios.zip` in it). They open in RetroArch's MAME core and play on the Astro City.
 - Arcade games from before 1990 play on a new wood-sided upright cabinet in the 3D game view.
