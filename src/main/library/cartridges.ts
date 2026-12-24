@@ -4,7 +4,7 @@ import { homedir } from 'node:os'
 import { basename, join, relative } from 'node:path'
 import type { Config } from '../config'
 import { discContent, dumpName, type DiscGame } from './discs'
-import { A5200_CORE, arcadeCoreFile, ARDENS_CORE, ARDUOUS_CORE, ARES, FREECHAF_CORE, jaguarEmulator, PUAE_CORE, RETROARCH, sgxCoreFile, TIC80_CORE, XVIC_CORE } from './emulators'
+import { A5200_CORE, arcadeCoreFile, ARDENS_CORE, ARDUOUS_CORE, ARES, FREECHAF_CORE, jaguarEmulator, PUAE_CORE, RETROARCH, sgxCoreFile, B2_CORE, TIC80_CORE, XPET_CORE, XVIC_CORE } from './emulators'
 import { romRoot } from './emudeck'
 import { gameDisks } from './x68000'
 
@@ -13,7 +13,7 @@ import { gameDisks } from './x68000'
 // no ROMs of their own, and the Game.com, Super A'Can and Super Cassette Vision, which need theirs. The Channel F's
 // core needs its BIOS. The LaserActive opens in ares, the one emulator there is for it. The TIC-80 is a core of its own, no
 // BIOS; the CDTV opens in the Amiga's, the Archimedes in MAME with its ROMs, and the Jaguar CD in BigPEmu, which alone plays it.
-// The Gamate and the Game Master are MAME's too.
+// The Gamate and the Game Master are MAME's too, as are the TRS-80 and the Astrocade. The PET is VICE's, the BBC Micro B2's.
 
 const open = (config: Config, core: string, content: string): { command: string; args: string[] } => {
   const [command, ...args] = config.retroarch ?? RETROARCH
@@ -191,3 +191,21 @@ export async function jaguarCdCommand(config: Config, game: DiscGame, data = joi
   await writeFile(cue, ccdToCue(await readFile(game.path, 'utf8'), img, (await stat(img)).size))
   return { command, args: [cue] }
 }
+
+export const petCommand = async (config: Config, game: DiscGame): Promise<{ command: string; args: string[] }> =>
+  open(config, config.xpetCore ?? XPET_CORE, game.discs.some((disc) => /\.(zip|7z)$/i.test(disc)) ? game.path : await discContent(game))
+
+/** B2 with a BBC Micro disk. It doesn't open zips, so a zipped disk is unpacked first. */
+export async function bbcMicroCommand(config: Config, game: DiscGame, data = join(DATA, 'bbcmicro')): Promise<{ command: string; args: string[] }> {
+  const [disk] = await gameDisks(game, data, ['ssd', 'dsd'])
+  return open(config, config.b2Core ?? B2_CORE, disk ?? game.path)
+}
+
+/** MAME's TRS-80 Model I with Level II BASIC: a program loaded straight into its memory, or a disk in its first drive. */
+export async function trs80Command(config: Config, game: DiscGame, data = join(DATA, 'trs-80')): Promise<{ command: string; args: string[] }> {
+  const [file = game.path] = await gameDisks(game, data, ['cmd', 'dsk', 'dmk', 'jv1'])
+  return mameCommand(config, game, data, 'trs80l2', join(romRoot(config), 'trs-80'), /\.cmd$/i.test(file) ? 'quickload' : 'floppydisk1', file)
+}
+
+export const astrocadeCommand = (config: Config, game: DiscGame, data = join(DATA, 'astrocde')): Promise<{ command: string; args: string[] }> =>
+  mameCommand(config, game, data, 'astrocde', join(romRoot(config), 'astrocde'), 'cart')

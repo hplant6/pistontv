@@ -113,6 +113,10 @@ New games show up the next time you open their tab, or when you come back to pis
 | Game Master | gmaster | RetroArch (MAME), which needs the handheld's own ROM in the same folder: MAME's `gmaster.zip`, or the usual `[BIOS] Hartung Game Master (Germany).zip` | .bin, .zip, .7z |
 | LaserDisc Arcade | laserdisc or daphne | Hypseus Singe, unpacked in Applications/hypseus-singe. Most games also need the machine's own ROMs (`lair.zip` and so on) in .hypseus/roms in your home folder | A folder for each game, `lair.daphne`, with its film and `lair.txt` in it |
 | Pinball | vpinball | Visual Pinball's Linux build, unpacked in Applications/VPinballX. Many tables also need their machine's own ROM, which Visual Pinball looks for itself | .vpx, .vpt |
+| Commodore PET | pet | RetroArch (VICE xpet), no ROMs needed | .d64, .d71, .d80, .d81, .d82, .g64, .p00, .prg, .t64, .tap, .m3u, .zip, .7z |
+| TRS-80 | trs-80 | RetroArch (MAME), which needs the computer's own ROMs, MAME's `trs80l2.zip`, in the same folder. MAME counts this model as unfinished, so some games may not run | .cmd, .dsk, .dmk, .jv1, .zip |
+| BBC Micro | bbcmicro | RetroArch (B2), no ROMs needed | .ssd, .dsd, .zip |
+| Bally Astrocade | astrocde | RetroArch (MAME), which needs the console's own ROM, MAME's `astrocde.zip`, in the same folder | .bin, .zip, .7z |
 | Virtual Boy | virtualboy | RetroArch (Beetle VB) | .vb, .vboy, .bin, .zip, .7z |
 | Neo Geo Pocket Color | ngpc | RetroArch (Beetle NeoPop) | .ngc, .ngp, .ngpc, .npc, .bin, .zip, .7z |
 | Neo Geo Pocket | ngp | RetroArch (Beetle NeoPop) | .ngp, .ngc, .bin, .zip, .7z |

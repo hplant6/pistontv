@@ -10,7 +10,7 @@ import { studioLit } from './studioRoom'
 // 2026-12-23), the HD ones on a flat screen. Private models,
 // each exported with its screen mapped edge to edge.
 
-export type TvKind = 'flat' | 'crt70' | 'crt80' | 'crt90' | 'crt00' | 'cabinet' | 'astrocity' | 'naomicab' | 'atomiscab' | 'upright' | 'lasercab' | 'pinball' | 'mvs' | 'gameboy' | 'gameboycolor' | 'gba' | 'nds' | 'n3ds' | 'gamegear' | 'lynx' | 'ngpc' | 'rgrotate' | 'pokemini' | 'megaduck' | 'supervision' | 'arduboy' | 'gamecom' | 'gamate' | 'gmaster' | 'ngp' | 'wonderswan' | 'ngage' | 'psp' | 'psvita' | 'switch' | 'switch2' | 'steamdeck' | 'vectrex' | 'amiga' | 'dos' | 'x68000' | 'fmtowns' | 'pc88' | 'pc98' | 'apple2' | 'apple2gs' | 'macintosh' | 'atarist' | 'x1'
+export type TvKind = 'flat' | 'crt70' | 'crt80' | 'crt90' | 'crt00' | 'cabinet' | 'astrocity' | 'naomicab' | 'atomiscab' | 'upright' | 'lasercab' | 'pinball' | 'mvs' | 'gameboy' | 'gameboycolor' | 'gba' | 'nds' | 'n3ds' | 'gamegear' | 'lynx' | 'ngpc' | 'rgrotate' | 'pokemini' | 'megaduck' | 'supervision' | 'arduboy' | 'gamecom' | 'gamate' | 'gmaster' | 'ngp' | 'wonderswan' | 'ngage' | 'psp' | 'psvita' | 'switch' | 'switch2' | 'steamdeck' | 'vectrex' | 'amiga' | 'dos' | 'x68000' | 'fmtowns' | 'pc88' | 'pc98' | 'apple2' | 'apple2gs' | 'macintosh' | 'pet' | 'trs80' | 'atarist' | 'x1'
 
 interface Spec {
   url: string
@@ -655,6 +655,34 @@ const SPECS: Record<TvKind, Spec> = {
     shine: 0.02,
     tone: 0.72
   },
+  pet: {
+    // The backdrops' Commodore PET, its own screen. The glass's UVs are the visible picture's.
+    url: 'private/pet.vtm',
+    width: 0,
+    bottom: 0,
+    screen: { x: 0, y: 0, w: 0, h: 0, z: 0 },
+    picture: 'surface',
+    screenMaterial: 'PET Screen',
+    standUp: 0,
+    gloss: 1,
+    // As the PC's.
+    shine: 0.02,
+    tone: 0.72
+  },
+  trs80: {
+    // The backdrops' TRS-80 with its Video Display. The glass's UVs are the visible picture's.
+    url: 'private/trs80.vtm',
+    width: 0,
+    bottom: 0,
+    screen: { x: 0, y: 0, w: 0, h: 0, z: 0 },
+    picture: 'surface',
+    screenMaterial: 'TRS80 Screen',
+    standUp: 0,
+    gloss: 1,
+    // As the PC's.
+    shine: 0.02,
+    tone: 0.72
+  },
   apple2gs: {
     // The backdrops' Apple IIGS with its own monitor. The glass's UVs are the visible picture's.
     url: 'private/apple2gs.vtm',
@@ -718,7 +746,7 @@ const ERA: Record<string, TvKind> = {
   // The 70s (Henry 2026-12-24).
   channelf: 'crt70', atari2600: 'crt70', odyssey2: 'crt70', intellivision: 'crt70',
   // The 80s.
-  nes: 'crt80', famicom: 'crt80', fds: 'crt80', 'sg-1000': 'crt80', mastersystem: 'crt80', atari5200: 'crt80', pv1000: 'crt80', supergrafx: 'crt80', supracan: 'crt90', arcadia: 'crt80', laseractive: 'crt90', scv: 'crt80', cdtv: 'crt90', archimedes: 'crt90', atarijaguarcd: 'crt90', atari7800: 'crt80', colecovision: 'crt80', gameandwatch: 'crt80', gx4000: 'crt80', c64: 'crt80', vic20: 'crt80', zxspectrum: 'crt80', atari800: 'crt80', atarixe: 'crt80', msx: 'crt80', msx1: 'crt80', msx2: 'crt80', tg16: 'crt80',
+  nes: 'crt80', famicom: 'crt80', fds: 'crt80', 'sg-1000': 'crt80', mastersystem: 'crt80', atari5200: 'crt80', pv1000: 'crt80', supergrafx: 'crt80', supracan: 'crt90', arcadia: 'crt80', laseractive: 'crt90', scv: 'crt80', cdtv: 'crt90', archimedes: 'crt90', bbcmicro: 'crt80', astrocde: 'crt70', atarijaguarcd: 'crt90', atari7800: 'crt80', colecovision: 'crt80', gameandwatch: 'crt80', gx4000: 'crt80', c64: 'crt80', vic20: 'crt80', zxspectrum: 'crt80', atari800: 'crt80', atarixe: 'crt80', msx: 'crt80', msx1: 'crt80', msx2: 'crt80', tg16: 'crt80',
   // The CD add-on with the console it plugged into (Henry's TG16 tab holds both).
   tgcd: 'crt80', pcengine: 'crt80', pcenginecd: 'crt80',
   genesis: 'crt80', megadrive: 'crt80', megadrivejp: 'crt80',
@@ -776,6 +804,8 @@ const ERA: Record<string, TvKind> = {
   gmaster: 'gmaster',
   laserdisc: 'lasercab',
   vpinball: 'pinball',
+  pet: 'pet',
+  'trs-80': 'trs80',
   psp: 'psp',
   psvita: 'psvita',
   // A handheld too (Henry 2026-12-12), not on the flat TV.

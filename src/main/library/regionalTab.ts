@@ -3,7 +3,7 @@ import { REGIONAL_TABS, type LibraryTab, type RegionalTab } from '../../shared/t
 import { recentsLayout, type Config } from '../config'
 import { atari800Command, x1Command, XE_TITLES } from './atari800'
 import { hypseusCommand, laserdiscGames, tableTitle, vpinballCommand } from './arcadeMachines'
-import { a5200Command, arcadiaCommand, archimedesCommand, arduboyCommand, cdtvCommand, channelfCommand, gamateCommand, gamecomCommand, gmasterCommand, jaguarCdCommand, laserActiveCommand, pv1000Command, scvCommand, sgxCommand, supracanCommand, tic80Command, xvicCommand } from './cartridges'
+import { a5200Command, arcadiaCommand, archimedesCommand, arduboyCommand, astrocadeCommand, bbcMicroCommand, cdtvCommand, channelfCommand, gamateCommand, gamecomCommand, gmasterCommand, jaguarCdCommand, laserActiveCommand, petCommand, pv1000Command, scvCommand, sgxCommand, supracanCommand, tic80Command, trs80Command, xvicCommand } from './cartridges'
 import { discContent, dumpName, scanDiscImages, type DiscGame } from './discs'
 import { emulatedTab, fillEmulatedArt, withNames, type EmulatedGame } from './emulated'
 import { romRoot } from './emudeck'
@@ -112,6 +112,12 @@ const REGIONS = {
   laserdisc: { tab: 'laserdisc', emulator: 'Hypseus Singe', images: /\.daphne$/i, list: laserdiscGames, open: hypseusCommand },
   daphne: { tab: 'laserdisc', emulator: 'Hypseus Singe', images: /\.daphne$/i, list: laserdiscGames, as: 'laserdisc', open: hypseusCommand },
   vpinball: { tab: 'vpinball', emulator: 'Visual Pinball', images: /\.vp[tx]$/i, titleOf: tableTitle, open: async (config, game) => vpinballCommand(config, game) },
+  pet: { tab: 'pet', emulator: 'VICE', images: /\.(d64|d71|d80|d81|d82|g64|p00|prg|t64|tap|zip|7z)$/i, discs: true, open: petCommand },
+  // The computer's own ROMs (MAME's trs80l2.zip) sit beside its games.
+  'trs-80': { tab: 'trs-80', emulator: 'MAME', images: /^(?!trs80\w*\.(zip|7z)$).*\.(cmd|dsk|dmk|jv1|zip)$/i, discs: true, open: (config, game) => trs80Command(config, game) },
+  bbcmicro: { tab: 'bbcmicro', emulator: 'B2', images: /\.(ssd|dsd|zip)$/i, discs: true, open: (config, game) => bbcMicroCommand(config, game) },
+  // MAME's astrocde.zip, the console's own ROM, sits beside its games.
+  astrocde: { tab: 'astrocde', emulator: 'MAME', images: /^(?!astrocd\w\.(zip|7z)$|(astro|ballyhlc|bioswhit)\.bin$).*\.(bin|zip|7z)$/i, open: (config, game) => astrocadeCommand(config, game) },
   supergrafx: { tab: 'supergrafx', emulator: 'Beetle SuperGrafx', images: /^(?!dummy\.).*\.(pce|sgx|chd|cue|ccd|zip|7z)$/i, discs: true, open: sgxCommand },
   // The handheld's own ROMs sit in the same folder.
   gamecom: { tab: 'gamecom', emulator: 'MAME', images: /^(?!gamecom\.(zip|7z)$|\[BIOS\]).*\.(tgc|bin|zip|7z)$/i, open: (config, game) => gamecomCommand(config, game) },

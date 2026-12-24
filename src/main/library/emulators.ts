@@ -151,6 +151,8 @@ export const HATARI_CORE = join(CORES, 'hatari_libretro.so')
 export const ARDUOUS_CORE = join(CORES, 'arduous_libretro.so')
 export const ARDENS_CORE = join(CORES, 'ardens_libretro.so')
 export const XVIC_CORE = join(CORES, 'vice_xvic_libretro.so')
+export const XPET_CORE = join(CORES, 'vice_xpet_libretro.so')
+export const B2_CORE = join(CORES, 'b2_libretro.so')
 export const A5200_CORE = join(CORES, 'a5200_libretro.so')
 export const FREECHAF_CORE = join(CORES, 'freechaf_libretro.so')
 export const TIC80_CORE = join(CORES, 'tic80_libretro.so')
@@ -324,6 +326,8 @@ export function emulatorInstalled(config: Config, tab: Exclude<LayoutTab, 'steam
     case 'archimedes':
     case 'gamate':
     case 'gmaster':
+    case 'trs-80':
+    case 'astrocde':
       return canRun(config.retroarch ?? RETROARCH) && existsSync(arcadeCoreFile(config, 'mame'))
     case 'macintosh':
       return canRun(config.retroarch ?? RETROARCH) && existsSync(config.miniVmacCore ?? MINIVMAC_CORE)
@@ -333,6 +337,10 @@ export function emulatorInstalled(config: Config, tab: Exclude<LayoutTab, 'steam
       return canRun(config.retroarch ?? RETROARCH) && (existsSync(config.arduousCore ?? ARDUOUS_CORE) || existsSync(config.ardensCore ?? ARDENS_CORE))
     case 'vic20':
       return canRun(config.retroarch ?? RETROARCH) && existsSync(config.xvicCore ?? XVIC_CORE)
+    case 'pet':
+      return canRun(config.retroarch ?? RETROARCH) && existsSync(config.xpetCore ?? XPET_CORE)
+    case 'bbcmicro':
+      return canRun(config.retroarch ?? RETROARCH) && existsSync(config.b2Core ?? B2_CORE)
     case 'atari5200':
       return canRun(config.retroarch ?? RETROARCH) && existsSync(config.a5200Core ?? A5200_CORE)
     case 'tic80':

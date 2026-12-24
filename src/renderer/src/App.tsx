@@ -1160,6 +1160,46 @@ export function App() {
           onNavigate={setScreen}
         />
       )}
+      {screen === 'pet' && home && (
+        <Library
+          screen="pet"
+          load={loadRegional.pet}
+          empty="No Commodore PET games found. pistonTV looks in your EmuDeck roms/pet folder."
+          onFavorite={window.steamtv.toggleFavorite}
+          logos={home.platformLogos}
+          onNavigate={setScreen}
+        />
+      )}
+      {screen === 'trs-80' && home && (
+        <Library
+          screen="trs-80"
+          load={loadRegional['trs-80']}
+          empty="No TRS-80 games found. pistonTV looks in your EmuDeck roms/trs-80 folder."
+          onFavorite={window.steamtv.toggleFavorite}
+          logos={home.platformLogos}
+          onNavigate={setScreen}
+        />
+      )}
+      {screen === 'bbcmicro' && home && (
+        <Library
+          screen="bbcmicro"
+          load={loadRegional.bbcmicro}
+          empty="No BBC Micro games found. pistonTV looks in your EmuDeck roms/bbcmicro folder."
+          onFavorite={window.steamtv.toggleFavorite}
+          logos={home.platformLogos}
+          onNavigate={setScreen}
+        />
+      )}
+      {screen === 'astrocde' && home && (
+        <Library
+          screen="astrocde"
+          load={loadRegional.astrocde}
+          empty="No Bally Astrocade games found. pistonTV looks in your EmuDeck roms/astrocde folder."
+          onFavorite={window.steamtv.toggleFavorite}
+          logos={home.platformLogos}
+          onNavigate={setScreen}
+        />
+      )}
       {screen === 'supergrafx' && home && (
         <Library
           screen="supergrafx"

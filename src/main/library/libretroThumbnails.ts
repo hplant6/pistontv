@@ -114,6 +114,7 @@ const SYSTEMS: Record<string, string[]> = {
   tic80: ['TIC-80'],
   cdtv: ['Commodore - CDTV'],
   gmaster: ['Hartung - Game Master'],
+  pet: ['Commodore - PET'],
   supergrafx: ['NEC - PC Engine SuperGrafx'],
   x1: ['Sharp - X1'],
   atari800: ['Atari - 8-bit Family'],

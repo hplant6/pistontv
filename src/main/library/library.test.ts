@@ -69,7 +69,7 @@ import { atari800Command } from './atari800'
 import { np2kaiCommand, quasi88Command } from './nec'
 import { appleWinCommand, fuseCommand, hatariCommand } from './homeComputers'
 import { hypseusCommand, tableTitle, vpinballCommand } from './arcadeMachines'
-import { a5200Command, arcadiaCommand, archimedesCommand, arduboyCommand, ccdToCue, cdtvCommand, channelfCommand, gamateCommand, gamecomCommand, gmasterCommand, jaguarCdCommand, laserActiveCommand, pv1000Command, scvCommand, sgxCommand, supracanCommand, tic80Command, xvicCommand } from './cartridges'
+import { a5200Command, arcadiaCommand, archimedesCommand, arduboyCommand, astrocadeCommand, bbcMicroCommand, ccdToCue, cdtvCommand, channelfCommand, gamateCommand, gamecomCommand, gmasterCommand, jaguarCdCommand, laserActiveCommand, petCommand, pv1000Command, scvCommand, sgxCommand, supracanCommand, tic80Command, trs80Command, xvicCommand } from './cartridges'
 import { a2rImage } from './a2r'
 import type { DiscGame } from './discs'
 import { iigsCommand, miniVmacCommand } from './apples'
@@ -1284,6 +1284,39 @@ describe('apple ii and zx spectrum', () => {
     expect([tennis.title, masters]).toEqual(['Tennis', []])
     expect(await readFile((await gmasterCommand(config, tennis, data)).args[3], 'utf8')).toBe(`gmaster -rompath "${join(root, 'gmaster')};${data}" -cart "${tennis.path}"\n`)
     expect(await readFile(join(data, 'gmaster', 'd78c11agu_e19.u1'), 'utf8')).toContain('[BIOS]')
+  })
+
+  it("opens PET, TRS-80, BBC Micro and Astrocade games, leaving out the machines' own ROMs", async () => {
+    const root = await mkdtemp(join(tmpdir(), 'steamtv-micros-'))
+    const data = join(root, 'data')
+    const files = {
+      pet: ['Cosmic Fighters.prg', 'Two (Disk 1).d64', 'Two (Disk 2).d64', 'systeminfo.txt'],
+      'trs-80': ['Galaxy Invasion.cmd', 'Zork I.dsk', 'trs80l2.zip'],
+      bbcmicro: ['Elite.ssd'],
+      astrocde: ['Muncher (USA).zip', 'astrocde.zip', 'astro.bin']
+    }
+    for (const [dir, names] of Object.entries(files)) {
+      await mkdir(join(root, dir))
+      for (const name of names) await writeFile(join(root, dir, name), '')
+    }
+    const config = { romRoot: root, retroarch: ['retroarch'], xpetCore: '/c/xpet.so', b2Core: '/c/b2.so', arcadeCores: { mame: '/c/mame.so' } } as Config
+    const [fighters, two, ...pets] = await loadRegionalGames(config, 'pet')
+    expect([two.discs.length, pets]).toEqual([2, []])
+    expect(await petCommand(config, fighters)).toEqual({ command: 'retroarch', args: ['-L', '/c/xpet.so', '-f', fighters.path] })
+    const [galaxy, zork, ...tandys] = await loadRegionalGames(config, 'trs-80')
+    expect(tandys).toEqual([])
+    const line = async (command: Promise<{ args: string[] }>): Promise<string> => readFile((await command).args[3], 'utf8')
+    expect(await line(trs80Command(config, galaxy, data))).toBe(`trs80l2 -rompath "${join(root, 'trs-80')}" -quickload "${galaxy.path}"\n`)
+    expect(await line(trs80Command(config, zork, data))).toBe(`trs80l2 -rompath "${join(root, 'trs-80')}" -floppydisk1 "${zork.path}"\n`)
+    const [elite] = await loadRegionalGames(config, 'bbcmicro')
+    expect(await bbcMicroCommand(config, elite, data)).toEqual({ command: 'retroarch', args: ['-L', '/c/b2.so', '-f', elite.path] })
+    const zip = join(root, 'bbcmicro', 'Zipped.zip')
+    execFileSync('python3', ['-c', `import zipfile; z = zipfile.ZipFile(${JSON.stringify(zip)}, 'w'); z.writestr('Repton.ssd', 'x'); z.close()`])
+    const zipped = (await loadRegionalGames(config, 'bbcmicro')).find((g) => g.title === 'Zipped')!
+    expect(basename((await bbcMicroCommand(config, zipped, data)).args[3])).toBe('Repton.ssd')
+    const [muncher, ...ballys] = await loadRegionalGames(config, 'astrocde')
+    expect([muncher.title, ballys]).toEqual(['Muncher', []])
+    expect(await line(astrocadeCommand(config, muncher, data))).toBe(`astrocde -rompath "${join(root, 'astrocde')}" -cart "${muncher.path}"\n`)
   })
 
   it("lists LaserDisc games by their folders, from both of ES-DE's, and opens them with their own options", async () => {

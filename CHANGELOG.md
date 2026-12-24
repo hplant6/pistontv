@@ -16,6 +16,10 @@ groups of `- ` points. Collect changes under `## Unreleased` until then.
 - **Gamate** and **Game Master** tabs, for two of the Game Boy's rivals of 1990: games in roms/gamate and roms/gmaster open in RetroArch's MAME, which needs each handheld's own ROMs beside its games. Both have a turning model whose screen plays the games' clips.
 - **LaserDisc Arcade** tab, for Dragon's Lair and the other film games: the folders in roms/laserdisc or roms/daphne open in Hypseus Singe, which most need their machine's own ROMs for. Their clips play on an arcade cabinet of their own, the game's sign lit on top.
 - **Pinball** tab: tables in roms/vpinball open in Visual Pinball. It has a pinball machine of its own, and a table's clip plays on its backglass.
+- **Commodore PET** tab, for the all-in-one of 1977: disks, tapes and programs in roms/pet open in RetroArch's VICE, no ROMs needed. Its games' clips play on a blue-faced PET 2001's own screen.
+- **TRS-80** tab: programs and disks in roms/trs-80 open in RetroArch's MAME. It needs the computer's own ROMs, MAME's trs80l2.zip, in the same folder, and MAME still counts it as unfinished, so some games may not run. Clips play on a Model I's own monitor.
+- **BBC Micro** tab: disks in roms/bbcmicro open in RetroArch's B2, no ROMs needed, zipped or not. It has a turning Model B of its own.
+- **Bally Astrocade** tab: games in roms/astrocde open in RetroArch's MAME, which needs the console's own ROM, MAME's astrocde.zip, in the same folder. It has a turning console of its own with its two hand grips.
 - A 1970s TV, Zenith's orange portable of 1977, plays the clips of Channel F, Atari 2600, Odyssey 2 and Intellivision games.
 
 ## 1.5.0

@@ -449,6 +449,22 @@ const PRODUCT_LIST: Partial<Record<string, Product>> = {
     // From higher up, into its playfield.
     spin: { elevation: 18, margin: 1.03, tall: true }
   },
+  pet: {
+    // Commodore's PET 2001 (1977), its tape deck and small keys. Built in Blender, measured from photos (2026-12-24).
+    model: 'private/pet.vtm'
+  },
+  'trs-80': {
+    // Tandy's TRS-80 Model I (1977) with its Video Display. Built in Blender, measured from photos (2026-12-24).
+    model: 'private/trs80.vtm'
+  },
+  bbcmicro: {
+    // Acorn's BBC Micro Model B (1981), all in its keyboard. Built in Blender, measured from photos (2026-12-24).
+    model: 'private/bbcmicro.vtm'
+  },
+  astrocde: {
+    // Bally's Computer System, the Astrocade (1978), with its two hand grips. Built in Blender, measured from photos (2026-12-24).
+    model: 'private/astrocade.vtm'
+  },
   vic20: {
     // The Commodore 64's case in its first colours: built from ours, its keys and badges measured from photos (2026-12-24).
     model: 'private/vic20.vtm'
