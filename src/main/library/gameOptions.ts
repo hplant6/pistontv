@@ -187,6 +187,7 @@ export const DEFAULT_EMULATORS: Record<string, { name: string; core?: string }> 
   zxspectrum: { name: 'Fuse', core: 'fuse' },
   apple2gs: { name: 'MAME', core: 'mame' },
   macintosh: { name: 'Mini vMac', core: 'minivmac' },
+  atarist: { name: 'Hatari', core: 'hatari' },
   x1: { name: 'x1', core: 'x1' },
   atari800: { name: 'Atari800', core: 'atari800' },
   atarixe: { name: 'Atari800', core: 'atari800' },

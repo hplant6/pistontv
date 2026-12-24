@@ -122,6 +122,7 @@ const ABOUT: Record<string, [string, string, Kind]> = {
   zxspectrum: ['Sinclair', '1982', 'computer'],
   apple2gs: ['Apple', '1986', 'computer'],
   macintosh: ['Apple', '1984', 'computer'],
+  atarist: ['Atari', '1985', 'computer'],
   x1: ['Sharp', '1982', 'computer'],
   atari800: ['Atari', '1979', 'computer'],
   mastersystem: ['Sega', '1985', 'home'],

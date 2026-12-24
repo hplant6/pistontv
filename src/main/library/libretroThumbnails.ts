@@ -101,6 +101,7 @@ const SYSTEMS: Record<string, string[]> = {
   pc88: ['NEC - PC-8001 - PC-8801'],
   pc98: ['NEC - PC-98'],
   zxspectrum: ['Sinclair - ZX Spectrum'],
+  atarist: ['Atari - ST'],
   x1: ['Sharp - X1'],
   atari800: ['Atari - 8-bit Family'],
   atarixe: ['Atari - 8-bit Family'],

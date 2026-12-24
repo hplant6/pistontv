@@ -103,6 +103,7 @@ const LOADERS: Record<string, () => Promise<LibraryTab>> = {
   zxspectrum: () => window.steamtv.getRegionalTab('zxspectrum'),
   apple2gs: () => window.steamtv.getRegionalTab('apple2gs'),
   macintosh: () => window.steamtv.getRegionalTab('macintosh'),
+  atarist: () => window.steamtv.getRegionalTab('atarist'),
   x1: () => window.steamtv.getRegionalTab('x1'),
   atari800: () => window.steamtv.getRegionalTab('atari800'),
   mastersystem: () => window.steamtv.getMasterSystemTab(),

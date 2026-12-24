@@ -10,7 +10,7 @@ import { studioLit } from './studioRoom'
 // 2026-12-23), the HD ones on a flat screen. Private models,
 // each exported with its screen mapped edge to edge.
 
-export type TvKind = 'flat' | 'crt80' | 'crt90' | 'crt00' | 'cabinet' | 'astrocity' | 'naomicab' | 'atomiscab' | 'upright' | 'mvs' | 'gameboy' | 'gameboycolor' | 'gba' | 'nds' | 'n3ds' | 'gamegear' | 'lynx' | 'ngpc' | 'rgrotate' | 'pokemini' | 'megaduck' | 'supervision' | 'ngp' | 'wonderswan' | 'ngage' | 'psp' | 'psvita' | 'switch' | 'switch2' | 'steamdeck' | 'vectrex' | 'amiga' | 'dos' | 'x68000' | 'fmtowns' | 'pc88' | 'pc98' | 'apple2' | 'apple2gs' | 'macintosh' | 'x1'
+export type TvKind = 'flat' | 'crt80' | 'crt90' | 'crt00' | 'cabinet' | 'astrocity' | 'naomicab' | 'atomiscab' | 'upright' | 'mvs' | 'gameboy' | 'gameboycolor' | 'gba' | 'nds' | 'n3ds' | 'gamegear' | 'lynx' | 'ngpc' | 'rgrotate' | 'pokemini' | 'megaduck' | 'supervision' | 'ngp' | 'wonderswan' | 'ngage' | 'psp' | 'psvita' | 'switch' | 'switch2' | 'steamdeck' | 'vectrex' | 'amiga' | 'dos' | 'x68000' | 'fmtowns' | 'pc88' | 'pc98' | 'apple2' | 'apple2gs' | 'macintosh' | 'atarist' | 'x1'
 
 interface Spec {
   url: string
@@ -591,6 +591,20 @@ const SPECS: Record<TvKind, Spec> = {
     shine: 0.02,
     tone: 0.72
   },
+  atarist: {
+    // The backdrops' Atari ST with its own monitor. The glass's UVs are the visible picture's.
+    url: 'private/atarist.vtm',
+    width: 0,
+    bottom: 0,
+    screen: { x: 0, y: 0, w: 0, h: 0, z: 0 },
+    picture: 'surface',
+    screenMaterial: 'Atari Screen',
+    standUp: 0,
+    gloss: 1,
+    // As the PC's.
+    shine: 0.02,
+    tone: 0.72
+  },
   x1: {
     // The backdrops' Sharp X1 with its own TV, a CZ-800D. The glass's UVs are the visible picture's.
     url: 'private/x1.vtm',
@@ -640,6 +654,7 @@ const ERA: Record<string, TvKind> = {
   apple2: 'apple2',
   apple2gs: 'apple2gs',
   macintosh: 'macintosh',
+  atarist: 'atarist',
   x1: 'x1',
   // The handhelds: themselves.
   gb: 'gameboy',

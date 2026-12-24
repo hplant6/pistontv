@@ -299,6 +299,10 @@ const PRODUCT_LIST: Partial<Record<string, Product>> = {
     // The first Macintosh, the 128K (1984), with its keyboard and mouse, the same way.
     model: 'private/macintosh.vtm'
   },
+  atarist: {
+    // Atari's 1040STF (1986) with its SC1224 color monitor and mouse. Built in Blender, measured from photos (2026-12-24).
+    model: 'private/atarist.vtm'
+  },
   x1: {
     // Sharp's X1 (CZ-800C, 1982) in rose red, its CZ-800D TV on top and keyboard in front. Built in Blender, measured from photos (2026-12-23).
     model: 'private/x1.vtm'

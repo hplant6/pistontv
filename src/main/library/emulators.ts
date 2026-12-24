@@ -127,6 +127,7 @@ export const NP2KAI_CORE = join(CORES, 'np2kai_libretro.so')
 export const APPLEWIN_CORE = join(CORES, 'applewin_libretro.so')
 export const FUSE_CORE = join(CORES, 'fuse_libretro.so')
 export const MINIVMAC_CORE = join(CORES, 'minivmac_libretro.so')
+export const HATARI_CORE = join(CORES, 'hatari_libretro.so')
 export const X1_CORE = join(CORES, 'x1_libretro.so')
 export const ATARI800_CORE = join(CORES, 'atari800_libretro.so')
 
@@ -290,6 +291,8 @@ export function emulatorInstalled(config: Config, tab: Exclude<LayoutTab, 'steam
       return canRun(config.retroarch ?? RETROARCH) && existsSync(arcadeCoreFile(config, 'mame'))
     case 'macintosh':
       return canRun(config.retroarch ?? RETROARCH) && existsSync(config.miniVmacCore ?? MINIVMAC_CORE)
+    case 'atarist':
+      return canRun(config.retroarch ?? RETROARCH) && existsSync(config.hatariCore ?? HATARI_CORE)
     case 'x1':
       return canRun(config.retroarch ?? RETROARCH) && existsSync(config.x1Core ?? X1_CORE)
     case 'atari800':

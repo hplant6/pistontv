@@ -190,6 +190,7 @@ export interface Config {
   zxspectrumLayout?: SteamLayout
   apple2gsLayout?: SteamLayout
   macintoshLayout?: SteamLayout
+  ataristLayout?: SteamLayout
   x1Layout?: SteamLayout
   atari800Layout?: SteamLayout
   /** How the SNES tab lays out its games (default rows). Set from Settings. */
@@ -467,6 +468,8 @@ export interface Config {
   fuseCore?: string
   /** RetroArch's Mini vMac core, for the Macintosh tab (default: the Flatpak's cores folder). */
   miniVmacCore?: string
+  /** RetroArch's Hatari core, for the Atari ST tab (default: the Flatpak's cores folder). */
+  hatariCore?: string
   /** RetroArch's X1 core, for the Sharp X1 tab (default: the Flatpak's cores folder). */
   x1Core?: string
   /** RetroArch's Atari800 core, for the Atari 800 tab (default: the Flatpak's cores folder). */

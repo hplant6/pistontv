@@ -679,6 +679,7 @@ const WEB_QUERY: Record<string, string> = {
   zxspectrum: 'ZX Spectrum box art',
   apple2gs: 'Apple IIGS box art',
   macintosh: 'Macintosh box art',
+  atarist: 'Atari ST box art',
   x1: 'Sharp X1 box art',
   atari800: 'Atari 800 box art',
   snes: 'SNES box art',
@@ -754,7 +755,7 @@ function favoriteAppIds(config: Config): string[] {
   return config.favoriteApps ?? DEFAULT_FAVORITE_APPS
 }
 
-const RECENTS_TABS: RecentsTab[] = ['home', 'steam', 'switch', 'ps2', 'psx', 'psp', 'psvita', 'ps3', 'ps4', 'xbox', 'xbox360', 'gamecube', 'wii', 'wiiu', 'dreamcast', 'saturn', 'n64', 'nes', 'famicom', 'fds', ...REGIONAL_TABS, 'snes', 'mastersystem', 'genesis', 'sega32x', 'segacd', 'tg16', 'atari2600', 'atari7800', 'pico8', 'wasm4', 'ngage', 'cdimono1', 'colecovision', 'intellivision', 'odyssey2', 'gameandwatch', 'pokemini', 'megaduck', 'supervision', 'msx1', 'msx2', 'msxturbor', 'x68000', 'fmtowns', 'pc88', 'pc98', 'apple2', 'zxspectrum', 'apple2gs', 'macintosh', 'x1', 'atari800', 'virtualboy', 'ngpc', 'ngp', 'wonderswancolor', 'gx4000', 'switch2', 'jaguar', 'gb', 'gbc', 'gba', 'nds', 'n3ds', 'gamegear', 'lynx', 'neogeo', 'neogeocd', 'pcfx', '3do', 'amigacd32', 'vectrex', 'amiga', 'c64', 'dos', 'arcade']
+const RECENTS_TABS: RecentsTab[] = ['home', 'steam', 'switch', 'ps2', 'psx', 'psp', 'psvita', 'ps3', 'ps4', 'xbox', 'xbox360', 'gamecube', 'wii', 'wiiu', 'dreamcast', 'saturn', 'n64', 'nes', 'famicom', 'fds', ...REGIONAL_TABS, 'snes', 'mastersystem', 'genesis', 'sega32x', 'segacd', 'tg16', 'atari2600', 'atari7800', 'pico8', 'wasm4', 'ngage', 'cdimono1', 'colecovision', 'intellivision', 'odyssey2', 'gameandwatch', 'pokemini', 'megaduck', 'supervision', 'msx1', 'msx2', 'msxturbor', 'x68000', 'fmtowns', 'pc88', 'pc98', 'apple2', 'zxspectrum', 'apple2gs', 'macintosh', 'atarist', 'x1', 'atari800', 'virtualboy', 'ngpc', 'ngp', 'wonderswancolor', 'gx4000', 'switch2', 'jaguar', 'gb', 'gbc', 'gba', 'nds', 'n3ds', 'gamegear', 'lynx', 'neogeo', 'neogeocd', 'pcfx', '3do', 'amigacd32', 'vectrex', 'amiga', 'c64', 'dos', 'arcade']
 
 /** RetroArch's footer icon (as the RetroArch platforms use in fixtures/home.json). */
 const RETROARCH_LOGO = 'fixtures/logos/retroarch.svg'
@@ -1070,6 +1071,7 @@ ipcMain.handle('settings:get', async (): Promise<Settings> => {
     zxspectrumLayout: config.zxspectrumLayout ?? 'rows',
     apple2gsLayout: config.apple2gsLayout ?? 'rows',
     macintoshLayout: config.macintoshLayout ?? 'rows',
+    ataristLayout: config.ataristLayout ?? 'rows',
     x1Layout: config.x1Layout ?? 'rows',
     atari800Layout: config.atari800Layout ?? 'rows',
     snesLayout: config.snesLayout ?? 'rows',

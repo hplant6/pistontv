@@ -96,6 +96,8 @@ const ASSETS = [
   // The Apple IIGS and the first Macintosh: apple2gs.blend, macintosh.blend and their _build/ folders.
   { from: 'models/apple2gs.glb', to: 'apple2gs.vtm', name: 'Apple IIGS model', keepAttributes: true },
   { from: 'models/macintosh.glb', to: 'macintosh.vtm', name: 'Macintosh model', keepAttributes: true },
+  // The Atari 1040STF with its monitor and mouse: atarist.blend and its _build/ folder.
+  { from: 'models/atarist.glb', to: 'atarist.vtm', name: 'Atari ST model', keepAttributes: true },
   // The Sharp X1 tab's set, with its TV: x1.blend, x1_build/ (three parts, joined). The Atari 800: atari800.blend, atari800_build/.
   { from: 'models/x1.glb', to: 'x1.vtm', name: 'Sharp X1 model', keepAttributes: true },
   { from: 'models/atari800.glb', to: 'atari800.vtm', name: 'Atari 800 model', keepAttributes: true },

@@ -970,6 +970,16 @@ export function App() {
           onNavigate={setScreen}
         />
       )}
+      {screen === 'atarist' && home && (
+        <Library
+          screen="atarist"
+          load={loadRegional.atarist}
+          empty="No Atari ST games found. pistonTV looks in your EmuDeck roms/atarist folder."
+          onFavorite={window.steamtv.toggleFavorite}
+          logos={home.platformLogos}
+          onNavigate={setScreen}
+        />
+      )}
       {screen === 'x1' && home && (
         <Library
           screen="x1"

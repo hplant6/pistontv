@@ -67,7 +67,7 @@ import { blueMsxCommand, setTurboRMachine } from './msx'
 import { orderDisks, px68kCommand, x68000Content } from './x68000'
 import { atari800Command } from './atari800'
 import { np2kaiCommand, quasi88Command } from './nec'
-import { appleWinCommand, fuseCommand } from './homeComputers'
+import { appleWinCommand, fuseCommand, hatariCommand } from './homeComputers'
 import { a2rImage } from './a2r'
 import type { DiscGame } from './discs'
 import { iigsCommand, miniVmacCommand } from './apples'
@@ -1107,6 +1107,20 @@ describe('apple iigs and macintosh', () => {
 })
 
 describe('apple ii and zx spectrum', () => {
+  it("lists an Atari ST game's disks, those of one zip too", async () => {
+    const root = await mkdtemp(join(tmpdir(), 'steamtv-st-'))
+    const data = join(root, 'data')
+    await mkdir(join(root, 'atarist'))
+    await writeFile(join(root, 'atarist', 'Oids (Europe).st'), '')
+    execFileSync('python3', ['-c', "import sys, zipfile\nwith zipfile.ZipFile(sys.argv[1], 'w') as z:\n  [z.writestr(n, 'x') for n in ('Dungeon Master (Disk 2).stx', 'Dungeon Master (Disk 1).stx', 'readme.txt')]", join(root, 'atarist', 'Dungeon Master.zip')])
+    const config = { romRoot: root, retroarch: ['retroarch'], hatariCore: '/cores/h.so' } as Config
+    const [master, oids, ...more] = await loadRegionalGames(config, 'atarist')
+    expect(more).toEqual([])
+    expect((await hatariCommand(config, oids, data)).args).toEqual(['-L', '/cores/h.so', '-f', join(root, 'atarist', 'Oids (Europe).st')])
+    const list = await readFile((await hatariCommand(config, master, data)).args[3], 'utf8')
+    expect(list).toMatch(/\(Disk 1\)\.stx\n.*\(Disk 2\)\.stx\n$/)
+  })
+
   it('opens a game on its disk or tape, or on a list of them all, zipped or not', async () => {
     const root = await mkdtemp(join(tmpdir(), 'steamtv-home-'))
     const data = join(root, 'data')
