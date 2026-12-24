@@ -27,6 +27,8 @@ import { cdIGames } from './cdimono1Tab'
 import { colecoVisionGames } from './colecovisionTab'
 import { intellivisionGames } from './intellivisionTab'
 import { odyssey2Games } from './odyssey2Tab'
+import { gameandwatchGames } from './gameandwatchTab'
+import { pokeminiGames } from './pokeminiTab'
 import { atari2600Games } from './atari2600Tab'
 import { virtualBoyGames } from './virtualboyTab'
 import { ngpcGames } from './ngpcTab'
@@ -198,6 +200,8 @@ export async function emulatedGames(config: Config): Promise<EmulatedGame[]> {
     ...(await colecoVisionGames(config)),
     ...(await intellivisionGames(config)),
     ...(await odyssey2Games(config)),
+    ...(await gameandwatchGames(config)),
+    ...(await pokeminiGames(config)),
     ...(await atari2600Games(config)),
     ...(await virtualBoyGames(config)),
     ...(await ngpcGames(config)),

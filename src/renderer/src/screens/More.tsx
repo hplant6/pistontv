@@ -131,6 +131,8 @@ const ABOUT: Record<string, [string, string, Kind]> = {
   colecovision: ['Coleco', '1982', 'home'],
   intellivision: ['Mattel', '1980', 'home'],
   odyssey2: ['Magnavox', '1978', 'home'],
+  gameandwatch: ['Nintendo', '1980', 'handheld'],
+  pokemini: ['Nintendo', '2001', 'handheld'],
   atari2600: ['Atari', '1977', 'home'],
   virtualboy: ['Nintendo', '1995', 'home'],
   ngpc: ['SNK', '1999', 'handheld'],

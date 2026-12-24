@@ -364,6 +364,15 @@ const PRODUCT_LIST: Partial<Record<string, Product>> = {
     // Built in Blender from public-domain photos (2026-12-23): Magnavox's, in silver.
     model: 'private/odyssey2.vtm'
   },
+  gameandwatch: {
+    // Built in Blender from measurements of collectors' photos (2026-12-23): the orange Donkey Kong (DK-52), open, its
+    // own picture on both screens.
+    model: 'private/gameandwatch.vtm'
+  },
+  pokemini: {
+    // As the Game & Watch's: the blue one (MIN-001), see-through, standing up, a picture of our own on its screen.
+    model: 'private/pokemini.vtm'
+  },
   atari7800: {
     // Built in Blender from reference photos, as the 3DO (2026-12-22).
     model: 'private/atari7800.vtm'

@@ -8,7 +8,7 @@ import { romRoot } from './emudeck'
 import { FREEINTV_CORE, RETROARCH } from './emulators'
 
 export function intellivisionRoot(config: Config): string {
-  return process.env.STEAMTV_COLECOVISION_ROMS ?? join(romRoot(config), 'intellivision')
+  return process.env.STEAMTV_INTELLIVISION_ROMS ?? join(romRoot(config), 'intellivision')
 }
 
 export async function loadIntellivisionGames(config: Config): Promise<IntellivisionGame[]> {

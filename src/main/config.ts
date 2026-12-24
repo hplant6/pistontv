@@ -215,6 +215,10 @@ export interface Config {
   intellivisionLayout?: SteamLayout
   /** How the Odyssey 2 tab lays out its games (default rows). Set from Settings. */
   odyssey2Layout?: SteamLayout
+  /** How the Game & Watch tab lays out its games (default rows). Set from Settings. */
+  gameandwatchLayout?: SteamLayout
+  /** How the Pokémon Mini tab lays out its games (default rows). Set from Settings. */
+  pokeminiLayout?: SteamLayout
   /** How the Atari 2600 tab lays out its games (default rows). Set from Settings. */
   atari2600Layout?: SteamLayout
   /** How the Virtual Boy tab lays out its games (default rows). Set from Settings. */
@@ -325,6 +329,10 @@ export interface Config {
   intellivisionTitles?: Record<string, string>
   /** Name overrides for Odyssey 2 games, by file name (relative to roms/odyssey2). */
   odyssey2Titles?: Record<string, string>
+  /** Name overrides for Game & Watch games, by file name (relative to roms/gameandwatch). */
+  gameandwatchTitles?: Record<string, string>
+  /** Name overrides for Pokémon Mini games, by file name (relative to roms/pokemini). */
+  pokeminiTitles?: Record<string, string>
   /** Name overrides for Atari 2600 games, by file name (relative to roms/atari2600). */
   atari2600Titles?: Record<string, string>
   /** Name overrides for Virtual Boy games, by file name (relative to roms/virtualboy). */
@@ -436,6 +444,10 @@ export interface Config {
   intellivisionCore?: string
   /** RetroArch's core for the Odyssey 2 tab (default: from the Flatpak's cores folder). */
   odyssey2Core?: string
+  /** RetroArch's core for the Game & Watch tab (default: from the Flatpak's cores folder). */
+  gameandwatchCore?: string
+  /** RetroArch's core for the Pokémon Mini tab (default: from the Flatpak's cores folder). */
+  pokeminiCore?: string
   /** RetroArch's Stella core for the Atari 2600 tab (default: the Flatpak's cores folder). */
   stellaCore?: string
   /** RetroArch's Beetle VB core for the Virtual Boy tab (default: the Flatpak's cores folder). */

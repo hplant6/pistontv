@@ -41,6 +41,8 @@ export const CONSOLE_NAMES: Record<string, string> = {
   colecovision: 'ColecoVision',
   intellivision: 'Intellivision',
   odyssey2: 'Odyssey 2',
+  gameandwatch: 'Game & Watch',
+  pokemini: 'Pokémon Mini',
   msx: 'MSX',
   msx1: 'MSX',
   msx2: 'MSX2',

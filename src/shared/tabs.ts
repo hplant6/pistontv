@@ -57,6 +57,8 @@ export const TAB_LIST: { id: 'home' | HideableTab; label: string }[] = [
   { id: 'colecovision', label: 'ColecoVision' },
   { id: 'intellivision', label: 'Intellivision' },
   { id: 'odyssey2', label: 'Odyssey 2' },
+  { id: 'gameandwatch', label: 'Game & Watch' },
+  { id: 'pokemini', label: 'Pokémon Mini' },
   { id: 'msx1', label: 'MSX' },
   { id: 'msx2', label: 'MSX2' },
   { id: 'msxturbor', label: 'MSX turbo R' },

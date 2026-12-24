@@ -8,7 +8,7 @@ import { romRoot } from './emudeck'
 import { O2EM_CORE, RETROARCH } from './emulators'
 
 export function odyssey2Root(config: Config): string {
-  return process.env.STEAMTV_COLECOVISION_ROMS ?? join(romRoot(config), 'odyssey2')
+  return process.env.STEAMTV_ODYSSEY2_ROMS ?? join(romRoot(config), 'odyssey2')
 }
 
 export async function loadOdyssey2Games(config: Config): Promise<Odyssey2Game[]> {

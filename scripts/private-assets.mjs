@@ -139,6 +139,8 @@ const ASSETS = [
   { from: 'models/colecovision.glb', to: 'colecovision.vtm', name: 'ColecoVision model' },
   { from: 'models/intellivision.glb', to: 'intellivision.vtm', name: 'Intellivision model' },
   { from: 'models/odyssey2.glb', to: 'odyssey2.vtm', name: 'Odyssey 2 model' },
+  { from: 'models/gameandwatch.glb', to: 'gameandwatch.vtm', name: 'Game & Watch model' },
+  { from: 'models/pokemini.glb', to: 'pokemini.vtm', name: 'Pokémon Mini model', keepAttributes: true },
   { from: 'models/atari2600.glb', to: 'atari2600.vtm', name: 'Atari 2600 model' },
   { from: 'models/virtualboy.glb', to: 'virtualboy.vtm', name: 'Virtual Boy model' },
   // keepAttributes: its LCD has no texture, and prune would drop the UVs its clips are drawn through.

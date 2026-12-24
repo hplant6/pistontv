@@ -26,6 +26,8 @@ const SYSTEMS: Record<string, string> = {
   colecovision: 'COLECOVISION',
   intellivision: 'INTELLIVISION',
   odyssey2: 'ODYSSEY 2',
+  gameandwatch: 'GAME & WATCH',
+  pokemini: 'POKÉMON MINI',
   msx: 'MSX',
   msx1: 'MSX',
   msx2: 'MSX2',
@@ -199,7 +201,7 @@ const inkFor = ([r, g, b]: [number, number, number]): string => (0.299 * r + 0.5
 
 /** A cartridge game's cardboard box, `width` × `height` × `depth`, centred on the origin, the front facing +z. */
 /** A cartridge box's longer side, in mm (for stickers' size): a console game's about 180, a handheld's smaller. */
-const LONG_SIDE_MM: Record<string, number> = { fds: 130, gb: 125, gbc: 125, gba: 125, gamegear: 150, lynx: 150, ngpc: 125, ngp: 125, wonderswancolor: 125, wonderswan: 125, ngage: 150, pico8: 125, wasm4: 125, virtualboy: 150 }
+const LONG_SIDE_MM: Record<string, number> = { fds: 130, gb: 125, gbc: 125, gba: 125, gamegear: 150, lynx: 150, ngpc: 125, ngp: 125, wonderswancolor: 125, wonderswan: 125, ngage: 150, pico8: 125, gameandwatch: 150, pokemini: 90, wasm4: 125, virtualboy: 150 }
 
 export function makeCardboardBox(
   image: HTMLImageElement,
@@ -315,6 +317,8 @@ const BLANK_ASPECT: Record<string, number> = {
   colecovision: 0.76,
   intellivision: 0.73,
   odyssey2: 0.73,
+  gameandwatch: 1.84,
+  pokemini: 1,
   // ScreenScraper's covers.
   msx: 0.71,
   msx1: 0.71,

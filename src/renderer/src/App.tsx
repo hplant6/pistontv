@@ -710,6 +710,26 @@ export function App() {
           onNavigate={setScreen}
         />
       )}
+      {screen === 'gameandwatch' && home && (
+        <Library
+          screen="gameandwatch"
+          load={window.steamtv.getGameAndWatchTab}
+          empty="No Game & Watch games found. pistonTV looks in your EmuDeck roms/gameandwatch and roms/lcdgames folders."
+          onFavorite={window.steamtv.toggleFavorite}
+          logos={home.platformLogos}
+          onNavigate={setScreen}
+        />
+      )}
+      {screen === 'pokemini' && home && (
+        <Library
+          screen="pokemini"
+          load={window.steamtv.getPokeMiniTab}
+          empty="No Pokémon Mini games found. pistonTV looks in your EmuDeck roms/pokemini folder."
+          onFavorite={window.steamtv.toggleFavorite}
+          logos={home.platformLogos}
+          onNavigate={setScreen}
+        />
+      )}
       {screen === 'atari2600' && home && (
         <Library
           screen="atari2600"

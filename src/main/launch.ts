@@ -28,6 +28,8 @@ import { loadCdIGames, cdiCommand } from './library/cdimono1Tab'
 import { loadColecoVisionGames, colecoCommand } from './library/colecovisionTab'
 import { loadIntellivisionGames, intellivisionCommand } from './library/intellivisionTab'
 import { loadOdyssey2Games, odyssey2Command } from './library/odyssey2Tab'
+import { loadGameAndWatchGames, gameandwatchCommand } from './library/gameandwatchTab'
+import { loadPokeMiniGames, pokeminiCommand } from './library/pokeminiTab'
 import { loadAtari2600Games, stellaCommand } from './library/atari2600Tab'
 import { loadVirtualBoyGames, beetleVbCommand } from './library/virtualboyTab'
 import { loadNgpcGames, beetleNgpCommand } from './library/ngpcTab'
@@ -723,6 +725,32 @@ async function launchOdyssey2(config: Config, id: string): Promise<boolean> {
   return true
 }
 
+/** Game & Watch games open in RetroArch's GW core. */
+async function launchGameAndWatch(config: Config, id: string): Promise<boolean> {
+  const game = (await loadGameAndWatchGames(config)).find((g) => g.id === id)
+  if (!game) return false
+  const { command, args } = gameandwatchCommand(config, game)
+  console.log(`steamtv: launching ${game.path} in GW`)
+  if (!(await run(command, args, { played: id }))) return false
+  emulatorGame = game.title
+  directIsApp = false
+  await recordPlay(id)
+  return true
+}
+
+/** Pokémon Mini games open in RetroArch's PokeMini core. */
+async function launchPokeMini(config: Config, id: string): Promise<boolean> {
+  const game = (await loadPokeMiniGames(config)).find((g) => g.id === id)
+  if (!game) return false
+  const { command, args } = pokeminiCommand(config, game)
+  console.log(`steamtv: launching ${game.path} in PokeMini`)
+  if (!(await run(command, args, { played: id }))) return false
+  emulatorGame = game.title
+  directIsApp = false
+  await recordPlay(id)
+  return true
+}
+
 async function launchAtari2600(config: Config, id: string): Promise<boolean> {
   const game = (await loadAtari2600Games(config)).find((g) => g.id === id)
   if (!game) return false
@@ -998,6 +1026,8 @@ export async function launch(config: Config, kind: LaunchKind, id: string, name?
   if (id.startsWith('colecovision:')) return launchColecoVision(config, id)
   if (id.startsWith('intellivision:')) return launchIntellivision(config, id)
   if (id.startsWith('odyssey2:')) return launchOdyssey2(config, id)
+  if (id.startsWith('gameandwatch:')) return launchGameAndWatch(config, id)
+  if (id.startsWith('pokemini:')) return launchPokeMini(config, id)
   if (id.startsWith('atari2600:')) return launchAtari2600(config, id)
   if (id.startsWith('virtualboy:')) return launchVirtualBoy(config, id)
   if (id.startsWith('ngpc:')) return launchNgpc(config, id)

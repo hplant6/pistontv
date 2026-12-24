@@ -75,6 +75,8 @@ const LOADERS: Record<string, () => Promise<LibraryTab>> = {
   colecovision: () => window.steamtv.getColecoVisionTab(),
   intellivision: () => window.steamtv.getIntellivisionTab(),
   odyssey2: () => window.steamtv.getOdyssey2Tab(),
+  gameandwatch: () => window.steamtv.getGameAndWatchTab(),
+  pokemini: () => window.steamtv.getPokeMiniTab(),
   atari2600: () => window.steamtv.getAtari2600Tab(),
   virtualboy: () => window.steamtv.getVirtualBoyTab(),
   ngpc: () => window.steamtv.getNgpcTab(),

@@ -42,6 +42,8 @@ import { loadCdIGames, cdiCommand } from './cdimono1Tab'
 import { loadColecoVisionGames, colecoCommand } from './colecovisionTab'
 import { loadIntellivisionGames, intellivisionCommand } from './intellivisionTab'
 import { loadOdyssey2Games, odyssey2Command } from './odyssey2Tab'
+import { loadGameAndWatchGames, gameandwatchCommand } from './gameandwatchTab'
+import { loadPokeMiniGames, pokeminiCommand } from './pokeminiTab'
 import { loadAtari2600Games, stellaCommand } from './atari2600Tab'
 import { loadVirtualBoyGames, beetleVbCommand } from './virtualboyTab'
 import { loadNgpcGames, beetleNgpCommand } from './ngpcTab'
@@ -1281,6 +1283,42 @@ describe('odyssey2', () => {
     expect(games.map((g) => [g.id, g.title])).toEqual([['odyssey2:Pick Axe Pete! (USA).bin', 'Pick Axe Pete!']])
     expect(odyssey2Command(config, games[0])).toEqual({ command: 'retroarch', args: ['-L', '/cores/o2em_libretro.so', '-f', join(root, 'odyssey2', 'Pick Axe Pete! (USA).bin')] })
     expect(gameTab(games[0].id)).toBe('odyssey2')
+  })
+})
+
+describe('gameandwatch', () => {
+  it('lists roms/gameandwatch and opens them in GW', async () => {
+    const root = await mkdtemp(join(tmpdir(), 'steamtv-gameandwatch-'))
+    await mkdir(join(root, 'gameandwatch'))
+    await writeFile(join(root, 'gameandwatch', 'Ball (Nintendo, Silver).mgw'), '')
+    const config = { romRoot: root, retroarch: ['retroarch'], gameandwatchCore: '/cores/gw_libretro.so' } as Config
+    const games = await loadGameAndWatchGames(config)
+    expect(games.map((g) => [g.id, g.title])).toEqual([['gameandwatch:Ball (Nintendo, Silver).mgw', 'Ball']])
+    expect(gameandwatchCommand(config, games[0])).toEqual({ command: 'retroarch', args: ['-L', '/cores/gw_libretro.so', '-f', join(root, 'gameandwatch', 'Ball (Nintendo, Silver).mgw')] })
+    expect(gameTab(games[0].id)).toBe('gameandwatch')
+  })
+
+  it('keeps different games with one name apart, and looks in roms/lcdgames too', async () => {
+    const root = await mkdtemp(join(tmpdir(), 'steamtv-lcdgames-'))
+    await mkdir(join(root, 'gameandwatch'))
+    await mkdir(join(root, 'lcdgames'))
+    for (const file of ['Donkey Kong Jr. (Coleco).mgw', 'Donkey Kong Jr. (Nintendo, Table Top).mgw', 'Fire (Nintendo, Wide Screen).mgw', 'metadata.txt'])
+      await writeFile(join(root, 'lcdgames', file), '')
+    const games = await loadGameAndWatchGames({ romRoot: root } as Config)
+    expect(games.map((g) => g.title)).toEqual(['Donkey Kong Jr. (Coleco)', 'Donkey Kong Jr. (Table Top)', 'Fire'])
+  })
+})
+
+describe('pokemini', () => {
+  it('lists roms/pokemini and opens them in PokeMini', async () => {
+    const root = await mkdtemp(join(tmpdir(), 'steamtv-pokemini-'))
+    await mkdir(join(root, 'pokemini'))
+    await writeFile(join(root, 'pokemini', 'Pokemon Zany Cards (USA).min'), '')
+    const config = { romRoot: root, retroarch: ['retroarch'], pokeminiCore: '/cores/pokemini_libretro.so' } as Config
+    const games = await loadPokeMiniGames(config)
+    expect(games.map((g) => [g.id, g.title])).toEqual([['pokemini:Pokemon Zany Cards (USA).min', 'Pokemon Zany Cards']])
+    expect(pokeminiCommand(config, games[0])).toEqual({ command: 'retroarch', args: ['-L', '/cores/pokemini_libretro.so', '-f', join(root, 'pokemini', 'Pokemon Zany Cards (USA).min')] })
+    expect(gameTab(games[0].id)).toBe('pokemini')
   })
 })
 

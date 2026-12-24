@@ -90,6 +90,8 @@ const SYSTEMS: Record<string, string[]> = {
   colecovision: ['Coleco - ColecoVision'],
   intellivision: ['Mattel - Intellivision'],
   odyssey2: ['Magnavox - Odyssey2'],
+  gameandwatch: ['Handheld Electronic Game'],
+  pokemini: ['Nintendo - Pokemon Mini'],
   msx: ['Microsoft - MSX'],
   msx1: ['Microsoft - MSX'],
   msx2: ['Microsoft - MSX2'],
