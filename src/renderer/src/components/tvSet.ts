@@ -6,11 +6,11 @@ import { studioLit } from './studioRoom'
 
 // The television a game's clip plays on (Henry 2026-12-12): with Game art showing the clip, the stage pulls back
 // to a TV with the case stood in front of it; poster only, the big case alone as before. One set per era (Henry):
-// the 80s' systems on a Hitachi CRT, the 90s' on a Sony PVM monitor, the early 2000s' on a Sony WEGA (Henry
+// the 70s' systems on a Zenith portable, the 80s' on a Hitachi CRT, the 90s' on a Sony PVM monitor, the early 2000s' on a Sony WEGA (Henry
 // 2026-12-23), the HD ones on a flat screen. Private models,
 // each exported with its screen mapped edge to edge.
 
-export type TvKind = 'flat' | 'crt80' | 'crt90' | 'crt00' | 'cabinet' | 'astrocity' | 'naomicab' | 'atomiscab' | 'upright' | 'mvs' | 'gameboy' | 'gameboycolor' | 'gba' | 'nds' | 'n3ds' | 'gamegear' | 'lynx' | 'ngpc' | 'rgrotate' | 'pokemini' | 'megaduck' | 'supervision' | 'arduboy' | 'gamecom' | 'ngp' | 'wonderswan' | 'ngage' | 'psp' | 'psvita' | 'switch' | 'switch2' | 'steamdeck' | 'vectrex' | 'amiga' | 'dos' | 'x68000' | 'fmtowns' | 'pc88' | 'pc98' | 'apple2' | 'apple2gs' | 'macintosh' | 'atarist' | 'x1'
+export type TvKind = 'flat' | 'crt70' | 'crt80' | 'crt90' | 'crt00' | 'cabinet' | 'astrocity' | 'naomicab' | 'atomiscab' | 'upright' | 'mvs' | 'gameboy' | 'gameboycolor' | 'gba' | 'nds' | 'n3ds' | 'gamegear' | 'lynx' | 'ngpc' | 'rgrotate' | 'pokemini' | 'megaduck' | 'supervision' | 'arduboy' | 'gamecom' | 'ngp' | 'wonderswan' | 'ngage' | 'psp' | 'psvita' | 'switch' | 'switch2' | 'steamdeck' | 'vectrex' | 'amiga' | 'dos' | 'x68000' | 'fmtowns' | 'pc88' | 'pc98' | 'apple2' | 'apple2gs' | 'macintosh' | 'atarist' | 'x1'
 
 interface Spec {
   url: string
@@ -73,6 +73,16 @@ const SPECS: Record<TvKind, Spec> = {
     picture: 'plane',
     // As the CRTs: toned down to sit in the stage's light (Henry).
     tone: 0.5
+  },
+  crt70: {
+    // Zenith's 12-inch AC/DC portable of 1977 in bright orange (Henry), built in Blender from measurements of a photo (2026-12-24).
+    url: 'private/tv-crt70.vtm',
+    width: 0.468,
+    bottom: 0,
+    screen: { x: -0.079, y: 0.19, w: 0.2436, h: 0.186, z: 0.12 },
+    picture: 'surface',
+    // Toned down to sit in the stage's light, as the others.
+    tone: 0.6
   },
   crt80: {
     // Hitachi's CT1937, a 19-inch set of 1983 in a walnut cabinet, built in Blender from measurements of photos (2026-12-23).
@@ -650,8 +660,10 @@ const SPECS: Record<TvKind, Spec> = {
 
 /** Which TV a system's clip plays on (none: no TV scene; the handhelds keep their board). */
 const ERA: Record<string, TvKind> = {
+  // The 70s (Henry 2026-12-24).
+  channelf: 'crt70', atari2600: 'crt70', odyssey2: 'crt70', intellivision: 'crt70',
   // The 80s.
-  nes: 'crt80', famicom: 'crt80', fds: 'crt80', 'sg-1000': 'crt80', mastersystem: 'crt80', atari2600: 'crt80', atari5200: 'crt80', pv1000: 'crt80', supergrafx: 'crt80', supracan: 'crt90', channelf: 'crt80', arcadia: 'crt80', laseractive: 'crt90', scv: 'crt80', atari7800: 'crt80', colecovision: 'crt80', intellivision: 'crt80', odyssey2: 'crt80', gameandwatch: 'crt80', gx4000: 'crt80', c64: 'crt80', vic20: 'crt80', zxspectrum: 'crt80', atari800: 'crt80', atarixe: 'crt80', msx: 'crt80', msx1: 'crt80', msx2: 'crt80', tg16: 'crt80',
+  nes: 'crt80', famicom: 'crt80', fds: 'crt80', 'sg-1000': 'crt80', mastersystem: 'crt80', atari5200: 'crt80', pv1000: 'crt80', supergrafx: 'crt80', supracan: 'crt90', arcadia: 'crt80', laseractive: 'crt90', scv: 'crt80', atari7800: 'crt80', colecovision: 'crt80', gameandwatch: 'crt80', gx4000: 'crt80', c64: 'crt80', vic20: 'crt80', zxspectrum: 'crt80', atari800: 'crt80', atarixe: 'crt80', msx: 'crt80', msx1: 'crt80', msx2: 'crt80', tg16: 'crt80',
   // The CD add-on with the console it plugged into (Henry's TG16 tab holds both).
   tgcd: 'crt80', pcengine: 'crt80', pcenginecd: 'crt80',
   genesis: 'crt80', megadrive: 'crt80', megadrivejp: 'crt80',

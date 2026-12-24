@@ -133,6 +133,8 @@ const ASSETS = [
   { from: 'models/cases/case-vhs.glb', to: 'case-vhs.vtm', name: 'VHS tape model', keepAttributes: true },
   // The 2000s' systems' TV, a Sony BRAVIA XR A80L (tvflat_build/SOURCES.md).
   { from: 'models/cases/tv-flat.glb', to: 'tv-flat.vtm', name: 'Flat-screen TV model', keepAttributes: true },
+  // The 70s' systems' TV, a Zenith 12-inch portable (tvzen_build/SOURCES.md).
+  { from: 'models/cases/tv-crt70.glb', to: 'tv-crt70.vtm', name: 'Zenith portable TV model', keepAttributes: true, textureSize: 2048 },
   { from: 'models/cases/tv-crt80.glb', to: 'tv-crt80.vtm', name: 'Hitachi CT1937 TV model', keepAttributes: true, textureSize: 2048 },
   // The 90s' systems' TV and the Apps tab's model, a Sony PVM-1354Q (tvpvm_build/SOURCES.md).
   { from: 'models/cases/tv-crt90.glb', to: 'tv-crt90.vtm', name: 'Sony PVM monitor model', keepAttributes: true, textureSize: 2048 },

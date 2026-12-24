@@ -318,6 +318,8 @@ const FLAT_OPACITY = 0.82
 const TV_FLOOR = -0.5
 const TV: Record<TvKind, { width: number; x: number; z: number; yaw: number }> = {
   flat: { width: 1.26, x: -0.03, z: -0.5, yaw: -0.12 },
+  // As wide as the Hitachi on the stage, though the real set is a 12-inch portable: its picture is what's shown.
+  crt70: { width: 0.94, x: -0.145, z: -0.75, yaw: -0.14 },
   // Set back (from -0.45) to make room for its console in front (Henry); to the left, so the case leaves its name clear.
   crt80: { width: 0.94, x: -0.145, z: -0.75, yaw: -0.14 },
   // Set back (from -0.52) for its console, as the Hitachi.
@@ -395,7 +397,7 @@ const TV: Record<TvKind, { width: number; x: number; z: number; yaw: number }> =
 /** The case in the TV scene: its height, where it stands (its bottom on the floor), and its extra turn. */
 const TV_CASE = { height: 0.56, width: 0.44, x: 0.26, z: 0.3, yaw: -0.18 }
 /** The case before each TV: its size as a share of that (Henry: 10% smaller before the Hitachi, then 15% more), and a nudge across. */
-const TV_CASE_SCALE: Partial<Record<TvKind, number>> = { flat: 0.765, crt80: 0.765, crt90: 0.765, crt00: 0.765, vectrex: 0.765, amiga: 0.69, dos: 0.62, x68000: 0.62, fmtowns: 0.62, pc88: 0.62, pc98: 0.62, apple2: 0.62, apple2gs: 0.62, macintosh: 0.62, atarist: 0.62, x1: 0.62, cabinet: 0.48, astrocity: 0.48, naomicab: 0.48, atomiscab: 0.48, upright: 0.48, mvs: 0.48, gameboy: 1.03, gameboycolor: 1.03, gba: 1.1, nds: 0.9, n3ds: 0.9, gamegear: 1.2, lynx: 1, ngpc: 1.1, ngp: 1.1, wonderswan: 1.1, ngage: 1, rgrotate: 1, pokemini: 1, megaduck: 1, supervision: 1, arduboy: 1, gamecom: 1, psp: 1.38, psvita: 1.2, switch: 1.32, switch2: 1.25, steamdeck: 1.15 }
+const TV_CASE_SCALE: Partial<Record<TvKind, number>> = { flat: 0.765, crt70: 0.765, crt80: 0.765, crt90: 0.765, crt00: 0.765, vectrex: 0.765, amiga: 0.69, dos: 0.62, x68000: 0.62, fmtowns: 0.62, pc88: 0.62, pc98: 0.62, apple2: 0.62, apple2gs: 0.62, macintosh: 0.62, atarist: 0.62, x1: 0.62, cabinet: 0.48, astrocity: 0.48, naomicab: 0.48, atomiscab: 0.48, upright: 0.48, mvs: 0.48, gameboy: 1.03, gameboycolor: 1.03, gba: 1.1, nds: 0.9, n3ds: 0.9, gamegear: 1.2, lynx: 1, ngpc: 1.1, ngp: 1.1, wonderswan: 1.1, ngage: 1, rgrotate: 1, pokemini: 1, megaduck: 1, supervision: 1, arduboy: 1, gamecom: 1, psp: 1.38, psvita: 1.2, switch: 1.32, switch2: 1.25, steamdeck: 1.15 }
 // More turn for the case, past TV_CASE.yaw (none yet).
 /** The TV-scene kinds that are a handheld itself. */
 const HANDHELDS = new Set<TvKind>(['gameboy', 'gameboycolor', 'gba', 'nds', 'n3ds'])
@@ -405,10 +407,10 @@ const TV_CASE_YAW: Partial<Record<TvKind, number>> = {}
 // Saturn's long box a little in from the screen's right edge (Henry: the SNES box was cut off there).
 const TV_CASE_BY_SYSTEM: Record<string, { scale: number; dx: number }> = { snes: { scale: 1.3, dx: -0.11 }, saturn: { scale: 1, dx: -0.04 } }
 // The case further back (behind a handheld), past TV_CASE.z; or forward, in front of a wide console's end.
-const TV_CASE_DZ: Partial<Record<TvKind, number>> = { crt80: 0.1, crt90: 0.1, crt00: 0.1, vectrex: 0.1, amiga: 0.1, dos: 0.1, x68000: 0.1, fmtowns: 0.1, pc88: 0.1, pc98: 0.1, apple2: 0.1, apple2gs: 0.1, macintosh: 0.1, atarist: 0.1, x1: 0.1, gameboy: -0.45, gameboycolor: -0.45, gba: -0.65, nds: -0.65, n3ds: -0.65, gamegear: -0.65, lynx: -0.65, ngpc: -0.65, ngp: -0.65, wonderswan: -0.65, ngage: -0.65, rgrotate: -0.65, pokemini: -0.65, megaduck: -0.65, supervision: -0.65, arduboy: -0.65, gamecom: -0.65, psp: -0.65, psvita: -0.65, switch: -0.65, switch2: -0.65, steamdeck: -0.65 }
+const TV_CASE_DZ: Partial<Record<TvKind, number>> = { crt70: 0.1, crt80: 0.1, crt90: 0.1, crt00: 0.1, vectrex: 0.1, amiga: 0.1, dos: 0.1, x68000: 0.1, fmtowns: 0.1, pc88: 0.1, pc98: 0.1, apple2: 0.1, apple2gs: 0.1, macintosh: 0.1, atarist: 0.1, x1: 0.1, gameboy: -0.45, gameboycolor: -0.45, gba: -0.65, nds: -0.65, n3ds: -0.65, gamegear: -0.65, lynx: -0.65, ngpc: -0.65, ngp: -0.65, wonderswan: -0.65, ngage: -0.65, rgrotate: -0.65, pokemini: -0.65, megaduck: -0.65, supervision: -0.65, arduboy: -0.65, gamecom: -0.65, psp: -0.65, psvita: -0.65, switch: -0.65, switch2: -0.65, steamdeck: -0.65 }
 /** The arcade cabinets: no case in front (Henry 2026-12-13), the game's marquee lit on the cabinet instead. */
 const NO_CASE = new Set<TvKind>(['cabinet', 'astrocity', 'naomicab', 'atomiscab', 'upright', 'mvs'])
-const TV_CASE_DX: Partial<Record<TvKind, number>> = { flat: 0.042, crt80: 0.11, crt90: 0.11, crt00: 0.11, vectrex: 0.11, amiga: 0.13, dos: 0.155, x68000: 0.155, fmtowns: 0.155, pc88: 0.155, pc98: 0.155, apple2: 0.155, apple2gs: 0.155, macintosh: 0.155, atarist: 0.155, x1: 0.155, cabinet: 0.06, astrocity: 0.06, naomicab: 0.06, atomiscab: 0.06, upright: 0.06, mvs: 0.06, gameboy: -0.52, gameboycolor: -0.52, gba: -0.68, nds: -0.5, n3ds: -0.5, gamegear: -0.72, lynx: -0.76, ngpc: -0.68, ngp: -0.68, wonderswan: -0.68, ngage: -0.74, rgrotate: -0.74, pokemini: -0.78, megaduck: -0.78, supervision: -0.78, arduboy: -0.78, gamecom: -0.76, psp: -0.72, psvita: -0.72, switch: -0.75, switch2: -0.78, steamdeck: -0.8 }
+const TV_CASE_DX: Partial<Record<TvKind, number>> = { flat: 0.042, crt70: 0.11, crt80: 0.11, crt90: 0.11, crt00: 0.11, vectrex: 0.11, amiga: 0.13, dos: 0.155, x68000: 0.155, fmtowns: 0.155, pc88: 0.155, pc98: 0.155, apple2: 0.155, apple2gs: 0.155, macintosh: 0.155, atarist: 0.155, x1: 0.155, cabinet: 0.06, astrocity: 0.06, naomicab: 0.06, atomiscab: 0.06, upright: 0.06, mvs: 0.06, gameboy: -0.52, gameboycolor: -0.52, gba: -0.68, nds: -0.5, n3ds: -0.5, gamegear: -0.72, lynx: -0.76, ngpc: -0.68, ngp: -0.68, wonderswan: -0.68, ngage: -0.74, rgrotate: -0.74, pokemini: -0.78, megaduck: -0.78, supervision: -0.78, arduboy: -0.78, gamecom: -0.76, psp: -0.72, psvita: -0.72, switch: -0.75, switch2: -0.78, steamdeck: -0.8 }
 /**
  * The console itself in the TV scene (Henry 2026-12-12): its backdrop model on the floor to the TV's left, at its
  * real size beside the TV (the list's turning model put away meanwhile). By the system's tab: its model (PRODUCTS),
@@ -512,6 +514,7 @@ const SCENE_CONSOLES: Record<string, { product: string; cm: number; yaw?: number
  *  stage), its turn, and the TV's own width in cm, for scale. */
 const CONSOLE_SPOT: Partial<Record<TvKind, { x: number; z: number; yaw: number; tvCm: number }>> = {
   // Larger than to scale (Henry): 50 cm to the stage's unit, the same for all the TVs.
+  crt70: { x: -0.62, z: 0.22, yaw: 0.3, tvCm: 47 },
   crt80: { x: -0.62, z: 0.22, yaw: 0.3, tvCm: 47 },
   // The same scale as the Hitachi's (0.82 wide).
   crt90: { x: -0.62, z: 0.22, yaw: 0.3, tvCm: 41 },
