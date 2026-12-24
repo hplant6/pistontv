@@ -15,7 +15,6 @@ import { studioLit } from './studioRoom'
 const SYSTEMS: Record<string, string> = {
   nes: 'NES',
   famicom: 'FAMICOM',
-  fds: 'DISK SYSTEM',
   snes: 'SUPER NES',
   sfc: 'SUPER FAMICOM',
   'sg-1000': 'SG-1000',
@@ -404,7 +403,6 @@ export function makeCardboardBox(
 const BLANK_ASPECT: Record<string, number> = {
   nes: 0.71,
   famicom: 0.71,
-  fds: 0.99,
   snes: 1.39,
   sfc: 0.55,
   'sg-1000': 0.72,

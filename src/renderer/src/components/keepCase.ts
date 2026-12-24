@@ -45,7 +45,7 @@ interface CaseLook {
   spineText: string
 }
 
-export type CaseModel = 'keep' | 'jewel' | 'vhs'
+export type CaseModel = 'keep' | 'jewel' | 'vhs' | 'disk'
 
 const DVD: [number, number, number] = [190, 135, 14]
 /** A CD jewel case: 125 high, 142 wide (with the hinge), 10 deep. */
@@ -74,6 +74,10 @@ const BLU_RAY: [number, number, number] = [171, 135, 13]
  * folded round like a book's, two flat-sided trays between, their seam nearer the front, a cut-out for the thumb.
  */
 const CLAMSHELL: [number, number, number] = [185, 133, 27]
+/** SNK's hard snap case for a Neo Geo's cartridge (Henry 2026-12-24): big and black, grips and a latch down its opening side; from photos of a King of Fighters '97. */
+const SNAP_CASE: [number, number, number] = [220, 171, 43]
+/** A Famicom Disk System game (Henry 2026-12-24): a small clear case, the yellow disk card in it, the cover lying on that. */
+const DISK_CASE: [number, number, number] = [98, 88, 10]
 /** Turned a little further than the other cases, so its open edge shows. */
 export const CLAMSHELL_YAW = -0.42
 
@@ -127,13 +131,15 @@ const CASES: Record<string, CaseLook> = {
   '3do': { ...JEWEL_CLEAR, tray: 0x141416, band: '#0d0d0f', bandText: '#e8e8e8', label: '3DO', ...dark },
   cdimono1: { ...JEWEL_CLEAR, tray: 0x141416, band: '#0d0d0f', bandText: '#e8e8e8', label: 'CD-i', ...dark },
   amigacd32: { ...JEWEL_CLEAR, tray: 0x141416, band: '#0d0d0f', bandText: '#e8e8e8', label: 'AMIGA CD32', ...dark },
-  // The clamshell: Sega's own, and (Henry 2026-12-12) Neo Geo and Atari 2600/5200. Jaguar and 7800 are cardboard.
+  // The clamshell: Sega's own, and (Henry 2026-12-12) Atari 2600/5200. Neo Geo has SNK's. Jaguar and 7800 are cardboard.
   genesis: { ...SEGA, label: 'GENESIS' },
   megadrive: { ...SEGA, label: 'MEGA DRIVE' },
   megadrivejp: { ...SEGA, label: 'MEGA DRIVE' },
   sega32x: { ...SEGA, label: '32X' },
   mastersystem: { ...SEGA, band: '#f4f4f4', bandText: '#c8102e', label: 'MASTER SYSTEM', ...light },
-  neogeo: { ...SEGA, label: 'NEO GEO' },
+  neogeo: { ...SEGA, size: SNAP_CASE, label: 'NEO GEO' },
+  // Its disk card's yellow.
+  fds: { model: 'disk', colour: 0xf2a900, opacity: 1, roughness: 0.42, size: DISK_CASE, band: '#c8102e', bandText: '#ffffff', label: 'DISK SYSTEM', ...light },
   atari2600: { ...SEGA, label: 'ATARI 2600' },
   atari5200: { ...SEGA, label: 'ATARI 5200' },
   // Films and shows (Video): a VHS tape in its sleeve; the cassette black.
@@ -147,9 +153,10 @@ export function keepCaseFor(platform: string): CaseLook | undefined {
   return CASES[platform]
 }
 
-/** Whether `platform`'s games come in the plastic clamshell. */
+/** Whether `platform`'s games come in a plastic clamshell, Sega's or SNK's. */
 export function isClamshell(platform: string): boolean {
-  return CASES[platform]?.size === CLAMSHELL
+  const size = CASES[platform]?.size
+  return size === CLAMSHELL || size === SNAP_CASE
 }
 
 /** The insert's sheet, as the model's UVs lay it out: back, spine, front, of these shares of its width. */
@@ -160,8 +167,10 @@ const SHEET_ASPECT = 1.6718
 const SHEET_H = 1024
 /** The clamshell's sheet: its spine is wider. */
 const CLAMSHELL_SHEET = { back: 0.4498, spine: 0.5502, aspect: 1.5696 }
+/** The Neo Geo's: wider still. */
+const SNAP_SHEET = { back: 0.4371, spine: 0.5629, aspect: 1.6096 }
 
-type PartName = 'Case' | 'Insert' | 'Film' | 'Tray' | 'Hinge' | 'Cover' | 'Inlay' | 'Sleeve' | 'Tape' | 'Label'
+type PartName = 'Case' | 'Insert' | 'Film' | 'Tray' | 'Hinge' | 'Cover' | 'Inlay' | 'Sleeve' | 'Tape' | 'Label' | 'Disk' | 'Hub'
 
 interface Template {
   model: CaseModel
@@ -174,14 +183,15 @@ interface Template {
 }
 
 /** The plastic case of each real size (height × width, mm), the keep cases' models. */
-const SHAPES: Record<string, string> = { '190x135': 'dvd', '171x135': 'bluray', '170x105': 'switch', '135x122': 'ds', '168x99': 'psp', '135x105': 'vita', '185x133': 'clamshell' }
+const SHAPES: Record<string, string> = { '190x135': 'dvd', '171x135': 'bluray', '170x105': 'switch', '135x122': 'ds', '168x99': 'psp', '135x105': 'vita', '185x133': 'clamshell', '220x171': 'neogeo', '98x88': 'fds' }
 const shapeOf = (look?: CaseLook): string => look?.model === 'jewel' ? (look.size === LONG_JEWEL ? 'jewel-long' : 'jewel') : (look && SHAPES[`${look.size[0]}x${look.size[1]}`]) || 'dvd'
 
 const MODELS: Record<CaseModel, { url: string; parts: PartName[]; needs: PartName }> = {
   // (Its shape in place of the star.)
   keep: { url: 'private/case-*.vtm', parts: ['Case', 'Insert', 'Film'], needs: 'Insert' },
   jewel: { url: 'private/case-*.vtm', parts: ['Case', 'Tray', 'Hinge', 'Cover', 'Inlay'], needs: 'Cover' },
-  vhs: { url: 'private/case-vhs.vtm', parts: ['Sleeve', 'Tape', 'Label'], needs: 'Sleeve' }
+  vhs: { url: 'private/case-vhs.vtm', parts: ['Sleeve', 'Tape', 'Label'], needs: 'Sleeve' },
+  disk: { url: 'private/case-*.vtm', parts: ['Case', 'Disk', 'Hub', 'Cover', 'Label'], needs: 'Disk' }
 }
 
 /**
@@ -355,7 +365,7 @@ function sheet(w: number, h: number): [HTMLCanvasElement, CanvasRenderingContext
 /** The keep case's sheet for a game: back | spine | front, the front its cover to the edges (covers are made for their case's shape). */
 function paintInsert(image: HTMLImageElement, look: CaseLook, title: string): HTMLCanvasElement {
   const clam = look.size === CLAMSHELL
-  const { back, spine, aspect } = clam ? CLAMSHELL_SHEET : { back: BACK_END, spine: SPINE_END, aspect: SHEET_ASPECT }
+  const { back, spine, aspect } = clam ? CLAMSHELL_SHEET : look.size === SNAP_CASE ? SNAP_SHEET : { back: BACK_END, spine: SPINE_END, aspect: SHEET_ASPECT }
   const [canvas, ctx] = sheet(SHEET_H * aspect, SHEET_H)
   const { width: w, height: h } = canvas
   const backW = Math.round(w * back)
@@ -425,6 +435,33 @@ function paintSleeve(image: HTMLImageElement, look: CaseLook, title: string): HT
   // The inside, the ends and the open edge: plain grey card.
   ctx.fillStyle = '#2b2825'
   ctx.fillRect(insideX, 0, w - insideX, h)
+  return canvas
+}
+
+/** A Disk System card's label: which side, the title. */
+function paintDiskLabel(title: string): HTMLCanvasElement {
+  const [canvas, ctx] = sheet(1024, 1024 * (19 / 54))
+  const { width: w, height: h } = canvas
+  const { display, body } = fonts()
+  ctx.fillStyle = '#f4f1ea'
+  ctx.fillRect(0, 0, w, h)
+  ctx.fillStyle = '#c8265a'
+  ctx.fillRect(0, 0, w, h * 0.2)
+  ctx.fillRect(0, h * 0.86, w, h * 0.14)
+  ctx.textBaseline = 'middle'
+  ctx.fillStyle = '#ffffff'
+  ctx.font = `${Math.round(h * 0.12)}px ${display}`
+  ctx.fillText('DISK SYSTEM', w * 0.05, h * 0.105)
+  ctx.fillStyle = '#d2232a'
+  ctx.fillRect(w * 0.05, h * 0.36, h * 0.34, h * 0.34)
+  ctx.fillStyle = '#ffffff'
+  ctx.textAlign = 'center'
+  ctx.font = `${Math.round(h * 0.24)}px ${display}`
+  ctx.fillText('A', w * 0.05 + h * 0.17, h * 0.54)
+  ctx.textAlign = 'left'
+  ctx.fillStyle = '#1d1c1f'
+  ctx.font = `600 ${fit(ctx, title, w * 0.72, Math.round(h * 0.24), body)}px ${body}`
+  ctx.fillText(title, w * 0.22, h * 0.54)
   return canvas
 }
 
@@ -503,7 +540,7 @@ export function makeKeepCase(model: Template, look: CaseLook, image: HTMLImageEl
     transparent: translucent,
     opacity: look.opacity,
     // A clear jewel case's lid mustn't hide what's under it from the depth test.
-    depthWrite: !(translucent && model.model === 'jewel'),
+    depthWrite: !(translucent && model.model === 'jewel') && model.model !== 'disk',
     envMap
   })
   const textures: THREE.Texture[] = []
@@ -554,6 +591,18 @@ export function makeKeepCase(model: Template, look: CaseLook, image: HTMLImageEl
       materials.Cover = printed(paintCover(image, COVER_ASPECT * (119 / (119 + extra))))
       materials.Inlay = printed(paintInlay(image, look, title, INLAY_ASPECT * (120 / (120 + extra))))
     }
+  } else if (model.model === 'disk') {
+    // The clear case as a jewel case's: it only adds light. No cover: the card's own label shows.
+    materials.Disk = lit(new THREE.MeshStandardMaterial({ color: look.colour, roughness: look.roughness, metalness: 0, envMap }), 'Disk')
+    materials.Hub = lit(new THREE.MeshStandardMaterial({ color: 0x1a1718, roughness: 0.4, metalness: 0, envMap }), 'Hub')
+    shell.color.set(CLEAR_TINT)
+    shell.roughness = 0.05
+    shell.transparent = true
+    shell.blending = THREE.AdditiveBlending
+    if (studio) shell.envMap = studio
+    shell.envMapIntensity = 0.9
+    if (image) materials.Cover = printed(paintCover(image, 76 / 76.8))
+    else materials.Label = printed(paintDiskLabel(title))
   } else if (!image && model.model === 'vhs') {
     // A blank tape: a stock sleeve, already in the sleeve's layout (blankSleeve).
     materials.Tape = lit(shell, 'Tape')
@@ -580,7 +629,7 @@ export function makeKeepCase(model: Template, look: CaseLook, image: HTMLImageEl
     const mesh = new THREE.Mesh(part.geometry.clone(), material)
     mesh.scale.set(width, height, depth)
     // The shell, then what's printed on or under it.
-    mesh.renderOrder = part.name === 'Case' ? (model.model === 'jewel' ? 2 : 0) : part.name === 'Tape' ? 0 : part.name === 'Film' ? 2 : 1
+    mesh.renderOrder = part.name === 'Case' ? (model.model === 'jewel' || model.model === 'disk' ? 2 : 0) : part.name === 'Tape' || part.name === 'Disk' ? 0 : part.name === 'Film' ? 2 : 1
     object.add(mesh)
   }
   if (model.model === 'jewel' && spinePrint && image) {
@@ -609,7 +658,12 @@ export function makeKeepCase(model: Template, look: CaseLook, image: HTMLImageEl
   const front: CaseFront =
     model.model === 'jewel'
       ? { x: ((HINGE_RIGHT + 0.5) / 2) * width, y: 0, width: (0.5 - HINGE_RIGHT) * width, height, z: depth / 2 + lift, perMm }
-      : { x: 0, y: 0, width, height, z: depth / 2 + lift, perMm }
+      : look.size === SNAP_CASE
+        ? // Its cover, short of the grips; a disk's, above the card's NINTENDO.
+          { x: -11.5 * perMm, y: 0, width: 148 * perMm, height, z: depth / 2 + lift, perMm }
+        : model.model === 'disk'
+          ? { x: 0, y: 6.6 * perMm, width: 76 * perMm, height: 76.8 * perMm, z: depth / 2 + lift, perMm }
+          : { x: 0, y: 0, width, height, z: depth / 2 + lift, perMm }
   return { object, materials: Object.values(materials), textures, width, height, front }
 }
 

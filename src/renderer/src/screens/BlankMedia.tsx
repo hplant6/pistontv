@@ -33,7 +33,7 @@ function lookOf(kind: string): string {
   if (isClamshell(kind)) return 'Clamshells'
   if (isCardboard(kind)) return 'Cardboard boxes'
   const model = keepCaseFor(kind)?.model
-  return model === 'jewel' ? 'Jewel cases' : model === 'vhs' ? 'VHS sleeves' : 'DVD cases'
+  return model === 'jewel' ? 'Jewel cases' : model === 'vhs' ? 'VHS sleeves' : model === 'disk' ? 'Disk cases' : 'DVD cases'
 }
 
 // The tapes' titles pick their sleeve (by a hash of the title): these four land on each of the four.
@@ -50,7 +50,7 @@ const BLANKS: Blank[] = [
   { id: 'record', title: 'An album', kind: 'music', look: 'Records' }
 ]
 
-const LOOKS = ['DVD cases', 'Jewel cases', 'Cardboard boxes', 'Clamshells', 'VHS sleeves', 'Records']
+const LOOKS = ['DVD cases', 'Jewel cases', 'Cardboard boxes', 'Clamshells', 'Disk cases', 'VHS sleeves', 'Records']
 
 function useBlankSelected(item: Blank | null): ListSelected {
   return {

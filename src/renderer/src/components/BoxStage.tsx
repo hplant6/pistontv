@@ -906,7 +906,7 @@ function makeStage(): Stage {
     const look = keepCaseFor(console)
     // No cover: a DVD or jewel case stands empty, a DVD case's under its clear sleeve (Henry 2026-12-12); anyone else's, none.
     // A tape: in one of the stock blank sleeves.
-    const blankModel = look?.model === 'keep' || look?.model === 'jewel' || look?.model === 'vhs' ? look.model : null
+    const blankModel = look?.model === 'keep' || look?.model === 'jewel' || look?.model === 'vhs' || look?.model === 'disk' ? look.model : null
     if (!url && !(blank && (blankModel || console === 'music' || isCardboard(console)))) return swap(null)
     // Another system (a tab changed): the last one's case goes at once, not when the new cover's in (Henry:
     // the previous scene showed first). Scrolling one list keeps the old case until the new one's ready.
