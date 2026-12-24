@@ -26,6 +26,10 @@ const SYSTEMS: Record<string, string> = {
   // Cardboard (Henry 2026-12-12), its shape the cover art's.
   gamegear: 'GAME GEAR',
   atari7800: 'ATARI 7800',
+  // (Henry 2026-12-24: out of the clamshell.)
+  atari2600: 'ATARI 2600',
+  atari5200: 'ATARI 5200',
+  sega32x: 'SEGA 32X',
   colecovision: 'COLECOVISION',
   intellivision: 'INTELLIVISION',
   odyssey2: 'ODYSSEY 2',
@@ -53,8 +57,6 @@ const SYSTEMS: Record<string, string> = {
   pico8: 'PICO-8',
   wasm4: 'WASM-4',
   virtualboy: 'VIRTUAL BOY',
-  ngpc: 'NEO GEO POCKET COLOR',
-  ngp: 'NEO GEO POCKET',
   wonderswancolor: 'WONDERSWAN COLOR',
   wonderswan: 'WONDERSWAN',
   gx4000: 'AMSTRAD GX4000',
@@ -82,6 +84,13 @@ const SYSTEMS: Record<string, string> = {
 export function isCardboard(platform: string): boolean {
   return platform in SYSTEMS
 }
+
+/** A disc game sold in a tall cardboard box (America's early 3DO games), told by its cover's shape. */
+export function isLongBox(platform: string, aspect: number): boolean {
+  return platform === '3do' && aspect < 0.65
+}
+/** That box's depth, as a share of its height. */
+export const LONG_BOX_DEPTH = 0.12
 
 // The systems' logos (white, the ES-DE Alpha theme's, as the sidebar's), printed on the side in the name's place
 // (Henry 2026-12-12); the name's still printed where a system has none.
@@ -281,7 +290,7 @@ function resized(source: THREE.BufferGeometry, name: PartName, size: number[], p
 }
 
 /** A cartridge box's longer side, in mm (for stickers' size): a console game's about 180, a handheld's smaller. */
-const LONG_SIDE_MM: Record<string, number> = { x68000: 260, fmtowns: 240, pc88: 260, pc98: 260, apple2: 230, apple2gs: 230, macintosh: 230, atarist: 230, atari800: 230, atarixe: 200, x1: 260, amiga: 230, dos: 240, c64: 230, atari7800: 178, sfc: 190, famicom: 135, fds: 130, gb: 125, gbc: 125, gba: 125, gamegear: 150, lynx: 150, ngpc: 125, ngp: 125, wonderswancolor: 125, wonderswan: 125, ngage: 150, pico8: 125, gameandwatch: 150, pokemini: 90, megaduck: 125, supervision: 125, wasm4: 125, virtualboy: 150 }
+const LONG_SIDE_MM: Record<string, number> = { x68000: 260, fmtowns: 240, pc88: 260, pc98: 260, apple2: 230, apple2gs: 230, macintosh: 230, atarist: 230, atari800: 230, atarixe: 200, x1: 260, amiga: 230, dos: 240, c64: 230, atari7800: 178, atari2600: 190, atari5200: 200, '3do': 270, sfc: 190, famicom: 135, fds: 130, gb: 125, gbc: 125, gba: 125, gamegear: 150, lynx: 150, wonderswancolor: 125, wonderswan: 125, ngage: 150, pico8: 125, gameandwatch: 150, pokemini: 90, megaduck: 125, supervision: 125, wasm4: 125, virtualboy: 150 }
 
 /** A cartridge game's cardboard box, `width` × `height` × `depth`, centred on the origin, the front facing +z. */
 export function makeCardboardBox(
@@ -413,6 +422,9 @@ const BLANK_ASPECT: Record<string, number> = {
   gamegear: 0.78,
   lynx: 0.8,
   atari7800: 0.72,
+  atari2600: 0.74,
+  atari5200: 0.73,
+  sega32x: 0.71,
   colecovision: 0.76,
   intellivision: 0.73,
   odyssey2: 0.73,
@@ -442,8 +454,6 @@ const BLANK_ASPECT: Record<string, number> = {
   pico8: 0.73,
   wasm4: 0.73,
   virtualboy: 1.12,
-  ngpc: 0.86,
-  ngp: 0.86,
   wonderswancolor: 0.72,
   wonderswan: 0.72,
   gx4000: 0.72,
