@@ -980,6 +980,36 @@ export function App() {
           onNavigate={setScreen}
         />
       )}
+      {screen === 'arduboy' && home && (
+        <Library
+          screen="arduboy"
+          load={loadRegional.arduboy}
+          empty="No Arduboy games found. pistonTV looks in your EmuDeck roms/arduboy folder."
+          onFavorite={window.steamtv.toggleFavorite}
+          logos={home.platformLogos}
+          onNavigate={setScreen}
+        />
+      )}
+      {screen === 'vic20' && home && (
+        <Library
+          screen="vic20"
+          load={loadRegional.vic20}
+          empty="No VIC-20 games found. pistonTV looks in your EmuDeck roms/vic20 folder."
+          onFavorite={window.steamtv.toggleFavorite}
+          logos={home.platformLogos}
+          onNavigate={setScreen}
+        />
+      )}
+      {screen === 'atari5200' && home && (
+        <Library
+          screen="atari5200"
+          load={loadRegional.atari5200}
+          empty="No Atari 5200 games found. pistonTV looks in your EmuDeck roms/atari5200 folder."
+          onFavorite={window.steamtv.toggleFavorite}
+          logos={home.platformLogos}
+          onNavigate={setScreen}
+        />
+      )}
       {screen === 'x1' && home && (
         <Library
           screen="x1"

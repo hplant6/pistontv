@@ -8,7 +8,7 @@ groups of `- ` points. Collect changes under `## Unreleased` until then.
 
 ## 1.5.0
 
-Forty-six more systems have tabs of their own, and nearly every console, handheld and arcade cabinet in pistonTV is now a new 3D model of our own. A tab shows by itself once its games and its emulator are there.
+Forty-nine more systems have tabs of their own, and nearly every console, handheld and arcade cabinet in pistonTV is now a new 3D model of our own. A tab shows by itself once its games and its emulator are there.
 
 ### Added
 - **Settings → TV**: pick up a controller and the TV comes on, on the right input; put the box to sleep and the TV goes off. It works over your home network with Sony TVs, and TVs with Roku built in (TCL, Hisense and others), with nothing else to install. If the TV is showing something else it's left alone, unless you press the controller's Home button. Hold Select and press the D-pad up or down for the TV's volume, in games and films too; a soundbar or amplifier on the TV follows as it does with the TV's own remote.
@@ -46,10 +46,13 @@ Forty-six more systems have tabs of their own, and nearly every console, handhel
 - **Apple II** and **ZX Spectrum** tabs: games in roms/apple2 and roms/zxspectrum open in RetroArch's AppleWin and Fuse, zipped or not, no BIOS needed. The Apple II has its Monitor II on top and a Disk II drive beside it, and in the 3D game view each game's clip plays on that monitor. The Spectrum is the rubber-keyed 48K, in front of the 1980s TV.
 - **Apple IIGS** and **Macintosh** tabs: games in roms/apple2gs open in RetroArch's MAME (which needs MAME's apple2gs.zip in the same folder) and those in roms/macintosh in its Mini vMac (which needs MacII.ROM). IIGS games kept as Applesauce flux recordings (.a2r), which MAME can't open, are turned into ordinary disk images the first time; copy-protected ones and 5.25" ones can't be. Each tab has a turning computer of its own, the IIGS with its monitor, 3.5" drive, keyboard and mouse, and the first Macintosh of 1984, and in the 3D game view each game's clip plays on its screen.
 - **Atari ST** tab: games in roms/atarist open in RetroArch's Hatari, zipped or not; it needs the computer's own TOS as tos.img. A game on several disks starts with all of them ready to swap. It has a turning 1040STF of its own with its SC1224 monitor and mouse, and in the 3D game view each game's clip plays on that monitor.
+- **Atari 5200** tab: games in roms/atari5200 open in RetroArch's a5200, zipped or not, no BIOS needed. It has a turning four-port 5200 of its own with its keypad controller plugged in.
+- **VIC-20** tab: games in roms/vic20 (cartridges, disks, tapes and programs, zipped or not) open in RetroArch's VICE, no BIOS needed. It has a turning VIC-20 of its own.
+- **Arduboy** tab: games in roms/arduboy open in RetroArch's Arduous or Ardens, zipped or not. It has a turning see-through Arduboy of its own, and in the 3D game view each game's clip plays on its screen.
 - Albums are a new model: a record with real grooves and a shine that moves over them, in a jacket that bows open round it, in a loose clear sleeve.
 - GX4000 games come in Amstrad's black case, its finger grip dished into the top.
 - Neo Geo Pocket games come in SNK's small hard case, SNK moulded on its grip. The 32X, Atari 2600 and 5200 come in cardboard, as they did.
-- CD covers as wide as the whole case (3DO, Mega-CD, some PlayStation) are shown whole, over the spine bar; their sides were trimmed. America's tall Sega CD games stand in the long case, its tall 3DO games in a cardboard box.
+- CD covers as wide as the whole case (3DO, Mega-CD, some PlayStation) are shown whole, over the spine bar; their sides were trimmed. America's tall Sega CD games stand in the long case, its tall 3DO games in a cardboard box, as do the PC-FX's and Amiga CD32's tall ones.
 - Neo Geo games come in SNK's big black snap case, its grips and latch down the opening side. Famicom Disk System games come in their small clear case, the yellow disk behind the cover; with no cover, the disk's own label carries the title.
 - Cardboard boxes are a new model: folded edges, tucked flaps with bare card showing where they're cut, corners a little knocked, and slim as the real ones are (they were about twice as deep). Each is made to its cover's own shape, its corners and flaps never stretched.
 - The plastic clamshell (Genesis, Mega Drive, Master System) is a new model at its real size: half as deep as before, with thin covers, two flat-sided trays inside, the thumb's cut-out and the cover on a printed sheet under a clear sleeve.

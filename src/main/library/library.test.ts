@@ -68,6 +68,7 @@ import { orderDisks, px68kCommand, x68000Content } from './x68000'
 import { atari800Command } from './atari800'
 import { np2kaiCommand, quasi88Command } from './nec'
 import { appleWinCommand, fuseCommand, hatariCommand } from './homeComputers'
+import { a5200Command, arduboyCommand, xvicCommand } from './cartridges'
 import { a2rImage } from './a2r'
 import type { DiscGame } from './discs'
 import { iigsCommand, miniVmacCommand } from './apples'
@@ -1107,6 +1108,27 @@ describe('apple iigs and macintosh', () => {
 })
 
 describe('apple ii and zx spectrum', () => {
+  it('opens Arduboy, VIC-20 and Atari 5200 games, each in its core', async () => {
+    const root = await mkdtemp(join(tmpdir(), 'steamtv-cart-'))
+    const files = { arduboy: ['Arcodia.hex', 'Ardu-Racer.arduboy', 'cover.png'], vic20: ['Omega Race.a0', 'Quest (Disk 1).d64', 'Quest (Disk 2).d64'], atari5200: ['Vanguard.a52', 'notes.txt'] }
+    for (const [dir, names] of Object.entries(files)) {
+      await mkdir(join(root, dir))
+      for (const name of names) await writeFile(join(root, dir, name), '')
+    }
+    const config = { romRoot: root, retroarch: ['retroarch'], arduousCore: '/c/arduous.so', ardensCore: '/c/ardens.so', xvicCore: '/c/xvic.so', a5200Core: '/c/a5200.so' } as Config
+    const [arcodia, racer, ...rest] = await loadRegionalGames(config, 'arduboy')
+    expect(rest).toEqual([])
+    const core = (game: typeof arcodia, installed: string[]) => arduboyCommand(config, game, (path) => installed.includes(String(path))).args[1]
+    expect([core(arcodia, ['/c/arduous.so', '/c/ardens.so']), core(racer, ['/c/arduous.so', '/c/ardens.so']), core(arcodia, ['/c/ardens.so']), core(racer, ['/c/arduous.so'])]).toEqual(['/c/arduous.so', '/c/ardens.so', '/c/ardens.so', '/c/arduous.so'])
+    const [omega, quest, ...others] = await loadRegionalGames(config, 'vic20')
+    expect(others).toEqual([])
+    expect((await xvicCommand(config, omega)).args).toEqual(['-L', '/c/xvic.so', '-f', join(root, 'vic20', 'Omega Race.a0')])
+    expect((await xvicCommand(config, quest)).args[3]).toMatch(/\.m3u$/)
+    const [vanguard, ...none] = await loadRegionalGames(config, 'atari5200')
+    expect(none).toEqual([])
+    expect(a5200Command(config, vanguard)).toEqual({ command: 'retroarch', args: ['-L', '/c/a5200.so', '-f', join(root, 'atari5200', 'Vanguard.a52')] })
+  })
+
   it("lists an Atari ST game's disks, those of one zip too", async () => {
     const root = await mkdtemp(join(tmpdir(), 'steamtv-st-'))
     const data = join(root, 'data')

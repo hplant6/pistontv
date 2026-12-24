@@ -421,6 +421,18 @@ const PRODUCT_LIST: Partial<Record<string, Product>> = {
     // As the Mega Duck: Watara's, with the bending neck, a game in its back.
     model: 'private/supervision.vtm'
   },
+  arduboy: {
+    // The credit-card Arduboy (2015), see-through. Built in Blender, measured from photos (2026-12-24), standing up.
+    model: 'private/arduboy.vtm'
+  },
+  vic20: {
+    // The Commodore 64's case in its first colours: built from ours, its keys and badges measured from photos (2026-12-24).
+    model: 'private/vic20.vtm'
+  },
+  atari5200: {
+    // The first, four-port model with its controller plugged in. Built in Blender, measured from photos (2026-12-24).
+    model: 'private/atari5200.vtm'
+  },
   atari7800: {
     // Built in Blender from reference photos, as the 3DO (2026-12-22).
     model: 'private/atari7800.vtm'

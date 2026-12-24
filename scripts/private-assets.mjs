@@ -166,6 +166,9 @@ const ASSETS = [
   { from: 'models/pokemini.glb', to: 'pokemini.vtm', name: 'Pokémon Mini model', keepAttributes: true },
   { from: 'models/megaduck.glb', to: 'megaduck.vtm', name: 'Mega Duck model', keepAttributes: true },
   { from: 'models/supervision.glb', to: 'supervision.vtm', name: 'Watara Supervision model', keepAttributes: true },
+  { from: 'models/arduboy.glb', to: 'arduboy.vtm', name: 'Arduboy model', keepAttributes: true },
+  { from: 'models/vic20.glb', to: 'vic20.vtm', name: 'VIC-20 model', keepAttributes: true },
+  { from: 'models/atari5200.glb', to: 'atari5200.vtm', name: 'Atari 5200 model', keepAttributes: true },
   { from: 'models/atari2600.glb', to: 'atari2600.vtm', name: 'Atari 2600 model' },
   { from: 'models/virtualboy.glb', to: 'virtualboy.vtm', name: 'Virtual Boy model' },
   // keepAttributes: its LCD has no texture, and prune would drop the UVs its clips are drawn through.

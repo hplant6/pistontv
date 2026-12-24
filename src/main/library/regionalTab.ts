@@ -2,6 +2,7 @@ import { join } from 'node:path'
 import { REGIONAL_TABS, type LibraryTab, type RegionalTab } from '../../shared/types'
 import { recentsLayout, type Config } from '../config'
 import { atari800Command, x1Command, XE_TITLES } from './atari800'
+import { a5200Command, arduboyCommand, xvicCommand } from './cartridges'
 import { discContent, dumpName, scanDiscImages, type DiscGame } from './discs'
 import { emulatedTab, fillEmulatedArt, withNames, type EmulatedGame } from './emulated'
 import { romRoot } from './emudeck'
@@ -21,6 +22,7 @@ import { px68kCommand } from './x68000'
 // The SG-1000, never sold in the West, opens as easily here too: in the Master System's emulator.
 // The MSX computers, sold in Japan, Europe and Brazil, are here as well: one emulator, a tab for each generation.
 // So are Sharp's X1 and X68000, Fujitsu's FM Towns and NEC's PC-88 and PC-98, sold only in Japan, and Atari's 8-bit computers.
+// The Arduboy, the VIC-20 and the Atari 5200 came last (cartridges.ts).
 // A tab shows only once its folder has games in it. The Famicom, whose Disk System is a console more, is famicomTab.ts.
 
 type Open = (config: Config, game: DiscGame) => Promise<{ command: string; args: string[] }>
@@ -77,6 +79,9 @@ const REGIONS = {
   apple2gs: { tab: 'apple2gs', emulator: 'MAME', images: /^(?!apple2gs\w*\.(zip|7z)$).*\.(2mg|po|dsk|do|nib|woz|dc42|img|a2r|zip|7z)$/i, open: (config, game) => iigsCommand(config, game) },
   macintosh: { tab: 'macintosh', emulator: 'Mini vMac', images: /\.(dsk|img|hvf|zip)$/i, open: (config, game) => miniVmacCommand(config, game) },
   atarist: { tab: 'atarist', emulator: 'Hatari', images: /\.(st|msa|stx|dim|ipf|zip)$/i, discs: true, open: (config, game) => hatariCommand(config, game) },
+  vic20: { tab: 'vic20', emulator: 'VICE', images: /\.(a0|b0|20|40|60|70|bin|crt|d64|d71|d81|g64|nib|p00|prg|rom|t64|tap|zip|7z)$/i, discs: true, open: xvicCommand },
+  atari5200: { tab: 'atari5200', emulator: 'a5200', images: /\.(a52|bin|car|rom|zip|7z)$/i, open: async (config, game) => a5200Command(config, game) },
+  arduboy: { tab: 'arduboy', emulator: 'Arduous', images: /\.(hex|arduboy|zip|7z)$/i, open: async (config, game) => arduboyCommand(config, game) },
   x1: { tab: 'x1', emulator: 'X1', images: /\.(dx1|2d|2hd|tfd|d88|88d|hdm|xdf|dup|tap|cmd|zip)$/i, discs: true, open: async (config, game) => x1Command(config, game) },
   // ES-DE's two folders for Atari's 8-bit computers, on one tab.
   atari800: { tab: 'atari800', emulator: 'Atari800', images: ATARI, discs: true, titles: XE_TITLES, open: atari800Command },

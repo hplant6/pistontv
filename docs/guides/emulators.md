@@ -67,6 +67,7 @@ New games show up the next time you open their tab, or when you come back to pis
 | Vectrex | vectrex | RetroArch (vecx) | .vec, .bin, .zip, .7z |
 | DOS | dos | RetroArch (DOSBox Pure; it asks which program to start the first time) | .zip, .dosz (a game's folder, zipped), .cue, .iso, .chd, .img, .ima, .vhd, .conf, .m3u |
 | Commodore 64 | c64 | RetroArch (VICE x64sc) | .d64, .d71, .d81, .g64, .nib, .t64, .tap, .crt, .prg, .p00, .m3u, .zip, .7z |
+| VIC-20 | vic20 | RetroArch (VICE xvic) | .prg, .crt, .a0, .b0, .20, .40, .60, .70, .rom, .bin, .d64, .d71, .d81, .g64, .nib, .t64, .tap, .p00, .m3u, .zip, .7z |
 | Atari 7800 | atari7800 | RetroArch (ProSystem) | .a78, .bin, .zip, .7z |
 | PICO-8 | pico8 | PICO-8 itself, if it's in ~/Applications/pico-8; else RetroArch (Retro8) | .p8.png, .png, .p8 |
 | WASM-4 | wasm4 | RetroArch (WASM-4) | .wasm, .zip, .7z |
@@ -79,6 +80,7 @@ New games show up the next time you open their tab, or when you come back to pis
 | Pokémon Mini | pokemini | RetroArch (PokeMini) | .min, .zip, .7z |
 | Mega Duck | megaduck | RetroArch (SameDuck) | .bin, .duck, .zip, .7z |
 | Watara Supervision | supervision | RetroArch (Potator) | .sv, .bin, .zip, .7z |
+| Arduboy | arduboy | RetroArch (Arduous, or Ardens for .arduboy files) | .hex, .arduboy, .zip, .7z |
 | MSX | msx1, msx | RetroArch (blueMSX), with blueMSX's Machines and Databases folders in RetroArch's system folder | .rom, .mx1, .mx2, .dsk, .cas, .zip, .7z |
 | MSX2 | msx2 | As the MSX | .rom, .mx1, .mx2, .dsk, .cas, .zip, .7z |
 | MSX turbo R | msxturbor | As the MSX, on a turbo R machine | .rom, .mx1, .mx2, .dsk, .cas, .zip, .7z |
@@ -94,6 +96,7 @@ New games show up the next time you open their tab, or when you come back to pis
 | Sharp X1 | x1 | RetroArch (X1); IPLROM.X1 and IPLROM.X1T in an xmil folder in RetroArch's system folder are optional | .dx1, .2d, .2hd, .d88, .hdm, .xdf, .tap, .zip |
 | Atari 800 | atari800, atarixe | RetroArch (Atari800) | .atr, .atx, .xfd, .dcm, .cas, .car, .rom, .bin, .com, .xex, .zip, .7z |
 | Atari 2600 | atari2600 | RetroArch (Stella) | .a26, .bin, .zip, .7z |
+| Atari 5200 | atari5200 | RetroArch (a5200) | .a52, .bin, .car, .rom, .zip, .7z |
 | Virtual Boy | virtualboy | RetroArch (Beetle VB) | .vb, .vboy, .bin, .zip, .7z |
 | Neo Geo Pocket Color | ngpc | RetroArch (Beetle NeoPop) | .ngc, .ngp, .ngpc, .npc, .bin, .zip, .7z |
 | Neo Geo Pocket | ngp | RetroArch (Beetle NeoPop) | .ngp, .ngc, .bin, .zip, .7z |
