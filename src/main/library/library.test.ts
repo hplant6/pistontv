@@ -65,6 +65,7 @@ import { dosContent, loadDosGames, dosboxCommand } from './dosTab'
 import { loadFamicomGames, loadFdsGames } from './famicomTab'
 import { blueMsxCommand, setTurboRMachine } from './msx'
 import { orderDisks, px68kCommand, x68000Content } from './x68000'
+import { atari800Command } from './atari800'
 import { regionalCommand, regionalGames, regionalPlatform, loadRegionalGames } from './regionalTab'
 import { mesenCommand } from './nesTab'
 import { loadSegaCdGames, segaCdCommand } from './segacdTab'
@@ -996,6 +997,25 @@ describe('msx', () => {
     await setTurboRMachine(dir)
     expect(await readFile(file, 'utf8')).toBe('mine')
     await setTurboRMachine(join(dir, 'missing'))
+  })
+})
+
+describe('atari 800 and sharp x1', () => {
+  it('lists both Atari folders on one tab, with short names in full, and opens them', async () => {
+    const root = await mkdtemp(join(tmpdir(), 'steamtv-atari-'))
+    for (const file of ['atari800/M.U.L.E. (1983)(Electronic Arts).atr', 'atarixe/brnblstr.zip', 'atarixe/dummy.a52', 'x1/Xevious (Disk 1).d88', 'x1/Xevious (Disk 2).d88']) {
+      await mkdir(join(root, file.split('/')[0]), { recursive: true })
+      await writeFile(join(root, file), '')
+    }
+    const config = { romRoot: root, retroarch: ['retroarch'], atari800Core: '/cores/a.so', x1Core: '/cores/x1.so' } as Config
+    expect((await regionalGames(config, 'atari800')).map((g) => g.id)).toEqual(['atarixe:brnblstr.zip', 'atari800:M.U.L.E. (1983)(Electronic Arts).atr'])
+    expect((await regionalGames(config, 'atari800'))[0].title).toBe('Barnyard Blaster')
+    expect(gameTab('atarixe:brnblstr.zip')).toBe('atari800')
+    const [barnyard] = await loadRegionalGames(config, 'atarixe')
+    expect(await atari800Command(config, barnyard)).toEqual({ command: 'retroarch', args: ['-L', '/cores/a.so', '-f', barnyard.path] })
+    const [xevious, ...rest] = await loadRegionalGames(config, 'x1')
+    expect(rest).toEqual([])
+    expect((await regionalCommand(config, 'x1', xevious)).args).toEqual(['-L', '/cores/x1.so', '-f', join(root, 'x1', 'Xevious (Disk 1).d88')])
   })
 })
 

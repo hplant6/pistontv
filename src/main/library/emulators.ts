@@ -121,6 +121,8 @@ export function cdiCoreFile(config: Config): string {
 
 export const BLUEMSX_CORE = join(CORES, 'bluemsx_libretro.so')
 export const PX68K_CORE = join(CORES, 'px68k_libretro.so')
+export const X1_CORE = join(CORES, 'x1_libretro.so')
+export const ATARI800_CORE = join(CORES, 'atari800_libretro.so')
 
 export const FREEINTV_CORE = join(CORES, 'freeintv_libretro.so')
 export const O2EM_CORE = join(CORES, 'o2em_libretro.so')
@@ -268,6 +270,10 @@ export function emulatorInstalled(config: Config, tab: Exclude<LayoutTab, 'steam
       return canRun(config.retroarch ?? RETROARCH) && existsSync(config.blueMsxCore ?? BLUEMSX_CORE)
     case 'x68000':
       return canRun(config.retroarch ?? RETROARCH) && existsSync(config.px68kCore ?? PX68K_CORE)
+    case 'x1':
+      return canRun(config.retroarch ?? RETROARCH) && existsSync(config.x1Core ?? X1_CORE)
+    case 'atari800':
+      return canRun(config.retroarch ?? RETROARCH) && existsSync(config.atari800Core ?? ATARI800_CORE)
     case 'intellivision':
       return canRun(config.retroarch ?? RETROARCH) && existsSync(config.intellivisionCore ?? FREEINTV_CORE)
     case 'odyssey2':

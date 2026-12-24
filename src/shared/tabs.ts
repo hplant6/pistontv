@@ -65,6 +65,8 @@ export const TAB_LIST: { id: 'home' | HideableTab; label: string }[] = [
   { id: 'msx2', label: 'MSX2' },
   { id: 'msxturbor', label: 'MSX turbo R' },
   { id: 'x68000', label: 'X68000' },
+  { id: 'x1', label: 'Sharp X1' },
+  { id: 'atari800', label: 'Atari 800' },
   { id: 'gx4000', label: 'GX4000' },
   { id: 'cdimono1', label: 'CD-i' },
   { id: 'ngage', label: 'N-Gage' },
@@ -135,7 +137,7 @@ export function newPlaylistPlace(screen: string): PlaylistPlace {
  */
 export function gameTab(id: string): LayoutTab | null {
   const prefix = id.slice(0, id.indexOf(':'))
-  const tab = prefix === 'shortcut' ? 'steam' : prefix === 'arcade' && id.startsWith('arcade:neogeo/') ? 'neogeo' : prefix === 'tgcd' ? 'tg16' : prefix === 'wonderswan' ? 'wonderswancolor' : prefix === 'pcenginecd' ? 'pcengine' : prefix === 'msx' ? 'msx1' : prefix
+  const tab = prefix === 'shortcut' ? 'steam' : prefix === 'arcade' && id.startsWith('arcade:neogeo/') ? 'neogeo' : prefix === 'tgcd' ? 'tg16' : prefix === 'wonderswan' ? 'wonderswancolor' : prefix === 'pcenginecd' ? 'pcengine' : prefix === 'msx' ? 'msx1' : prefix === 'atarixe' ? 'atari800' : prefix
   return (PLAYLIST_TABS as string[]).includes(tab) ? (tab as LayoutTab) : null
 }
 

@@ -83,6 +83,8 @@ New games show up the next time you open their tab, or when you come back to pis
 | MSX2 | msx2 | As the MSX | .rom, .mx1, .mx2, .dsk, .cas, .zip, .7z |
 | MSX turbo R | msxturbor | As the MSX, on a turbo R machine | .rom, .mx1, .mx2, .dsk, .cas, .zip, .7z |
 | X68000 | x68000 | RetroArch (PX68k), with iplrom.dat and cgrom.dat in a keropi folder in RetroArch's system folder | .dim, .hdm, .xdf, .d88, .2hd, .img, .hdf, .m3u, .zip |
+| Sharp X1 | x1 | RetroArch (X1); IPLROM.X1 and IPLROM.X1T in an xmil folder in RetroArch's system folder are optional | .dx1, .2d, .2hd, .d88, .hdm, .xdf, .tap, .zip |
+| Atari 800 | atari800, atarixe | RetroArch (Atari800) | .atr, .atx, .xfd, .dcm, .cas, .car, .rom, .bin, .com, .xex, .zip, .7z |
 | Atari 2600 | atari2600 | RetroArch (Stella) | .a26, .bin, .zip, .7z |
 | Virtual Boy | virtualboy | RetroArch (Beetle VB) | .vb, .vboy, .bin, .zip, .7z |
 | Neo Geo Pocket Color | ngpc | RetroArch (Beetle NeoPop) | .ngc, .ngp, .ngpc, .npc, .bin, .zip, .7z |

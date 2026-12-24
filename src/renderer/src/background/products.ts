@@ -271,6 +271,14 @@ const PRODUCT_LIST: Partial<Record<string, Product>> = {
     // Sharp's first X68000 in black (1987) with its CZ-600D monitor, keyboard and trackball mouse. Built in Blender, measured from photos (2026-12-23).
     model: 'private/x68000.vtm'
   },
+  x1: {
+    // Sharp's X1 (CZ-800C, 1982) in rose red, its CZ-800D TV on top and keyboard in front. Built in Blender, measured from photos (2026-12-23).
+    model: 'private/x1.vtm'
+  },
+  atari800: {
+    // Built in Blender, measured from photos (2026-12-23).
+    model: 'private/atari800.vtm'
+  },
   c64: {
     // The first, "breadbin" one. Built in Blender from reference photos, as the 3DO (2026-12-22).
     model: 'private/c64.vtm'

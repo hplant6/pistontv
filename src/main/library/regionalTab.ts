@@ -1,6 +1,7 @@
 import { join } from 'node:path'
 import { REGIONAL_TABS, type LibraryTab, type RegionalTab } from '../../shared/types'
 import { recentsLayout, type Config } from '../config'
+import { atari800Command, x1Command, XE_TITLES } from './atari800'
 import { discContent, dumpName, scanDiscImages, type DiscGame } from './discs'
 import { emulatedTab, fillEmulatedArt, withNames, type EmulatedGame } from './emulated'
 import { romRoot } from './emudeck'
@@ -15,7 +16,7 @@ import { px68kCommand } from './x68000'
 // their own beside their Western twins (Genesis, TurboGrafx-16, Saturn, SNES), each opening in its twin's emulator.
 // The SG-1000, never sold in the West, opens as easily here too: in the Master System's emulator.
 // The MSX computers, sold in Japan, Europe and Brazil, are here as well: one emulator, a tab for each generation.
-// So is Sharp's X68000, sold only in Japan.
+// So are Sharp's X1 and X68000, sold only in Japan, and Atari's 8-bit computers.
 // A tab shows only once its folder has games in it. The Famicom, whose Disk System is a console more, is famicomTab.ts.
 
 type Open = (config: Config, game: DiscGame) => Promise<{ command: string; args: string[] }>
@@ -27,11 +28,15 @@ interface Region {
   images: RegExp
   /** Multi-disc games in a folder of their own, opened as a disc list. */
   discs?: boolean
+  /** Names by file name, where the files' own say little. */
+  titles?: Record<string, string>
   open: Open
 }
 
 const genesis: Open = async (config, game) => genesisPlusGxCommand(config, game)
 const pce: Open = async (config, game) => pceCommand(config, await discContent(game))
+
+const ATARI = /\.(xfd|atr|atx|dcm|cas|car|rom|bin|com|xex|zip|7z)$/i
 
 /** By folder under roms/, which is also the games' platform and their ids' prefix. */
 const REGIONS = {
@@ -57,7 +62,11 @@ const REGIONS = {
       return blueMsxCommand(config, game)
     }
   },
-  x68000: { tab: 'x68000', emulator: 'PX68k', images: /\.(dim|img|d88|88d|hdm|dup|2hd|xdf|hdf|cmd|zip)$/i, discs: true, open: (config, game) => px68kCommand(config, game) }
+  x68000: { tab: 'x68000', emulator: 'PX68k', images: /\.(dim|img|d88|88d|hdm|dup|2hd|xdf|hdf|cmd|zip)$/i, discs: true, open: (config, game) => px68kCommand(config, game) },
+  x1: { tab: 'x1', emulator: 'X1', images: /\.(dx1|2d|2hd|tfd|d88|88d|hdm|xdf|dup|tap|cmd|zip)$/i, discs: true, open: async (config, game) => x1Command(config, game) },
+  // ES-DE's two folders for Atari's 8-bit computers, on one tab.
+  atari800: { tab: 'atari800', emulator: 'Atari800', images: ATARI, discs: true, titles: XE_TITLES, open: atari800Command },
+  atarixe: { tab: 'atari800', emulator: 'Atari800', images: ATARI, discs: true, titles: XE_TITLES, open: atari800Command }
 } satisfies Record<string, Region>
 
 export type RegionalPlatform = keyof typeof REGIONS
@@ -72,8 +81,8 @@ export function regionalPlatform(id: string): RegionalPlatform | undefined {
 export const regionalRoot = (config: Config, platform: RegionalPlatform): string => join(romRoot(config), platform)
 
 export function loadRegionalGames(config: Config, platform: RegionalPlatform): Promise<DiscGame[]> {
-  const { images, discs }: Region = REGIONS[platform]
-  return scanDiscImages(regionalRoot(config, platform), { platform, images, playlists: discs === true, titles: {} })
+  const { images, discs, titles = {} }: Region = REGIONS[platform]
+  return scanDiscImages(regionalRoot(config, platform), { platform, images, playlists: discs === true, titles })
 }
 
 /** A tab's games, A–Z. */

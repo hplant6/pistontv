@@ -8,7 +8,7 @@ groups of `- ` points. Collect changes under `## Unreleased` until then.
 
 ## 1.5.0
 
-Thirty-six more systems have tabs of their own, and nearly every console, handheld and arcade cabinet in pistonTV is now a new 3D model of our own. A tab shows by itself once its games and its emulator are there.
+Thirty-eight more systems have tabs of their own, and nearly every console, handheld and arcade cabinet in pistonTV is now a new 3D model of our own. A tab shows by itself once its games and its emulator are there.
 
 ### Added
 - **Settings → TV**: pick up a controller and the TV comes on, on the right input; put the box to sleep and the TV goes off. It works over your home network with Sony TVs, and TVs with Roku built in (TCL, Hisense and others), with nothing else to install. If the TV is showing something else it's left alone, unless you press the controller's Home button. Hold Select and press the D-pad up or down for the TV's volume, in games and films too; a soundbar or amplifier on the TV follows as it does with the TV's own remote.
@@ -41,6 +41,8 @@ Thirty-six more systems have tabs of their own, and nearly every console, handhe
 - **Watara Supervision** tab: games in roms/supervision open in RetroArch's Potator, zipped or not, no BIOS needed. It has a turning Supervision of its own, bent at the neck as the real one can be, playing each game's clip.
 - **MSX**, **MSX2** and **MSX turbo R** tabs: games in roms/msx1 (or roms/msx), roms/msx2 and roms/msxturbor open in RetroArch's blueMSX, cartridges and disks, zipped or not; it needs blueMSX's own Machines and Databases folders. Each has a turning computer of its own: a Yamaha CX5MII/128, a Sony HB-F1XD with its red floppy corner, and a Panasonic FS-A1ST.
 - **X68000** tab: games in roms/x68000 open in RetroArch's PX68k, which needs the X68000's iplrom.dat and cgrom.dat. Zipped games work whole: pistonTV unpacks their disks once and puts the first two in the drives, and what a game saves onto them is kept. It has a turning Sharp X68000 of its own, the black twin tower with its monitor, keyboard and trackball mouse, and in the 3D game view each game's clip plays on that monitor.
+- **Sharp X1** tab: games in roms/x1 open in RetroArch's X1, no BIOS needed. It has a turning Sharp X1 of its own in rose red, with its matching TV and keyboard, and in the 3D game view each game's clip plays on that TV.
+- **Atari 800** tab: games in roms/atari800 and roms/atarixe open in RetroArch's Atari800, disks, tapes and cartridges, zipped or not, no BIOS needed. Cartridges with MAME's short file names show their full names. It has a turning Atari 800 of its own.
 - The Arcade tab has three more cabinets in the 3D game view: games for Sega's Model 2 and Model 3 boards and Capcom's CPS boards play on a **Sega New Astro City**, NAOMI and NAOMI 2 games on a **Naomi Universal Cabinet**, and Atomiswave games on an **Atomiswave cabinet**, each with the game's logo lit in its sign.
 - The Arcade tab shows **Sega ST-V** games (the `stv` roms folder, with `stvbios.zip` in it). They open in RetroArch's MAME core and play on the Astro City.
 - Arcade games from before 1990 play on a new wood-sided upright cabinet in the 3D game view.

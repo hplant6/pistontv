@@ -900,6 +900,26 @@ export function App() {
           onNavigate={setScreen}
         />
       )}
+      {screen === 'x1' && home && (
+        <Library
+          screen="x1"
+          load={loadRegional.x1}
+          empty="No Sharp X1 games found. pistonTV looks in your EmuDeck roms/x1 folder."
+          onFavorite={window.steamtv.toggleFavorite}
+          logos={home.platformLogos}
+          onNavigate={setScreen}
+        />
+      )}
+      {screen === 'atari800' && home && (
+        <Library
+          screen="atari800"
+          load={loadRegional.atari800}
+          empty="No Atari 800 games found. pistonTV looks in your EmuDeck roms/atari800 or roms/atarixe folder."
+          onFavorite={window.steamtv.toggleFavorite}
+          logos={home.platformLogos}
+          onNavigate={setScreen}
+        />
+      )}
       {screen === 'mastersystem' && home && (
         <Library
           screen="mastersystem"
