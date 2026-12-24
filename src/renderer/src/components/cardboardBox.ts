@@ -59,7 +59,6 @@ const SYSTEMS: Record<string, string> = {
   virtualboy: 'VIRTUAL BOY',
   wonderswancolor: 'WONDERSWAN COLOR',
   wonderswan: 'WONDERSWAN',
-  gx4000: 'AMSTRAD GX4000',
   vectrex: 'VECTREX',
   amiga: 'AMIGA',
   c64: 'COMMODORE 64',
@@ -85,12 +84,12 @@ export function isCardboard(platform: string): boolean {
   return platform in SYSTEMS
 }
 
-/** A disc game sold in a tall cardboard box (America's early 3DO games), told by its cover's shape. */
+/** A game in a tall cardboard box where its system's have a plastic case, told by its cover's shape: America's early 3DO games; the GX4000's with only their disk version's cover. */
 export function isLongBox(platform: string, aspect: number): boolean {
-  return platform === '3do' && aspect < 0.65
+  return (platform === '3do' && aspect < 0.65) || (platform === 'gx4000' && aspect < 0.9)
 }
 /** That box's depth, as a share of its height. */
-export const LONG_BOX_DEPTH = 0.12
+export const longBoxDepth = (platform: string): number => (platform === '3do' ? 0.12 : 0.17)
 
 // The systems' logos (white, the ES-DE Alpha theme's, as the sidebar's), printed on the side in the name's place
 // (Henry 2026-12-12); the name's still printed where a system has none.
@@ -456,7 +455,6 @@ const BLANK_ASPECT: Record<string, number> = {
   virtualboy: 1.12,
   wonderswancolor: 0.72,
   wonderswan: 0.72,
-  gx4000: 0.72,
   vectrex: 0.73,
   amiga: 0.78,
   c64: 0.78,

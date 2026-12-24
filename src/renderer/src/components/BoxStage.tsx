@@ -8,8 +8,8 @@ import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment
 import { blankSleeve, CLAMSHELL_YAW, isClamshell, keepCaseFor, loadKeepCase, makeKeepCase, spinePrintFor, type KeepCase } from './keepCase'
 import { withStickers } from './stickers'
 import { arrival, ARRIVE_ABOVE, ARRIVE_BACK } from '../background/product/arrival'
-import { blankJacket, DISC_OUT, makeRecord, WHITE_LABEL } from './recordSleeve'
-import { blankBoxAspect, blankPaper, CARD_YAW, isCardboard, isLongBox, loadCardboardLogo, loadCardModel, LONG_BOX_DEPTH, makeCardboardBox } from './cardboardBox'
+import { blankJacket, DISC_OUT, loadRecordModel, makeRecord, WHITE_LABEL } from './recordSleeve'
+import { blankBoxAspect, blankPaper, CARD_YAW, isCardboard, isLongBox, loadCardboardLogo, loadCardModel, longBoxDepth, makeCardboardBox } from './cardboardBox'
 import { loadTv, makeTv, tvFor, type TvKind, type TvSet } from './tvSet'
 import { marqueeTexture } from './marquee'
 import { loadConsole } from '../background/product/scene'
@@ -922,10 +922,10 @@ function makeStage(): Stage {
     const covered = (made: KeepCase, then: (made: KeepCase) => void): void => (live.stickers ? stuck(made, then, false) : then(made))
     // An album's: a record with a white label in a worn black jacket.
     if (!url && console === 'music') {
-      void blankJacket(title).then((jacket) => {
+      void Promise.all([blankJacket(title), loadRecordModel()]).then(([jacket, record]) => {
         if (wanted !== id) return
-        if (!jacket) return swap(null)
-        stuck(makeRecord(jacket, title, 0.8 / (1 + DISC_OUT), roomTexture(), WHITE_LABEL), (m) => swap(makeKeepBox(m, true)))
+        if (!jacket || !record) return swap(null)
+        stuck(makeRecord(record, jacket, title, 0.8 / (1 + DISC_OUT), studioTexture(), WHITE_LABEL), (m) => swap(makeKeepBox(m, true)))
       })
       return
     }
@@ -965,9 +965,13 @@ function makeStage(): Stage {
       if (isLongBox(console, loaded.aspect)) {
         const [longBox, longLogo] = await Promise.all([loadCardModel(), loadCardboardLogo(console)])
         if (wanted !== id) return
-        if (longBox) return covered(makeCardboardBox(longBox, loaded.image, console, title, loaded.aspect, 1, LONG_BOX_DEPTH, longLogo, studioTexture()), (m) => swap({ ...makeKeepBox(m), yaw: CARD_YAW }))
+        if (longBox) return covered(makeCardboardBox(longBox, loaded.image, console, title, loaded.aspect, 1, longBoxDepth(console), longLogo, studioTexture()), (m) => swap({ ...makeKeepBox(m), yaw: CARD_YAW }))
       }
-      if (console === 'music') return swap(makeKeepBox(makeRecord(loaded.image, title, 0.8 / (1 + DISC_OUT), roomTexture()), true))
+      if (console === 'music') {
+        const record = await loadRecordModel()
+        if (wanted !== id) return
+        return swap(record ? makeKeepBox(makeRecord(record, loaded.image, title, 0.8 / (1 + DISC_OUT), studioTexture()), true) : makeBox(loaded, console))
+      }
       if (!look || !model) return swap(makeBox(loaded, console))
       const made = makeKeepCase(model, look, loaded.image, title, roomTexture(), undefined, print, studioTexture())
       // Games' cases only: a film's tape sleeve stays as printed.

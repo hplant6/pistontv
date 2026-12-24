@@ -126,6 +126,8 @@ const ASSETS = [
   { from: 'models/cases/case-neogeo.glb', to: 'case-neogeo.vtm', name: 'Neo Geo snap case model', keepAttributes: true },
   { from: 'models/cases/case-fds.glb', to: 'case-fds.vtm', name: 'Famicom Disk System case model', keepAttributes: true },
   { from: 'models/cases/case-ngp.glb', to: 'case-ngp.vtm', name: 'Neo Geo Pocket case model', keepAttributes: true },
+  { from: 'models/cases/case-gx4000.glb', to: 'case-gx4000.vtm', name: 'GX4000 case model', keepAttributes: true },
+  { from: 'models/cases/case-record.glb', to: 'case-record.vtm', name: 'LP and jacket model', keepAttributes: true },
   { from: 'models/cases/case-jewel.glb', to: 'case-jewel.vtm', name: 'Jewel case model', keepAttributes: true },
   { from: 'models/cases/case-jewel-long.glb', to: 'case-jewel-long.vtm', name: 'Long jewel case model', keepAttributes: true },
   { from: 'models/cases/case-vhs.glb', to: 'case-vhs.vtm', name: 'VHS tape model', keepAttributes: true },

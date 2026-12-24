@@ -25,6 +25,9 @@ system, with its sides, spine and plastic. This is the catalog of what that take
 
 Grouping systems by the physical object keeps this to seven builds rather than forty.
 
+**Since 2026-12-24 every case is our own Blender model** (scripts in ~/pistontv-models/cases, `models/case-*.vtm`), nothing built in code any more: the cardboard box (`case-card`), Sega's clamshell, the Neo Geo's and Neo Geo Pocket's cases, the Disk System's, the GX4000's, and the LP in its jacket (`case-record`). Where the table below says otherwise, this is right: the 32X, Atari 2600 and 5200 come in cardboard; Neo Geo has its own case.
+
+
 | # | Family | Systems | Case | Plastic / finish | Status |
 |---|---|---|---|---|---|
 | 1 | **Keep case** (DVD-style) | PS2, PS3, PS4, Xbox, Xbox 360, Wii, Wii U, GameCube (shorter), Switch (narrow), DS/3DS, PSP, Vita (small); **Steam** (a plain DVD case) | One model, sized per system | Coloured plastic shell (the clear sleeve film left out, Henry 2026-12-11) | Built 2026-12-11 (a0cbea7, 5bbe610) |

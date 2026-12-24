@@ -78,6 +78,8 @@ const CLAMSHELL: [number, number, number] = [185, 133, 27]
 const SNAP_CASE: [number, number, number] = [220, 171, 43]
 /** SNK's small hard case for a Neo Geo Pocket's (Henry 2026-12-24), the big one's little sister, SNK moulded on its grip. (America's and the last ones were cardboard.) */
 const POCKET_CASE: [number, number, number] = [125, 125, 24]
+/** Amstrad's black case for a GX4000 cartridge (Henry 2026-12-24), a finger grip dished into its top, its printed sheet below that. (Its size is an estimate.) */
+const GX_CASE: [number, number, number] = [150, 119, 26]
 /** A Famicom Disk System game (Henry 2026-12-24): a small clear case, the yellow disk card in it, the cover lying on that. */
 const DISK_CASE: [number, number, number] = [98, 88, 10]
 /** Turned a little further than the other cases, so its open edge shows. */
@@ -142,6 +144,7 @@ const CASES: Record<string, CaseLook> = {
   neogeo: { ...SEGA, size: SNAP_CASE, label: 'NEO GEO' },
   ngp: { ...SEGA, size: POCKET_CASE, label: 'NEO GEO POCKET' },
   ngpc: { ...SEGA, size: POCKET_CASE, label: 'NEO GEO POCKET' },
+  gx4000: { ...SEGA, size: GX_CASE, band: '#e2231a', label: 'GX4000', ...light },
   // Its disk card's yellow.
   fds: { model: 'disk', colour: 0xf2a900, opacity: 1, roughness: 0.42, size: DISK_CASE, band: '#c8102e', bandText: '#ffffff', label: 'DISK SYSTEM', ...light },
   // Films and shows (Video): a VHS tape in its sleeve; the cassette black.
@@ -155,10 +158,10 @@ export function keepCaseFor(platform: string): CaseLook | undefined {
   return CASES[platform]
 }
 
-/** Whether `platform`'s games come in a plastic clamshell, Sega's or SNK's. */
+/** Whether `platform`'s games come in a plastic clamshell, Sega's, SNK's or Amstrad's. */
 export function isClamshell(platform: string): boolean {
   const size = CASES[platform]?.size
-  return size === CLAMSHELL || size === SNAP_CASE || size === POCKET_CASE
+  return size === CLAMSHELL || size === SNAP_CASE || size === POCKET_CASE || size === GX_CASE
 }
 
 /** The insert's sheet, as the model's UVs lay it out: back, spine, front, of these shares of its width. */
@@ -173,6 +176,8 @@ const CLAMSHELL_SHEET = { back: 0.4498, spine: 0.5502, aspect: 1.5696 }
 const SNAP_SHEET = { back: 0.4371, spine: 0.5629, aspect: 1.6096 }
 /** The Neo Geo Pocket's. */
 const POCKET_SHEET = { back: 0.4493, spine: 0.5507, aspect: 1.9247 }
+/** The GX4000's, short of its grip. */
+const GX_SHEET = { back: 0.4509, spine: 0.5491, aspect: 2.3337 }
 
 type PartName = 'Case' | 'Insert' | 'Film' | 'Tray' | 'Hinge' | 'Cover' | 'Inlay' | 'Sleeve' | 'Tape' | 'Label' | 'Disk' | 'Hub'
 
@@ -187,7 +192,7 @@ interface Template {
 }
 
 /** The plastic case of each real size (height × width, mm), the keep cases' models. */
-const SHAPES: Record<string, string> = { '190x135': 'dvd', '171x135': 'bluray', '170x105': 'switch', '135x122': 'ds', '168x99': 'psp', '135x105': 'vita', '185x133': 'clamshell', '220x171': 'neogeo', '125x125': 'ngp', '98x88': 'fds' }
+const SHAPES: Record<string, string> = { '190x135': 'dvd', '171x135': 'bluray', '170x105': 'switch', '135x122': 'ds', '168x99': 'psp', '135x105': 'vita', '185x133': 'clamshell', '220x171': 'neogeo', '125x125': 'ngp', '150x119': 'gx4000', '98x88': 'fds' }
 const shapeOf = (look?: CaseLook): string => look?.model === 'jewel' ? (look.size === LONG_JEWEL ? 'jewel-long' : 'jewel') : (look && SHAPES[`${look.size[0]}x${look.size[1]}`]) || 'dvd'
 
 const MODELS: Record<CaseModel, { url: string; parts: PartName[]; needs: PartName }> = {
@@ -371,7 +376,7 @@ function sheet(w: number, h: number): [HTMLCanvasElement, CanvasRenderingContext
 /** The keep case's sheet for a game: back | spine | front, the front its cover to the edges (covers are made for their case's shape). */
 function paintInsert(image: HTMLImageElement, look: CaseLook, title: string): HTMLCanvasElement {
   const clam = look.size === CLAMSHELL
-  const { back, spine, aspect } = clam ? CLAMSHELL_SHEET : look.size === SNAP_CASE ? SNAP_SHEET : look.size === POCKET_CASE ? POCKET_SHEET : { back: BACK_END, spine: SPINE_END, aspect: SHEET_ASPECT }
+  const { back, spine, aspect } = clam ? CLAMSHELL_SHEET : look.size === SNAP_CASE ? SNAP_SHEET : look.size === POCKET_CASE ? POCKET_SHEET : look.size === GX_CASE ? GX_SHEET : { back: BACK_END, spine: SPINE_END, aspect: SHEET_ASPECT }
   const [canvas, ctx] = sheet(SHEET_H * aspect, SHEET_H)
   const { width: w, height: h } = canvas
   const backW = Math.round(w * back)
@@ -692,6 +697,8 @@ export function makeKeepCase(model: Template, look: CaseLook, image: HTMLImageEl
       : look.size === SNAP_CASE
         ? // Its cover, short of the grips; a disk's, above the card's NINTENDO.
           { x: -11.5 * perMm, y: 0, width: 148 * perMm, height, z: depth / 2 + lift, perMm }
+        : look.size === GX_CASE
+          ? { x: 0, y: -13.5 * perMm, width: 118 * perMm, height: 111 * perMm, z: depth / 2 + lift, perMm }
         : look.size === POCKET_CASE
           ? { x: -10 * perMm, y: 0, width: 105 * perMm, height, z: depth / 2 + lift, perMm }
         : model.model === 'disk'
