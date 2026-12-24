@@ -1,8 +1,7 @@
 import { useState } from 'react'
 import { NavBar, type Screen } from '../components/NavBar'
-import { keepCaseFor } from '../components/keepCase'
+import { isClamshell, keepCaseFor } from '../components/keepCase'
 import { isCardboard } from '../components/cardboardBox'
-import { isClamshell } from '../components/segaClamshell'
 import { ListView, type FilterList, type ListSelected } from './ListView'
 
 // Dev only (Henry 2026-12-13): every blank case at once, as the list view shows a game, film or album with no cover,

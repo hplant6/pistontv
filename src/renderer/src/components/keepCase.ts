@@ -69,6 +69,14 @@ function jewelSize(look: CaseLook, image: HTMLImageElement | null): [number, num
 const VHS: [number, number, number] = [194, 107, 26.5]
 const BLU_RAY: [number, number, number] = [171, 135, 13]
 
+/**
+ * Sega's plastic clamshell (Henry 2026-12-24: closer to the real one): measured from his photos of empty ones, thin covers
+ * folded round like a book's, two flat-sided trays between, their seam nearer the front, a cut-out for the thumb.
+ */
+const CLAMSHELL: [number, number, number] = [185, 133, 27]
+/** Turned a little further than the other cases, so its open edge shows. */
+export const CLAMSHELL_YAW = -0.42
+
 const BLACK = { model: 'keep' as const, colour: 0x151517, opacity: 1, roughness: 0.32 }
 const BLUE = { model: 'keep' as const, colour: 0x1f56d6, opacity: 0.86, roughness: 0.2 }
 const GREEN = { model: 'keep' as const, colour: 0x2a9a3c, opacity: 0.86, roughness: 0.2 }
@@ -82,6 +90,8 @@ const JEWEL_CLEAR = { model: 'jewel' as const, colour: 0xe4eaf2, opacity: 0.22, 
 
 const dark = { spine: '#0d0d0f', spineText: '#f2f2f2' }
 const light = { spine: '#f4f4f4', spineText: '#202024' }
+
+const SEGA = { ...BLACK, roughness: 0.36, size: CLAMSHELL, band: '#0d0d0f', bandText: '#ffffff', ...dark }
 
 /** Each system's case (the plan's table: Wikipedia's keep case colours and the case-size references). */
 const CASES: Record<string, CaseLook> = {
@@ -117,6 +127,15 @@ const CASES: Record<string, CaseLook> = {
   '3do': { ...JEWEL_CLEAR, tray: 0x141416, band: '#0d0d0f', bandText: '#e8e8e8', label: '3DO', ...dark },
   cdimono1: { ...JEWEL_CLEAR, tray: 0x141416, band: '#0d0d0f', bandText: '#e8e8e8', label: 'CD-i', ...dark },
   amigacd32: { ...JEWEL_CLEAR, tray: 0x141416, band: '#0d0d0f', bandText: '#e8e8e8', label: 'AMIGA CD32', ...dark },
+  // The clamshell: Sega's own, and (Henry 2026-12-12) Neo Geo and Atari 2600/5200. Jaguar and 7800 are cardboard.
+  genesis: { ...SEGA, label: 'GENESIS' },
+  megadrive: { ...SEGA, label: 'MEGA DRIVE' },
+  megadrivejp: { ...SEGA, label: 'MEGA DRIVE' },
+  sega32x: { ...SEGA, label: '32X' },
+  mastersystem: { ...SEGA, band: '#f4f4f4', bandText: '#c8102e', label: 'MASTER SYSTEM', ...light },
+  neogeo: { ...SEGA, label: 'NEO GEO' },
+  atari2600: { ...SEGA, label: 'ATARI 2600' },
+  atari5200: { ...SEGA, label: 'ATARI 5200' },
   // Films and shows (Video): a VHS tape in its sleeve; the cassette black.
   media: { model: 'vhs', colour: 0x161618, opacity: 1, roughness: 0.42, size: VHS, band: '#0d0d0f', bandText: '#e8e8e8', label: 'VHS', ...dark },
   // Henry: Steam's games in a plain black DVD case.
@@ -128,12 +147,19 @@ export function keepCaseFor(platform: string): CaseLook | undefined {
   return CASES[platform]
 }
 
+/** Whether `platform`'s games come in the plastic clamshell. */
+export function isClamshell(platform: string): boolean {
+  return CASES[platform]?.size === CLAMSHELL
+}
+
 /** The insert's sheet, as the model's UVs lay it out: back, spine, front, of these shares of its width. */
 const BACK_END = 0.4762
 const SPINE_END = 0.5238
 /** The sheet's width over its height. */
 const SHEET_ASPECT = 1.6718
 const SHEET_H = 1024
+/** The clamshell's sheet: its spine is wider. */
+const CLAMSHELL_SHEET = { back: 0.4498, spine: 0.5502, aspect: 1.5696 }
 
 type PartName = 'Case' | 'Insert' | 'Film' | 'Tray' | 'Hinge' | 'Cover' | 'Inlay' | 'Sleeve' | 'Tape' | 'Label'
 
@@ -148,7 +174,7 @@ interface Template {
 }
 
 /** The plastic case of each real size (height × width, mm), the keep cases' models. */
-const SHAPES: Record<string, string> = { '190x135': 'dvd', '171x135': 'bluray', '170x105': 'switch', '135x122': 'ds', '168x99': 'psp', '135x105': 'vita' }
+const SHAPES: Record<string, string> = { '190x135': 'dvd', '171x135': 'bluray', '170x105': 'switch', '135x122': 'ds', '168x99': 'psp', '135x105': 'vita', '185x133': 'clamshell' }
 const shapeOf = (look?: CaseLook): string => look?.model === 'jewel' ? (look.size === LONG_JEWEL ? 'jewel-long' : 'jewel') : (look && SHAPES[`${look.size[0]}x${look.size[1]}`]) || 'dvd'
 
 const MODELS: Record<CaseModel, { url: string; parts: PartName[]; needs: PartName }> = {
@@ -328,11 +354,18 @@ function sheet(w: number, h: number): [HTMLCanvasElement, CanvasRenderingContext
 
 /** The keep case's sheet for a game: back | spine | front, the front its cover to the edges (covers are made for their case's shape). */
 function paintInsert(image: HTMLImageElement, look: CaseLook, title: string): HTMLCanvasElement {
-  const [canvas, ctx] = sheet(SHEET_H * SHEET_ASPECT, SHEET_H)
+  const clam = look.size === CLAMSHELL
+  const { back, spine, aspect } = clam ? CLAMSHELL_SHEET : { back: BACK_END, spine: SPINE_END, aspect: SHEET_ASPECT }
+  const [canvas, ctx] = sheet(SHEET_H * aspect, SHEET_H)
   const { width: w, height: h } = canvas
-  const backW = Math.round(w * BACK_END)
-  const spineW = Math.round(w * SPINE_END) - backW
-  ctx.drawImage(image, backW + spineW, 0, w - backW - spineW, h)
+  const backW = Math.round(w * back)
+  const spineW = Math.round(w * spine) - backW
+  const frontW = w - backW - spineW
+  // (A clamshell's cover is cropped to it, not stretched: its systems' covers come in several shapes. The back and spine go over what's cut.)
+  const scale = clam ? Math.max(frontW / image.naturalWidth, h / image.naturalHeight) : 0
+  const iw = clam ? image.naturalWidth * scale : frontW
+  const ih = clam ? image.naturalHeight * scale : h
+  ctx.drawImage(image, backW + spineW + (frontW - iw) / 2, (h - ih) / 2, iw, ih)
   paintBack(ctx, image, title, 0, backW, h)
   paintSpine(ctx, look, title, backW, spineW, h)
   return canvas

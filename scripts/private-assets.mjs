@@ -121,6 +121,7 @@ const ASSETS = [
   { from: 'models/cases/case-ds.glb', to: 'case-ds.vtm', name: 'DS case model', keepAttributes: true },
   { from: 'models/cases/case-psp.glb', to: 'case-psp.vtm', name: 'PSP case model', keepAttributes: true },
   { from: 'models/cases/case-vita.glb', to: 'case-vita.vtm', name: 'PS Vita case model', keepAttributes: true },
+  { from: 'models/cases/case-clamshell.glb', to: 'case-clamshell.vtm', name: 'Sega clamshell case model', keepAttributes: true },
   { from: 'models/cases/case-jewel.glb', to: 'case-jewel.vtm', name: 'Jewel case model', keepAttributes: true },
   { from: 'models/cases/case-jewel-long.glb', to: 'case-jewel-long.vtm', name: 'Long jewel case model', keepAttributes: true },
   { from: 'models/cases/case-vhs.glb', to: 'case-vhs.vtm', name: 'VHS tape model', keepAttributes: true },

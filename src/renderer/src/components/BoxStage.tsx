@@ -5,7 +5,7 @@ import { pacer } from '../background/pace'
 import { currentGlow, watchGlow } from './backdropGlow'
 import { studioLit, studioRoom } from './studioRoom'
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
-import { blankSleeve, keepCaseFor, loadKeepCase, makeKeepCase, spinePrintFor, type KeepCase } from './keepCase'
+import { blankSleeve, CLAMSHELL_YAW, isClamshell, keepCaseFor, loadKeepCase, makeKeepCase, spinePrintFor, type KeepCase } from './keepCase'
 import { withStickers } from './stickers'
 import { arrival, ARRIVE_ABOVE, ARRIVE_BACK } from '../background/product/arrival'
 import { blankJacket, DISC_OUT, makeRecord, WHITE_LABEL } from './recordSleeve'
@@ -15,7 +15,6 @@ import { marqueeTexture } from './marquee'
 import { loadConsole } from '../background/product/scene'
 import { compileScene, uploadTextures } from '../background/compileScene'
 import { PRODUCTS } from '../background/products'
-import { CLAMSHELL_ASPECT, CLAMSHELL_YAW, isClamshell, makeClamshell } from './segaClamshell'
 
 // List view's box (docs/list-view-plan.md, step 4): the selected game's box in 3D, floating on the
 // right as the boxes do in ES-DE's Alpha theme: the cover on the front of a black board (Henry,
@@ -907,20 +906,19 @@ function makeStage(): Stage {
     // No cover: a DVD or jewel case stands empty, a DVD case's under its clear sleeve (Henry 2026-12-12); anyone else's, none.
     // A tape: in one of the stock blank sleeves.
     const blankModel = look?.model === 'keep' || look?.model === 'jewel' || look?.model === 'vhs' ? look.model : null
-    if (!url && !(blank && (blankModel || console === 'music' || isCardboard(console) || isClamshell(console)))) return swap(null)
+    if (!url && !(blank && (blankModel || console === 'music' || isCardboard(console)))) return swap(null)
     // Another system (a tab changed): the last one's case goes at once, not when the new cover's in (Henry:
     // the previous scene showed first). Scrolling one list keeps the old case until the new one's ready.
     const fresh = console !== shownConsole
     if (fresh) swap(null)
     shownConsole = console
-    // A Sega clamshell's: the black case under its clear sleeve.
+    const turned = <T extends object>(box: T): T & { yaw?: number } => (isClamshell(console) ? { ...box, yaw: CLAMSHELL_YAW } : box)
     // Every blank case with Henry's stickers on (stickers.ts), once they're on.
     const stuck = (made: KeepCase, then: (made: KeepCase) => void, noBoxes = true): void => {
       void withStickers(made, title, noBoxes).then((m) => (wanted === id ? then(m) : undefined))
     }
     // A game's own cover gets them too, a badge and its price, never a no-box sticker (Henry 2026-12-13).
     const covered = (made: KeepCase, then: (made: KeepCase) => void): void => (live.stickers ? stuck(made, then, false) : then(made))
-    if (!url && isClamshell(console)) return stuck(makeClamshell(null, title, Math.min(1, 0.8 / CLAMSHELL_ASPECT), roomTexture()), (m) => swap({ ...makeKeepBox(m), yaw: CLAMSHELL_YAW }))
     // An album's: a record with a white label in a worn black jacket.
     if (!url && console === 'music') {
       void blankJacket(title).then((jacket) => {
@@ -946,7 +944,7 @@ function makeStage(): Stage {
         if (wanted !== id) return
         if (blankModel === 'vhs' && !stock) return swap(null)
         if (!model || !look) return swap(null)
-        stuck(makeKeepCase(model, look, null, title, roomTexture(), stock ?? undefined, null, studioTexture()), (m) => swap(makeKeepBox(m)))
+        stuck(makeKeepCase(model, look, null, title, roomTexture(), stock ?? undefined, null, studioTexture()), (m) => swap(turned(makeKeepBox(m))))
       })
       return
     }
@@ -958,8 +956,6 @@ function makeStage(): Stage {
       if (!loaded) return swap(null)
       // A disc system's case when the model's here; else (anyone else's build) the plain box.
       // An album: its record, half out of its jacket, in a clear sleeve (as wide as the square sleeve was).
-      // Sega's plastic clamshell: its own proportions, the cover cropped to them.
-      if (isClamshell(console)) return covered(makeClamshell(loaded.image, title, Math.min(1, 0.8 / CLAMSHELL_ASPECT), roomTexture()), (m) => swap({ ...makeKeepBox(m), yaw: CLAMSHELL_YAW }))
       // A cartridge system's cardboard box: today's size and depth, printed card.
       if (isCardboard(console)) {
         const height = Math.min(1, 0.8 / loaded.aspect)
@@ -970,7 +966,7 @@ function makeStage(): Stage {
       const made = makeKeepCase(model, look, loaded.image, title, roomTexture(), undefined, print, studioTexture())
       // Games' cases only: a film's tape sleeve stays as printed.
       if (look.model === 'vhs') return swap(makeKeepBox(made))
-      covered(made, (m) => swap(makeKeepBox(m)))
+      covered(made, (m) => swap(turned(makeKeepBox(m))))
     })
   }
 
