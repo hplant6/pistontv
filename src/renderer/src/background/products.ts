@@ -425,6 +425,10 @@ const PRODUCT_LIST: Partial<Record<string, Product>> = {
     // The credit-card Arduboy (2015), see-through. Built in Blender, measured from photos (2026-12-24), standing up.
     model: 'private/arduboy.vtm'
   },
+  gamecom: {
+    // Tiger's first Game.com (1997), its stylus in its slot. Built in Blender, measured from photos (2026-12-24), standing up.
+    model: 'private/gamecom.vtm'
+  },
   vic20: {
     // The Commodore 64's case in its first colours: built from ours, its keys and badges measured from photos (2026-12-24).
     model: 'private/vic20.vtm'
@@ -432,6 +436,34 @@ const PRODUCT_LIST: Partial<Record<string, Product>> = {
   atari5200: {
     // The first, four-port model with its controller plugged in. Built in Blender, measured from photos (2026-12-24).
     model: 'private/atari5200.vtm'
+  },
+  pv1000: {
+    // Casio's PV-1000 (1983) with its TJ-1 joystick plugged in. Built in Blender, measured from photos (2026-12-24).
+    model: 'private/pv1000.vtm'
+  },
+  supracan: {
+    // Funtech's Super A'Can (Taiwan, 1995) with its pad plugged in. Built in Blender, measured from photos (2026-12-24).
+    model: 'private/supracan.vtm'
+  },
+  channelf: {
+    // Fairchild's Channel F (1976) with its two hand controllers. Built in Blender, measured from photos (2026-12-24).
+    model: 'private/channelf.vtm'
+  },
+  arcadia: {
+    // Emerson's Arcadia 2001 (1982) with its keypad controllers. Built in Blender, measured from photos (2026-12-24).
+    model: 'private/arcadia.vtm'
+  },
+  laseractive: {
+    // Pioneer's LaserActive CLD-A100 (1993) with its Mega LD pack in. Built in Blender, measured from photos (2026-12-24).
+    model: 'private/laseractive.vtm'
+  },
+  scv: {
+    // Epoch's Super Cassette Vision (1984) with its two wired controllers. Built in Blender, measured from photos (2026-12-24).
+    model: 'private/scv.vtm'
+  },
+  supergrafx: {
+    // The PC Engine SuperGrafx (1989) with its PI-PD6 pad plugged in. Built in Blender, measured from photos (2026-12-24).
+    model: 'private/supergrafx.vtm'
   },
   atari7800: {
     // Built in Blender from reference photos, as the 3DO (2026-12-22).

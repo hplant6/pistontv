@@ -2,7 +2,7 @@ import { join } from 'node:path'
 import { REGIONAL_TABS, type LibraryTab, type RegionalTab } from '../../shared/types'
 import { recentsLayout, type Config } from '../config'
 import { atari800Command, x1Command, XE_TITLES } from './atari800'
-import { a5200Command, arduboyCommand, xvicCommand } from './cartridges'
+import { a5200Command, arcadiaCommand, arduboyCommand, channelfCommand, gamecomCommand, laserActiveCommand, pv1000Command, scvCommand, sgxCommand, supracanCommand, xvicCommand } from './cartridges'
 import { discContent, dumpName, scanDiscImages, type DiscGame } from './discs'
 import { emulatedTab, fillEmulatedArt, withNames, type EmulatedGame } from './emulated'
 import { romRoot } from './emudeck'
@@ -82,6 +82,20 @@ const REGIONS = {
   vic20: { tab: 'vic20', emulator: 'VICE', images: /\.(a0|b0|20|40|60|70|bin|crt|d64|d71|d81|g64|nib|p00|prg|rom|t64|tap|zip|7z)$/i, discs: true, open: xvicCommand },
   atari5200: { tab: 'atari5200', emulator: 'a5200', images: /\.(a52|bin|car|rom|zip|7z)$/i, open: async (config, game) => a5200Command(config, game) },
   arduboy: { tab: 'arduboy', emulator: 'Arduous', images: /\.(hex|arduboy|zip|7z)$/i, open: async (config, game) => arduboyCommand(config, game) },
+  // ES-DE's folders come with an empty dummy.bin and dummy.ccd.
+  pv1000: { tab: 'pv1000', emulator: 'MAME', images: /^(?!dummy\.).*\.(bin|zip|7z)$/i, open: (config, game) => pv1000Command(config, game) },
+  // MAME's supracan.zip, the console's own ROMs, sits beside its games.
+  supracan: { tab: 'supracan', emulator: 'MAME', images: /^(?!dummy\.|supracan\.(zip|7z)$|internal_).*\.(bin|zip|7z)$/i, open: (config, game) => supracanCommand(config, game) },
+  // Not the console's own BIOS (sl31253.bin and the like), kept beside its games by some.
+  channelf: { tab: 'channelf', emulator: 'FreeChaF', images: /^(?!sl\d+\.).*\.(chf|bin|zip|7z)$/i, open: async (config, game) => channelfCommand(config, game) },
+  arcadia: { tab: 'arcadia', emulator: 'MAME', images: /^(?!arcadia\.(zip|7z)$).*\.(bin|zip|7z)$/i, open: (config, game) => arcadiaCommand(config, game) },
+  // A disc's image is one .mmi beside its many gigabytes of picture and sound.
+  laseractive: { tab: 'laseractive', emulator: 'ares', images: /\.mmi$/i, open: async (config, game) => laserActiveCommand(config, game) },
+  // MAME's scv.zip, the console's own ROMs, sits beside its games.
+  scv: { tab: 'scv', emulator: 'MAME', images: /^(?!scv\.(zip|7z)$|upd\w+\.s\d+).*\.(bin|zip|7z)$/i, open: (config, game) => scvCommand(config, game) },
+  supergrafx: { tab: 'supergrafx', emulator: 'Beetle SuperGrafx', images: /^(?!dummy\.).*\.(pce|sgx|chd|cue|ccd|zip|7z)$/i, discs: true, open: sgxCommand },
+  // The handheld's own ROMs sit in the same folder.
+  gamecom: { tab: 'gamecom', emulator: 'MAME', images: /^(?!gamecom\.(zip|7z)$|\[BIOS\]).*\.(tgc|bin|zip|7z)$/i, open: (config, game) => gamecomCommand(config, game) },
   x1: { tab: 'x1', emulator: 'X1', images: /\.(dx1|2d|2hd|tfd|d88|88d|hdm|xdf|dup|tap|cmd|zip)$/i, discs: true, open: async (config, game) => x1Command(config, game) },
   // ES-DE's two folders for Atari's 8-bit computers, on one tab.
   atari800: { tab: 'atari800', emulator: 'Atari800', images: ATARI, discs: true, titles: XE_TITLES, open: atari800Command },

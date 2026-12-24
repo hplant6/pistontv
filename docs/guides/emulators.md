@@ -61,6 +61,7 @@ New games show up the next time you open their tab, or when you come back to pis
 | Sega CD | segacd | RetroArch (Genesis Plus GX; needs bios_CD_U.bin / _E / _J in RetroArch's system folder) | .chd, .cue, .iso |
 | TurboGrafx-16 | tg16 (HuCards), tg-cd (CDs) | RetroArch (Beetle PCE, else Beetle PCE Fast; CDs need syscard3.pce in RetroArch's system folder) | .pce, .sgx, .zip, .7z; .chd, .cue, .ccd |
 | PC Engine | pcengine (HuCards), pcenginecd (CDs) | RetroArch (Beetle PCE, as the TurboGrafx-16) | .pce, .sgx, .zip, .7z; .chd, .cue, .ccd |
+| SuperGrafx | supergrafx | RetroArch (Beetle SuperGrafx, else Beetle PCE) | .pce, .sgx, .chd, .cue, .ccd, .zip, .7z |
 | 3DO | 3do | RetroArch (Opera; needs a 3DO BIOS, such as panafz1.bin or panafz10.bin, in RetroArch's system folder) | .chd, .cue, .iso, .zip |
 | Amiga | amiga | RetroArch (PUAE; needs kick34005.A500, and kick40068.A1200 for AGA games, in RetroArch's system folder) | .adf, .adz, .ipf, .dms, .fdi, .hdf, .hdz, .lha, .m3u, .zip, .7z |
 | Amiga CD32 | amigacd32 | RetroArch (PUAE; needs kick40060.CD32 and kick40060.CD32.ext in RetroArch's system folder) | .chd, .cue, .iso, .ccd, .mds, .nrg, .m3u, .zip, .7z |
@@ -81,6 +82,7 @@ New games show up the next time you open their tab, or when you come back to pis
 | Mega Duck | megaduck | RetroArch (SameDuck) | .bin, .duck, .zip, .7z |
 | Watara Supervision | supervision | RetroArch (Potator) | .sv, .bin, .zip, .7z |
 | Arduboy | arduboy | RetroArch (Arduous, or Ardens for .arduboy files) | .hex, .arduboy, .zip, .7z |
+| Game.com | gamecom | RetroArch (MAME), which needs the handheld's two ROMs in the same folder: MAME's `gamecom.zip`, or the `[BIOS] Tiger Game.com` (Internal) and (External) dumps | .tgc, .bin, .zip, .7z |
 | MSX | msx1, msx | RetroArch (blueMSX), with blueMSX's Machines and Databases folders in RetroArch's system folder | .rom, .mx1, .mx2, .dsk, .cas, .zip, .7z |
 | MSX2 | msx2 | As the MSX | .rom, .mx1, .mx2, .dsk, .cas, .zip, .7z |
 | MSX turbo R | msxturbor | As the MSX, on a turbo R machine | .rom, .mx1, .mx2, .dsk, .cas, .zip, .7z |
@@ -97,6 +99,12 @@ New games show up the next time you open their tab, or when you come back to pis
 | Atari 800 | atari800, atarixe | RetroArch (Atari800) | .atr, .atx, .xfd, .dcm, .cas, .car, .rom, .bin, .com, .xex, .zip, .7z |
 | Atari 2600 | atari2600 | RetroArch (Stella) | .a26, .bin, .zip, .7z |
 | Atari 5200 | atari5200 | RetroArch (a5200) | .a52, .bin, .car, .rom, .zip, .7z |
+| PV-1000 | pv1000 | RetroArch (MAME), no BIOS needed | .bin, .zip, .7z |
+| Super A'Can | supracan | RetroArch (MAME); newer versions need the console's own ROMs, MAME's `supracan.zip`, in the same folder | .bin, .zip, .7z |
+| Channel F | channelf | RetroArch (FreeChaF), with sl31253.bin (or sl90025.bin) and sl31254.bin in RetroArch's system folder | .chf, .bin, .zip, .7z |
+| Arcadia 2001 | arcadia | RetroArch (MAME), no BIOS needed | .bin, .zip, .7z |
+| LaserActive | laseractive | ares (146 or newer), for Mega LD games; choose the Mega LD BIOS in ares's own firmware settings first | .mmi |
+| Super Cassette Vision | scv | RetroArch (MAME), which needs the console's own ROMs, MAME's `scv.zip`, in the same folder | .bin, .zip, .7z |
 | Virtual Boy | virtualboy | RetroArch (Beetle VB) | .vb, .vboy, .bin, .zip, .7z |
 | Neo Geo Pocket Color | ngpc | RetroArch (Beetle NeoPop) | .ngc, .ngp, .ngpc, .npc, .bin, .zip, .7z |
 | Neo Geo Pocket | ngp | RetroArch (Beetle NeoPop) | .ngp, .ngc, .bin, .zip, .7z |

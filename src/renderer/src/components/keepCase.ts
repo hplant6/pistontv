@@ -129,6 +129,7 @@ const CASES: Record<string, CaseLook> = {
   dreamcast: { ...JEWEL_CLEAR, tray: 'clear', prints: ['dreamcast-white', 'dreamcast-black'], band: '#f4f4f4', bandText: '#f26b1d', label: 'Dreamcast', ...light },
   tgcd: { ...JEWEL_CLEAR, tray: 0x141416, band: '#0d0d0f', bandText: '#ff8a1c', label: 'TurboGrafx-CD', ...dark },
   pcengine: { ...JEWEL_CLEAR, tray: 0x141416, band: '#f4f4f4', bandText: '#c8102e', label: 'PC Engine', ...light },
+  supergrafx: { ...JEWEL_CLEAR, tray: 0x141416, band: '#1c1d20', bandText: '#5fb4dd', label: 'SuperGrafx', ...light },
   pcenginecd: { ...JEWEL_CLEAR, tray: 0x141416, band: '#f4f4f4', bandText: '#c8102e', label: 'PC Engine CD', ...light },
   // Henry's coming systems, on the standard case: the Neo Geo CD's, and the PC-FX's with its white spine bar.
   neogeocd: { ...JEWEL_CLEAR, tray: 0x141416, band: '#0d0d0f', bandText: '#e8e8e8', label: 'NEO GEO CD', ...dark },

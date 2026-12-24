@@ -71,6 +71,7 @@ export const XEMU = ['flatpak', 'run', 'app.xemu.xemu']
 export const RETROARCH = ['flatpak', 'run', 'org.libretro.RetroArch']
 export const SUPERMODEL = ['flatpak', 'run', 'com.supermodel3.Supermodel']
 export const MELONDS = ['flatpak', 'run', 'net.kuribo64.melonDS']
+export const ARES = ['flatpak', 'run', 'dev.ares.ares']
 export const PPSSPP = ['flatpak', 'run', 'org.ppsspp.PPSSPP']
 export const CORES = join(homedir(), '.var', 'app', 'org.libretro.RetroArch', 'config', 'retroarch', 'cores')
 export const FLYCAST_CORE = join(CORES, 'flycast_libretro.so')
@@ -103,6 +104,13 @@ export function pceCoreFile(config: Config): string {
   return config.pceCore ?? PCE_CORES.find((file) => existsSync(file)) ?? PCE_CORES[0]
 }
 
+export const SGX_CORE = join(CORES, 'mednafen_supergrafx_libretro.so')
+
+/** The SuperGrafx tab's core: Beetle SuperGrafx, else Beetle PCE, which plays them too (the fast one doesn't). */
+export function sgxCoreFile(config: Config): string {
+  return config.sgxCore ?? [SGX_CORE, PCE_CORES[0]].find((file) => existsSync(file)) ?? SGX_CORE
+}
+
 export const VIRTUALJAGUAR_CORE = join(CORES, 'virtualjaguar_libretro.so')
 
 /** BigPEmu (Atari Jaguar), if installed: set in config, else where EmuDeck unpacks its Linux build. */
@@ -132,6 +140,7 @@ export const ARDUOUS_CORE = join(CORES, 'arduous_libretro.so')
 export const ARDENS_CORE = join(CORES, 'ardens_libretro.so')
 export const XVIC_CORE = join(CORES, 'vice_xvic_libretro.so')
 export const A5200_CORE = join(CORES, 'a5200_libretro.so')
+export const FREECHAF_CORE = join(CORES, 'freechaf_libretro.so')
 export const X1_CORE = join(CORES, 'x1_libretro.so')
 export const ATARI800_CORE = join(CORES, 'atari800_libretro.so')
 
@@ -262,6 +271,8 @@ export function emulatorInstalled(config: Config, tab: Exclude<LayoutTab, 'steam
     case 'tg16':
     case 'pcengine':
       return canRun(config.retroarch ?? RETROARCH) && existsSync(pceCoreFile(config))
+    case 'supergrafx':
+      return canRun(config.retroarch ?? RETROARCH) && existsSync(sgxCoreFile(config))
     case 'sg-1000':
     case 'mastersystem':
     case 'segacd':
@@ -292,6 +303,11 @@ export function emulatorInstalled(config: Config, tab: Exclude<LayoutTab, 'steam
     case 'zxspectrum':
       return canRun(config.retroarch ?? RETROARCH) && existsSync(config.fuseCore ?? FUSE_CORE)
     case 'apple2gs':
+    case 'gamecom':
+    case 'pv1000':
+    case 'supracan':
+    case 'arcadia':
+    case 'scv':
       return canRun(config.retroarch ?? RETROARCH) && existsSync(arcadeCoreFile(config, 'mame'))
     case 'macintosh':
       return canRun(config.retroarch ?? RETROARCH) && existsSync(config.miniVmacCore ?? MINIVMAC_CORE)
@@ -303,6 +319,10 @@ export function emulatorInstalled(config: Config, tab: Exclude<LayoutTab, 'steam
       return canRun(config.retroarch ?? RETROARCH) && existsSync(config.xvicCore ?? XVIC_CORE)
     case 'atari5200':
       return canRun(config.retroarch ?? RETROARCH) && existsSync(config.a5200Core ?? A5200_CORE)
+    case 'channelf':
+      return canRun(config.retroarch ?? RETROARCH) && existsSync(config.freeChafCore ?? FREECHAF_CORE)
+    case 'laseractive':
+      return canRun(config.ares ?? ARES)
     case 'x1':
       return canRun(config.retroarch ?? RETROARCH) && existsSync(config.x1Core ?? X1_CORE)
     case 'atari800':

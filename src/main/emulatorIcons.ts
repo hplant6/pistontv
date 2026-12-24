@@ -37,6 +37,11 @@ const SOURCES: Record<string, IconSource> = {
     flatpak: 'net.kuribo64.melonDS',
     emudeck: ['icons/melonDS.png', 'configs/steam-input/Icons/EmuDeck_melonDS.png']
   },
+  ares: {
+    platforms: ['laseractive'],
+    flatpak: 'dev.ares.ares',
+    emudeck: ['icons/ares.png', 'configs/steam-input/Icons/EmuDeck_ares.png']
+  },
   azahar: {
     platforms: ['n3ds'],
     flatpak: 'org.azahar_emu.Azahar',

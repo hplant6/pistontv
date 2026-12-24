@@ -990,6 +990,16 @@ export function App() {
           onNavigate={setScreen}
         />
       )}
+      {screen === 'gamecom' && home && (
+        <Library
+          screen="gamecom"
+          load={loadRegional.gamecom}
+          empty="No Game.com games found. pistonTV looks in your EmuDeck roms/gamecom folder."
+          onFavorite={window.steamtv.toggleFavorite}
+          logos={home.platformLogos}
+          onNavigate={setScreen}
+        />
+      )}
       {screen === 'vic20' && home && (
         <Library
           screen="vic20"
@@ -1005,6 +1015,76 @@ export function App() {
           screen="atari5200"
           load={loadRegional.atari5200}
           empty="No Atari 5200 games found. pistonTV looks in your EmuDeck roms/atari5200 folder."
+          onFavorite={window.steamtv.toggleFavorite}
+          logos={home.platformLogos}
+          onNavigate={setScreen}
+        />
+      )}
+      {screen === 'pv1000' && home && (
+        <Library
+          screen="pv1000"
+          load={loadRegional.pv1000}
+          empty="No PV-1000 games found. pistonTV looks in your EmuDeck roms/pv1000 folder."
+          onFavorite={window.steamtv.toggleFavorite}
+          logos={home.platformLogos}
+          onNavigate={setScreen}
+        />
+      )}
+      {screen === 'supracan' && home && (
+        <Library
+          screen="supracan"
+          load={loadRegional.supracan}
+          empty="No Super A'Can games found. pistonTV looks in your EmuDeck roms/supracan folder."
+          onFavorite={window.steamtv.toggleFavorite}
+          logos={home.platformLogos}
+          onNavigate={setScreen}
+        />
+      )}
+      {screen === 'channelf' && home && (
+        <Library
+          screen="channelf"
+          load={loadRegional.channelf}
+          empty="No Channel F games found. pistonTV looks in your EmuDeck roms/channelf folder."
+          onFavorite={window.steamtv.toggleFavorite}
+          logos={home.platformLogos}
+          onNavigate={setScreen}
+        />
+      )}
+      {screen === 'arcadia' && home && (
+        <Library
+          screen="arcadia"
+          load={loadRegional.arcadia}
+          empty="No Arcadia 2001 games found. pistonTV looks in your EmuDeck roms/arcadia folder."
+          onFavorite={window.steamtv.toggleFavorite}
+          logos={home.platformLogos}
+          onNavigate={setScreen}
+        />
+      )}
+      {screen === 'laseractive' && home && (
+        <Library
+          screen="laseractive"
+          load={loadRegional.laseractive}
+          empty="No LaserActive games found. pistonTV looks in your EmuDeck roms/laseractive folder."
+          onFavorite={window.steamtv.toggleFavorite}
+          logos={home.platformLogos}
+          onNavigate={setScreen}
+        />
+      )}
+      {screen === 'scv' && home && (
+        <Library
+          screen="scv"
+          load={loadRegional.scv}
+          empty="No Super Cassette Vision games found. pistonTV looks in your EmuDeck roms/scv folder."
+          onFavorite={window.steamtv.toggleFavorite}
+          logos={home.platformLogos}
+          onNavigate={setScreen}
+        />
+      )}
+      {screen === 'supergrafx' && home && (
+        <Library
+          screen="supergrafx"
+          load={loadRegional.supergrafx}
+          empty="No SuperGrafx games found. pistonTV looks in your EmuDeck roms/supergrafx folder."
           onFavorite={window.steamtv.toggleFavorite}
           logos={home.platformLogos}
           onNavigate={setScreen}

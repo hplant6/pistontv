@@ -192,8 +192,16 @@ export interface Config {
   macintoshLayout?: SteamLayout
   ataristLayout?: SteamLayout
   arduboyLayout?: SteamLayout
+  gamecomLayout?: SteamLayout
   vic20Layout?: SteamLayout
   atari5200Layout?: SteamLayout
+  pv1000Layout?: SteamLayout
+  supergrafxLayout?: SteamLayout
+  supracanLayout?: SteamLayout
+  channelfLayout?: SteamLayout
+  arcadiaLayout?: SteamLayout
+  laseractiveLayout?: SteamLayout
+  scvLayout?: SteamLayout
   x1Layout?: SteamLayout
   atari800Layout?: SteamLayout
   /** How the SNES tab lays out its games (default rows). Set from Settings. */
@@ -443,6 +451,8 @@ export interface Config {
   lynxCore?: string
   /** Command that runs melonDS, for the Nintendo DS tab (default its Flatpak). */
   melonds?: string[]
+  /** Command that runs ares, for the LaserActive tab (default its Flatpak). */
+  ares?: string[]
   /** RetroArch's ProSystem core for the Atari 7800 tab (default: the Flatpak's cores folder). */
   prosystemCore?: string
   /** RetroArch's Retro8 core for the PICO-8 tab (default: the Flatpak's cores folder). */
@@ -480,6 +490,10 @@ export interface Config {
   xvicCore?: string
   /** RetroArch's a5200 core, for the Atari 5200 tab. */
   a5200Core?: string
+  /** RetroArch's FreeChaF core, for the Channel F tab. */
+  freeChafCore?: string
+  /** RetroArch's Beetle SuperGrafx core. */
+  sgxCore?: string
   /** RetroArch's X1 core, for the Sharp X1 tab (default: the Flatpak's cores folder). */
   x1Core?: string
   /** RetroArch's Atari800 core, for the Atari 800 tab (default: the Flatpak's cores folder). */

@@ -8,7 +8,7 @@ groups of `- ` points. Collect changes under `## Unreleased` until then.
 
 ## 1.5.0
 
-Forty-nine more systems have tabs of their own, and nearly every console, handheld and arcade cabinet in pistonTV is now a new 3D model of our own. A tab shows by itself once its games and its emulator are there.
+Fifty-seven more systems have tabs of their own, and nearly every console, handheld and arcade cabinet in pistonTV is now a new 3D model of our own. A tab shows by itself once its games and its emulator are there.
 
 ### Added
 - **Settings → TV**: pick up a controller and the TV comes on, on the right input; put the box to sleep and the TV goes off. It works over your home network with Sony TVs, and TVs with Roku built in (TCL, Hisense and others), with nothing else to install. If the TV is showing something else it's left alone, unless you press the controller's Home button. Hold Select and press the D-pad up or down for the TV's volume, in games and films too; a soundbar or amplifier on the TV follows as it does with the TV's own remote.
@@ -46,9 +46,17 @@ Forty-nine more systems have tabs of their own, and nearly every console, handhe
 - **Apple II** and **ZX Spectrum** tabs: games in roms/apple2 and roms/zxspectrum open in RetroArch's AppleWin and Fuse, zipped or not, no BIOS needed. The Apple II has its Monitor II on top and a Disk II drive beside it, and in the 3D game view each game's clip plays on that monitor. The Spectrum is the rubber-keyed 48K, in front of the 1980s TV.
 - **Apple IIGS** and **Macintosh** tabs: games in roms/apple2gs open in RetroArch's MAME (which needs MAME's apple2gs.zip in the same folder) and those in roms/macintosh in its Mini vMac (which needs MacII.ROM). IIGS games kept as Applesauce flux recordings (.a2r), which MAME can't open, are turned into ordinary disk images the first time; copy-protected ones and 5.25" ones can't be. Each tab has a turning computer of its own, the IIGS with its monitor, 3.5" drive, keyboard and mouse, and the first Macintosh of 1984, and in the 3D game view each game's clip plays on its screen.
 - **Atari ST** tab: games in roms/atarist open in RetroArch's Hatari, zipped or not; it needs the computer's own TOS as tos.img. A game on several disks starts with all of them ready to swap. It has a turning 1040STF of its own with its SC1224 monitor and mouse, and in the 3D game view each game's clip plays on that monitor.
+- **SuperGrafx** tab: games in roms/supergrafx open in RetroArch's Beetle SuperGrafx, or Beetle PCE if that's the one there, zipped or not; its HuCards need no BIOS. It has a turning SuperGrafx of its own with its pad plugged in.
+- **Channel F** tab, for Fairchild's console of 1976, the first with cartridges of its own: games in roms/channelf open in RetroArch's FreeChaF, zipped or not. It needs the console's BIOS in RetroArch's system folder. It has a turning Channel F of its own with its two hand controllers.
+- **Arcadia 2001** tab, for Emerson's console: games in roms/arcadia open in RetroArch's MAME, zipped or not, no BIOS needed. It has a turning Arcadia 2001 of its own with its keypad controllers.
+- **LaserActive** tab, for Pioneer's LaserDisc console: Mega LD games in roms/laseractive open in ares, which needs the Mega LD's BIOS. It has a turning LaserActive of its own with its Mega LD pack in.
+- **Super Cassette Vision** tab, for Epoch's console from Japan: games in roms/scv open in RetroArch's MAME, zipped or not. It needs MAME's scv.zip in the same folder. It has a turning Super Cassette Vision of its own with its two wired controllers.
+- **Super A'Can** tab, for Funtech's console from Taiwan: games in roms/supracan open in RetroArch's MAME, zipped or not, also those zipped as one file for each chip. Newer versions of MAME need its supracan.zip in the same folder. It has a turning Super A'Can of its own with its pad plugged in.
+- **PV-1000** tab, for Casio's console of 1983: games in roms/pv1000 open in RetroArch's MAME, zipped or not, no BIOS needed. It has a turning PV-1000 of its own with its joystick plugged in.
 - **Atari 5200** tab: games in roms/atari5200 open in RetroArch's a5200, zipped or not, no BIOS needed. It has a turning four-port 5200 of its own with its keypad controller plugged in.
 - **VIC-20** tab: games in roms/vic20 (cartridges, disks, tapes and programs, zipped or not) open in RetroArch's VICE, no BIOS needed. It has a turning VIC-20 of its own.
 - **Arduboy** tab: games in roms/arduboy open in RetroArch's Arduous or Ardens, zipped or not. It has a turning see-through Arduboy of its own, and in the 3D game view each game's clip plays on its screen.
+- **Game.com** tab, for Tiger's handheld: games in roms/gamecom open in RetroArch's MAME, zipped or not. It needs the handheld's own two ROMs in the same folder, as MAME's gamecom.zip or as the usual two [BIOS] dumps. It has a turning Game.com of its own, and in the 3D game view each game's clip plays on its screen.
 - Albums are a new model: a record with real grooves and a shine that moves over them, in a jacket that bows open round it, in a loose clear sleeve.
 - GX4000 games come in Amstrad's black case, its finger grip dished into the top.
 - Neo Geo Pocket games come in SNK's small hard case, SNK moulded on its grip. The 32X, Atari 2600 and 5200 come in cardboard, as they did.

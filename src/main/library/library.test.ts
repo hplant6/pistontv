@@ -68,7 +68,7 @@ import { orderDisks, px68kCommand, x68000Content } from './x68000'
 import { atari800Command } from './atari800'
 import { np2kaiCommand, quasi88Command } from './nec'
 import { appleWinCommand, fuseCommand, hatariCommand } from './homeComputers'
-import { a5200Command, arduboyCommand, xvicCommand } from './cartridges'
+import { a5200Command, arcadiaCommand, arduboyCommand, channelfCommand, gamecomCommand, laserActiveCommand, pv1000Command, scvCommand, sgxCommand, supracanCommand, xvicCommand } from './cartridges'
 import { a2rImage } from './a2r'
 import type { DiscGame } from './discs'
 import { iigsCommand, miniVmacCommand } from './apples'
@@ -1127,6 +1127,88 @@ describe('apple ii and zx spectrum', () => {
     const [vanguard, ...none] = await loadRegionalGames(config, 'atari5200')
     expect(none).toEqual([])
     expect(a5200Command(config, vanguard)).toEqual({ command: 'retroarch', args: ['-L', '/c/a5200.so', '-f', join(root, 'atari5200', 'Vanguard.a52')] })
+  })
+
+  it("opens a Game.com game in MAME, with the handheld's own ROMs under MAME's names", async () => {
+    const root = await mkdtemp(join(tmpdir(), 'steamtv-gamecom-'))
+    const roms = join(root, 'gamecom')
+    const data = join(root, 'data')
+    await mkdir(roms)
+    const zip = (name: string, inside: string, text: string): Buffer => execFileSync('python3', ['-c', "import sys, zipfile\nwith zipfile.ZipFile(sys.argv[1], 'w') as z:\n  z.writestr(sys.argv[2], sys.argv[3])", join(roms, name), inside, text])
+    zip('[BIOS] Tiger Game.com (USA) (External).zip', '[BIOS] Tiger Game.com (USA) (External).tgc', 'outer')
+    await writeFile(join(roms, '[BIOS] Tiger Game.com (USA) (Internal).tgc'), 'inner')
+    zip('Sonic Jam (USA).zip', 'Sonic Jam (USA).tgc', 'x')
+    const config = { romRoot: root, retroarch: ['retroarch'], arcadeCores: { mame: '/cores/mame.so' } } as Config
+    const [sonic, ...rest] = await loadRegionalGames(config, 'gamecom')
+    expect(rest).toEqual([])
+    const { command, args } = await gamecomCommand(config, sonic, data)
+    expect([command, ...args.slice(0, 3)]).toEqual(['retroarch', '-L', '/cores/mame.so', '-f'])
+    expect(await readFile(args[3], 'utf8')).toBe(`gamecom -rompath "${roms};${data}" -cartridge1 "${join(roms, 'Sonic Jam (USA).zip')}"\n`)
+    expect(await readFile(join(data, 'gamecom', 'internal.bin'), 'utf8')).toBe('inner')
+    expect(await readFile(join(data, 'gamecom', 'external.bin'), 'utf8')).toBe('outer')
+    // MAME's own set isn't a game, and nothing is copied when it's there.
+    zip('gamecom.zip', 'internal.bin', 'x')
+    expect(await loadRegionalGames(config, 'gamecom')).toHaveLength(1)
+    await gamecomCommand(config, sonic, join(root, 'other'))
+    expect(existsSync(join(root, 'other', 'gamecom'))).toBe(false)
+  })
+
+  it('opens a PV-1000 game in MAME and a SuperGrafx one in its core, not the empty dummies beside them', async () => {
+    const root = await mkdtemp(join(tmpdir(), 'steamtv-pv-'))
+    for (const [dir, names] of Object.entries({ pv1000: ['Pooyan (Japan).zip', 'dummy.bin', 'systeminfo.txt'], supergrafx: ['Aldynes (Japan).pce', 'dummy.ccd'] })) {
+      await mkdir(join(root, dir))
+      for (const name of names) await writeFile(join(root, dir, name), '')
+    }
+    const config = { romRoot: root, retroarch: ['retroarch'], arcadeCores: { mame: '/c/mame.so' }, sgxCore: '/c/sgx.so' } as Config
+    const [pooyan, ...rest] = await loadRegionalGames(config, 'pv1000')
+    expect(rest).toEqual([])
+    const { args } = await pv1000Command(config, pooyan, join(root, 'data'))
+    expect(args.slice(0, 3)).toEqual(['-L', '/c/mame.so', '-f'])
+    expect(await readFile(args[3], 'utf8')).toBe(`pv1000 -rompath "${join(root, 'pv1000')}" -cart "${join(root, 'pv1000', 'Pooyan (Japan).zip')}"\n`)
+    const [aldynes, ...none] = await loadRegionalGames(config, 'supergrafx')
+    expect(none).toEqual([])
+    expect(await sgxCommand(config, aldynes)).toEqual({ command: 'retroarch', args: ['-L', '/c/sgx.so', '-f', join(root, 'supergrafx', 'Aldynes (Japan).pce')] })
+  })
+
+  it("opens a Super A'Can game in MAME, its chips joined if they're zipped apart", async () => {
+    const root = await mkdtemp(join(tmpdir(), 'steamtv-acan-'))
+    const roms = join(root, 'supracan')
+    const data = join(root, 'data')
+    await mkdir(roms)
+    const zip = (name: string, files: Record<string, string>): Buffer => execFileSync('python3', ['-c', "import sys, json, zipfile\nwith zipfile.ZipFile(sys.argv[1], 'w') as z:\n  [z.writestr(k, v) for k, v in json.loads(sys.argv[2]).items()]", join(roms, name), JSON.stringify(files)])
+    zip('Boom Zoo (Taiwan).zip', { 'Boom Zoo (Taiwan).bin': 'zoo' })
+    zip('Super Dragon Force (Taiwan).zip', { '08002 (Taiwan).bin': 'bb', '16007 (Taiwan).bin': 'aaaa' })
+    zip('supracan.zip', { 'internal_68k.bin': 'x' })
+    await writeFile(join(roms, 'dummy.bin'), '')
+    const config = { romRoot: root, retroarch: ['retroarch'], arcadeCores: { mame: '/c/mame.so' } } as Config
+    const [zoo, dragon, ...rest] = await loadRegionalGames(config, 'supracan')
+    expect(rest).toEqual([])
+    const line = async (game: typeof zoo): Promise<string> => readFile((await supracanCommand(config, game, data)).args[3], 'utf8')
+    expect(await line(zoo)).toBe(`supracan -rompath "${roms}" -cart "${join(roms, 'Boom Zoo (Taiwan).zip')}"\n`)
+    const joined = join(data, 'Super Dragon Force.bin')
+    expect(await line(dragon)).toBe(`supracan -rompath "${roms}" -cart "${joined}"\n`)
+    expect(await readFile(joined, 'utf8')).toBe('aaaabb')
+  })
+
+  it('opens Channel F, Arcadia 2001, LaserActive and Super Cassette Vision games, none of them a BIOS', async () => {
+    const root = await mkdtemp(join(tmpdir(), 'steamtv-last-'))
+    const data = join(root, 'data')
+    const files = { channelf: ['Baseball (USA).chf', 'sl31253.bin'], arcadia: ['Cat Trax (USA, Europe).bin'], laseractive: ['Pyramid Patrol (USA).mmi', 'Pyramid Patrol (USA).mmi.txt'], scv: ['Astro Wars (Japan).zip', 'scv.zip', 'upd7801g.s01'] }
+    for (const [dir, names] of Object.entries(files)) {
+      await mkdir(join(root, dir))
+      for (const name of names) await writeFile(join(root, dir, name), '')
+    }
+    const config = { romRoot: root, retroarch: ['retroarch'], freeChafCore: '/c/freechaf.so', ares: ['ares'], arcadeCores: { mame: '/c/mame.so' } } as Config
+    const only = async (platform: 'channelf' | 'arcadia' | 'laseractive' | 'scv') => {
+      const games = await loadRegionalGames(config, platform)
+      expect(games).toHaveLength(1)
+      return games[0]
+    }
+    expect(channelfCommand(config, await only('channelf'))).toEqual({ command: 'retroarch', args: ['-L', '/c/freechaf.so', '-f', join(root, 'channelf', 'Baseball (USA).chf')] })
+    expect(laserActiveCommand(config, await only('laseractive'))).toEqual({ command: 'ares', args: ['--system', 'LaserActive (SEGA PAC)', '--fullscreen', '--no-file-prompt', join(root, 'laseractive', 'Pyramid Patrol (USA).mmi')] })
+    const line = async (made: Promise<{ args: string[] }>): Promise<string> => readFile((await made).args[3], 'utf8')
+    expect(await line(arcadiaCommand(config, await only('arcadia'), data))).toBe(`arcadia -rompath "${join(root, 'arcadia')}" -cart "${join(root, 'arcadia', 'Cat Trax (USA, Europe).bin')}"\n`)
+    expect(await line(scvCommand(config, await only('scv'), data))).toBe(`scv -rompath "${join(root, 'scv')}" -cart "${join(root, 'scv', 'Astro Wars (Japan).zip')}"\n`)
   })
 
   it("lists an Atari ST game's disks, those of one zip too", async () => {
