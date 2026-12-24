@@ -393,7 +393,9 @@ async function launchGenesis(config: Config, id: string): Promise<boolean> {
 async function launchRegional(config: Config, platform: RegionalPlatform, id: string): Promise<boolean> {
   const game = (await loadRegionalGames(config, platform)).find((g) => g.id === id)
   if (!game) return false
-  const { command, args, emulator } = await regionalCommand(config, platform, game)
+  const opened = await regionalCommand(config, platform, game).catch((e) => console.error(`steamtv: ${game.path}:`, e))
+  if (!opened) return false
+  const { command, args, emulator } = opened
   console.log(`steamtv: launching ${game.path} in ${emulator}`)
   if (!(await run(command, args, { played: id }))) return false
   emulatorGame = game.title

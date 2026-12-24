@@ -284,12 +284,20 @@ const PRODUCT_LIST: Partial<Record<string, Product>> = {
     model: 'private/pc98.vtm'
   },
   apple2: {
-    // Apple's first II (1977) with two Disk II drives and the Monitor II on top. Built in Blender, measured from photos (2026-12-24).
+    // Apple's first II (1977) with a Disk II drive beside it and the Monitor II on top. Built in Blender, measured from photos (2026-12-24).
     model: 'private/apple2.vtm'
   },
   zxspectrum: {
     // Sinclair's rubber-keyed ZX Spectrum 48K (1982), the same way.
     model: 'private/zxspectrum.vtm'
+  },
+  apple2gs: {
+    // Apple's IIGS (1986) with its AppleColor RGB monitor, 3.5" drive, keyboard and mouse. Built in Blender, measured from photos (2026-12-24).
+    model: 'private/apple2gs.vtm'
+  },
+  macintosh: {
+    // The first Macintosh, the 128K (1984), with its keyboard and mouse, the same way.
+    model: 'private/macintosh.vtm'
   },
   x1: {
     // Sharp's X1 (CZ-800C, 1982) in rose red, its CZ-800D TV on top and keyboard in front. Built in Blender, measured from photos (2026-12-23).

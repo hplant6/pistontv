@@ -950,6 +950,26 @@ export function App() {
           onNavigate={setScreen}
         />
       )}
+      {screen === 'apple2gs' && home && (
+        <Library
+          screen="apple2gs"
+          load={loadRegional.apple2gs}
+          empty="No Apple IIGS games found. pistonTV looks in your EmuDeck roms/apple2gs folder."
+          onFavorite={window.steamtv.toggleFavorite}
+          logos={home.platformLogos}
+          onNavigate={setScreen}
+        />
+      )}
+      {screen === 'macintosh' && home && (
+        <Library
+          screen="macintosh"
+          load={loadRegional.macintosh}
+          empty="No Macintosh games found. pistonTV looks in your EmuDeck roms/macintosh folder."
+          onFavorite={window.steamtv.toggleFavorite}
+          logos={home.platformLogos}
+          onNavigate={setScreen}
+        />
+      )}
       {screen === 'x1' && home && (
         <Library
           screen="x1"

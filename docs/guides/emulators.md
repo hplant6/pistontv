@@ -88,6 +88,8 @@ New games show up the next time you open their tab, or when you come back to pis
 | PC-98 | pc98 | RetroArch (Neko Project II Kai); font.rom and the PC-98's other ROMs in an np2kai folder in RetroArch's system folder are optional | .d98, .98d, .fdi, .fdd, .2hd, .tfd, .d88, .88d, .hdm, .xdf, .dup, .hdi, .thd, .nhd, .hdd, .hdn, .zip |
 | Apple II | apple2 | RetroArch (AppleWin) | .do, .dsk, .nib, .po, .gz, .woz, .2mg, .2img, .hdv, .m3u, .zip |
 | ZX Spectrum | zxspectrum | RetroArch (Fuse) | .tzx, .tap, .z80, .rzx, .scl, .trd, .dsk, .dck, .sna, .szx, .ipf, .m3u, .zip |
+| Apple IIGS | apple2gs | RetroArch (MAME), which needs MAME's `apple2gs.zip` (the computer's own ROMs) in the same folder | .2mg, .po, .dsk, .do, .nib, .woz, .dc42, .img, .a2r (3.5" disks that aren't copy-protected), .zip, .7z |
+| Macintosh | macintosh | RetroArch (Mini vMac), which needs `MacII.ROM` in RetroArch's system folder | .dsk, .img, .hvf, .zip |
 | Sharp X1 | x1 | RetroArch (X1); IPLROM.X1 and IPLROM.X1T in an xmil folder in RetroArch's system folder are optional | .dx1, .2d, .2hd, .d88, .hdm, .xdf, .tap, .zip |
 | Atari 800 | atari800, atarixe | RetroArch (Atari800) | .atr, .atx, .xfd, .dcm, .cas, .car, .rom, .bin, .com, .xex, .zip, .7z |
 | Atari 2600 | atari2600 | RetroArch (Stella) | .a26, .bin, .zip, .7z |

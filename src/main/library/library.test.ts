@@ -68,6 +68,9 @@ import { orderDisks, px68kCommand, x68000Content } from './x68000'
 import { atari800Command } from './atari800'
 import { np2kaiCommand, quasi88Command } from './nec'
 import { appleWinCommand, fuseCommand } from './homeComputers'
+import { a2rImage } from './a2r'
+import type { DiscGame } from './discs'
+import { iigsCommand, miniVmacCommand } from './apples'
 import { regionalCommand, regionalGames, regionalPlatform, loadRegionalGames } from './regionalTab'
 import { mesenCommand } from './nesTab'
 import { loadSegaCdGames, segaCdCommand } from './segacdTab'
@@ -999,6 +1002,107 @@ describe('msx', () => {
     await setTurboRMachine(dir)
     expect(await readFile(file, 'utf8')).toBe('mine')
     await setTurboRMachine(join(dir, 'missing'))
+  })
+})
+
+describe('apple iigs and macintosh', () => {
+  it('opens a IIGS game in MAME with its first two disks in the drives of their size, and a Mac one on its first disk', async () => {
+    const root = await mkdtemp(join(tmpdir(), 'steamtv-apples-'))
+    const data = join(root, 'data')
+    await mkdir(join(root, 'apple2gs'))
+    await mkdir(join(root, 'macintosh'))
+    const zip = (path: string, name: string): Buffer => execFileSync('python3', ['-c', "import sys, zipfile\nwith zipfile.ZipFile(sys.argv[1], 'w') as z:\n  z.writestr(sys.argv[2], 'x')", join(root, path), name])
+    // The computer's own ROMs aren't a game.
+    zip('apple2gs/apple2gs.zip', 'rom.bin')
+    zip('apple2gs/Silpheed (USA) (Disk 1).zip', 'Silpheed (USA) (Disk 1).2mg')
+    zip('apple2gs/Silpheed (USA) (Disk 2).zip', 'Silpheed (USA) (Disk 2).2mg')
+    zip('macintosh/Dark Castle.zip', 'Dark Castle.dsk')
+    await writeFile(join(root, 'apple2gs', 'Oregon.po'), Buffer.alloc(143_360))
+    await writeFile(join(root, 'apple2gs', 'Recording.a2r'), 'A2R2\xff\n\r\n')
+    const config = { romRoot: root, retroarch: ['retroarch'], arcadeCores: { mame: '/cores/mame.so' }, miniVmacCore: '/cores/mac.so' } as Config
+    const games = await loadRegionalGames(config, 'apple2gs')
+    const game = (title: string): DiscGame => games.find((g) => g.title === title)!
+    expect(games.map((g) => g.title).sort()).toEqual(['Oregon', 'Recording', 'Silpheed'])
+    const line = async (title: string): Promise<string> => {
+      const { args } = await iigsCommand(config, game(title), data)
+      expect(args.slice(0, 3)).toEqual(['-L', '/cores/mame.so', '-f'])
+      return readFile(args[3], 'utf8')
+    }
+    const start = `apple2gs -rompath "${join(root, 'apple2gs')}" -gameio joy`
+    expect(await line('Oregon')).toBe(`${start} -flop1 "${join(root, 'apple2gs', 'Oregon.po')}"\n`)
+    expect(await line('Silpheed')).toMatch(/ joy -flop3 "[^"]*\(Disk 1\)\.2mg" -flop4 "[^"]*\(Disk 2\)\.2mg"\n$/)
+    await expect(line('Recording')).rejects.toThrow(/flux recording/)
+    const [castle] = await loadRegionalGames(config, 'macintosh')
+    const { args } = await miniVmacCommand(config, castle, data)
+    expect(args.slice(0, 3)).toEqual(['-L', '/cores/mac.so', '-f'])
+    expect(args[3]).toMatch(/Dark Castle\.dsk$/)
+  })
+
+  it('reads a 3.5" disk back from its flux recording', () => {
+    const G = [...Buffer.from('96979a9b9d9e9fa6a7abacadaeafb2b3b4b5b6b7b9babbbcbdbebfcbcdcecfd3d6d7d9dadbdcdddedfe5e6e7e9eaebecedeeeff2f3f4f5f6f7f9fafbfcfdfeff', 'hex')]
+    const image = Buffer.from(Array.from({ length: 819_200 }, (_, i) => (i * 7 + (i >> 9) * 13) & 0xff))
+    // Apple's 3.5" encoding: three running sums, each carrying into the next, over 12 tag bytes and the block.
+    const encode = (block: Buffer): number[] => {
+      const bytes = [...Buffer.alloc(12), ...block]
+      const out: number[] = []
+      let [a, b, c] = [0, 0, 0]
+      const put = (x: number, y: number, z?: number): void => {
+        out.push(((x >> 2) & 0x30) | ((y >> 4) & 0x0c) | ((z ?? 0) >> 6), x & 63, y & 63)
+        if (z !== undefined) out.push(z & 63)
+      }
+      for (let i = 0; i < bytes.length; i += 3) {
+        const [p, q, r] = bytes.slice(i, i + 3)
+        c = ((c << 1) & 0xff) | (c >> 7)
+        const carry = c & 1
+        let sum = a + p + carry
+        a = sum & 0xff
+        const x = p ^ c
+        sum = b + q + (sum >> 8)
+        b = sum & 0xff
+        const y = q ^ a
+        if (r === undefined) put(x, y)
+        else {
+          const z = r ^ b
+          c = (c + r + (sum >> 8)) & 0xff
+          put(x, y, z)
+        }
+      }
+      put(a, b, c)
+      return out
+    }
+    const chunks: Buffer[] = []
+    let block = 0
+    for (let location = 0; location < 160; location++) {
+      const [track, side] = [location >> 1, location & 1]
+      const nibbles: number[] = []
+      for (let s = 0; s < 12 - (track >> 4); s++, block++) {
+        const head = [track & 63, s, (side << 5) | (track >> 6), 0x24]
+        const sum = head.reduce((x, y) => x ^ y)
+        nibbles.push(...Array(8).fill(0xff), 0xd5, 0xaa, 0x96, ...[...head, sum].map((v) => G[v]), 0xde, 0xaa, 0xff, 0xff, 0xd5, 0xaa, 0xad, G[s], ...encode(image.subarray(block * 512, block * 512 + 512)).map((v) => G[v]), 0xde, 0xaa)
+      }
+      nibbles.push(...Array(12).fill(0xff))
+      const flux: number[] = []
+      let cells = 0
+      for (const nibble of nibbles)
+        for (let bit = 7; bit >= 0; bit--) {
+          cells++
+          if ((nibble >> bit) & 1) {
+            flux.push(cells * 16)
+            cells = 0
+          }
+        }
+      const head = Buffer.alloc(10)
+      head[0] = location
+      head[1] = 1
+      head.writeUInt32LE(flux.length, 2)
+      chunks.push(head, Buffer.from(flux))
+    }
+    const body = Buffer.concat([...chunks, Buffer.from([0xff])])
+    const size = Buffer.alloc(4)
+    size.writeUInt32LE(body.length)
+    const recording = Buffer.concat([Buffer.from('A2R2\xff\n\r\n', 'latin1'), Buffer.from('STRM'), size, body])
+    expect(a2rImage(recording)?.equals(image)).toBe(true)
+    expect(a2rImage(recording.subarray(0, 2000))).toBeUndefined()
   })
 })
 

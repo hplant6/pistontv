@@ -70,6 +70,8 @@ export const TAB_LIST: { id: 'home' | HideableTab; label: string }[] = [
   { id: 'pc98', label: 'PC-98' },
   { id: 'apple2', label: 'Apple II' },
   { id: 'zxspectrum', label: 'ZX Spectrum' },
+  { id: 'apple2gs', label: 'Apple IIGS' },
+  { id: 'macintosh', label: 'Macintosh' },
   { id: 'x1', label: 'Sharp X1' },
   { id: 'atari800', label: 'Atari 800' },
   { id: 'gx4000', label: 'GX4000' },

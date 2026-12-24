@@ -90,9 +90,12 @@ const ASSETS = [
   // The PC-88 and PC-98 tabs' sets, with their monitors: pc88.blend, pc98.blend and their _build/ folders (three parts each, joined).
   { from: 'models/pc88.glb', to: 'pc88.vtm', name: 'PC-88 model', keepAttributes: true },
   { from: 'models/pc98.glb', to: 'pc98.vtm', name: 'PC-98 model', keepAttributes: true },
-  // The Apple II with its drives and monitor, and the ZX Spectrum: apple2.blend, zxspectrum.blend and their _build/ folders.
+  // The Apple II with its drive and monitor, and the ZX Spectrum: apple2.blend, zxspectrum.blend and their _build/ folders.
   { from: 'models/apple2.glb', to: 'apple2.vtm', name: 'Apple II model', keepAttributes: true },
   { from: 'models/zxspectrum.glb', to: 'zxspectrum.vtm', name: 'ZX Spectrum model', keepAttributes: true },
+  // The Apple IIGS and the first Macintosh: apple2gs.blend, macintosh.blend and their _build/ folders.
+  { from: 'models/apple2gs.glb', to: 'apple2gs.vtm', name: 'Apple IIGS model', keepAttributes: true },
+  { from: 'models/macintosh.glb', to: 'macintosh.vtm', name: 'Macintosh model', keepAttributes: true },
   // The Sharp X1 tab's set, with its TV: x1.blend, x1_build/ (three parts, joined). The Atari 800: atari800.blend, atari800_build/.
   { from: 'models/x1.glb', to: 'x1.vtm', name: 'Sharp X1 model', keepAttributes: true },
   { from: 'models/atari800.glb', to: 'atari800.vtm', name: 'Atari 800 model', keepAttributes: true },
