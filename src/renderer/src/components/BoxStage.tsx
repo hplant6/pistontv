@@ -34,7 +34,7 @@ const DEPTH: Record<string, number> = {
   ps2: 0.24, ps3: 0.24, ps4: 0.24, xbox: 0.24, xbox360: 0.24, gamecube: 0.24, wii: 0.24, wiiu: 0.24,
   switch: 0.24, switch2: 0.24, psx: 0.24, dreamcast: 0.24, saturn: 0.26, saturnjp: 0.24, pcengine: 0.24, pcenginecd: 0.24, segacd: 0.26, neogeocd: 0.24, pcfx: 0.24, '3do': 0.24, amigacd32: 0.24, cdimono1: 0.24, psp: 0.28, psvita: 0.28, nds: 0.3, n3ds: 0.3,
   // Cardboard cartridge boxes, and Sega's plastic clamshells: a little thicker.
-  nes: 0.26, famicom: 0.26, fds: 0.18, 'sg-1000': 0.26, snes: 0.4, sfc: 0.3, n64: 0.4, gb: 0.41, gbc: 0.41, gba: 0.36, atari7800: 0.4, colecovision: 0.3, msx: 0.26, msx1: 0.26, msx2: 0.26, msxturbor: 0.26, x68000: 0.36, ngage: 0.24, pico8: 0.26, wasm4: 0.26, virtualboy: 0.26, ngpc: 0.3, ngp: 0.3, wonderswancolor: 0.28, wonderswan: 0.28, gx4000: 0.3, vectrex: 0.36, amiga: 0.36, dos: 0.36, c64: 0.36, jaguar: 0.4, lynx: 0.3, tg16: 0.28,
+  nes: 0.26, famicom: 0.26, fds: 0.18, 'sg-1000': 0.26, snes: 0.4, sfc: 0.3, n64: 0.4, gb: 0.41, gbc: 0.41, gba: 0.36, atari7800: 0.4, colecovision: 0.3, intellivision: 0.3, odyssey2: 0.3, msx: 0.26, msx1: 0.26, msx2: 0.26, msxturbor: 0.26, x68000: 0.36, ngage: 0.24, pico8: 0.26, wasm4: 0.26, virtualboy: 0.26, ngpc: 0.3, ngp: 0.3, wonderswancolor: 0.28, wonderswan: 0.28, gx4000: 0.3, vectrex: 0.36, amiga: 0.36, dos: 0.36, c64: 0.36, jaguar: 0.4, lynx: 0.3, tg16: 0.28,
   genesis: 0.32, megadrive: 0.32, megadrivejp: 0.32, mastersystem: 0.32, gamegear: 0.26, sega32x: 0.32, neogeo: 0.4, arcade: 0.36,
   cps: 0.36, mvs: 0.36, model2: 0.36, model3: 0.36, naomi: 0.36, naomi2: 0.36, stv: 0.36, atomiswave: 0.36,
   // The Video tab's films and shows: a DVD case, as the disc consoles'. Music's albums: a CD's jewel case.
@@ -400,6 +400,10 @@ const SCENE_CONSOLES: Record<string, { product: string; cm: number; yaw?: number
   'sg-1000': { product: 'sg-1000', cm: 32 },
   atari7800: { product: 'atari7800', cm: 32 },
   colecovision: { product: 'colecovision', cm: 35.6 },
+  // 38 cm across: under that, clear of the game's case.
+  intellivision: { product: 'intellivision', cm: 35.8 },
+  // Nearly as deep as it's wide: smaller, or its back hides the screen.
+  odyssey2: { product: 'odyssey2', cm: 31.5 },
   gx4000: { product: 'gx4000', cm: 30.2 },
   // The widest of all at 42 cm: under that, clear of the game's case.
   cdimono1: { product: 'cdimono1', cm: 36.5, dx: -0.01 },

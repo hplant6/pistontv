@@ -24,6 +24,8 @@ const SYSTEMS: Record<string, string> = {
   gamegear: 'GAME GEAR',
   atari7800: 'ATARI 7800',
   colecovision: 'COLECOVISION',
+  intellivision: 'INTELLIVISION',
+  odyssey2: 'ODYSSEY 2',
   msx: 'MSX',
   msx1: 'MSX',
   msx2: 'MSX2',
@@ -311,6 +313,8 @@ const BLANK_ASPECT: Record<string, number> = {
   lynx: 0.8,
   atari7800: 0.72,
   colecovision: 0.76,
+  intellivision: 0.73,
+  odyssey2: 0.73,
   // ScreenScraper's covers.
   msx: 0.71,
   msx1: 0.71,

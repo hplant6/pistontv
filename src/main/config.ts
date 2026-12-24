@@ -211,6 +211,10 @@ export interface Config {
   cdimono1Layout?: SteamLayout
   /** How the ColecoVision tab lays out its games (default rows). Set from Settings. */
   colecovisionLayout?: SteamLayout
+  /** How the Intellivision tab lays out its games (default rows). Set from Settings. */
+  intellivisionLayout?: SteamLayout
+  /** How the Odyssey 2 tab lays out its games (default rows). Set from Settings. */
+  odyssey2Layout?: SteamLayout
   /** How the Atari 2600 tab lays out its games (default rows). Set from Settings. */
   atari2600Layout?: SteamLayout
   /** How the Virtual Boy tab lays out its games (default rows). Set from Settings. */
@@ -317,6 +321,10 @@ export interface Config {
   cdimono1Titles?: Record<string, string>
   /** Name overrides for ColecoVision games, by file name (relative to roms/colecovision). */
   colecovisionTitles?: Record<string, string>
+  /** Name overrides for Intellivision games, by file name (relative to roms/intellivision). */
+  intellivisionTitles?: Record<string, string>
+  /** Name overrides for Odyssey 2 games, by file name (relative to roms/odyssey2). */
+  odyssey2Titles?: Record<string, string>
   /** Name overrides for Atari 2600 games, by file name (relative to roms/atari2600). */
   atari2600Titles?: Record<string, string>
   /** Name overrides for Virtual Boy games, by file name (relative to roms/virtualboy). */
@@ -424,6 +432,10 @@ export interface Config {
   px68kCore?: string
   /** RetroArch's core for the ColecoVision tab (default: Gearcoleco, else blueMSX, from the Flatpak's cores folder). */
   colecoCore?: string
+  /** RetroArch's core for the Intellivision tab (default: from the Flatpak's cores folder). */
+  intellivisionCore?: string
+  /** RetroArch's core for the Odyssey 2 tab (default: from the Flatpak's cores folder). */
+  odyssey2Core?: string
   /** RetroArch's Stella core for the Atari 2600 tab (default: the Flatpak's cores folder). */
   stellaCore?: string
   /** RetroArch's Beetle VB core for the Virtual Boy tab (default: the Flatpak's cores folder). */

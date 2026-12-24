@@ -88,6 +88,8 @@ const SYSTEMS: Record<string, string[]> = {
   atari7800: ['Atari - 7800'],
   cdimono1: ['Philips - CD-i'],
   colecovision: ['Coleco - ColecoVision'],
+  intellivision: ['Mattel - Intellivision'],
+  odyssey2: ['Magnavox - Odyssey2'],
   msx: ['Microsoft - MSX'],
   msx1: ['Microsoft - MSX'],
   msx2: ['Microsoft - MSX2'],

@@ -40,6 +40,8 @@ import { loadWasm4Games, wasm4Command } from './wasm4Tab'
 import { loadNgageGames, eka2l1Command } from './ngageTab'
 import { loadCdIGames, cdiCommand } from './cdimono1Tab'
 import { loadColecoVisionGames, colecoCommand } from './colecovisionTab'
+import { loadIntellivisionGames, intellivisionCommand } from './intellivisionTab'
+import { loadOdyssey2Games, odyssey2Command } from './odyssey2Tab'
 import { loadAtari2600Games, stellaCommand } from './atari2600Tab'
 import { loadVirtualBoyGames, beetleVbCommand } from './virtualboyTab'
 import { loadNgpcGames, beetleNgpCommand } from './ngpcTab'
@@ -1253,6 +1255,32 @@ describe('colecovision', () => {
     expect(games.map((g) => [g.id, g.title])).toEqual([['colecovision:Donkey Kong (USA).col', 'Donkey Kong']])
     expect(colecoCommand(config, games[0])).toEqual({ command: 'retroarch', args: ['-L', '/cores/gearcoleco_libretro.so', '-f', join(root, 'colecovision', 'Donkey Kong (USA).col')] })
     expect(gameTab(games[0].id)).toBe('colecovision')
+  })
+})
+
+describe('intellivision', () => {
+  it('lists roms/intellivision and opens them in FreeIntv', async () => {
+    const root = await mkdtemp(join(tmpdir(), 'steamtv-intellivision-'))
+    await mkdir(join(root, 'intellivision'))
+    await writeFile(join(root, 'intellivision', 'Astrosmash (USA).int'), '')
+    const config = { romRoot: root, retroarch: ['retroarch'], intellivisionCore: '/cores/freeintv_libretro.so' } as Config
+    const games = await loadIntellivisionGames(config)
+    expect(games.map((g) => [g.id, g.title])).toEqual([['intellivision:Astrosmash (USA).int', 'Astrosmash']])
+    expect(intellivisionCommand(config, games[0])).toEqual({ command: 'retroarch', args: ['-L', '/cores/freeintv_libretro.so', '-f', join(root, 'intellivision', 'Astrosmash (USA).int')] })
+    expect(gameTab(games[0].id)).toBe('intellivision')
+  })
+})
+
+describe('odyssey2', () => {
+  it('lists roms/odyssey2 and opens them in O2EM', async () => {
+    const root = await mkdtemp(join(tmpdir(), 'steamtv-odyssey2-'))
+    await mkdir(join(root, 'odyssey2'))
+    await writeFile(join(root, 'odyssey2', 'Pick Axe Pete! (USA).bin'), '')
+    const config = { romRoot: root, retroarch: ['retroarch'], odyssey2Core: '/cores/o2em_libretro.so' } as Config
+    const games = await loadOdyssey2Games(config)
+    expect(games.map((g) => [g.id, g.title])).toEqual([['odyssey2:Pick Axe Pete! (USA).bin', 'Pick Axe Pete!']])
+    expect(odyssey2Command(config, games[0])).toEqual({ command: 'retroarch', args: ['-L', '/cores/o2em_libretro.so', '-f', join(root, 'odyssey2', 'Pick Axe Pete! (USA).bin')] })
+    expect(gameTab(games[0].id)).toBe('odyssey2')
   })
 })
 

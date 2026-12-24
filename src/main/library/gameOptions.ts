@@ -31,6 +31,8 @@ import { wasm4Root, loadWasm4Games } from './wasm4Tab'
 import { ngageRoot, loadNgageGames } from './ngageTab'
 import { cdIRoot, loadCdIGames } from './cdimono1Tab'
 import { colecoVisionRoot, loadColecoVisionGames } from './colecovisionTab'
+import { intellivisionRoot, loadIntellivisionGames } from './intellivisionTab'
+import { odyssey2Root, loadOdyssey2Games } from './odyssey2Tab'
 import { atari2600Root, loadAtari2600Games } from './atari2600Tab'
 import { virtualBoyRoot, loadVirtualBoyGames } from './virtualboyTab'
 import { ngpcRoot, loadNgpcGames } from './ngpcTab'
@@ -92,6 +94,8 @@ const DISC_PLATFORMS: Record<string, { load: Loader; root: (config: Config) => s
   ngage: { load: loadNgageGames, root: ngageRoot },
   cdimono1: { load: loadCdIGames, root: cdIRoot },
   colecovision: { load: loadColecoVisionGames, root: colecoVisionRoot },
+  intellivision: { load: loadIntellivisionGames, root: intellivisionRoot },
+  odyssey2: { load: loadOdyssey2Games, root: odyssey2Root },
   atari2600: { load: loadAtari2600Games, root: atari2600Root },
   virtualboy: { load: loadVirtualBoyGames, root: virtualBoyRoot },
   ngpc: { load: loadNgpcGames, root: ngpcRoot },
@@ -157,6 +161,8 @@ export const DEFAULT_EMULATORS: Record<string, { name: string; core?: string }> 
   ngage: { name: 'EKA2L1' },
   cdimono1: { name: 'SAME CDi', core: 'same_cdi' },
   colecovision: { name: 'Gearcoleco', core: 'gearcoleco' },
+  intellivision: { name: 'FreeIntv', core: 'freeintv' },
+  odyssey2: { name: 'O2EM', core: 'o2em' },
   msx: { name: 'blueMSX', core: 'bluemsx' },
   msx1: { name: 'blueMSX', core: 'bluemsx' },
   msx2: { name: 'blueMSX', core: 'bluemsx' },

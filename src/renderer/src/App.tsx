@@ -690,6 +690,26 @@ export function App() {
           onNavigate={setScreen}
         />
       )}
+      {screen === 'intellivision' && home && (
+        <Library
+          screen="intellivision"
+          load={window.steamtv.getIntellivisionTab}
+          empty="No Intellivision games found. pistonTV looks in your EmuDeck roms/intellivision folder."
+          onFavorite={window.steamtv.toggleFavorite}
+          logos={home.platformLogos}
+          onNavigate={setScreen}
+        />
+      )}
+      {screen === 'odyssey2' && home && (
+        <Library
+          screen="odyssey2"
+          load={window.steamtv.getOdyssey2Tab}
+          empty="No Odyssey 2 games found. pistonTV looks in your EmuDeck roms/odyssey2 folder."
+          onFavorite={window.steamtv.toggleFavorite}
+          logos={home.platformLogos}
+          onNavigate={setScreen}
+        />
+      )}
       {screen === 'atari2600' && home && (
         <Library
           screen="atari2600"

@@ -129,6 +129,8 @@ const ABOUT: Record<string, [string, string, Kind]> = {
   wasm4: ['Aduros', '2021', 'handheld'],
   cdimono1: ['Philips', '1991', 'home'],
   colecovision: ['Coleco', '1982', 'home'],
+  intellivision: ['Mattel', '1980', 'home'],
+  odyssey2: ['Magnavox', '1978', 'home'],
   atari2600: ['Atari', '1977', 'home'],
   virtualboy: ['Nintendo', '1995', 'home'],
   ngpc: ['SNK', '1999', 'handheld'],

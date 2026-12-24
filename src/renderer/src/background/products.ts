@@ -356,6 +356,14 @@ const PRODUCT_LIST: Partial<Record<string, Product>> = {
     // Built in Blender from public-domain photos (2026-12-23): with its two controllers in their wells.
     model: 'private/colecovision.vtm'
   },
+  intellivision: {
+    // Built in Blender from public-domain photos (2026-12-23): the first one, woodgrain and gold, its controllers in their wells.
+    model: 'private/intellivision.vtm'
+  },
+  odyssey2: {
+    // Built in Blender from public-domain photos (2026-12-23): Magnavox's, in silver.
+    model: 'private/odyssey2.vtm'
+  },
   atari7800: {
     // Built in Blender from reference photos, as the 3DO (2026-12-22).
     model: 'private/atari7800.vtm'

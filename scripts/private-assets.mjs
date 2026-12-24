@@ -137,6 +137,8 @@ const ASSETS = [
   { from: 'models/msx2.glb', to: 'msx2.vtm', name: 'Sony HB-F1XD model' },
   { from: 'models/msxturbor.glb', to: 'msxturbor.vtm', name: 'Panasonic FS-A1ST model' },
   { from: 'models/colecovision.glb', to: 'colecovision.vtm', name: 'ColecoVision model' },
+  { from: 'models/intellivision.glb', to: 'intellivision.vtm', name: 'Intellivision model' },
+  { from: 'models/odyssey2.glb', to: 'odyssey2.vtm', name: 'Odyssey 2 model' },
   { from: 'models/atari2600.glb', to: 'atari2600.vtm', name: 'Atari 2600 model' },
   { from: 'models/virtualboy.glb', to: 'virtualboy.vtm', name: 'Virtual Boy model' },
   // keepAttributes: its LCD has no texture, and prune would drop the UVs its clips are drawn through.

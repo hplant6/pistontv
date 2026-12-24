@@ -8,7 +8,7 @@ groups of `- ` points. Collect changes under `## Unreleased` until then.
 
 ## 1.5.0
 
-Thirty more systems have tabs of their own, and nearly every console, handheld and arcade cabinet in pistonTV is now a new 3D model of our own. A tab shows by itself once its games and its emulator are there.
+Thirty-two more systems have tabs of their own, and nearly every console, handheld and arcade cabinet in pistonTV is now a new 3D model of our own. A tab shows by itself once its games and its emulator are there.
 
 ### Added
 - **Settings → TV**: pick up a controller and the TV comes on, on the right input; put the box to sleep and the TV goes off. It works over your home network with Sony TVs, and TVs with Roku built in (TCL, Hisense and others), with nothing else to install. If the TV is showing something else it's left alone, unless you press the controller's Home button. Hold Select and press the D-pad up or down for the TV's volume, in games and films too; a soundbar or amplifier on the TV follows as it does with the TV's own remote.
@@ -33,6 +33,8 @@ Thirty more systems have tabs of their own, and nearly every console, handheld a
 - **N-Gage** tab: games in roms/ngage (zipped game cards, each named as the game is on the phone) open in EKA2L1, which needs the N-Gage's own ROM. It has a turning N-Gage of its own, and in the 3D game view each game's clip plays on its screen.
 - **CD-i** tab: discs in roms/cdimono1 open in RetroArch's SAME CDi, which needs the player's ROMs (cdimono1.zip). It has a turning Philips CDI 220 of its own.
 - **ColecoVision** tab: games in roms/colecovision open in RetroArch's Gearcoleco, zipped or not; it needs the console's BIOS (colecovision.rom). It has a turning ColecoVision of its own.
+- **Intellivision** tab: games in roms/intellivision open in RetroArch's FreeIntv, zipped or not; it needs the console's two BIOS files (exec.bin and grom.bin). It has a turning Intellivision of its own, its controllers in their wells.
+- **Odyssey 2** tab: games in roms/odyssey2 open in RetroArch's O2EM, zipped or not; it needs the console's BIOS (o2rom.bin). It has a turning Magnavox Odyssey 2 of its own.
 - **MSX**, **MSX2** and **MSX turbo R** tabs: games in roms/msx1 (or roms/msx), roms/msx2 and roms/msxturbor open in RetroArch's blueMSX, cartridges and disks, zipped or not; it needs blueMSX's own Machines and Databases folders. Each has a turning computer of its own: a Yamaha CX5MII/128, a Sony HB-F1XD with its red floppy corner, and a Panasonic FS-A1ST.
 - **X68000** tab: games in roms/x68000 open in RetroArch's PX68k, which needs the X68000's iplrom.dat and cgrom.dat. Zipped games work whole: pistonTV unpacks their disks once and puts the first two in the drives, and what a game saves onto them is kept. It has a turning Sharp X68000 of its own, the black twin tower with its monitor, keyboard and trackball mouse, and in the 3D game view each game's clip plays on that monitor.
 - The Arcade tab has three more cabinets in the 3D game view: games for Sega's Model 2 and Model 3 boards and Capcom's CPS boards play on a **Sega New Astro City**, NAOMI and NAOMI 2 games on a **Naomi Universal Cabinet**, and Atomiswave games on an **Atomiswave cabinet**, each with the game's logo lit in its sign.
@@ -43,6 +45,7 @@ Thirty more systems have tabs of their own, and nearly every console, handheld a
 - TurboGrafx-CD games have a **TurboDuo** beside the TV in the 3D game view; HuCard games keep the TurboGrafx-16.
 
 ### Changed
+- The lettering on the consoles in the 3D game view is sharper.
 - **The 3D models look far more real.** Every console, handheld, TV and arcade cabinet of ours has soft shadows of its own in its seams, vents and corners, and stands in a photo studio's light, with an edge light and floor glow in your backdrop's colours.
 - **Game cases of our own, each at its real size.** DVD, Blu-ray, Switch, DS, PSP and PS Vita cases have their own shapes, with a proper seam and a clear sleeve; CD games come in a new jewel case (the Saturn's long box too), ribbed bar, disc tray and all; and films slide out of their card sleeve as a real VHS tape, its title on the label.
 - The TVs in the 3D game view are new models of our own: a 1983 Hitachi CT1937 in a walnut cabinet for the 80s' systems, Sony's PVM-1354Q monitor for the 90s' (the Apps tab's model too), its 27-inch Trinitron WEGA of 2003 for PS2, GameCube and Xbox (new), and its 55-inch BRAVIA XR A80L for the Wii, the HD consoles and Steam.

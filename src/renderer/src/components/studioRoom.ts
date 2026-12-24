@@ -33,6 +33,8 @@ export function studioLit(material: THREE.MeshStandardMaterial, studio: THREE.Te
   const shine = (material as THREE.MeshPhysicalMaterial).specularIntensity ?? 1
   const strength = THREE.MathUtils.clamp(1 / Math.max(shine, 0.01), 0.9, 2.2)
   material.envMap = studio
+  // The print on a console's top is seen at a slant: without this its lettering blurs away.
+  if (material.map) material.map.anisotropy = 8
   material.envMapIntensity = reflect ?? strength
   material.color.multiplyScalar(tone * THREE.MathUtils.mapLinear(strength, 0.9, 2.2, 0.62, 0.48))
   shadeAll(material)

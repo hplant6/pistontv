@@ -26,6 +26,8 @@ import { loadWasm4Games, wasm4Command } from './library/wasm4Tab'
 import { loadNgageGames, eka2l1Command } from './library/ngageTab'
 import { loadCdIGames, cdiCommand } from './library/cdimono1Tab'
 import { loadColecoVisionGames, colecoCommand } from './library/colecovisionTab'
+import { loadIntellivisionGames, intellivisionCommand } from './library/intellivisionTab'
+import { loadOdyssey2Games, odyssey2Command } from './library/odyssey2Tab'
 import { loadAtari2600Games, stellaCommand } from './library/atari2600Tab'
 import { loadVirtualBoyGames, beetleVbCommand } from './library/virtualboyTab'
 import { loadNgpcGames, beetleNgpCommand } from './library/ngpcTab'
@@ -695,6 +697,32 @@ async function launchColecoVision(config: Config, id: string): Promise<boolean> 
   return true
 }
 
+/** Intellivision games open in RetroArch's FreeIntv core. */
+async function launchIntellivision(config: Config, id: string): Promise<boolean> {
+  const game = (await loadIntellivisionGames(config)).find((g) => g.id === id)
+  if (!game) return false
+  const { command, args } = intellivisionCommand(config, game)
+  console.log(`steamtv: launching ${game.path} in FreeIntv`)
+  if (!(await run(command, args, { played: id }))) return false
+  emulatorGame = game.title
+  directIsApp = false
+  await recordPlay(id)
+  return true
+}
+
+/** Odyssey 2 games open in RetroArch's O2EM core. */
+async function launchOdyssey2(config: Config, id: string): Promise<boolean> {
+  const game = (await loadOdyssey2Games(config)).find((g) => g.id === id)
+  if (!game) return false
+  const { command, args } = odyssey2Command(config, game)
+  console.log(`steamtv: launching ${game.path} in O2EM`)
+  if (!(await run(command, args, { played: id }))) return false
+  emulatorGame = game.title
+  directIsApp = false
+  await recordPlay(id)
+  return true
+}
+
 async function launchAtari2600(config: Config, id: string): Promise<boolean> {
   const game = (await loadAtari2600Games(config)).find((g) => g.id === id)
   if (!game) return false
@@ -968,6 +996,8 @@ export async function launch(config: Config, kind: LaunchKind, id: string, name?
   if (id.startsWith('ngage:')) return launchNgage(config, id)
   if (id.startsWith('cdimono1:')) return launchCdI(config, id)
   if (id.startsWith('colecovision:')) return launchColecoVision(config, id)
+  if (id.startsWith('intellivision:')) return launchIntellivision(config, id)
+  if (id.startsWith('odyssey2:')) return launchOdyssey2(config, id)
   if (id.startsWith('atari2600:')) return launchAtari2600(config, id)
   if (id.startsWith('virtualboy:')) return launchVirtualBoy(config, id)
   if (id.startsWith('ngpc:')) return launchNgpc(config, id)

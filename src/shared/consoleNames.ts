@@ -39,6 +39,8 @@ export const CONSOLE_NAMES: Record<string, string> = {
   ngage: 'N-Gage',
   cdimono1: 'CD-i',
   colecovision: 'ColecoVision',
+  intellivision: 'Intellivision',
+  odyssey2: 'Odyssey 2',
   msx: 'MSX',
   msx1: 'MSX',
   msx2: 'MSX2',
