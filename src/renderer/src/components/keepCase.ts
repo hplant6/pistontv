@@ -189,7 +189,7 @@ const MODELS: Record<CaseModel, { url: string; parts: PartName[]; needs: PartNam
  * (−1…1, the scale kept on the node): transformed in place, a model bigger than a unit across (the VHS tape)
  * overflowed and came out torn.
  */
-function unpacked(source: THREE.BufferGeometry): THREE.BufferGeometry {
+export function unpacked(source: THREE.BufferGeometry): THREE.BufferGeometry {
   const geometry = source.clone()
   for (const [name, attr] of Object.entries(geometry.attributes)) {
     const a = attr as THREE.BufferAttribute

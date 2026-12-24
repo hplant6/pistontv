@@ -1,11 +1,15 @@
 import * as THREE from 'three'
-import { paintBack, type KeepCase } from './keepCase'
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
+import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js'
+import { loadModel } from '../background/product/scene'
+import { paintBack, unpacked, type KeepCase } from './keepCase'
+import { studioLit } from './studioRoom'
 
 // The cartridge systems' cardboard boxes (Henry 2026-12-11, docs/physical-media-plan.md: the cardboard family),
-// built here, no model: a square-edged box, the cover printed on the front with a little paper grain and the
+// our own model since 2026-12-24, private/case-card.vtm: a tuck-flap box resized to each cover): the cover printed on the front with a little paper grain and the
 // wear real card gets at its edges and corners; its sides printed in the colour the cover's art runs off its own
 // right edge in (as box art wraps round), the system's name at the top and the title down the side, which is
-// the edge that's seen; a flap seam on the top and bottom; a back from the cover.
+// the edge that's seen; tucked flaps, their cut edges bare card; a back from the cover.
 
 /** The cardboard systems, and the name printed at the top of the side. */
 const SYSTEMS: Record<string, string> = {
@@ -212,18 +216,85 @@ function sheet(w: number, h: number): [HTMLCanvasElement, CanvasRenderingContext
 /** Light or dark text, whichever reads on `rgb`. */
 const inkFor = ([r, g, b]: [number, number, number]): string => (0.299 * r + 0.587 * g + 0.114 * b > 150 ? '#141414' : '#f4f1ea')
 
-/** A cartridge game's cardboard box, `width` × `height` × `depth`, centred on the origin, the front facing +z. */
-/** A cartridge box's longer side, in mm (for stickers' size): a console game's about 180, a handheld's smaller. */
-const LONG_SIDE_MM: Record<string, number> = { fds: 130, gb: 125, gbc: 125, gba: 125, gamegear: 150, lynx: 150, ngpc: 125, ngp: 125, wonderswancolor: 125, wonderswan: 125, ngage: 150, pico8: 125, gameandwatch: 150, pokemini: 90, megaduck: 125, supervision: 125, wasm4: 125, virtualboy: 150 }
+type PartName = 'Front' | 'Side' | 'Back' | 'Lid' | 'Edge' | 'Dark'
+/** The box's model: its parts in mm, the front facing +z, and its baked soft shadows. */
+export interface CardModel {
+  parts: { name: PartName; geometry: THREE.BufferGeometry }[]
+  shade: THREE.Texture | null
+}
+/** The model's size, and how far in from each edge nothing's stretched (its folds, flap ends and knocked corners), in mm. */
+const MODEL_MM = [130, 180, 40]
+const MARGIN_MM = [14, 14, 9]
+/** Turned a little further than the other cases, so its slim side shows. */
+export const CARD_YAW = -0.36
 
+let cardModel: Promise<CardModel | null> | undefined
+/** The cardboard box's model, loaded once (null if it isn't in this build). */
+export function loadCardModel(): Promise<CardModel | null> {
+  cardModel ??= (async () => {
+    const gltf = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(await loadModel('private/case-card.vtm'), '')
+    gltf.scene.updateMatrixWorld(true)
+    const turn = new THREE.Matrix4().makeScale(1000, 1000, 1000).multiply(new THREE.Matrix4().makeRotationY(-Math.PI / 2))
+    const model: CardModel = { parts: [], shade: null }
+    gltf.scene.traverse((o) => {
+      const mesh = o as THREE.Mesh
+      if (!mesh.isMesh) return
+      const material = mesh.material as THREE.MeshStandardMaterial
+      model.shade ??= material.aoMap ?? null
+      model.parts.push({ name: material.name as PartName, geometry: unpacked(mesh.geometry).applyMatrix4(mesh.matrixWorld).applyMatrix4(turn) })
+    })
+    return model.parts.some((p) => p.name === 'Front') ? model : null
+  })().catch((err) => {
+    console.warn('cardboard box model:', err)
+    return null
+  })
+  return cardModel
+}
+
+/**
+ * A part of the box at `size` (mm), `perMm` units to each: what's near an edge keeps its distance from it, only the
+ * middle stretches; the print laid square on each face.
+ */
+function resized(source: THREE.BufferGeometry, name: PartName, size: number[], perMm: number): THREE.BufferGeometry {
+  const geometry = source.clone()
+  const position = geometry.attributes.position as THREE.BufferAttribute
+  const normal = geometry.attributes.normal as THREE.BufferAttribute
+  const uv = new Float32Array(position.count * 2)
+  const at = [0, 0, 0]
+  for (let i = 0; i < position.count; i++) {
+    for (let a = 0; a < 3; a++) {
+      const v = position.getComponent(i, a)
+      const half = MODEL_MM[a] / 2
+      const margin = Math.min(MARGIN_MM[a], size[a] * 0.4)
+      const inner = half - MARGIN_MM[a]
+      const beyond = Math.abs(v) - inner
+      const to = beyond <= 0 ? (v / inner) * (size[a] / 2 - margin) : Math.sign(v) * (size[a] / 2 - margin + (beyond * margin) / MARGIN_MM[a])
+      at[a] = to
+      position.setComponent(i, a, to * perMm)
+    }
+    const [x, y, z] = [at[0] / size[0] + 0.5, at[1] / size[1] + 0.5, at[2] / size[2] + 0.5]
+    // As a box's faces: each read the right way round from outside.
+    uv[i * 2] = name === 'Side' ? (at[0] > 0 ? 1 - z : z) : name === 'Back' ? 1 - x : x
+    uv[i * 2 + 1] = name === 'Lid' ? (normal.getY(i) > 0 ? 1 - z : z) : y
+  }
+  geometry.setAttribute('uv', new THREE.BufferAttribute(uv, 2))
+  return geometry
+}
+
+/** A cartridge box's longer side, in mm (for stickers' size): a console game's about 180, a handheld's smaller. */
+const LONG_SIDE_MM: Record<string, number> = { x68000: 260, fmtowns: 240, pc88: 260, pc98: 260, apple2: 230, apple2gs: 230, macintosh: 230, atarist: 230, atari800: 230, atarixe: 200, x1: 260, amiga: 230, dos: 240, c64: 230, atari7800: 178, sfc: 190, famicom: 135, fds: 130, gb: 125, gbc: 125, gba: 125, gamegear: 150, lynx: 150, ngpc: 125, ngp: 125, wonderswancolor: 125, wonderswan: 125, ngage: 150, pico8: 125, gameandwatch: 150, pokemini: 90, megaduck: 125, supervision: 125, wasm4: 125, virtualboy: 150 }
+
+/** A cartridge game's cardboard box, `width` × `height` × `depth`, centred on the origin, the front facing +z. */
 export function makeCardboardBox(
+  model: CardModel,
   image: HTMLImageElement,
   platform: string,
   title: string,
   width: number,
   height: number,
   depth: number,
-  logo: HTMLImageElement | null = null
+  logo: HTMLImageElement | null = null,
+  studio: THREE.Texture | null = null
 ): KeepCase {
   const random = seeded(title + platform)
   const textures: THREE.Texture[] = []
@@ -282,12 +353,10 @@ export function makeCardboardBox(
   sctx.restore()
   weather(sctx, side.width, side.height, random)
 
-  // The top and bottom: the same card, a flap's seam across them.
+  // The top and bottom flaps: the same card.
   const [lid, lctx] = sheet(front.width, Math.max(64, H * (depth / height)))
   lctx.fillStyle = cardCss
   lctx.fillRect(0, 0, lid.width, lid.height)
-  lctx.fillStyle = 'rgba(0,0,0,0.35)'
-  lctx.fillRect(0, lid.height * 0.62, lid.width, 2)
   weather(lctx, lid.width, lid.height, random)
 
   // The back: the cover again, dark and soft, the title over it.
@@ -295,21 +364,40 @@ export function makeCardboardBox(
   paintBack(bctx, image, title, 0, back.width, H)
   weather(bctx, back.width, back.height, random)
 
+  // Coated card in the photo studio's light, with its own soft shadows.
+  const printed = (o: THREE.MeshStandardMaterialParameters): THREE.MeshStandardMaterial => {
+    const material = new THREE.MeshStandardMaterial({ roughness: 0.62, metalness: 0, side: THREE.DoubleSide, aoMap: model.shade, ...o })
+    if (studio) {
+      // Print keeps its own brightness (plastic's is taken down for its shine): card hardly shines.
+      const colour = material.color.clone()
+      studioLit(material, studio, 1, 0.55)
+      material.color.copy(colour)
+    }
+    return material
+  }
   const lit = (canvas: HTMLCanvasElement): THREE.MeshStandardMaterial => {
     const map = texture(canvas)
     textures.push(map)
-    return new THREE.MeshStandardMaterial({ map, roughness: 0.9, metalness: 0 })
+    // (A little light of its own, so the side's title reads.)
+    return printed({ map, emissive: 0xffffff, emissiveMap: map, emissiveIntensity: 0.16 })
   }
   const frontMap = texture(front)
   textures.push(frontMap)
   // The front unlit, so the cover keeps its own colours (as every box's does); the rest lit, so the box has form.
-  const sides = lit(side)
-  const lids = lit(lid)
-  const materials: THREE.Material[] = [sides, sides, lids, lids, new THREE.MeshBasicMaterial({ map: frontMap }), lit(back)]
+  const materials: Record<PartName, THREE.Material> = {
+    Front: new THREE.MeshBasicMaterial({ map: frontMap, side: THREE.DoubleSide }),
+    Side: lit(side),
+    Back: lit(back),
+    Lid: lit(lid),
+    // The cut edges: bare card.
+    Edge: printed({ color: 0xb9ab92, roughness: 0.95 }),
+    Dark: new THREE.MeshBasicMaterial({ color: 0x050505 })
+  }
   const object = new THREE.Group()
-  object.add(new THREE.Mesh(new THREE.BoxGeometry(width, height, depth), materials))
   const perMm = Math.max(width, height) / (LONG_SIDE_MM[platform] ?? 180)
-  return { object, materials: [...new Set(materials)], textures, width, height, front: { x: 0, y: 0, width, height, z: depth / 2 + perMm * 0.3, perMm } }
+  const mm = [width / perMm, height / perMm, depth / perMm]
+  for (const part of model.parts) object.add(new THREE.Mesh(resized(part.geometry, part.name, mm, perMm), materials[part.name]))
+  return { object, materials: Object.values(materials), textures, width, height, front: { x: 0, y: 0, width, height, z: depth / 2 + perMm, perMm } }
 }
 
 /** A blank box's shape (width / height), as the system's real boxes: there's no cover to take it from. */

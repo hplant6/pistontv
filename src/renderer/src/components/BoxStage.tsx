@@ -9,7 +9,7 @@ import { blankSleeve, CLAMSHELL_YAW, isClamshell, keepCaseFor, loadKeepCase, mak
 import { withStickers } from './stickers'
 import { arrival, ARRIVE_ABOVE, ARRIVE_BACK } from '../background/product/arrival'
 import { blankJacket, DISC_OUT, makeRecord, WHITE_LABEL } from './recordSleeve'
-import { blankBoxAspect, blankPaper, isCardboard, loadCardboardLogo, makeCardboardBox } from './cardboardBox'
+import { blankBoxAspect, blankPaper, CARD_YAW, isCardboard, loadCardboardLogo, loadCardModel, makeCardboardBox } from './cardboardBox'
 import { loadTv, makeTv, tvFor, type TvKind, type TvSet } from './tvSet'
 import { marqueeTexture } from './marquee'
 import { loadConsole } from '../background/product/scene'
@@ -32,10 +32,11 @@ const DEPTH: Record<string, number> = {
   // Disc cases: DVD-style keep cases and jewel cases.
   ps2: 0.24, ps3: 0.24, ps4: 0.24, xbox: 0.24, xbox360: 0.24, gamecube: 0.24, wii: 0.24, wiiu: 0.24,
   switch: 0.24, switch2: 0.24, psx: 0.24, dreamcast: 0.24, saturn: 0.26, saturnjp: 0.24, pcengine: 0.24, pcenginecd: 0.24, segacd: 0.26, neogeocd: 0.24, pcfx: 0.24, '3do': 0.24, amigacd32: 0.24, cdimono1: 0.24, psp: 0.28, psvita: 0.28, nds: 0.3, n3ds: 0.3,
-  // Cardboard cartridge boxes, and Sega's plastic clamshells: a little thicker.
-  nes: 0.26, famicom: 0.26, fds: 0.18, 'sg-1000': 0.26, snes: 0.4, sfc: 0.3, n64: 0.4, gb: 0.41, gbc: 0.41, gba: 0.36, atari7800: 0.4, colecovision: 0.3, intellivision: 0.3, odyssey2: 0.3, gameandwatch: 0.3, pokemini: 0.3, megaduck: 0.3, supervision: 0.3, msx: 0.26, msx1: 0.26, msx2: 0.26, msxturbor: 0.26, x68000: 0.36, fmtowns: 0.36, pc88: 0.36, pc98: 0.36, apple2: 0.36, zxspectrum: 0.3, apple2gs: 0.36, macintosh: 0.36, atarist: 0.36, x1: 0.36, atari800: 0.36, atarixe: 0.36, ngage: 0.24, pico8: 0.26, wasm4: 0.26, virtualboy: 0.26, ngpc: 0.3, ngp: 0.3, wonderswancolor: 0.28, wonderswan: 0.28, gx4000: 0.3, vectrex: 0.36, amiga: 0.36, dos: 0.36, c64: 0.36, jaguar: 0.4, lynx: 0.3, tg16: 0.28,
-  genesis: 0.32, megadrive: 0.32, megadrivejp: 0.32, mastersystem: 0.32, gamegear: 0.26, sega32x: 0.32, neogeo: 0.4, arcade: 0.36,
-  cps: 0.36, mvs: 0.36, model2: 0.36, model3: 0.36, naomi: 0.36, naomi2: 0.36, stv: 0.36, atomiswave: 0.36,
+  // Cardboard boxes at their real depths (Henry 2026-12-24; NES, SNES, N64 and Game Boy from box protectors' sizes, the rest
+  // by their kind); they were twice as deep. Then Sega's plastic clamshells.
+  nes: 0.13, famicom: 0.16, fds: 0.1, 'sg-1000': 0.15, snes: 0.27, sfc: 0.16, n64: 0.27, gb: 0.2, gbc: 0.2, gba: 0.19, atari7800: 0.14, colecovision: 0.15, intellivision: 0.15, odyssey2: 0.17, gameandwatch: 0.3, pokemini: 0.22, megaduck: 0.22, supervision: 0.17, msx: 0.15, msx1: 0.15, msx2: 0.15, msxturbor: 0.15, x68000: 0.17, fmtowns: 0.17, pc88: 0.17, pc98: 0.17, apple2: 0.17, zxspectrum: 0.15, apple2gs: 0.17, macintosh: 0.17, atarist: 0.17, x1: 0.17, atari800: 0.17, atarixe: 0.16, ngage: 0.22, pico8: 0.16, wasm4: 0.16, virtualboy: 0.19, ngpc: 0.17, ngp: 0.17, wonderswancolor: 0.18, wonderswan: 0.18, gx4000: 0.17, vectrex: 0.15, amiga: 0.17, dos: 0.17, c64: 0.17, jaguar: 0.16, lynx: 0.17, tg16: 0.15,
+  genesis: 0.32, megadrive: 0.32, megadrivejp: 0.32, mastersystem: 0.32, gamegear: 0.17, sega32x: 0.32, neogeo: 0.4, atarijaguar: 0.16, app: 0.18, arcade: 0.17,
+  cps: 0.17, mvs: 0.17, model2: 0.17, model3: 0.17, naomi: 0.17, naomi2: 0.17, stv: 0.17, atomiswave: 0.17,
   // The Video tab's films and shows: a DVD case, as the disc consoles'. Music's albums: a CD's jewel case.
   media: 0.24,
   music: 0.16
@@ -912,7 +913,7 @@ function makeStage(): Stage {
     const fresh = console !== shownConsole
     if (fresh) swap(null)
     shownConsole = console
-    const turned = <T extends object>(box: T): T & { yaw?: number } => (isClamshell(console) ? { ...box, yaw: CLAMSHELL_YAW } : box)
+    const turned = <T extends object>(box: T): T & { yaw?: number } => (isClamshell(console) ? { ...box, yaw: CLAMSHELL_YAW } : isCardboard(console) ? { ...box, yaw: CARD_YAW } : box)
     // Every blank case with Henry's stickers on (stickers.ts), once they're on.
     const stuck = (made: KeepCase, then: (made: KeepCase) => void, noBoxes = true): void => {
       void withStickers(made, title, noBoxes).then((m) => (wanted === id ? then(m) : undefined))
@@ -931,11 +932,11 @@ function makeStage(): Stage {
     if (!url && isCardboard(console)) {
       // A cartridge game's: a plain box of black paper, the system and title down its side as ever.
       const aspect = blankBoxAspect(console)
-      void Promise.all([blankPaper(title, aspect), loadCardboardLogo(console)]).then(([paper, logo]) => {
+      void Promise.all([blankPaper(title, aspect), loadCardboardLogo(console), loadCardModel()]).then(([paper, logo, card]) => {
         if (wanted !== id) return
-        if (!paper) return swap(null)
+        if (!paper || !card) return swap(null)
         const height = Math.min(1, 0.8 / aspect)
-        stuck(makeCardboardBox(paper, console, title, height * aspect, height, height * (DEPTH[console] ?? DEFAULT_DEPTH), logo), (m) => swap(makeKeepBox(m, SHAPES[console]?.centre ?? false)))
+        stuck(makeCardboardBox(card, paper, console, title, height * aspect, height, height * (DEPTH[console] ?? DEFAULT_DEPTH), logo, studioTexture()), (m) => swap(turned(makeKeepBox(m, SHAPES[console]?.centre ?? false))))
       })
       return
     }
@@ -948,7 +949,7 @@ function makeStage(): Stage {
       })
       return
     }
-    void Promise.all([loadCover(url), look ? loadKeepCase(look) : null, isCardboard(console) ? loadCardboardLogo(console) : null]).then(async ([loaded, model, logo]) => {
+    void Promise.all([loadCover(url), look ? loadKeepCase(look) : null, isCardboard(console) ? loadCardboardLogo(console) : null, isCardboard(console) ? loadCardModel() : null]).then(async ([loaded, model, logo, card]) => {
       if (wanted !== id) return
       // A clear spine bar's print (PlayStation's, Dreamcast's), chosen by the cover.
       const print = await spinePrintFor(look, loaded?.image ?? null)
@@ -957,9 +958,9 @@ function makeStage(): Stage {
       // A disc system's case when the model's here; else (anyone else's build) the plain box.
       // An album: its record, half out of its jacket, in a clear sleeve (as wide as the square sleeve was).
       // A cartridge system's cardboard box: today's size and depth, printed card.
-      if (isCardboard(console)) {
+      if (card) {
         const height = Math.min(1, 0.8 / loaded.aspect)
-        return covered(makeCardboardBox(loaded.image, console, title, height * loaded.aspect, height, height * (DEPTH[console] ?? DEFAULT_DEPTH), logo), (m) => swap(makeKeepBox(m, SHAPES[console]?.centre ?? false)))
+        return covered(makeCardboardBox(card, loaded.image, console, title, height * loaded.aspect, height, height * (DEPTH[console] ?? DEFAULT_DEPTH), logo, studioTexture()), (m) => swap(turned(makeKeepBox(m, SHAPES[console]?.centre ?? false))))
       }
       if (console === 'music') return swap(makeKeepBox(makeRecord(loaded.image, title, 0.8 / (1 + DISC_OUT), roomTexture()), true))
       if (!look || !model) return swap(makeBox(loaded, console))
