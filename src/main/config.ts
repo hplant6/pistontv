@@ -183,6 +183,7 @@ export interface Config {
   msx2Layout?: SteamLayout
   msxturborLayout?: SteamLayout
   x68000Layout?: SteamLayout
+  fmtownsLayout?: SteamLayout
   x1Layout?: SteamLayout
   atari800Layout?: SteamLayout
   /** How the SNES tab lays out its games (default rows). Set from Settings. */
@@ -448,6 +449,8 @@ export interface Config {
   blueMsxCore?: string
   /** RetroArch's PX68k core, for the X68000 tab (default: the Flatpak's cores folder). */
   px68kCore?: string
+  /** RetroArch's Geartowns core, for the FM Towns tab (default: the Flatpak's cores folder). */
+  geartownsCore?: string
   /** RetroArch's X1 core, for the Sharp X1 tab (default: the Flatpak's cores folder). */
   x1Core?: string
   /** RetroArch's Atari800 core, for the Atari 800 tab (default: the Flatpak's cores folder). */

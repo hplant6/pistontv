@@ -85,6 +85,8 @@ const ASSETS = [
   { from: 'models/dospc.glb', to: 'dospc.vtm', name: 'DOS PC model', keepAttributes: true },
   // The X68000 tab's set: x68000.blend, x68000_build/ (three parts, joined).
   { from: 'models/x68000.glb', to: 'x68000.vtm', name: 'Sharp X68000 model', keepAttributes: true },
+  // The FM Towns tab's set, with its monitor: fmtowns.blend, fmtowns_build/ (three parts, joined).
+  { from: 'models/fmtowns.glb', to: 'fmtowns.vtm', name: 'FM Towns model', keepAttributes: true },
   // The Sharp X1 tab's set, with its TV: x1.blend, x1_build/ (three parts, joined). The Atari 800: atari800.blend, atari800_build/.
   { from: 'models/x1.glb', to: 'x1.vtm', name: 'Sharp X1 model', keepAttributes: true },
   { from: 'models/atari800.glb', to: 'atari800.vtm', name: 'Atari 800 model', keepAttributes: true },

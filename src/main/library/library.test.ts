@@ -1000,6 +1000,19 @@ describe('msx', () => {
   })
 })
 
+describe('fm towns', () => {
+  it('lists a CD game once, not its tracks, and opens it in Geartowns', async () => {
+    const root = await mkdtemp(join(tmpdir(), 'steamtv-towns-'))
+    await mkdir(join(root, 'fmtowns'))
+    for (const file of ['Viewpoint (Japan).cue', 'Viewpoint (Japan) (Track 01).bin', 'Viewpoint (Japan) (Track 02).bin', 'systeminfo.txt']) await writeFile(join(root, 'fmtowns', file), '')
+    const config = { romRoot: root, retroarch: ['retroarch'], geartownsCore: '/cores/g.so' } as Config
+    expect((await regionalGames(config, 'fmtowns')).map((g) => [g.id, g.title])).toEqual([['fmtowns:Viewpoint (Japan).cue', 'Viewpoint']])
+    expect(gameTab('fmtowns:Viewpoint (Japan).cue')).toBe('fmtowns')
+    const [game] = await loadRegionalGames(config, 'fmtowns')
+    expect((await regionalCommand(config, 'fmtowns', game)).args).toEqual(['-L', '/cores/g.so', '-f', join(root, 'fmtowns', 'Viewpoint (Japan).cue')])
+  })
+})
+
 describe('atari 800 and sharp x1', () => {
   it('lists both Atari folders on one tab, with short names in full, and opens them', async () => {
     const root = await mkdtemp(join(tmpdir(), 'steamtv-atari-'))

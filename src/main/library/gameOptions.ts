@@ -180,6 +180,7 @@ export const DEFAULT_EMULATORS: Record<string, { name: string; core?: string }> 
   msx2: { name: 'blueMSX', core: 'bluemsx' },
   msxturbor: { name: 'blueMSX', core: 'bluemsx' },
   x68000: { name: 'PX68k', core: 'px68k' },
+  fmtowns: { name: 'Geartowns', core: 'geartowns' },
   x1: { name: 'x1', core: 'x1' },
   atari800: { name: 'Atari800', core: 'atari800' },
   atarixe: { name: 'Atari800', core: 'atari800' },

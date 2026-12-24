@@ -900,6 +900,16 @@ export function App() {
           onNavigate={setScreen}
         />
       )}
+      {screen === 'fmtowns' && home && (
+        <Library
+          screen="fmtowns"
+          load={loadRegional.fmtowns}
+          empty="No FM Towns games found. pistonTV looks in your EmuDeck roms/fmtowns folder."
+          onFavorite={window.steamtv.toggleFavorite}
+          logos={home.platformLogos}
+          onNavigate={setScreen}
+        />
+      )}
       {screen === 'x1' && home && (
         <Library
           screen="x1"

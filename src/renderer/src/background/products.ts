@@ -271,6 +271,10 @@ const PRODUCT_LIST: Partial<Record<string, Product>> = {
     // Sharp's first X68000 in black (1987) with its CZ-600D monitor, keyboard and trackball mouse. Built in Blender, measured from photos (2026-12-23).
     model: 'private/x68000.vtm'
   },
+  fmtowns: {
+    // Fujitsu's FM Towns (1989): the grey tower, its monitor, thumb-shift keyboard and mouse. Built in Blender, measured from photos (2026-12-23).
+    model: 'private/fmtowns.vtm'
+  },
   x1: {
     // Sharp's X1 (CZ-800C, 1982) in rose red, its CZ-800D TV on top and keyboard in front. Built in Blender, measured from photos (2026-12-23).
     model: 'private/x1.vtm'

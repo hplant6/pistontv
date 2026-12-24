@@ -5,6 +5,7 @@ import { atari800Command, x1Command, XE_TITLES } from './atari800'
 import { discContent, dumpName, scanDiscImages, type DiscGame } from './discs'
 import { emulatedTab, fillEmulatedArt, withNames, type EmulatedGame } from './emulated'
 import { romRoot } from './emudeck'
+import { geartownsCommand } from './fmtowns'
 import { genesisPlusGxCommand } from './genesisTab'
 import { blueMsxCommand, setTurboRMachine } from './msx'
 import { kronosCommand } from './saturnTab'
@@ -16,7 +17,7 @@ import { px68kCommand } from './x68000'
 // their own beside their Western twins (Genesis, TurboGrafx-16, Saturn, SNES), each opening in its twin's emulator.
 // The SG-1000, never sold in the West, opens as easily here too: in the Master System's emulator.
 // The MSX computers, sold in Japan, Europe and Brazil, are here as well: one emulator, a tab for each generation.
-// So are Sharp's X1 and X68000, sold only in Japan, and Atari's 8-bit computers.
+// So are Sharp's X1 and X68000 and Fujitsu's FM Towns, sold only in Japan, and Atari's 8-bit computers.
 // A tab shows only once its folder has games in it. The Famicom, whose Disk System is a console more, is famicomTab.ts.
 
 type Open = (config: Config, game: DiscGame) => Promise<{ command: string; args: string[] }>
@@ -63,6 +64,8 @@ const REGIONS = {
     }
   },
   x68000: { tab: 'x68000', emulator: 'PX68k', images: /\.(dim|img|d88|88d|hdm|dup|2hd|xdf|hdf|cmd|zip)$/i, discs: true, open: (config, game) => px68kCommand(config, game) },
+  // Not .bin: those are a .cue's tracks.
+  fmtowns: { tab: 'fmtowns', emulator: 'Geartowns', images: /\.(cue|chd|iso|d77|d88|hdm|xdf|hdd|zip)$/i, discs: true, open: geartownsCommand },
   x1: { tab: 'x1', emulator: 'X1', images: /\.(dx1|2d|2hd|tfd|d88|88d|hdm|xdf|dup|tap|cmd|zip)$/i, discs: true, open: async (config, game) => x1Command(config, game) },
   // ES-DE's two folders for Atari's 8-bit computers, on one tab.
   atari800: { tab: 'atari800', emulator: 'Atari800', images: ATARI, discs: true, titles: XE_TITLES, open: atari800Command },
