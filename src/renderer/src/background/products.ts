@@ -283,6 +283,14 @@ const PRODUCT_LIST: Partial<Record<string, Product>> = {
     // NEC's PC-9801VM (1985), the same way.
     model: 'private/pc98.vtm'
   },
+  apple2: {
+    // Apple's first II (1977) with two Disk II drives and the Monitor II on top. Built in Blender, measured from photos (2026-12-24).
+    model: 'private/apple2.vtm'
+  },
+  zxspectrum: {
+    // Sinclair's rubber-keyed ZX Spectrum 48K (1982), the same way.
+    model: 'private/zxspectrum.vtm'
+  },
   x1: {
     // Sharp's X1 (CZ-800C, 1982) in rose red, its CZ-800D TV on top and keyboard in front. Built in Blender, measured from photos (2026-12-23).
     model: 'private/x1.vtm'

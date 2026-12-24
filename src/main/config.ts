@@ -186,6 +186,8 @@ export interface Config {
   fmtownsLayout?: SteamLayout
   pc88Layout?: SteamLayout
   pc98Layout?: SteamLayout
+  apple2Layout?: SteamLayout
+  zxspectrumLayout?: SteamLayout
   x1Layout?: SteamLayout
   atari800Layout?: SteamLayout
   /** How the SNES tab lays out its games (default rows). Set from Settings. */
@@ -457,6 +459,10 @@ export interface Config {
   quasi88Core?: string
   /** RetroArch's Neko Project II Kai core, for the PC-98 tab (default: the Flatpak's cores folder). */
   np2kaiCore?: string
+  /** RetroArch's AppleWin core, for the Apple II tab (default: the Flatpak's cores folder). */
+  appleWinCore?: string
+  /** RetroArch's Fuse core, for the ZX Spectrum tab (default: the Flatpak's cores folder). */
+  fuseCore?: string
   /** RetroArch's X1 core, for the Sharp X1 tab (default: the Flatpak's cores folder). */
   x1Core?: string
   /** RetroArch's Atari800 core, for the Atari 800 tab (default: the Flatpak's cores folder). */

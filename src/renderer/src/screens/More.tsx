@@ -118,6 +118,8 @@ const ABOUT: Record<string, [string, string, Kind]> = {
   fmtowns: ['Fujitsu', '1989', 'computer'],
   pc88: ['NEC', '1981', 'computer'],
   pc98: ['NEC', '1982', 'computer'],
+  apple2: ['Apple', '1977', 'computer'],
+  zxspectrum: ['Sinclair', '1982', 'computer'],
   x1: ['Sharp', '1982', 'computer'],
   atari800: ['Atari', '1979', 'computer'],
   mastersystem: ['Sega', '1985', 'home'],

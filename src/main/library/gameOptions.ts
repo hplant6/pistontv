@@ -183,6 +183,8 @@ export const DEFAULT_EMULATORS: Record<string, { name: string; core?: string }> 
   fmtowns: { name: 'Geartowns', core: 'geartowns' },
   pc88: { name: 'QUASI88', core: 'quasi88' },
   pc98: { name: 'Neko Project II Kai', core: 'np2kai' },
+  apple2: { name: 'AppleWin', core: 'applewin' },
+  zxspectrum: { name: 'Fuse', core: 'fuse' },
   x1: { name: 'x1', core: 'x1' },
   atari800: { name: 'Atari800', core: 'atari800' },
   atarixe: { name: 'Atari800', core: 'atari800' },

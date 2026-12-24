@@ -53,6 +53,8 @@ export const CONSOLE_NAMES: Record<string, string> = {
   fmtowns: 'FM Towns',
   pc88: 'PC-88',
   pc98: 'PC-98',
+  apple2: 'Apple II',
+  zxspectrum: 'ZX Spectrum',
   x1: 'Sharp X1',
   atari800: 'Atari 800',
   atarixe: 'Atari XE',

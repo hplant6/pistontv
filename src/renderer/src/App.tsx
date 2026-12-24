@@ -930,6 +930,26 @@ export function App() {
           onNavigate={setScreen}
         />
       )}
+      {screen === 'apple2' && home && (
+        <Library
+          screen="apple2"
+          load={loadRegional.apple2}
+          empty="No Apple II games found. pistonTV looks in your EmuDeck roms/apple2 folder."
+          onFavorite={window.steamtv.toggleFavorite}
+          logos={home.platformLogos}
+          onNavigate={setScreen}
+        />
+      )}
+      {screen === 'zxspectrum' && home && (
+        <Library
+          screen="zxspectrum"
+          load={loadRegional.zxspectrum}
+          empty="No ZX Spectrum games found. pistonTV looks in your EmuDeck roms/zxspectrum folder."
+          onFavorite={window.steamtv.toggleFavorite}
+          logos={home.platformLogos}
+          onNavigate={setScreen}
+        />
+      )}
       {screen === 'x1' && home && (
         <Library
           screen="x1"

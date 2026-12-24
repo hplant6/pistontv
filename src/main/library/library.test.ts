@@ -67,6 +67,7 @@ import { blueMsxCommand, setTurboRMachine } from './msx'
 import { orderDisks, px68kCommand, x68000Content } from './x68000'
 import { atari800Command } from './atari800'
 import { np2kaiCommand, quasi88Command } from './nec'
+import { appleWinCommand, fuseCommand } from './homeComputers'
 import { regionalCommand, regionalGames, regionalPlatform, loadRegionalGames } from './regionalTab'
 import { mesenCommand } from './nesTab'
 import { loadSegaCdGames, segaCdCommand } from './segacdTab'
@@ -998,6 +999,28 @@ describe('msx', () => {
     await setTurboRMachine(dir)
     expect(await readFile(file, 'utf8')).toBe('mine')
     await setTurboRMachine(join(dir, 'missing'))
+  })
+})
+
+describe('apple ii and zx spectrum', () => {
+  it('opens a game on its disk or tape, or on a list of them all, zipped or not', async () => {
+    const root = await mkdtemp(join(tmpdir(), 'steamtv-home-'))
+    const data = join(root, 'data')
+    for (const file of ['apple2/Karateka.dsk', 'apple2/Ultima (Disk 1).woz', 'apple2/Ultima (Disk 2).woz', 'zxspectrum/Manic Miner.tap']) {
+      await mkdir(join(root, file.split('/')[0]), { recursive: true })
+      await writeFile(join(root, file), '')
+    }
+    execFileSync('python3', ['-c', "import sys, zipfile\nwith zipfile.ZipFile(sys.argv[1], 'w') as z:\n  [z.writestr(n, 'x') for n in ('Jet Set Willy.TZX', 'readme.txt')]", join(root, 'zxspectrum', 'Jet Set Willy.zip')])
+    const config = { romRoot: root, retroarch: ['retroarch'], appleWinCore: '/cores/a.so', fuseCore: '/cores/f.so' } as Config
+    const [karateka, ultima, ...more] = await loadRegionalGames(config, 'apple2')
+    expect(more).toEqual([])
+    expect((await appleWinCommand(config, karateka, data)).args).toEqual(['-L', '/cores/a.so', '-f', join(root, 'apple2', 'Karateka.dsk')])
+    const list = (await appleWinCommand(config, ultima, data)).args[3]
+    expect(list).toMatch(/\.m3u$/)
+    expect(await readFile(list, 'utf8')).toBe([1, 2].map((d) => join(root, 'apple2', `Ultima (Disk ${d}).woz`) + '\n').join(''))
+    const [willy, miner] = await loadRegionalGames(config, 'zxspectrum')
+    expect((await fuseCommand(config, miner, data)).args).toEqual(['-L', '/cores/f.so', '-f', join(root, 'zxspectrum', 'Manic Miner.tap')])
+    expect((await fuseCommand(config, willy, data)).args[3]).toMatch(/Jet Set Willy\.TZX$/)
   })
 })
 

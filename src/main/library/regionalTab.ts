@@ -10,6 +10,7 @@ import { genesisPlusGxCommand } from './genesisTab'
 import { blueMsxCommand, setTurboRMachine } from './msx'
 import { kronosCommand } from './saturnTab'
 import { np2kaiCommand, quasi88Command } from './nec'
+import { appleWinCommand, fuseCommand } from './homeComputers'
 import { snes9xCommand } from './snesTab'
 import { pceCommand } from './tg16Tab'
 import { px68kCommand } from './x68000'
@@ -69,6 +70,8 @@ const REGIONS = {
   fmtowns: { tab: 'fmtowns', emulator: 'Geartowns', images: /\.(cue|chd|iso|d77|d88|hdm|xdf|hdd|zip)$/i, discs: true, open: geartownsCommand },
   pc88: { tab: 'pc88', emulator: 'QUASI88', images: /\.(d88|u88|t88|cmt|zip)$/i, discs: true, open: (config, game) => quasi88Command(config, game) },
   pc98: { tab: 'pc98', emulator: 'Neko Project II Kai', images: /\.(d98|98d|fdi|fdd|2hd|tfd|d88|88d|hdm|xdf|dup|hdi|thd|nhd|hdd|hdn|zip)$/i, open: (config, game) => np2kaiCommand(config, game) },
+  apple2: { tab: 'apple2', emulator: 'AppleWin', images: /\.(do|dsk|nib|po|gz|woz|2mg|2img|hdv|zip)$/i, discs: true, open: (config, game) => appleWinCommand(config, game) },
+  zxspectrum: { tab: 'zxspectrum', emulator: 'Fuse', images: /\.(tzx|tap|z80|rzx|scl|trd|dsk|dck|sna|szx|ipf|zip)$/i, discs: true, open: (config, game) => fuseCommand(config, game) },
   x1: { tab: 'x1', emulator: 'X1', images: /\.(dx1|2d|2hd|tfd|d88|88d|hdm|xdf|dup|tap|cmd|zip)$/i, discs: true, open: async (config, game) => x1Command(config, game) },
   // ES-DE's two folders for Atari's 8-bit computers, on one tab.
   atari800: { tab: 'atari800', emulator: 'Atari800', images: ATARI, discs: true, titles: XE_TITLES, open: atari800Command },
