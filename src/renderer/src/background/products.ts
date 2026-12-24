@@ -429,6 +429,26 @@ const PRODUCT_LIST: Partial<Record<string, Product>> = {
     // Tiger's first Game.com (1997), its stylus in its slot. Built in Blender, measured from photos (2026-12-24), standing up.
     model: 'private/gamecom.vtm'
   },
+  gamate: {
+    // Bit Corporation's Gamate (1990), a brick game of our own on its screen. Built in Blender (2026-12-24), measured from a photo, standing up.
+    model: 'private/gamate.vtm'
+  },
+  gmaster: {
+    // Hartung's Game Master (1990), as the Gamate. Built in Blender (2026-12-24), measured from a photo, standing up.
+    model: 'private/gmaster.vtm'
+  },
+  laserdisc: {
+    // The arcade's LaserDisc games: a cabinet of our own design at the size of Dragon's Lair's, a score display over its screen. Built in Blender (2026-12-24).
+    model: 'private/lasercab.vtm',
+    // Tall, as the arcade's.
+    spin: { elevation: 6, margin: 1.03, tall: true }
+  },
+  vpinball: {
+    // A pinball machine of about 1991 with artwork of our own. Built in Blender (2026-12-24).
+    model: 'private/pinball.vtm',
+    // From higher up, into its playfield.
+    spin: { elevation: 18, margin: 1.03, tall: true }
+  },
   vic20: {
     // The Commodore 64's case in its first colours: built from ours, its keys and badges measured from photos (2026-12-24).
     model: 'private/vic20.vtm'
@@ -461,6 +481,18 @@ const PRODUCT_LIST: Partial<Record<string, Product>> = {
     // Epoch's Super Cassette Vision (1984) with its two wired controllers. Built in Blender, measured from photos (2026-12-24).
     model: 'private/scv.vtm'
   },
+  cdtv: {
+    // Commodore's CDTV (1991) with its remote before it. Built in Blender, measured from photos (2026-12-24).
+    model: 'private/cdtv.vtm'
+  },
+  archimedes: {
+    // Acorn's Archimedes, as the A3000 (1989), all in its keyboard. Built in Blender, measured from photos (2026-12-24).
+    model: 'private/archimedes.vtm'
+  },
+  atarijaguarcd: {
+    // Atari's Jaguar with its CD drive on top (1995). Built in Blender, measured from photos (2026-12-24).
+    model: 'private/atarijaguarcd.vtm'
+  },
   supergrafx: {
     // The PC Engine SuperGrafx (1989) with its PI-PD6 pad plugged in. Built in Blender, measured from photos (2026-12-24).
     model: 'private/supergrafx.vtm'
@@ -491,6 +523,10 @@ const PRODUCT_LIST: Partial<Record<string, Product>> = {
     model: 'private/pico8.vtm'
   },
   wasm4: {
+    // The PICO-8 tab's.
+    model: 'private/pico8.vtm'
+  },
+  tic80: {
     // The PICO-8 tab's.
     model: 'private/pico8.vtm'
   },

@@ -10,7 +10,7 @@ import { studioLit } from './studioRoom'
 // 2026-12-23), the HD ones on a flat screen. Private models,
 // each exported with its screen mapped edge to edge.
 
-export type TvKind = 'flat' | 'crt70' | 'crt80' | 'crt90' | 'crt00' | 'cabinet' | 'astrocity' | 'naomicab' | 'atomiscab' | 'upright' | 'mvs' | 'gameboy' | 'gameboycolor' | 'gba' | 'nds' | 'n3ds' | 'gamegear' | 'lynx' | 'ngpc' | 'rgrotate' | 'pokemini' | 'megaduck' | 'supervision' | 'arduboy' | 'gamecom' | 'ngp' | 'wonderswan' | 'ngage' | 'psp' | 'psvita' | 'switch' | 'switch2' | 'steamdeck' | 'vectrex' | 'amiga' | 'dos' | 'x68000' | 'fmtowns' | 'pc88' | 'pc98' | 'apple2' | 'apple2gs' | 'macintosh' | 'atarist' | 'x1'
+export type TvKind = 'flat' | 'crt70' | 'crt80' | 'crt90' | 'crt00' | 'cabinet' | 'astrocity' | 'naomicab' | 'atomiscab' | 'upright' | 'lasercab' | 'pinball' | 'mvs' | 'gameboy' | 'gameboycolor' | 'gba' | 'nds' | 'n3ds' | 'gamegear' | 'lynx' | 'ngpc' | 'rgrotate' | 'pokemini' | 'megaduck' | 'supervision' | 'arduboy' | 'gamecom' | 'gamate' | 'gmaster' | 'ngp' | 'wonderswan' | 'ngage' | 'psp' | 'psvita' | 'switch' | 'switch2' | 'steamdeck' | 'vectrex' | 'amiga' | 'dos' | 'x68000' | 'fmtowns' | 'pc88' | 'pc98' | 'apple2' | 'apple2gs' | 'macintosh' | 'atarist' | 'x1'
 
 interface Spec {
   url: string
@@ -23,6 +23,8 @@ interface Spec {
    *  own (curved) glass, filling it (a CRT, 4:3 as its games are). 'quad': inside the screen's own (tilted) four
    *  corners, at the picture's proportions (a wide screen showing a 4:3 or upright game). */
   picture: 'plane' | 'surface' | 'quad'
+  /** The screen's own picture stays lit until there's a clip (a pinball machine's backglass); 'quad' only. */
+  idle?: boolean
   /** Its body's brightness under the stage's light (1: as modelled). */
   tone?: number
   /** The screen's material, where it isn't 'Screen' or 'CRT Screen'. */
@@ -199,6 +201,33 @@ const SPECS: Record<TvKind, Spec> = {
     tone: 0.9,
     // The lit sign, on the model's own panel.
     marquee: { x: 0, y: 1.624, z: 0, w: 0.628, h: 0.196, tilt: 0, material: 'UP marquee' }
+  },
+  lasercab: {
+    // The arcade's LaserDisc games on a cabinet of our own design, at the size of Dragon's Lair's, a score display over its
+    // screen, built in Blender (2026-12-24).
+    url: 'private/lasercab.vtm',
+    width: 0.641,
+    bottom: 0,
+    screen: { x: 0, y: 1.153, w: 0.508, h: 0.386, z: 0.02 },
+    picture: 'surface',
+    screenMaterial: 'LD Screen',
+    // As the upright's, whose shape its screen has.
+    shine: 0.02,
+    reflect: { 'LD panel': 0.12, 'LD bezel': 0.12, 'LD bezel wall': 0.12 },
+    tone: 0.9,
+    marquee: { x: 0, y: 1.704, z: 0, w: 0.588, h: 0.196, tilt: 0, material: 'LD marquee' }
+  },
+  pinball: {
+    // A pinball machine of about 1991 with artwork of our own, built in Blender, measured from photos (2026-12-24). The clip
+    // plays on its backglass; a table without one (most of them) has the machine's own picture there.
+    url: 'private/pinball.vtm',
+    width: 0.712,
+    bottom: 0,
+    screen: { x: 0, y: 1.66, w: 0.664, h: 0.492, z: -0.393 },
+    picture: 'quad',
+    screenMaterial: 'Pinball Screen',
+    idle: true,
+    tone: 0.9
   },
   gameboy: {
     // The handhelds show their own screen, not a TV (Henry): the backdrops' Game Boy (background/products.ts),
@@ -432,6 +461,32 @@ const SPECS: Record<TvKind, Spec> = {
     gloss: 1,
     tone: 1.2
   },
+  gamate: {
+    // The backdrops' Gamate (background/products.ts), modelled standing (standUp 0, so it's still measured). Its LCD's UVs are
+    // the picture's.
+    url: 'private/gamate.vtm',
+    width: 0,
+    bottom: 0,
+    screen: { x: 0, y: 0, w: 0, h: 0, z: 0 },
+    picture: 'surface',
+    screenMaterial: 'LCD',
+    standUp: 0,
+    gloss: 1,
+    tone: 1.05
+  },
+  gmaster: {
+    // The backdrops' Game Master (background/products.ts), modelled standing (standUp 0, so it's still measured). Its LCD's UVs are
+    // the picture's.
+    url: 'private/gmaster.vtm',
+    width: 0,
+    bottom: 0,
+    screen: { x: 0, y: 0, w: 0, h: 0, z: 0 },
+    picture: 'surface',
+    screenMaterial: 'LCD',
+    standUp: 0,
+    gloss: 1,
+    tone: 1.05
+  },
   ngage: {
     // The backdrops' N-Gage (background/products.ts), modelled standing (standUp 0, so it's still
     // measured). Its LCD's UVs are the picture's, a tall one (176 by 208).
@@ -663,7 +718,7 @@ const ERA: Record<string, TvKind> = {
   // The 70s (Henry 2026-12-24).
   channelf: 'crt70', atari2600: 'crt70', odyssey2: 'crt70', intellivision: 'crt70',
   // The 80s.
-  nes: 'crt80', famicom: 'crt80', fds: 'crt80', 'sg-1000': 'crt80', mastersystem: 'crt80', atari5200: 'crt80', pv1000: 'crt80', supergrafx: 'crt80', supracan: 'crt90', arcadia: 'crt80', laseractive: 'crt90', scv: 'crt80', atari7800: 'crt80', colecovision: 'crt80', gameandwatch: 'crt80', gx4000: 'crt80', c64: 'crt80', vic20: 'crt80', zxspectrum: 'crt80', atari800: 'crt80', atarixe: 'crt80', msx: 'crt80', msx1: 'crt80', msx2: 'crt80', tg16: 'crt80',
+  nes: 'crt80', famicom: 'crt80', fds: 'crt80', 'sg-1000': 'crt80', mastersystem: 'crt80', atari5200: 'crt80', pv1000: 'crt80', supergrafx: 'crt80', supracan: 'crt90', arcadia: 'crt80', laseractive: 'crt90', scv: 'crt80', cdtv: 'crt90', archimedes: 'crt90', atarijaguarcd: 'crt90', atari7800: 'crt80', colecovision: 'crt80', gameandwatch: 'crt80', gx4000: 'crt80', c64: 'crt80', vic20: 'crt80', zxspectrum: 'crt80', atari800: 'crt80', atarixe: 'crt80', msx: 'crt80', msx1: 'crt80', msx2: 'crt80', tg16: 'crt80',
   // The CD add-on with the console it plugged into (Henry's TG16 tab holds both).
   tgcd: 'crt80', pcengine: 'crt80', pcenginecd: 'crt80',
   genesis: 'crt80', megadrive: 'crt80', megadrivejp: 'crt80',
@@ -711,11 +766,16 @@ const ERA: Record<string, TvKind> = {
   ngage: 'ngage',
   pico8: 'rgrotate',
   wasm4: 'rgrotate',
+  tic80: 'rgrotate',
   pokemini: 'pokemini',
   megaduck: 'megaduck',
   supervision: 'supervision',
   arduboy: 'arduboy',
   gamecom: 'gamecom',
+  gamate: 'gamate',
+  gmaster: 'gmaster',
+  laserdisc: 'lasercab',
+  vpinball: 'pinball',
   psp: 'psp',
   psvita: 'psvita',
   // A handheld too (Henry 2026-12-12), not on the flat TV.
@@ -742,6 +802,8 @@ export interface TvSet {
   screenAspect: number | null
   width: number
   bottom: number
+  /** Its screen has a picture of its own, seen while the clip's (`picture`) is hidden. */
+  idle: boolean
   /** An arcade cabinet's lit sign: its map is the game's marquee (marquee.ts), its proportions `marqueeAspect`. */
   marquee: THREE.MeshBasicMaterial | null
   marqueeAspect: number
@@ -937,6 +999,11 @@ export function makeTv(kind: TvKind, model: THREE.Group, envMap: THREE.Texture |
         ownTextures.push(glareMap)
         surface = mesh as THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial>
         own.push(basic)
+      } else if (spec.idle) {
+        // Lit from behind, as its own picture is.
+        mesh.material = new THREE.MeshBasicMaterial({ map: material.emissiveMap ?? material.map })
+        own.push(mesh.material)
+        quadScreen = mesh
       } else {
         mesh.material = new THREE.MeshStandardMaterial({ color: 0x050506, roughness: 0.12, metalness: 0, envMap, envMapIntensity: 0.4 })
         own.push(mesh.material)
@@ -1109,5 +1176,5 @@ export function makeTv(kind: TvKind, model: THREE.Group, envMap: THREE.Texture |
       plane.material.dispose()
     }
   }
-  return { kind, object, picture, fit, screenAspect: fitQuad ? quadAspect : plane ? s.w / s.h : null, width, bottom, marquee, marqueeAspect: spec.marquee ? spec.marquee.w / spec.marquee.h : 1, dispose }
+  return { kind, object, picture, idle: !!spec.idle, fit, screenAspect: fitQuad ? quadAspect : plane ? s.w / s.h : null, width, bottom, marquee, marqueeAspect: spec.marquee ? spec.marquee.w / spec.marquee.h : 1, dispose }
 }

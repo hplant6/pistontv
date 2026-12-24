@@ -1080,6 +1080,86 @@ export function App() {
           onNavigate={setScreen}
         />
       )}
+      {screen === 'tic80' && home && (
+        <Library
+          screen="tic80"
+          load={loadRegional.tic80}
+          empty="No TIC-80 games found. pistonTV looks in your EmuDeck roms/tic80 folder."
+          onFavorite={window.steamtv.toggleFavorite}
+          logos={home.platformLogos}
+          onNavigate={setScreen}
+        />
+      )}
+      {screen === 'cdtv' && home && (
+        <Library
+          screen="cdtv"
+          load={loadRegional.cdtv}
+          empty="No Commodore CDTV games found. pistonTV looks in your EmuDeck roms/cdtv folder."
+          onFavorite={window.steamtv.toggleFavorite}
+          logos={home.platformLogos}
+          onNavigate={setScreen}
+        />
+      )}
+      {screen === 'archimedes' && home && (
+        <Library
+          screen="archimedes"
+          load={loadRegional.archimedes}
+          empty="No Acorn Archimedes games found. pistonTV looks in your EmuDeck roms/archimedes folder."
+          onFavorite={window.steamtv.toggleFavorite}
+          logos={home.platformLogos}
+          onNavigate={setScreen}
+        />
+      )}
+      {screen === 'atarijaguarcd' && home && (
+        <Library
+          screen="atarijaguarcd"
+          load={loadRegional.atarijaguarcd}
+          empty="No Jaguar CD games found. pistonTV looks in your EmuDeck roms/atarijaguarcd folder."
+          onFavorite={window.steamtv.toggleFavorite}
+          logos={home.platformLogos}
+          onNavigate={setScreen}
+        />
+      )}
+      {screen === 'gamate' && home && (
+        <Library
+          screen="gamate"
+          load={loadRegional.gamate}
+          empty="No Gamate games found. pistonTV looks in your EmuDeck roms/gamate folder."
+          onFavorite={window.steamtv.toggleFavorite}
+          logos={home.platformLogos}
+          onNavigate={setScreen}
+        />
+      )}
+      {screen === 'gmaster' && home && (
+        <Library
+          screen="gmaster"
+          load={loadRegional.gmaster}
+          empty="No Game Master games found. pistonTV looks in your EmuDeck roms/gmaster folder."
+          onFavorite={window.steamtv.toggleFavorite}
+          logos={home.platformLogos}
+          onNavigate={setScreen}
+        />
+      )}
+      {screen === 'laserdisc' && home && (
+        <Library
+          screen="laserdisc"
+          load={loadRegional.laserdisc}
+          empty="No LaserDisc Arcade games found. pistonTV looks in your EmuDeck roms/laserdisc folder."
+          onFavorite={window.steamtv.toggleFavorite}
+          logos={home.platformLogos}
+          onNavigate={setScreen}
+        />
+      )}
+      {screen === 'vpinball' && home && (
+        <Library
+          screen="vpinball"
+          load={loadRegional.vpinball}
+          empty="No Pinball games found. pistonTV looks in your EmuDeck roms/vpinball folder."
+          onFavorite={window.steamtv.toggleFavorite}
+          logos={home.platformLogos}
+          onNavigate={setScreen}
+        />
+      )}
       {screen === 'supergrafx' && home && (
         <Library
           screen="supergrafx"

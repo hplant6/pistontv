@@ -202,6 +202,14 @@ export interface Config {
   arcadiaLayout?: SteamLayout
   laseractiveLayout?: SteamLayout
   scvLayout?: SteamLayout
+  tic80Layout?: SteamLayout
+  cdtvLayout?: SteamLayout
+  archimedesLayout?: SteamLayout
+  atarijaguarcdLayout?: SteamLayout
+  gamateLayout?: SteamLayout
+  gmasterLayout?: SteamLayout
+  laserdiscLayout?: SteamLayout
+  vpinballLayout?: SteamLayout
   x1Layout?: SteamLayout
   atari800Layout?: SteamLayout
   /** How the SNES tab lays out its games (default rows). Set from Settings. */
@@ -492,6 +500,12 @@ export interface Config {
   a5200Core?: string
   /** RetroArch's FreeChaF core, for the Channel F tab. */
   freeChafCore?: string
+  /** RetroArch's TIC-80 core, for the TIC-80 tab. */
+  tic80Core?: string
+  /** Hypseus Singe, for the LaserDisc Arcade tab. */
+  hypseus?: string
+  /** Visual Pinball, for the Pinball tab. */
+  vpinball?: string
   /** RetroArch's Beetle SuperGrafx core. */
   sgxCore?: string
   /** RetroArch's X1 core, for the Sharp X1 tab (default: the Flatpak's cores folder). */

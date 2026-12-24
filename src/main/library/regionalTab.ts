@@ -2,7 +2,8 @@ import { join } from 'node:path'
 import { REGIONAL_TABS, type LibraryTab, type RegionalTab } from '../../shared/types'
 import { recentsLayout, type Config } from '../config'
 import { atari800Command, x1Command, XE_TITLES } from './atari800'
-import { a5200Command, arcadiaCommand, arduboyCommand, channelfCommand, gamecomCommand, laserActiveCommand, pv1000Command, scvCommand, sgxCommand, supracanCommand, xvicCommand } from './cartridges'
+import { hypseusCommand, laserdiscGames, tableTitle, vpinballCommand } from './arcadeMachines'
+import { a5200Command, arcadiaCommand, archimedesCommand, arduboyCommand, cdtvCommand, channelfCommand, gamateCommand, gamecomCommand, gmasterCommand, jaguarCdCommand, laserActiveCommand, pv1000Command, scvCommand, sgxCommand, supracanCommand, tic80Command, xvicCommand } from './cartridges'
 import { discContent, dumpName, scanDiscImages, type DiscGame } from './discs'
 import { emulatedTab, fillEmulatedArt, withNames, type EmulatedGame } from './emulated'
 import { romRoot } from './emudeck'
@@ -36,6 +37,12 @@ interface Region {
   discs?: boolean
   /** Names by file name, where the files' own say little. */
   titles?: Record<string, string>
+  /** A title from a file's name, where No-Intro's rules don't fit. */
+  titleOf?: (file: string) => string
+  /** What finds the games, where they aren't single files. */
+  list?: (root: string, platform: string) => Promise<DiscGame[]>
+  /** The platform its games go by, when another folder's is the same machine. */
+  as?: string
   open: Open
 }
 
@@ -93,6 +100,18 @@ const REGIONS = {
   laseractive: { tab: 'laseractive', emulator: 'ares', images: /\.mmi$/i, open: async (config, game) => laserActiveCommand(config, game) },
   // MAME's scv.zip, the console's own ROMs, sits beside its games.
   scv: { tab: 'scv', emulator: 'MAME', images: /^(?!scv\.(zip|7z)$|upd\w+\.s\d+).*\.(bin|zip|7z)$/i, open: (config, game) => scvCommand(config, game) },
+  tic80: { tab: 'tic80', emulator: 'TIC-80', images: /\.(tic|zip|7z)$/i, open: async (config, game) => tic80Command(config, game) },
+  cdtv: { tab: 'cdtv', emulator: 'PUAE', images: /\.(chd|cue|iso|ccd|mds|nrg|zip|7z)$/i, discs: true, open: (config, game) => cdtvCommand(config, game) },
+  // Its own ROMs (MAME's aa3000.zip, aa310.zip and the keyboard's) sit beside its games. MAME can't open their CDs.
+  archimedes: { tab: 'archimedes', emulator: 'MAME', images: /^(?!(aa\d+\w*|archimedes\w*)\.(zip|7z)$).*\.(adf|jfd|apd|hfe|zip|7z)$/i, discs: true, open: (config, game) => archimedesCommand(config, game) },
+  atarijaguarcd: { tab: 'atarijaguarcd', emulator: 'BigPEmu', images: /\.(cue|ccd|cdi|bigpimg)$/i, open: (config, game) => jaguarCdCommand(config, game) },
+  // MAME's gamate.zip, the handheld's own ROMs, sits beside its games.
+  gamate: { tab: 'gamate', emulator: 'MAME', images: /^(?!gamate\.(zip|7z)$|gamate_bios).*\.(bin|zip|7z)$/i, open: (config, game) => gamateCommand(config, game) },
+  gmaster: { tab: 'gmaster', emulator: 'MAME', images: /^(?!gmaster\.(zip|7z)$|\[BIOS\]).*\.(bin|zip|7z)$/i, open: (config, game) => gmasterCommand(config, game) },
+  // ES-DE's two folders for the arcade's LaserDisc games, on one tab.
+  laserdisc: { tab: 'laserdisc', emulator: 'Hypseus Singe', images: /\.daphne$/i, list: laserdiscGames, open: hypseusCommand },
+  daphne: { tab: 'laserdisc', emulator: 'Hypseus Singe', images: /\.daphne$/i, list: laserdiscGames, as: 'laserdisc', open: hypseusCommand },
+  vpinball: { tab: 'vpinball', emulator: 'Visual Pinball', images: /\.vp[tx]$/i, titleOf: tableTitle, open: async (config, game) => vpinballCommand(config, game) },
   supergrafx: { tab: 'supergrafx', emulator: 'Beetle SuperGrafx', images: /^(?!dummy\.).*\.(pce|sgx|chd|cue|ccd|zip|7z)$/i, discs: true, open: sgxCommand },
   // The handheld's own ROMs sit in the same folder.
   gamecom: { tab: 'gamecom', emulator: 'MAME', images: /^(?!gamecom\.(zip|7z)$|\[BIOS\]).*\.(tgc|bin|zip|7z)$/i, open: (config, game) => gamecomCommand(config, game) },
@@ -114,17 +133,19 @@ export function regionalPlatform(id: string): RegionalPlatform | undefined {
 export const regionalRoot = (config: Config, platform: RegionalPlatform): string => join(romRoot(config), platform)
 
 export function loadRegionalGames(config: Config, platform: RegionalPlatform): Promise<DiscGame[]> {
-  const { images, discs, titles = {} }: Region = REGIONS[platform]
-  return scanDiscImages(regionalRoot(config, platform), { platform, images, playlists: discs === true, titles })
+  const { images, discs, titles = {}, titleOf, list }: Region = REGIONS[platform]
+  const root = regionalRoot(config, platform)
+  return list ? list(root, platform) : scanDiscImages(root, { platform, images, playlists: discs === true, titles, titleOf })
 }
 
 /** A tab's games, A–Z. */
 export async function regionalGames(config: Config, tab: RegionalTab): Promise<EmulatedGame[]> {
-  const lists = REGIONAL_PLATFORMS.filter((platform) => REGIONS[platform].tab === tab).map(async (platform) =>
-    (await loadRegionalGames(config, platform)).map(
+  const lists = REGIONAL_PLATFORMS.filter((folder) => REGIONS[folder].tab === tab).map(async (folder) => {
+    const { as: platform = folder }: Region = REGIONS[folder]
+    return (await loadRegionalGames(config, folder)).map(
       (game): EmulatedGame => ({ id: game.id, path: game.path, title: game.title, platform, artKey: `${platform}:${game.title}`, thumbnailNames: [dumpName(game)] })
     )
-  )
+  })
   return withNames(config, (await Promise.all(lists)).flat().sort((a, b) => a.title.localeCompare(b.title)))
 }
 
@@ -136,7 +157,8 @@ export async function loadRegionalTab(config: Config, tab: RegionalTab): Promise
 }
 
 export const REGIONAL_ART_FILLERS = REGIONAL_TABS.map((tab) => (config: Config, onUpdate: () => void): void => {
-  fillEmulatedArt(tab, config.steamGridDbKey, () => regionalGames(config, tab), onUpdate)
+  // TIC-80's are fans' own games and many a pinball table's a film's: SteamGridDB would take them for others of the name.
+  fillEmulatedArt(tab, tab === 'tic80' || tab === 'vpinball' ? undefined : config.steamGridDbKey, () => regionalGames(config, tab), onUpdate)
 })
 
 /** What opens a game: its twin console's emulator. */

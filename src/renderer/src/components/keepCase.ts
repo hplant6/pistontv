@@ -137,6 +137,7 @@ const CASES: Record<string, CaseLook> = {
   '3do': { ...JEWEL_CLEAR, tray: 0x141416, band: '#0d0d0f', bandText: '#e8e8e8', label: '3DO', ...dark },
   cdimono1: { ...JEWEL_CLEAR, tray: 0x141416, band: '#0d0d0f', bandText: '#e8e8e8', label: 'CD-i', ...dark },
   amigacd32: { ...JEWEL_CLEAR, tray: 0x141416, band: '#0d0d0f', bandText: '#e8e8e8', label: 'AMIGA CD32', ...dark },
+  cdtv: { ...JEWEL_CLEAR, tray: 0x141416, band: '#0d0d0f', bandText: '#e3d3a0', label: 'CDTV', ...dark },
   // The clamshell: Sega's own; Neo Geo has SNK's. The 32X, Jaguar and Ataris are cardboard (Henry 2026-12-24).
   genesis: { ...SEGA, label: 'GENESIS' },
   megadrive: { ...SEGA, label: 'MEGA DRIVE' },

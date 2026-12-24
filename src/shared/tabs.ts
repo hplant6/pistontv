@@ -63,6 +63,14 @@ export const TAB_LIST: { id: 'home' | HideableTab; label: string }[] = [
   { id: 'arcadia', label: 'Arcadia 2001' },
   { id: 'laseractive', label: 'LaserActive' },
   { id: 'scv', label: 'Super Cassette Vision' },
+  { id: 'tic80', label: 'TIC-80' },
+  { id: 'cdtv', label: 'Commodore CDTV' },
+  { id: 'archimedes', label: 'Acorn Archimedes' },
+  { id: 'atarijaguarcd', label: 'Jaguar CD' },
+  { id: 'gamate', label: 'Gamate' },
+  { id: 'gmaster', label: 'Game Master' },
+  { id: 'laserdisc', label: 'LaserDisc Arcade' },
+  { id: 'vpinball', label: 'Pinball' },
   { id: 'colecovision', label: 'ColecoVision' },
   { id: 'intellivision', label: 'Intellivision' },
   { id: 'odyssey2', label: 'Odyssey 2' },
@@ -152,11 +160,11 @@ export function newPlaylistPlace(screen: string): PlaylistPlace {
 /**
  * The tab a game is listed on, for its own tab's playlists: by its id's prefix (snes:…,
  * steam:…). Non-Steam games are on Steam's; Neo Geo sets, kept as arcade:neogeo/…, on Neo
- * Geo's; TurboGrafx-CD games (tgcd:…) on the TurboGrafx-16's, PC Engine CDs on the PC Engine's, the msx folder's on the MSX1's, WonderSwan games on the Color's. Null for anything that isn't a game on a tab (an app, a streaming service).
+ * Geo's; TurboGrafx-CD games (tgcd:…) on the TurboGrafx-16's, PC Engine CDs on the PC Engine's, the msx folder's on the MSX1's, the daphne folder's on LaserDisc Arcade, WonderSwan games on the Color's. Null for anything that isn't a game on a tab (an app, a streaming service).
  */
 export function gameTab(id: string): LayoutTab | null {
   const prefix = id.slice(0, id.indexOf(':'))
-  const tab = prefix === 'shortcut' ? 'steam' : prefix === 'arcade' && id.startsWith('arcade:neogeo/') ? 'neogeo' : prefix === 'tgcd' ? 'tg16' : prefix === 'wonderswan' ? 'wonderswancolor' : prefix === 'pcenginecd' ? 'pcengine' : prefix === 'msx' ? 'msx1' : prefix === 'atarixe' ? 'atari800' : prefix
+  const tab = prefix === 'shortcut' ? 'steam' : prefix === 'arcade' && id.startsWith('arcade:neogeo/') ? 'neogeo' : prefix === 'tgcd' ? 'tg16' : prefix === 'wonderswan' ? 'wonderswancolor' : prefix === 'pcenginecd' ? 'pcengine' : prefix === 'msx' ? 'msx1' : prefix === 'atarixe' ? 'atari800' : prefix === 'daphne' ? 'laserdisc' : prefix
   return (PLAYLIST_TABS as string[]).includes(tab) ? (tab as LayoutTab) : null
 }
 

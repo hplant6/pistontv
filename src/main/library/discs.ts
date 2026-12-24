@@ -36,6 +36,8 @@ export interface DiscOptions {
    * others that tidy to the same title (two different games both called "Spider-Man").
    */
   titles?: Record<string, string>
+  /** A title from a file's name, where No-Intro's rules don't fit. */
+  titleOf?: (file: string) => string
   /** How many folder levels below the root to look in (default 1). */
   depth?: number
 }
@@ -131,7 +133,7 @@ export async function scanDiscImages(root: string, options: DiscOptions): Promis
 
   const byTitle = new Map<string, string[]>()
   for (const file of files.filter((f) => (options.images.test(f) || isList(f)) && !NOT_A_GAME.test(name(f)))) {
-    const title = options.titles?.[file] ?? cleanNoIntroTitle(name(file))
+    const title = options.titles?.[file] ?? (options.titleOf ?? cleanNoIntroTitle)(name(file))
     byTitle.set(title, [...(byTitle.get(title) ?? []), file])
   }
   return [...byTitle.entries()]

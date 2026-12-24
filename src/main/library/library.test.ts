@@ -68,7 +68,8 @@ import { orderDisks, px68kCommand, x68000Content } from './x68000'
 import { atari800Command } from './atari800'
 import { np2kaiCommand, quasi88Command } from './nec'
 import { appleWinCommand, fuseCommand, hatariCommand } from './homeComputers'
-import { a5200Command, arcadiaCommand, arduboyCommand, channelfCommand, gamecomCommand, laserActiveCommand, pv1000Command, scvCommand, sgxCommand, supracanCommand, xvicCommand } from './cartridges'
+import { hypseusCommand, tableTitle, vpinballCommand } from './arcadeMachines'
+import { a5200Command, arcadiaCommand, archimedesCommand, arduboyCommand, ccdToCue, cdtvCommand, channelfCommand, gamateCommand, gamecomCommand, gmasterCommand, jaguarCdCommand, laserActiveCommand, pv1000Command, scvCommand, sgxCommand, supracanCommand, tic80Command, xvicCommand } from './cartridges'
 import { a2rImage } from './a2r'
 import type { DiscGame } from './discs'
 import { iigsCommand, miniVmacCommand } from './apples'
@@ -478,6 +479,7 @@ describe('game playlists', () => {
 
   it('knows the tab a game is on, for its playlists', () => {
     expect(gameTab('snes:Chrono Trigger.sfc')).toBe('snes')
+    expect(gameTab('daphne:lair.daphne')).toBe('laserdisc')
     expect(gameTab('steam:422510')).toBe('steam')
     expect(gameTab('shortcut:2829431797')).toBe('steam')
     expect(gameTab('arcade:neogeo/mslug')).toBe('neogeo')
@@ -1209,6 +1211,113 @@ describe('apple ii and zx spectrum', () => {
     const line = async (made: Promise<{ args: string[] }>): Promise<string> => readFile((await made).args[3], 'utf8')
     expect(await line(arcadiaCommand(config, await only('arcadia'), data))).toBe(`arcadia -rompath "${join(root, 'arcadia')}" -cart "${join(root, 'arcadia', 'Cat Trax (USA, Europe).bin')}"\n`)
     expect(await line(scvCommand(config, await only('scv'), data))).toBe(`scv -rompath "${join(root, 'scv')}" -cart "${join(root, 'scv', 'Astro Wars (Japan).zip')}"\n`)
+  })
+
+  it('opens TIC-80, CDTV and Archimedes games, the CDTV by a path that names it', async () => {
+    const root = await mkdtemp(join(tmpdir(), 'steamtv-four-'))
+    const data = join(root, 'data')
+    const files = {
+      tic80: ['8 BIT PANDA.tic', 'gamelist.xml'],
+      cdtv: ['Battlestorm (1991)(Titus)[!].zip', 'Lemmings (Europe).cue', 'Lemmings (Europe).bin', 'Two (Europe) (Disc 1).chd', 'Two (Europe) (Disc 2).chd'],
+      archimedes: ['Blitz (Europe).adf', 'aa310.zip', 'aa3000.zip', 'systeminfo.txt']
+    }
+    for (const [dir, names] of Object.entries(files)) {
+      await mkdir(join(root, dir))
+      for (const name of names) await writeFile(join(root, dir, name), '')
+    }
+    const config = { romRoot: root, retroarch: ['retroarch'], tic80Core: '/c/tic80.so', puaeCore: '/c/puae.so', arcadeCores: { mame: '/c/mame.so' } } as Config
+    const [panda, ...tics] = await loadRegionalGames(config, 'tic80')
+    expect(tics).toEqual([])
+    expect(tic80Command(config, panda)).toEqual({ command: 'retroarch', args: ['-L', '/c/tic80.so', '-f', join(root, 'tic80', '8 BIT PANDA.tic')] })
+    const [battle, lemmings, two, ...discs] = await loadRegionalGames(config, 'cdtv')
+    expect(discs).toEqual([])
+    const zipped = (await cdtvCommand(config, battle, data)).args[3]
+    expect(zipped).toBe(join(data, 'Battlestorm (1991)(Titus)[!] (CDTV).zip'))
+    expect(await readFile(zipped, 'utf8')).toBe('')
+    // Again, its links already there.
+    expect((await cdtvCommand(config, battle, data)).args[3]).toBe(zipped)
+    const opened = (await cdtvCommand(config, lemmings, data)).args[3]
+    expect(opened).toBe(join(data, 'CDTV', 'Lemmings (Europe).cue'))
+    expect(await readFile(opened, 'utf8')).toBe('')
+    const list = (await cdtvCommand(config, two, data)).args[3]
+    expect(list).toContain('CDTV')
+    expect((await readFile(list, 'utf8')).trim().split('\n')).toEqual([1, 2].map((n) => join(data, 'CDTV', `Two (Europe) (Disc ${n}).chd`)))
+    const [blitz, ...disks] = await loadRegionalGames(config, 'archimedes')
+    expect(disks).toEqual([])
+    expect(await readFile((await archimedesCommand(config, blitz, data)).args[3], 'utf8')).toBe(`aa3000 -bios 311 -rompath "${join(root, 'archimedes')}" -flop1 "${blitz.path}"\n`)
+  })
+
+  it("opens a Jaguar CD's CloneCD image by a .cue, the gap between its sessions left out", async () => {
+    const root = await mkdtemp(join(tmpdir(), 'steamtv-jcd-'))
+    const roms = join(root, 'atarijaguarcd')
+    await mkdir(roms)
+    const entry = (n: number, session: number, point: string, at: number): string => `[Entry ${n}]\r\nSession=${session}\r\nPoint=${point}\r\nControl=0x00\r\nPLBA=${at}\r\n\r\n`
+    // Battlemorph's own layout: 261,709 sectors in the .img, 273,109 on the disc.
+    const ccd = '[CloneCD]\r\nVersion=3\r\n' + entry(0, 1, '0xa2', 4124) + entry(1, 1, '0x01', 0) + entry(2, 2, '0xa2', 273109) + entry(3, 2, '0x02', 15524) + entry(4, 2, '0x0a', 272662)
+    expect(ccdToCue(ccd, '/g/B.img', 261709 * 2352).split('\n')).toEqual(['FILE "/g/B.img" BINARY', 'REM SESSION 01', '  TRACK 01 AUDIO', '    INDEX 01 00:00:00', 'REM SESSION 02', '  TRACK 02 AUDIO', '    INDEX 01 00:54:74', '  TRACK 10 AUDIO', '    INDEX 01 58:03:37', ''])
+    expect(() => ccdToCue('[CloneCD]', '/g/B.img', 2352)).toThrow()
+    const small = entry(0, 1, '0xa2', 2) + entry(1, 1, '0x01', 0) + entry(2, 2, '0xa2', 14) + entry(3, 2, '0x02', 12)
+    await writeFile(join(roms, 'Game (1995)(Atari)(US).ccd'), small)
+    await writeFile(join(roms, 'Game (1995)(Atari)(US).img'), Buffer.alloc(4 * 2352))
+    await writeFile(join(roms, 'Other (USA).cue'), '')
+    const config = { romRoot: root, bigpemu: '/apps/bigpemu' } as Config
+    const [game, other, ...rest] = await loadRegionalGames(config, 'atarijaguarcd')
+    expect(rest).toEqual([])
+    const { command, args } = await jaguarCdCommand(config, game, join(root, 'data'))
+    expect(command).toBe('/apps/bigpemu')
+    expect(await readFile(args[0], 'utf8')).toContain('TRACK 02 AUDIO\n    INDEX 01 00:00:02')
+    expect(await jaguarCdCommand(config, other)).toEqual({ command: '/apps/bigpemu', args: [other.path] })
+  })
+
+  it('opens Gamate and Game Master games in MAME, the Game Master by its usual dump', async () => {
+    const root = await mkdtemp(join(tmpdir(), 'steamtv-lcd-'))
+    const data = join(root, 'data')
+    for (const [dir, names] of Object.entries({ gamate: ['Boom (Bit Corporation) (1991).zip', 'gamate.zip', 'systeminfo.txt'], gmaster: ['Tennis (Europe).zip', '[BIOS] Hartung Game Master (Germany).bin'] })) {
+      await mkdir(join(root, dir))
+      for (const name of names) await writeFile(join(root, dir, name), name)
+    }
+    const config = { romRoot: root, retroarch: ['retroarch'], arcadeCores: { mame: '/c/mame.so' } } as Config
+    const [boom, ...gamates] = await loadRegionalGames(config, 'gamate')
+    expect([boom.title, gamates]).toEqual(['Boom', []])
+    expect(await readFile((await gamateCommand(config, boom, data)).args[3], 'utf8')).toBe(`gamate -rompath "${join(root, 'gamate')}" -cart "${boom.path}"\n`)
+    const [tennis, ...masters] = await loadRegionalGames(config, 'gmaster')
+    expect([tennis.title, masters]).toEqual(['Tennis', []])
+    expect(await readFile((await gmasterCommand(config, tennis, data)).args[3], 'utf8')).toBe(`gmaster -rompath "${join(root, 'gmaster')};${data}" -cart "${tennis.path}"\n`)
+    expect(await readFile(join(data, 'gmaster', 'd78c11agu_e19.u1'), 'utf8')).toContain('[BIOS]')
+  })
+
+  it("lists LaserDisc games by their folders, from both of ES-DE's, and opens them with their own options", async () => {
+    const root = await mkdtemp(join(tmpdir(), 'steamtv-ld-'))
+    for (const dir of ['laserdisc/lair.daphne', 'laserdisc/sdq.daphne', 'laserdisc/empty.daphne', 'daphne/tq.daphne']) await mkdir(join(root, dir), { recursive: true })
+    await writeFile(join(root, 'laserdisc/lair.daphne/lair.txt'), '.\n\n151\tlair.m2v\n')
+    await writeFile(join(root, 'laserdisc/sdq.daphne/sdq.txt'), '')
+    await writeFile(join(root, 'laserdisc/sdq.daphne/sdq.commands'), '-bank 0 00100001 -bank 1 00000000\r\n')
+    await writeFile(join(root, 'daphne/tq.daphne/tq.txt'), '')
+    await mkdir(join(root, 'app'))
+    const config = { romRoot: root, hypseus: join(root, 'app', 'hypseus.bin') } as Config
+    const games = await regionalGames(config, 'laserdisc')
+    expect(games.map((g) => [g.id, g.title, g.platform])).toEqual([
+      ['laserdisc:lair.daphne', "Dragon's Lair", 'laserdisc'],
+      ['laserdisc:sdq.daphne', 'Super Don Quix-ote', 'laserdisc'],
+      ['daphne:tq.daphne', "Thayer's Quest", 'laserdisc']
+    ])
+    const [lair, sdq] = await loadRegionalGames(config, 'laserdisc')
+    const film = (name: string): string[] => [name, 'vldp', '-framefile', join(root, 'laserdisc', `${name}.daphne`, `${name}.txt`), '-fullscreen', '-gamepad']
+    expect(await hypseusCommand(config, lair)).toEqual({ command: config.hypseus, args: film('lair') })
+    await mkdir(join(root, 'app', 'pics'))
+    expect((await hypseusCommand(config, sdq)).args).toEqual([...film('sdq'), '-datadir', join(root, 'app'), '-bank', '0', '00100001', '-bank', '1', '00000000'])
+  })
+
+  it("names pinball tables without their makers' notes", async () => {
+    const names = ['Funhouse (Williams 1990)2.0b.vpx', "JP's Space Cadet v570_VPX8.vpx", 'Gargamel_Park_v4.vpx', 'Attack from Mars LE v4.vpx', 'Robocop(Data East 1989)1.4.vpx', 'Hook (Data East 1992)3.0.vpx', '007 Goldeneye (Sega 1996) 1.4 JPJ - TeamPP.vpx']
+    expect(names.map(tableTitle)).toEqual(['Funhouse', "JP's Space Cadet", 'Gargamel Park', 'Attack from Mars LE', 'Robocop', 'Hook', '007 Goldeneye'])
+    const root = await mkdtemp(join(tmpdir(), 'steamtv-vpx-'))
+    await mkdir(join(root, 'vpinball'))
+    for (const name of [names[2], 'Gargamel_Park_v4.directb2s']) await writeFile(join(root, 'vpinball', name), '')
+    const config = { romRoot: root, vpinball: '/apps/vpx' } as Config
+    const [park, ...rest] = await loadRegionalGames(config, 'vpinball')
+    expect([park.title, rest]).toEqual(['Gargamel Park', []])
+    expect(vpinballCommand(config, park)).toEqual({ command: '/apps/vpx', args: ['-play', park.path] })
   })
 
   it("lists an Atari ST game's disks, those of one zip too", async () => {

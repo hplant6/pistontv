@@ -19,7 +19,8 @@ const SYSTEMS: Record<string, string[]> = {
   lynx: ['atarilynx', 'lynx'],
   tg16: ['tg16', 'pcengine'],
   tgcd: ['tg-cd', 'pcenginecd'],
-  segacd: ['segacd', 'megacd']
+  segacd: ['segacd', 'megacd'],
+  laserdisc: ['laserdisc', 'daphne']
 }
 
 /** ES-DE's folders for a game: an arcade set's board folder (its id's), else its tab's. */

@@ -6,6 +6,18 @@ so write for the people using it: what's new, what's fixed. Start a version's se
 as `## <version>` (as in package.json), then `### Added`, `### Fixed` or `### Changed`
 groups of `- ` points. Collect changes under `## Unreleased` until then.
 
+## Unreleased
+
+### Added
+- **TIC-80** tab: games in roms/tic80 open in RetroArch's TIC-80, no BIOS needed. Its games play on the same little handheld as PICO-8's and WASM-4's.
+- **Commodore CDTV** tab, for Commodore's CD player with an Amiga inside: games in roms/cdtv open in RetroArch's PUAE, zipped or not. It needs the CDTV's ROMs in RetroArch's system folder. It has a turning CDTV of its own with its remote.
+- **Acorn Archimedes** tab, for the British computer that began ARM: disks in roms/archimedes open in RetroArch's MAME. It needs the computer's own ROMs, MAME's aa3000.zip and aa310.zip, in the same folder, and MAME still counts it as unfinished, so some games may not run. It has a turning A3000 of its own.
+- **Jaguar CD** tab: games in roms/atarijaguarcd open in BigPEmu, CloneCD (.ccd) dumps too. It has a turning Jaguar of its own with the CD drive on top.
+- **Gamate** and **Game Master** tabs, for two of the Game Boy's rivals of 1990: games in roms/gamate and roms/gmaster open in RetroArch's MAME, which needs each handheld's own ROMs beside its games. Both have a turning model whose screen plays the games' clips.
+- **LaserDisc Arcade** tab, for Dragon's Lair and the other film games: the folders in roms/laserdisc or roms/daphne open in Hypseus Singe, which most need their machine's own ROMs for. Their clips play on an arcade cabinet of their own, the game's sign lit on top.
+- **Pinball** tab: tables in roms/vpinball open in Visual Pinball. It has a pinball machine of its own, and a table's clip plays on its backglass.
+- A 1970s TV, Zenith's orange portable of 1977, plays the clips of Channel F, Atari 2600, Odyssey 2 and Intellivision games.
+
 ## 1.5.0
 
 Fifty-seven more systems have tabs of their own, and nearly every console, handheld and arcade cabinet in pistonTV is now a new 3D model of our own. A tab shows by itself once its games and its emulator are there.

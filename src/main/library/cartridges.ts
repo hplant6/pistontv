@@ -1,17 +1,19 @@
 import { existsSync } from 'node:fs'
-import { copyFile, mkdir, readdir, readFile, writeFile } from 'node:fs/promises'
+import { copyFile, mkdir, readdir, readFile, readlink, stat, symlink, unlink, writeFile } from 'node:fs/promises'
 import { homedir } from 'node:os'
-import { join } from 'node:path'
+import { basename, join, relative } from 'node:path'
 import type { Config } from '../config'
-import { discContent, type DiscGame } from './discs'
-import { A5200_CORE, arcadeCoreFile, ARDENS_CORE, ARDUOUS_CORE, ARES, FREECHAF_CORE, RETROARCH, sgxCoreFile, XVIC_CORE } from './emulators'
+import { discContent, dumpName, type DiscGame } from './discs'
+import { A5200_CORE, arcadeCoreFile, ARDENS_CORE, ARDUOUS_CORE, ARES, FREECHAF_CORE, jaguarEmulator, PUAE_CORE, RETROARCH, sgxCoreFile, TIC80_CORE, XVIC_CORE } from './emulators'
 import { romRoot } from './emudeck'
 import { gameDisks } from './x68000'
 
 // The Arduboy, the VIC-20 and the Atari 5200, each in a RetroArch core that needs no BIOS; the
 // SuperGrafx likewise (its CDs do need the System Card); and in RetroArch's MAME the PV-1000 and Arcadia 2001, which have
 // no ROMs of their own, and the Game.com, Super A'Can and Super Cassette Vision, which need theirs. The Channel F's
-// core needs its BIOS. The LaserActive opens in ares, the one emulator there is for it.
+// core needs its BIOS. The LaserActive opens in ares, the one emulator there is for it. The TIC-80 is a core of its own, no
+// BIOS; the CDTV opens in the Amiga's, the Archimedes in MAME with its ROMs, and the Jaguar CD in BigPEmu, which alone plays it.
+// The Gamate and the Game Master are MAME's too.
 
 const open = (config: Config, core: string, content: string): { command: string; args: string[] } => {
   const [command, ...args] = config.retroarch ?? RETROARCH
@@ -32,6 +34,8 @@ export const xvicCommand = async (config: Config, game: DiscGame): Promise<{ com
 export const a5200Command = (config: Config, game: DiscGame): { command: string; args: string[] } => open(config, config.a5200Core ?? A5200_CORE, game.path)
 
 export const channelfCommand = (config: Config, game: DiscGame): { command: string; args: string[] } => open(config, config.freeChafCore ?? FREECHAF_CORE, game.path)
+
+export const tic80Command = (config: Config, game: DiscGame): { command: string; args: string[] } => open(config, config.tic80Core ?? TIC80_CORE, game.path)
 
 /** ares with a Mega LD disc's image, full-screen, never asking for a file. */
 export function laserActiveCommand(config: Config, game: DiscGame): { command: string; args: string[] } {
@@ -81,6 +85,22 @@ export const arcadiaCommand = (config: Config, game: DiscGame, data = join(DATA,
 export const scvCommand = (config: Config, game: DiscGame, data = join(DATA, 'scv')): Promise<{ command: string; args: string[] }> =>
   mameCommand(config, game, data, 'scv', join(romRoot(config), 'scv'), 'cart')
 
+export const gamateCommand = (config: Config, game: DiscGame, data = join(DATA, 'gamate')): Promise<{ command: string; args: string[] }> =>
+  mameCommand(config, game, data, 'gamate', join(romRoot(config), 'gamate'), 'cart')
+
+/** The Game Master, its ROM under MAME's name for it, copied from the usual dump beside the games ("[BIOS] Hartung Game Master (Germany).zip"). */
+export async function gmasterCommand(config: Config, game: DiscGame, data = join(DATA, 'gmaster')): Promise<{ command: string; args: string[] }> {
+  const roms = join(romRoot(config), 'gmaster')
+  const kept = join(data, 'gmaster', 'd78c11agu_e19.u1')
+  const dump = (await readdir(roms).catch(() => [] as string[])).find((name) => /^\[BIOS\].*\.(bin|zip)$/i.test(name))
+  if (dump && !existsSync(kept)) {
+    await mkdir(join(data, 'gmaster'), { recursive: true })
+    const [rom] = await gameDisks({ path: join(roms, dump) } as DiscGame, data, ['bin'])
+    if (rom) await copyFile(rom, kept)
+  }
+  return mameCommand(config, game, data, 'gmaster', `${roms};${data}`, 'cart')
+}
+
 /** A Super A'Can cartridge of several chips, zipped as one file each (Super Dragon Force), joined as MAME wants it: the biggest first. */
 async function joinedRom(game: DiscGame, data: string): Promise<string> {
   const parts = await gameDisks(game, data, ['bin'])
@@ -97,3 +117,77 @@ export async function supracanCommand(config: Config, game: DiscGame, data = joi
 }
 
 export const sgxCommand = async (config: Config, game: DiscGame): Promise<{ command: string; args: string[] }> => open(config, sgxCoreFile(config), await discContent(game))
+
+/** MAME's A3000, the Archimedes of the tab's model, with RISC OS 3.11 and the game's first disk in its drive. */
+export const archimedesCommand = (config: Config, game: DiscGame, data = join(DATA, 'archimedes')): Promise<{ command: string; args: string[] }> =>
+  mameCommand(config, game, data, 'aa3000 -bios 311', join(romRoot(config), 'archimedes'), 'flop1')
+
+/** A link at `link` to `target`, made anew if it leads elsewhere. */
+async function linkTo(target: string, link: string): Promise<string> {
+  const now = await readlink(link).catch(() => undefined)
+  if (now === target) return link
+  if (now !== undefined) await unlink(link)
+  await symlink(target, link)
+  return link
+}
+
+/**
+ * PUAE with a CDTV's disc. It takes any CD for a CD32's unless its path has "CDTV" in it, in capitals, which roms/cdtv
+ * hasn't. So a disc is opened through a link to that folder, named CDTV; a zip, which PUAE unpacks elsewhere and calls
+ * by its own file name, through a link of its own. Both keep the dump's name: PUAE tells PAL from NTSC by its region.
+ */
+export async function cdtvCommand(config: Config, game: DiscGame, data = join(DATA, 'cdtv')): Promise<{ command: string; args: string[] }> {
+  await mkdir(data, { recursive: true })
+  const run = (content: string): { command: string; args: string[] } => open(config, config.puaeCore ?? PUAE_CORE, content)
+  const zip = /\.(zip|7z)$/i.exec(game.discs[0] ?? game.path)
+  if (zip) return run(await linkTo(game.discs[0] ?? game.path, join(data, `${basename(game.discs[0] ?? game.path, zip[0])} (CDTV)${zip[0]}`)))
+  const roms = join(romRoot(config), 'cdtv')
+  const link = await linkTo(roms, join(data, 'CDTV'))
+  const inside = (file: string): string => join(link, relative(roms, file))
+  if (game.discs.length < 2) return run(inside(game.path))
+  const list = join(data, `${dumpName(game)} (CDTV).m3u`)
+  await writeFile(list, game.discs.map(inside).join('\n') + '\n')
+  return run(list)
+}
+
+const SECTOR = 2352
+
+/**
+ * A CloneCD image's tracks as a .cue. A Jaguar CD has two sessions, all of it audio tracks. The .ccd counts the disc's sectors
+ * from its start, but its .img leaves out the gap between the sessions, so the second one's tracks are that much earlier in it.
+ */
+export function ccdToCue(ccd: string, img: string, size: number): string {
+  const entries = ccd.split(/^\[Entry \d+\]\s*$/m).slice(1).map((part) => {
+    const value = (key: string): number => Number(new RegExp(`^${key}=(\\S+)`, 'm').exec(part)?.[1])
+    return { session: value('Session'), point: value('Point'), control: value('Control'), at: value('PLBA') }
+  })
+  const end = Math.max(...entries.filter((e) => e.point === 0xa2).map((e) => e.at))
+  const sessions = Math.max(...entries.map((e) => e.session))
+  const gap = sessions > 1 ? (end - size / SECTOR) / (sessions - 1) : 0
+  const tracks = entries.filter((e) => e.point >= 1 && e.point <= 99).sort((a, b) => a.point - b.point)
+  if (!tracks.length || !Number.isInteger(gap) || gap < 0) throw new Error('not a disc image this can read')
+  const two = (n: number): string => String(n).padStart(2, '0')
+  const lines = [`FILE "${img}" BINARY`]
+  let session = 0
+  for (const track of tracks) {
+    if (sessions > 1 && track.session !== session) lines.push(`REM SESSION ${two(track.session)}`)
+    session = track.session
+    const at = track.at - gap * (track.session - 1)
+    lines.push(`  TRACK ${two(track.point)} ${track.control & 4 ? 'MODE1/2352' : 'AUDIO'}`, `    INDEX 01 ${two(Math.floor(at / 4500))}:${two(Math.floor(at / 75) % 60)}:${two(at % 75)}`)
+  }
+  return lines.join('\n') + '\n'
+}
+
+/** BigPEmu with a Jaguar CD's disc. It can't read a .ccd, so that opens by a .cue written for it. */
+export async function jaguarCdCommand(config: Config, game: DiscGame, data = join(DATA, 'atarijaguarcd')): Promise<{ command: string; args: string[] }> {
+  const command = jaguarEmulator(config)
+  if (!command) throw new Error('BigPEmu not found')
+  if (!/\.ccd$/i.test(game.path)) return { command, args: [game.path] }
+  const base = game.path.slice(0, -4)
+  const img = [`${base}.img`, `${base}.IMG`].find((path) => existsSync(path))
+  if (!img) throw new Error(`no .img beside ${game.path}`)
+  await mkdir(data, { recursive: true })
+  const cue = join(data, `${game.title.replace(/[/\\:*?"<>|]/g, '_')}.cue`)
+  await writeFile(cue, ccdToCue(await readFile(game.path, 'utf8'), img, (await stat(img)).size))
+  return { command, args: [cue] }
+}

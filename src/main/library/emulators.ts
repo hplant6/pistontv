@@ -119,6 +119,18 @@ export function jaguarEmulator(config: Config): string | undefined {
   return ['bigpemu', 'BigPEmu'].map((name) => join(homedir(), 'Applications', 'BigPEmu', name)).find((path) => existsSync(path))
 }
 
+/** The first of `names` in one of `folders` under ~/Applications, else the first of all. */
+const application = (folders: string[], names: string[]): string => {
+  const candidates = folders.flatMap((folder) => names.map((name) => join(homedir(), 'Applications', folder, name)))
+  return candidates.find((path) => existsSync(path)) ?? candidates[0]
+}
+
+/** Hypseus Singe (the arcade's LaserDisc games): set in config, else its Linux build unpacked in ~/Applications/hypseus-singe. */
+export const hypseusPath = (config: Config): string => config.hypseus ?? application(['hypseus-singe', ''], ['hypseus.bin', 'Hypseus_Singe-x86_64.AppImage'])
+
+/** Visual Pinball: set in config, else its Linux build unpacked in ~/Applications/VPinballX. */
+export const vpinballPath = (config: Config): string => config.vpinball ?? application(['VPinballX'], ['VPinballX_BGFX', 'VPinballX_GL'])
+
 /** RetroArch cores for the CD-i tab, best first. */
 export const CDI_CORES = ['same_cdi', 'cdi2015'].map((core) => join(CORES, `${core}_libretro.so`))
 
@@ -141,6 +153,7 @@ export const ARDENS_CORE = join(CORES, 'ardens_libretro.so')
 export const XVIC_CORE = join(CORES, 'vice_xvic_libretro.so')
 export const A5200_CORE = join(CORES, 'a5200_libretro.so')
 export const FREECHAF_CORE = join(CORES, 'freechaf_libretro.so')
+export const TIC80_CORE = join(CORES, 'tic80_libretro.so')
 export const X1_CORE = join(CORES, 'x1_libretro.so')
 export const ATARI800_CORE = join(CORES, 'atari800_libretro.so')
 
@@ -308,6 +321,9 @@ export function emulatorInstalled(config: Config, tab: Exclude<LayoutTab, 'steam
     case 'supracan':
     case 'arcadia':
     case 'scv':
+    case 'archimedes':
+    case 'gamate':
+    case 'gmaster':
       return canRun(config.retroarch ?? RETROARCH) && existsSync(arcadeCoreFile(config, 'mame'))
     case 'macintosh':
       return canRun(config.retroarch ?? RETROARCH) && existsSync(config.miniVmacCore ?? MINIVMAC_CORE)
@@ -319,6 +335,14 @@ export function emulatorInstalled(config: Config, tab: Exclude<LayoutTab, 'steam
       return canRun(config.retroarch ?? RETROARCH) && existsSync(config.xvicCore ?? XVIC_CORE)
     case 'atari5200':
       return canRun(config.retroarch ?? RETROARCH) && existsSync(config.a5200Core ?? A5200_CORE)
+    case 'tic80':
+      return canRun(config.retroarch ?? RETROARCH) && existsSync(config.tic80Core ?? TIC80_CORE)
+    case 'atarijaguarcd':
+      return !!jaguarEmulator(config)
+    case 'laserdisc':
+      return existsSync(hypseusPath(config))
+    case 'vpinball':
+      return existsSync(vpinballPath(config))
     case 'channelf':
       return canRun(config.retroarch ?? RETROARCH) && existsSync(config.freeChafCore ?? FREECHAF_CORE)
     case 'laseractive':
@@ -375,6 +399,7 @@ export function emulatorInstalled(config: Config, tab: Exclude<LayoutTab, 'steam
       return canRun(config.retroarch ?? RETROARCH) && existsSync(config.operaCore ?? OPERA_CORE)
     case 'amiga':
     case 'amigacd32':
+    case 'cdtv':
       return canRun(config.retroarch ?? RETROARCH) && existsSync(config.puaeCore ?? PUAE_CORE)
     case 'vectrex':
       return canRun(config.retroarch ?? RETROARCH) && existsSync(config.vecxCore ?? VECX_CORE)
