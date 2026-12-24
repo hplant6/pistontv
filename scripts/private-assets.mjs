@@ -87,6 +87,9 @@ const ASSETS = [
   { from: 'models/x68000.glb', to: 'x68000.vtm', name: 'Sharp X68000 model', keepAttributes: true },
   // The FM Towns tab's set, with its monitor: fmtowns.blend, fmtowns_build/ (three parts, joined).
   { from: 'models/fmtowns.glb', to: 'fmtowns.vtm', name: 'FM Towns model', keepAttributes: true },
+  // The PC-88 and PC-98 tabs' sets, with their monitors: pc88.blend, pc98.blend and their _build/ folders (three parts each, joined).
+  { from: 'models/pc88.glb', to: 'pc88.vtm', name: 'PC-88 model', keepAttributes: true },
+  { from: 'models/pc98.glb', to: 'pc98.vtm', name: 'PC-98 model', keepAttributes: true },
   // The Sharp X1 tab's set, with its TV: x1.blend, x1_build/ (three parts, joined). The Atari 800: atari800.blend, atari800_build/.
   { from: 'models/x1.glb', to: 'x1.vtm', name: 'Sharp X1 model', keepAttributes: true },
   { from: 'models/atari800.glb', to: 'atari800.vtm', name: 'Atari 800 model', keepAttributes: true },

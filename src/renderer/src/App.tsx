@@ -910,6 +910,26 @@ export function App() {
           onNavigate={setScreen}
         />
       )}
+      {screen === 'pc88' && home && (
+        <Library
+          screen="pc88"
+          load={loadRegional.pc88}
+          empty="No PC-88 games found. pistonTV looks in your EmuDeck roms/pc88 folder."
+          onFavorite={window.steamtv.toggleFavorite}
+          logos={home.platformLogos}
+          onNavigate={setScreen}
+        />
+      )}
+      {screen === 'pc98' && home && (
+        <Library
+          screen="pc98"
+          load={loadRegional.pc98}
+          empty="No PC-98 games found. pistonTV looks in your EmuDeck roms/pc98 folder."
+          onFavorite={window.steamtv.toggleFavorite}
+          logos={home.platformLogos}
+          onNavigate={setScreen}
+        />
+      )}
       {screen === 'x1' && home && (
         <Library
           screen="x1"

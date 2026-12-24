@@ -66,6 +66,7 @@ import { loadFamicomGames, loadFdsGames } from './famicomTab'
 import { blueMsxCommand, setTurboRMachine } from './msx'
 import { orderDisks, px68kCommand, x68000Content } from './x68000'
 import { atari800Command } from './atari800'
+import { np2kaiCommand, quasi88Command } from './nec'
 import { regionalCommand, regionalGames, regionalPlatform, loadRegionalGames } from './regionalTab'
 import { mesenCommand } from './nesTab'
 import { loadSegaCdGames, segaCdCommand } from './segacdTab'
@@ -997,6 +998,29 @@ describe('msx', () => {
     await setTurboRMachine(dir)
     expect(await readFile(file, 'utf8')).toBe('mine')
     await setTurboRMachine(join(dir, 'missing'))
+  })
+})
+
+describe('pc-88 and pc-98', () => {
+  it('puts the first two floppies in the drives, zipped or not, each emulator its own way', async () => {
+    const root = await mkdtemp(join(tmpdir(), 'steamtv-nec-'))
+    const data = join(root, 'data')
+    for (const file of ['pc88/Ys (Disk A).d88', 'pc88/Ys (Disk B).d88', 'pc88/Thexder.d88', 'pc98/Rusty (Disk 1).hdm', 'pc98/Rusty (Disk 2).hdm', 'pc98/Rusty (Disk 3).hdm', 'pc98/Policenauts.hdi']) {
+      await mkdir(join(root, file.split('/')[0]), { recursive: true })
+      await writeFile(join(root, file), '')
+    }
+    execFileSync('python3', ['-c', "import sys, zipfile\nwith zipfile.ZipFile(sys.argv[1], 'w') as z:\n  [z.writestr(n, 'x') for n in ('Brandish/Brandish (Disk 2).FDI', 'Brandish/Brandish (Disk 1).FDI', 'readme.txt')]", join(root, 'pc98', 'Brandish.zip')])
+    const config = { romRoot: root, retroarch: ['retroarch'], quasi88Core: '/cores/q.so', np2kaiCore: '/cores/n.so' } as Config
+    const [thexder, ys] = await loadRegionalGames(config, 'pc88')
+    expect((await quasi88Command(config, thexder, data)).args).toEqual(['-L', '/cores/q.so', '-f', join(root, 'pc88', 'Thexder.d88')])
+    const list = (await quasi88Command(config, ys, data)).args[3]
+    expect(await readFile(list, 'utf8')).toBe(['A', 'B'].map((d) => join(root, 'pc88', `Ys (Disk ${d}).d88`) + '\n').join(''))
+    const [brandish, policenauts, rusty, ...rest] = await loadRegionalGames(config, 'pc98')
+    expect(rest).toEqual([])
+    expect((await np2kaiCommand(config, policenauts, data)).args[3]).toBe(join(root, 'pc98', 'Policenauts.hdi'))
+    const line = async (game: typeof rusty): Promise<string> => readFile((await np2kaiCommand(config, game, data)).args[3], 'utf8')
+    expect(await line(rusty)).toBe(`np2kai "${join(root, 'pc98', 'Rusty (Disk 1).hdm')}" "${join(root, 'pc98', 'Rusty (Disk 2).hdm')}"\n`)
+    expect(await line(brandish)).toMatch(/^np2kai ".*Brandish \(Disk 1\)\.FDI" ".*Brandish \(Disk 2\)\.FDI"\n$/)
   })
 })
 

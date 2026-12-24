@@ -84,6 +84,8 @@ New games show up the next time you open their tab, or when you come back to pis
 | MSX turbo R | msxturbor | As the MSX, on a turbo R machine | .rom, .mx1, .mx2, .dsk, .cas, .zip, .7z |
 | X68000 | x68000 | RetroArch (PX68k), with iplrom.dat and cgrom.dat in a keropi folder in RetroArch's system folder | .dim, .hdm, .xdf, .d88, .2hd, .img, .hdf, .m3u, .zip |
 | FM Towns | fmtowns | RetroArch (Geartowns) + FMT_SYS.ROM, FMT_DOS.ROM, FMT_FNT.ROM and FMT_DIC.ROM (or fmtowns.zip) in a geartowns folder in RetroArch's system folder | .cue, .chd, .iso, .d77, .d88, .hdm, .xdf, .hdd, .zip |
+| PC-88 | pc88 | RetroArch (QUASI88) + the PC-8801's ROMs (n88.rom, n88_0.rom, disk.rom...) in a quasi88 folder in RetroArch's system folder | .d88, .u88, .t88, .cmt, .m3u, .zip |
+| PC-98 | pc98 | RetroArch (Neko Project II Kai); font.rom and the PC-98's other ROMs in an np2kai folder in RetroArch's system folder are optional | .d98, .98d, .fdi, .fdd, .2hd, .tfd, .d88, .88d, .hdm, .xdf, .dup, .hdi, .thd, .nhd, .hdd, .hdn, .zip |
 | Sharp X1 | x1 | RetroArch (X1); IPLROM.X1 and IPLROM.X1T in an xmil folder in RetroArch's system folder are optional | .dx1, .2d, .2hd, .d88, .hdm, .xdf, .tap, .zip |
 | Atari 800 | atari800, atarixe | RetroArch (Atari800) | .atr, .atx, .xfd, .dcm, .cas, .car, .rom, .bin, .com, .xex, .zip, .7z |
 | Atari 2600 | atari2600 | RetroArch (Stella) | .a26, .bin, .zip, .7z |

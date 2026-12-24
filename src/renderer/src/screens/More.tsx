@@ -116,6 +116,8 @@ const ABOUT: Record<string, [string, string, Kind]> = {
   msxturbor: ['Panasonic', '1990', 'computer'],
   x68000: ['Sharp', '1987', 'computer'],
   fmtowns: ['Fujitsu', '1989', 'computer'],
+  pc88: ['NEC', '1981', 'computer'],
+  pc98: ['NEC', '1982', 'computer'],
   x1: ['Sharp', '1982', 'computer'],
   atari800: ['Atari', '1979', 'computer'],
   mastersystem: ['Sega', '1985', 'home'],

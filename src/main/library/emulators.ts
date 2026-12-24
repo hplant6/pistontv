@@ -122,6 +122,8 @@ export function cdiCoreFile(config: Config): string {
 export const BLUEMSX_CORE = join(CORES, 'bluemsx_libretro.so')
 export const PX68K_CORE = join(CORES, 'px68k_libretro.so')
 export const GEARTOWNS_CORE = join(CORES, 'geartowns_libretro.so')
+export const QUASI88_CORE = join(CORES, 'quasi88_libretro.so')
+export const NP2KAI_CORE = join(CORES, 'np2kai_libretro.so')
 export const X1_CORE = join(CORES, 'x1_libretro.so')
 export const ATARI800_CORE = join(CORES, 'atari800_libretro.so')
 
@@ -273,6 +275,10 @@ export function emulatorInstalled(config: Config, tab: Exclude<LayoutTab, 'steam
       return canRun(config.retroarch ?? RETROARCH) && existsSync(config.px68kCore ?? PX68K_CORE)
     case 'fmtowns':
       return canRun(config.retroarch ?? RETROARCH) && existsSync(config.geartownsCore ?? GEARTOWNS_CORE)
+    case 'pc88':
+      return canRun(config.retroarch ?? RETROARCH) && existsSync(config.quasi88Core ?? QUASI88_CORE)
+    case 'pc98':
+      return canRun(config.retroarch ?? RETROARCH) && existsSync(config.np2kaiCore ?? NP2KAI_CORE)
     case 'x1':
       return canRun(config.retroarch ?? RETROARCH) && existsSync(config.x1Core ?? X1_CORE)
     case 'atari800':
