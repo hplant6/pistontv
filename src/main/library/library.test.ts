@@ -44,6 +44,8 @@ import { loadIntellivisionGames, intellivisionCommand } from './intellivisionTab
 import { loadOdyssey2Games, odyssey2Command } from './odyssey2Tab'
 import { loadGameAndWatchGames, gameandwatchCommand } from './gameandwatchTab'
 import { loadPokeMiniGames, pokeminiCommand } from './pokeminiTab'
+import { loadMegaDuckGames, megaduckCommand } from './megaduckTab'
+import { loadSupervisionGames, supervisionCommand } from './supervisionTab'
 import { loadAtari2600Games, stellaCommand } from './atari2600Tab'
 import { loadVirtualBoyGames, beetleVbCommand } from './virtualboyTab'
 import { loadNgpcGames, beetleNgpCommand } from './ngpcTab'
@@ -1319,6 +1321,32 @@ describe('pokemini', () => {
     expect(games.map((g) => [g.id, g.title])).toEqual([['pokemini:Pokemon Zany Cards (USA).min', 'Pokemon Zany Cards']])
     expect(pokeminiCommand(config, games[0])).toEqual({ command: 'retroarch', args: ['-L', '/cores/pokemini_libretro.so', '-f', join(root, 'pokemini', 'Pokemon Zany Cards (USA).min')] })
     expect(gameTab(games[0].id)).toBe('pokemini')
+  })
+})
+
+describe('megaduck', () => {
+  it('lists roms/megaduck and opens them in SameDuck', async () => {
+    const root = await mkdtemp(join(tmpdir(), 'steamtv-megaduck-'))
+    await mkdir(join(root, 'megaduck'))
+    await writeFile(join(root, 'megaduck', 'Puppet Knight (USA).bin'), '')
+    const config = { romRoot: root, retroarch: ['retroarch'], megaduckCore: '/cores/sameduck_libretro.so' } as Config
+    const games = await loadMegaDuckGames(config)
+    expect(games.map((g) => [g.id, g.title])).toEqual([['megaduck:Puppet Knight (USA).bin', 'Puppet Knight']])
+    expect(megaduckCommand(config, games[0])).toEqual({ command: 'retroarch', args: ['-L', '/cores/sameduck_libretro.so', '-f', join(root, 'megaduck', 'Puppet Knight (USA).bin')] })
+    expect(gameTab(games[0].id)).toBe('megaduck')
+  })
+})
+
+describe('supervision', () => {
+  it('lists roms/supervision and opens them in Potator', async () => {
+    const root = await mkdtemp(join(tmpdir(), 'steamtv-supervision-'))
+    await mkdir(join(root, 'supervision'))
+    await writeFile(join(root, 'supervision', 'Crystball (USA).sv'), '')
+    const config = { romRoot: root, retroarch: ['retroarch'], supervisionCore: '/cores/potator_libretro.so' } as Config
+    const games = await loadSupervisionGames(config)
+    expect(games.map((g) => [g.id, g.title])).toEqual([['supervision:Crystball (USA).sv', 'Crystball']])
+    expect(supervisionCommand(config, games[0])).toEqual({ command: 'retroarch', args: ['-L', '/cores/potator_libretro.so', '-f', join(root, 'supervision', 'Crystball (USA).sv')] })
+    expect(gameTab(games[0].id)).toBe('supervision')
   })
 })
 

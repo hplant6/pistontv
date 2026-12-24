@@ -77,6 +77,8 @@ New games show up the next time you open their tab, or when you come back to pis
 | Odyssey 2 | odyssey2 | RetroArch (O2EM), with o2rom.bin | .bin, .zip, .7z |
 | Game & Watch | gameandwatch (or lcdgames) | RetroArch (GW) | .mgw, .zip, .7z |
 | Pokémon Mini | pokemini | RetroArch (PokeMini) | .min, .zip, .7z |
+| Mega Duck | megaduck | RetroArch (SameDuck) | .bin, .duck, .zip, .7z |
+| Watara Supervision | supervision | RetroArch (Potator) | .sv, .bin, .zip, .7z |
 | MSX | msx1, msx | RetroArch (blueMSX), with blueMSX's Machines and Databases folders in RetroArch's system folder | .rom, .mx1, .mx2, .dsk, .cas, .zip, .7z |
 | MSX2 | msx2 | As the MSX | .rom, .mx1, .mx2, .dsk, .cas, .zip, .7z |
 | MSX turbo R | msxturbor | As the MSX, on a turbo R machine | .rom, .mx1, .mx2, .dsk, .cas, .zip, .7z |

@@ -730,6 +730,26 @@ export function App() {
           onNavigate={setScreen}
         />
       )}
+      {screen === 'megaduck' && home && (
+        <Library
+          screen="megaduck"
+          load={window.steamtv.getMegaDuckTab}
+          empty="No Mega Duck games found. pistonTV looks in your EmuDeck roms/megaduck folder."
+          onFavorite={window.steamtv.toggleFavorite}
+          logos={home.platformLogos}
+          onNavigate={setScreen}
+        />
+      )}
+      {screen === 'supervision' && home && (
+        <Library
+          screen="supervision"
+          load={window.steamtv.getSupervisionTab}
+          empty="No Watara Supervision games found. pistonTV looks in your EmuDeck roms/supervision folder."
+          onFavorite={window.steamtv.toggleFavorite}
+          logos={home.platformLogos}
+          onNavigate={setScreen}
+        />
+      )}
       {screen === 'atari2600' && home && (
         <Library
           screen="atari2600"

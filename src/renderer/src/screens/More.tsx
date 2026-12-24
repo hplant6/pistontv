@@ -133,6 +133,8 @@ const ABOUT: Record<string, [string, string, Kind]> = {
   odyssey2: ['Magnavox', '1978', 'home'],
   gameandwatch: ['Nintendo', '1980', 'handheld'],
   pokemini: ['Nintendo', '2001', 'handheld'],
+  megaduck: ['Welback', '1993', 'handheld'],
+  supervision: ['Watara', '1992', 'handheld'],
   atari2600: ['Atari', '1977', 'home'],
   virtualboy: ['Nintendo', '1995', 'home'],
   ngpc: ['SNK', '1999', 'handheld'],

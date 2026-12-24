@@ -98,6 +98,8 @@ import { intellivisionGames, fillIntellivisionArt, loadIntellivisionTab } from '
 import { odyssey2Games, fillOdyssey2Art, loadOdyssey2Tab } from './library/odyssey2Tab'
 import { gameandwatchGames, fillGameAndWatchArt, loadGameAndWatchTab } from './library/gameandwatchTab'
 import { pokeminiGames, fillPokeMiniArt, loadPokeMiniTab } from './library/pokeminiTab'
+import { megaduckGames, fillMegaDuckArt, loadMegaDuckTab } from './library/megaduckTab'
+import { supervisionGames, fillSupervisionArt, loadSupervisionTab } from './library/supervisionTab'
 import { atari2600Games, fillAtari2600Art, loadAtari2600Tab } from './library/atari2600Tab'
 import { virtualBoyGames, fillVirtualBoyArt, loadVirtualBoyTab } from './library/virtualboyTab'
 import { ngpcGames, fillNgpcArt, loadNgpcTab } from './library/ngpcTab'
@@ -550,7 +552,7 @@ const CONSOLE_GAMES: [ConsoleTab, (config: Config) => Promise<unknown[]>][] = [
   ['snes', snesGames],
   ['genesis', genesisGames], ['sega32x', sega32xGames], ['segacd', segaCdGames], ['mastersystem', masterSystemGames], ['gamegear', gameGearGames],
   ['gb', gbGames], ['gbc', gbcGames], ['gba', gbaGames], ['nds', ndsGames], ['n3ds', n3dsGames], ['lynx', lynxGames],
-  ['tg16', tg16Games], ['pcfx', pcfxGames], ['3do', threeDoGames], ['amigacd32', amigaCd32Games], ['vectrex', vectrexGames], ['amiga', amigaGames], ['c64', c64Games], ['dos', dosGames], ['jaguar', jaguarGames], ['atari7800', atari7800Games], ['pico8', pico8Games], ['wasm4', wasm4Games], ['ngage', ngageGames], ['cdimono1', cdIGames], ['colecovision', colecoVisionGames], ['intellivision', intellivisionGames], ['odyssey2', odyssey2Games], ['gameandwatch', gameandwatchGames], ['pokemini', pokeminiGames], ['atari2600', atari2600Games], ['virtualboy', virtualBoyGames], ['ngpc', ngpcGames], ['ngp', ngpGames], ['wonderswancolor', wonderSwanGames], ['gx4000', gx4000Games], ['switch2', switch2Games],
+  ['tg16', tg16Games], ['pcfx', pcfxGames], ['3do', threeDoGames], ['amigacd32', amigaCd32Games], ['vectrex', vectrexGames], ['amiga', amigaGames], ['c64', c64Games], ['dos', dosGames], ['jaguar', jaguarGames], ['atari7800', atari7800Games], ['pico8', pico8Games], ['wasm4', wasm4Games], ['ngage', ngageGames], ['cdimono1', cdIGames], ['colecovision', colecoVisionGames], ['intellivision', intellivisionGames], ['odyssey2', odyssey2Games], ['gameandwatch', gameandwatchGames], ['pokemini', pokeminiGames], ['megaduck', megaduckGames], ['supervision', supervisionGames], ['atari2600', atari2600Games], ['virtualboy', virtualBoyGames], ['ngpc', ngpcGames], ['ngp', ngpGames], ['wonderswancolor', wonderSwanGames], ['gx4000', gx4000Games], ['switch2', switch2Games],
   ['neogeo', neoGeoGames], ['neogeocd', neoGeoCdGames], ['arcade', arcadeTabGames]
 ]
 
@@ -623,7 +625,7 @@ async function setupRun(
 
 /** The console game behind a card id (Recents or a console tab), for the Artwork window. */
 async function emulatedGame(config: Config, id: string): Promise<EmulatedGame | undefined> {
-  const loaders = [switchGames, ps2Games, psxGames, pspGames, ps3Games, xboxGames, xbox360Games, gamecubeGames, wiiGames, wiiUGames, dreamcastGames, saturnGames, n64Games, nesGames, famicomGames, fdsGames, ...REGIONAL_LOADERS, snesGames, genesisGames, sega32xGames, gbGames, gbcGames, gbaGames, lynxGames, ndsGames, n3dsGames, gameGearGames, segaCdGames, tg16Games, masterSystemGames, jaguarGames, atari7800Games, pico8Games, wasm4Games, ngageGames, cdIGames, colecoVisionGames, intellivisionGames, odyssey2Games, gameandwatchGames, pokeminiGames, atari2600Games, virtualBoyGames, ngpcGames, ngpGames, wonderSwanGames, gx4000Games, switch2Games, ps4Games, vitaGames, arcadeGames, neoGeoCdGames, pcfxGames, threeDoGames, amigaCd32Games, vectrexGames, amigaGames, c64Games, dosGames]
+  const loaders = [switchGames, ps2Games, psxGames, pspGames, ps3Games, xboxGames, xbox360Games, gamecubeGames, wiiGames, wiiUGames, dreamcastGames, saturnGames, n64Games, nesGames, famicomGames, fdsGames, ...REGIONAL_LOADERS, snesGames, genesisGames, sega32xGames, gbGames, gbcGames, gbaGames, lynxGames, ndsGames, n3dsGames, gameGearGames, segaCdGames, tg16Games, masterSystemGames, jaguarGames, atari7800Games, pico8Games, wasm4Games, ngageGames, cdIGames, colecoVisionGames, intellivisionGames, odyssey2Games, gameandwatchGames, pokeminiGames, megaduckGames, supervisionGames, atari2600Games, virtualBoyGames, ngpcGames, ngpGames, wonderSwanGames, gx4000Games, switch2Games, ps4Games, vitaGames, arcadeGames, neoGeoCdGames, pcfxGames, threeDoGames, amigaCd32Games, vectrexGames, amigaGames, c64Games, dosGames]
   for (const load of loaders) {
     const game = (await load(config).catch(() => [])).find((g) => g.id === id)
     if (game) return game
@@ -695,6 +697,8 @@ const WEB_QUERY: Record<string, string> = {
   odyssey2: 'Odyssey 2 box art',
   gameandwatch: 'Game & Watch box art',
   pokemini: 'Pokémon Mini box art',
+  megaduck: 'Mega Duck box art',
+  supervision: 'Watara Supervision box art',
   atari2600: 'Atari 2600 box art',
   virtualboy: 'Virtual Boy box art',
   ngpc: 'Neo Geo Pocket Color box art',
@@ -741,7 +745,7 @@ function favoriteAppIds(config: Config): string[] {
   return config.favoriteApps ?? DEFAULT_FAVORITE_APPS
 }
 
-const RECENTS_TABS: RecentsTab[] = ['home', 'steam', 'switch', 'ps2', 'psx', 'psp', 'psvita', 'ps3', 'ps4', 'xbox', 'xbox360', 'gamecube', 'wii', 'wiiu', 'dreamcast', 'saturn', 'n64', 'nes', 'famicom', 'fds', ...REGIONAL_TABS, 'snes', 'mastersystem', 'genesis', 'sega32x', 'segacd', 'tg16', 'atari2600', 'atari7800', 'pico8', 'wasm4', 'ngage', 'cdimono1', 'colecovision', 'intellivision', 'odyssey2', 'gameandwatch', 'pokemini', 'msx1', 'msx2', 'msxturbor', 'x68000', 'virtualboy', 'ngpc', 'ngp', 'wonderswancolor', 'gx4000', 'switch2', 'jaguar', 'gb', 'gbc', 'gba', 'nds', 'n3ds', 'gamegear', 'lynx', 'neogeo', 'neogeocd', 'pcfx', '3do', 'amigacd32', 'vectrex', 'amiga', 'c64', 'dos', 'arcade']
+const RECENTS_TABS: RecentsTab[] = ['home', 'steam', 'switch', 'ps2', 'psx', 'psp', 'psvita', 'ps3', 'ps4', 'xbox', 'xbox360', 'gamecube', 'wii', 'wiiu', 'dreamcast', 'saturn', 'n64', 'nes', 'famicom', 'fds', ...REGIONAL_TABS, 'snes', 'mastersystem', 'genesis', 'sega32x', 'segacd', 'tg16', 'atari2600', 'atari7800', 'pico8', 'wasm4', 'ngage', 'cdimono1', 'colecovision', 'intellivision', 'odyssey2', 'gameandwatch', 'pokemini', 'megaduck', 'supervision', 'msx1', 'msx2', 'msxturbor', 'x68000', 'virtualboy', 'ngpc', 'ngp', 'wonderswancolor', 'gx4000', 'switch2', 'jaguar', 'gb', 'gbc', 'gba', 'nds', 'n3ds', 'gamegear', 'lynx', 'neogeo', 'neogeocd', 'pcfx', '3do', 'amigacd32', 'vectrex', 'amiga', 'c64', 'dos', 'arcade']
 
 /** RetroArch's footer icon (as the RetroArch platforms use in fixtures/home.json). */
 const RETROARCH_LOGO = 'fixtures/logos/retroarch.svg'
@@ -1068,6 +1072,8 @@ ipcMain.handle('settings:get', async (): Promise<Settings> => {
     odyssey2Layout: config.odyssey2Layout ?? 'rows',
     gameandwatchLayout: config.gameandwatchLayout ?? 'rows',
     pokeminiLayout: config.pokeminiLayout ?? 'rows',
+    megaduckLayout: config.megaduckLayout ?? 'rows',
+    supervisionLayout: config.supervisionLayout ?? 'rows',
     atari2600Layout: config.atari2600Layout ?? 'rows',
     virtualboyLayout: config.virtualboyLayout ?? 'rows',
     ngpcLayout: config.ngpcLayout ?? 'rows',
@@ -1450,8 +1456,8 @@ function fillArt(): void {
       const updated = (): void => {
         if (win && !win.isDestroyed()) win.webContents.send('art:updated')
       }
-      ;[fillSwitchArt, fillPs2Art, fillPs3Art, fillXboxArt, fillXbox360Art, fillGameCubeArt, fillWiiArt, fillDreamcastArt, fillSaturnArt, fillN64Art, fillNesArt, fillFamicomArt, fillFdsArt, ...REGIONAL_ART_FILLERS, fillSnesArt, fillGenesisArt, fillSega32xArt, fillGbArt, fillGbcArt, fillGbaArt, fillLynxArt, fillNdsArt, fillAtari7800Art, fillPico8Art, fillWasm4Art, fillNgageArt, fillCdIArt, fillColecoVisionArt, fillIntellivisionArt, fillOdyssey2Art, fillGameAndWatchArt, fillPokeMiniArt, fillAtari2600Art, fillVirtualBoyArt, fillNgpcArt, fillNgpArt, fillWonderSwanArt, fillGx4000Art, fillSwitch2Art, fillN3dsArt, fillGameGearArt, fillSegaCdArt, fillTg16Art, fillMasterSystemArt, fillJaguarArt, fillPs4Art, fillVitaArt, fillWiiUArt, fillPsxArt, fillPspArt, fillArcadeArt, fillNeoGeoCdArt, fillPcfxArt, fillThreeDoArt, fillAmigaCd32Art, fillVectrexArt, fillAmigaArt, fillC64Art].forEach((fill) => fill(config, updated))
-      ;[fillSwitchArt, fillPs2Art, fillPs3Art, fillXboxArt, fillXbox360Art, fillGameCubeArt, fillWiiArt, fillDreamcastArt, fillSaturnArt, fillN64Art, fillNesArt, fillFamicomArt, fillFdsArt, ...REGIONAL_ART_FILLERS, fillSnesArt, fillGenesisArt, fillSega32xArt, fillGbArt, fillGbcArt, fillGbaArt, fillLynxArt, fillNdsArt, fillAtari7800Art, fillPico8Art, fillWasm4Art, fillNgageArt, fillCdIArt, fillColecoVisionArt, fillIntellivisionArt, fillOdyssey2Art, fillGameAndWatchArt, fillPokeMiniArt, fillAtari2600Art, fillVirtualBoyArt, fillNgpcArt, fillNgpArt, fillWonderSwanArt, fillGx4000Art, fillSwitch2Art, fillN3dsArt, fillGameGearArt, fillSegaCdArt, fillTg16Art, fillMasterSystemArt, fillJaguarArt, fillPs4Art, fillVitaArt, fillWiiUArt, fillPsxArt, fillPspArt, fillArcadeArt, fillNeoGeoCdArt, fillPcfxArt, fillThreeDoArt, fillAmigaCd32Art, fillVectrexArt, fillAmigaArt, fillDosArt].forEach((fill) => fill(config, updated))
+      ;[fillSwitchArt, fillPs2Art, fillPs3Art, fillXboxArt, fillXbox360Art, fillGameCubeArt, fillWiiArt, fillDreamcastArt, fillSaturnArt, fillN64Art, fillNesArt, fillFamicomArt, fillFdsArt, ...REGIONAL_ART_FILLERS, fillSnesArt, fillGenesisArt, fillSega32xArt, fillGbArt, fillGbcArt, fillGbaArt, fillLynxArt, fillNdsArt, fillAtari7800Art, fillPico8Art, fillWasm4Art, fillNgageArt, fillCdIArt, fillColecoVisionArt, fillIntellivisionArt, fillOdyssey2Art, fillGameAndWatchArt, fillPokeMiniArt, fillMegaDuckArt, fillSupervisionArt, fillAtari2600Art, fillVirtualBoyArt, fillNgpcArt, fillNgpArt, fillWonderSwanArt, fillGx4000Art, fillSwitch2Art, fillN3dsArt, fillGameGearArt, fillSegaCdArt, fillTg16Art, fillMasterSystemArt, fillJaguarArt, fillPs4Art, fillVitaArt, fillWiiUArt, fillPsxArt, fillPspArt, fillArcadeArt, fillNeoGeoCdArt, fillPcfxArt, fillThreeDoArt, fillAmigaCd32Art, fillVectrexArt, fillAmigaArt, fillC64Art].forEach((fill) => fill(config, updated))
+      ;[fillSwitchArt, fillPs2Art, fillPs3Art, fillXboxArt, fillXbox360Art, fillGameCubeArt, fillWiiArt, fillDreamcastArt, fillSaturnArt, fillN64Art, fillNesArt, fillFamicomArt, fillFdsArt, ...REGIONAL_ART_FILLERS, fillSnesArt, fillGenesisArt, fillSega32xArt, fillGbArt, fillGbcArt, fillGbaArt, fillLynxArt, fillNdsArt, fillAtari7800Art, fillPico8Art, fillWasm4Art, fillNgageArt, fillCdIArt, fillColecoVisionArt, fillIntellivisionArt, fillOdyssey2Art, fillGameAndWatchArt, fillPokeMiniArt, fillMegaDuckArt, fillSupervisionArt, fillAtari2600Art, fillVirtualBoyArt, fillNgpcArt, fillNgpArt, fillWonderSwanArt, fillGx4000Art, fillSwitch2Art, fillN3dsArt, fillGameGearArt, fillSegaCdArt, fillTg16Art, fillMasterSystemArt, fillJaguarArt, fillPs4Art, fillVitaArt, fillWiiUArt, fillPsxArt, fillPspArt, fillArcadeArt, fillNeoGeoCdArt, fillPcfxArt, fillThreeDoArt, fillAmigaCd32Art, fillVectrexArt, fillAmigaArt, fillDosArt].forEach((fill) => fill(config, updated))
       fillEmulatedArt('services', config.steamGridDbKey, async () => serviceArtGames(), updated)
       fillShortcutArt(config, updated)
       fillSteamStoreArt(config, updated)
@@ -1726,6 +1732,8 @@ ipcMain.handle('intellivision-tab:get', async () => loadIntellivisionTab(await l
 ipcMain.handle('odyssey2-tab:get', async () => loadOdyssey2Tab(await loadConfig()))
 ipcMain.handle('gameandwatch-tab:get', async () => loadGameAndWatchTab(await loadConfig()))
 ipcMain.handle('pokemini-tab:get', async () => loadPokeMiniTab(await loadConfig()))
+ipcMain.handle('megaduck-tab:get', async () => loadMegaDuckTab(await loadConfig()))
+ipcMain.handle('supervision-tab:get', async () => loadSupervisionTab(await loadConfig()))
 ipcMain.handle('atari2600-tab:get', async () => loadAtari2600Tab(await loadConfig()))
 ipcMain.handle('virtualboy-tab:get', async () => loadVirtualBoyTab(await loadConfig()))
 ipcMain.handle('ngpc-tab:get', async () => loadNgpcTab(await loadConfig()))

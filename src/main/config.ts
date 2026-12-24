@@ -219,6 +219,10 @@ export interface Config {
   gameandwatchLayout?: SteamLayout
   /** How the Pokémon Mini tab lays out its games (default rows). Set from Settings. */
   pokeminiLayout?: SteamLayout
+  /** How the Mega Duck tab lays out its games (default rows). Set from Settings. */
+  megaduckLayout?: SteamLayout
+  /** How the Watara Supervision tab lays out its games (default rows). Set from Settings. */
+  supervisionLayout?: SteamLayout
   /** How the Atari 2600 tab lays out its games (default rows). Set from Settings. */
   atari2600Layout?: SteamLayout
   /** How the Virtual Boy tab lays out its games (default rows). Set from Settings. */
@@ -333,6 +337,10 @@ export interface Config {
   gameandwatchTitles?: Record<string, string>
   /** Name overrides for Pokémon Mini games, by file name (relative to roms/pokemini). */
   pokeminiTitles?: Record<string, string>
+  /** Name overrides for Mega Duck games, by file name (relative to roms/megaduck). */
+  megaduckTitles?: Record<string, string>
+  /** Name overrides for Watara Supervision games, by file name (relative to roms/supervision). */
+  supervisionTitles?: Record<string, string>
   /** Name overrides for Atari 2600 games, by file name (relative to roms/atari2600). */
   atari2600Titles?: Record<string, string>
   /** Name overrides for Virtual Boy games, by file name (relative to roms/virtualboy). */
@@ -448,6 +456,10 @@ export interface Config {
   gameandwatchCore?: string
   /** RetroArch's core for the Pokémon Mini tab (default: from the Flatpak's cores folder). */
   pokeminiCore?: string
+  /** RetroArch's core for the Mega Duck tab (default: from the Flatpak's cores folder). */
+  megaduckCore?: string
+  /** RetroArch's core for the Watara Supervision tab (default: from the Flatpak's cores folder). */
+  supervisionCore?: string
   /** RetroArch's Stella core for the Atari 2600 tab (default: the Flatpak's cores folder). */
   stellaCore?: string
   /** RetroArch's Beetle VB core for the Virtual Boy tab (default: the Flatpak's cores folder). */

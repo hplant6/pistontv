@@ -10,7 +10,7 @@ import { studioLit } from './studioRoom'
 // 2026-12-23), the HD ones on a flat screen. Private models,
 // each exported with its screen mapped edge to edge.
 
-export type TvKind = 'flat' | 'crt80' | 'crt90' | 'crt00' | 'cabinet' | 'astrocity' | 'naomicab' | 'atomiscab' | 'upright' | 'mvs' | 'gameboy' | 'gameboycolor' | 'gba' | 'nds' | 'n3ds' | 'gamegear' | 'lynx' | 'ngpc' | 'rgrotate' | 'pokemini' | 'ngp' | 'wonderswan' | 'ngage' | 'psp' | 'psvita' | 'switch' | 'switch2' | 'steamdeck' | 'vectrex' | 'amiga' | 'dos' | 'x68000'
+export type TvKind = 'flat' | 'crt80' | 'crt90' | 'crt00' | 'cabinet' | 'astrocity' | 'naomicab' | 'atomiscab' | 'upright' | 'mvs' | 'gameboy' | 'gameboycolor' | 'gba' | 'nds' | 'n3ds' | 'gamegear' | 'lynx' | 'ngpc' | 'rgrotate' | 'pokemini' | 'megaduck' | 'supervision' | 'ngp' | 'wonderswan' | 'ngage' | 'psp' | 'psvita' | 'switch' | 'switch2' | 'steamdeck' | 'vectrex' | 'amiga' | 'dos' | 'x68000'
 
 interface Spec {
   url: string
@@ -369,6 +369,32 @@ const SPECS: Record<TvKind, Spec> = {
     // See-through, as the Game Boy Color.
     tone: 1.25
   },
+  megaduck: {
+    // The backdrops' Mega Duck (background/products.ts), modelled standing (standUp 0, so it's still measured). Its LCD's UVs are the
+    // picture's.
+    url: 'private/megaduck.vtm',
+    width: 0,
+    bottom: 0,
+    screen: { x: 0, y: 0, w: 0, h: 0, z: 0 },
+    picture: 'surface',
+    screenMaterial: 'LCD',
+    standUp: 0,
+    gloss: 1,
+    tone: 1.2
+  },
+  supervision: {
+    // The backdrops' Watara Supervision, bent a little as it can be, modelled standing (standUp 0, so it's still measured). Its LCD's UVs are the
+    // picture's.
+    url: 'private/supervision.vtm',
+    width: 0,
+    bottom: 0,
+    screen: { x: 0, y: 0, w: 0, h: 0, z: 0 },
+    picture: 'surface',
+    screenMaterial: 'LCD',
+    standUp: 0,
+    gloss: 1,
+    tone: 1.05
+  },
   ngage: {
     // The backdrops' N-Gage (background/products.ts), modelled standing (standUp 0, so it's still
     // measured). Its LCD's UVs are the picture's, a tall one (176 by 208).
@@ -527,6 +553,8 @@ const ERA: Record<string, TvKind> = {
   pico8: 'rgrotate',
   wasm4: 'rgrotate',
   pokemini: 'pokemini',
+  megaduck: 'megaduck',
+  supervision: 'supervision',
   psp: 'psp',
   psvita: 'psvita',
   // A handheld too (Henry 2026-12-12), not on the flat TV.

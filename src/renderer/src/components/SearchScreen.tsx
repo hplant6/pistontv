@@ -77,6 +77,8 @@ const LOADERS: Record<string, () => Promise<LibraryTab>> = {
   odyssey2: () => window.steamtv.getOdyssey2Tab(),
   gameandwatch: () => window.steamtv.getGameAndWatchTab(),
   pokemini: () => window.steamtv.getPokeMiniTab(),
+  megaduck: () => window.steamtv.getMegaDuckTab(),
+  supervision: () => window.steamtv.getSupervisionTab(),
   atari2600: () => window.steamtv.getAtari2600Tab(),
   virtualboy: () => window.steamtv.getVirtualBoyTab(),
   ngpc: () => window.steamtv.getNgpcTab(),

@@ -92,6 +92,7 @@ const SYSTEMS: Record<string, string[]> = {
   odyssey2: ['Magnavox - Odyssey2'],
   gameandwatch: ['Handheld Electronic Game'],
   pokemini: ['Nintendo - Pokemon Mini'],
+  supervision: ['Watara - Supervision'],
   msx: ['Microsoft - MSX'],
   msx1: ['Microsoft - MSX'],
   msx2: ['Microsoft - MSX2'],

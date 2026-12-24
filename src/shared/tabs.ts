@@ -59,6 +59,8 @@ export const TAB_LIST: { id: 'home' | HideableTab; label: string }[] = [
   { id: 'odyssey2', label: 'Odyssey 2' },
   { id: 'gameandwatch', label: 'Game & Watch' },
   { id: 'pokemini', label: 'Pokémon Mini' },
+  { id: 'megaduck', label: 'Mega Duck' },
+  { id: 'supervision', label: 'Watara Supervision' },
   { id: 'msx1', label: 'MSX' },
   { id: 'msx2', label: 'MSX2' },
   { id: 'msxturbor', label: 'MSX turbo R' },

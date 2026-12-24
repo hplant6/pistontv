@@ -29,6 +29,8 @@ import { intellivisionGames } from './intellivisionTab'
 import { odyssey2Games } from './odyssey2Tab'
 import { gameandwatchGames } from './gameandwatchTab'
 import { pokeminiGames } from './pokeminiTab'
+import { megaduckGames } from './megaduckTab'
+import { supervisionGames } from './supervisionTab'
 import { atari2600Games } from './atari2600Tab'
 import { virtualBoyGames } from './virtualboyTab'
 import { ngpcGames } from './ngpcTab'
@@ -202,6 +204,8 @@ export async function emulatedGames(config: Config): Promise<EmulatedGame[]> {
     ...(await odyssey2Games(config)),
     ...(await gameandwatchGames(config)),
     ...(await pokeminiGames(config)),
+    ...(await megaduckGames(config)),
+    ...(await supervisionGames(config)),
     ...(await atari2600Games(config)),
     ...(await virtualBoyGames(config)),
     ...(await ngpcGames(config)),

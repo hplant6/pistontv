@@ -126,6 +126,8 @@ export const FREEINTV_CORE = join(CORES, 'freeintv_libretro.so')
 export const O2EM_CORE = join(CORES, 'o2em_libretro.so')
 export const GW_CORE = join(CORES, 'gw_libretro.so')
 export const POKEMINI_CORE = join(CORES, 'pokemini_libretro.so')
+export const SAMEDUCK_CORE = join(CORES, 'sameduck_libretro.so')
+export const POTATOR_CORE = join(CORES, 'potator_libretro.so')
 
 /** RetroArch cores for the ColecoVision tab, best first. */
 export const COLECO_CORES = ['gearcoleco', 'bluemsx'].map((core) => join(CORES, `${core}_libretro.so`))
@@ -274,6 +276,10 @@ export function emulatorInstalled(config: Config, tab: Exclude<LayoutTab, 'steam
       return canRun(config.retroarch ?? RETROARCH) && existsSync(config.gameandwatchCore ?? GW_CORE)
     case 'pokemini':
       return canRun(config.retroarch ?? RETROARCH) && existsSync(config.pokeminiCore ?? POKEMINI_CORE)
+    case 'megaduck':
+      return canRun(config.retroarch ?? RETROARCH) && existsSync(config.megaduckCore ?? SAMEDUCK_CORE)
+    case 'supervision':
+      return canRun(config.retroarch ?? RETROARCH) && existsSync(config.supervisionCore ?? POTATOR_CORE)
     case 'colecovision':
       return canRun(config.retroarch ?? RETROARCH) && existsSync(colecoCoreFile(config))
     case 'atari7800':

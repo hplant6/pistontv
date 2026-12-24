@@ -35,6 +35,8 @@ import { intellivisionRoot, loadIntellivisionGames } from './intellivisionTab'
 import { odyssey2Root, loadOdyssey2Games } from './odyssey2Tab'
 import { gameandwatchRoot, loadGameAndWatchGames } from './gameandwatchTab'
 import { pokeminiRoot, loadPokeMiniGames } from './pokeminiTab'
+import { megaduckRoot, loadMegaDuckGames } from './megaduckTab'
+import { supervisionRoot, loadSupervisionGames } from './supervisionTab'
 import { atari2600Root, loadAtari2600Games } from './atari2600Tab'
 import { virtualBoyRoot, loadVirtualBoyGames } from './virtualboyTab'
 import { ngpcRoot, loadNgpcGames } from './ngpcTab'
@@ -100,6 +102,8 @@ const DISC_PLATFORMS: Record<string, { load: Loader; root: (config: Config) => s
   odyssey2: { load: loadOdyssey2Games, root: odyssey2Root },
   gameandwatch: { load: loadGameAndWatchGames, root: gameandwatchRoot },
   pokemini: { load: loadPokeMiniGames, root: pokeminiRoot },
+  megaduck: { load: loadMegaDuckGames, root: megaduckRoot },
+  supervision: { load: loadSupervisionGames, root: supervisionRoot },
   atari2600: { load: loadAtari2600Games, root: atari2600Root },
   virtualboy: { load: loadVirtualBoyGames, root: virtualBoyRoot },
   ngpc: { load: loadNgpcGames, root: ngpcRoot },
@@ -169,6 +173,8 @@ export const DEFAULT_EMULATORS: Record<string, { name: string; core?: string }> 
   odyssey2: { name: 'O2EM', core: 'o2em' },
   gameandwatch: { name: 'GW', core: 'gw' },
   pokemini: { name: 'PokeMini', core: 'pokemini' },
+  megaduck: { name: 'SameDuck', core: 'sameduck' },
+  supervision: { name: 'Potator', core: 'potator' },
   msx: { name: 'blueMSX', core: 'bluemsx' },
   msx1: { name: 'blueMSX', core: 'bluemsx' },
   msx2: { name: 'blueMSX', core: 'bluemsx' },

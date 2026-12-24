@@ -43,6 +43,8 @@ export const CONSOLE_NAMES: Record<string, string> = {
   odyssey2: 'Odyssey 2',
   gameandwatch: 'Game & Watch',
   pokemini: 'Pokémon Mini',
+  megaduck: 'Mega Duck',
+  supervision: 'Watara Supervision',
   msx: 'MSX',
   msx1: 'MSX',
   msx2: 'MSX2',

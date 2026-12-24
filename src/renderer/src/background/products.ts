@@ -373,6 +373,14 @@ const PRODUCT_LIST: Partial<Record<string, Product>> = {
     // As the Game & Watch's: the blue one (MIN-001), see-through, standing up, a picture of our own on its screen.
     model: 'private/pokemini.vtm'
   },
+  megaduck: {
+    // Built in Blender from public-domain photos (2026-12-23), standing up, a duck of our own on its screen.
+    model: 'private/megaduck.vtm'
+  },
+  supervision: {
+    // As the Mega Duck: Watara's, with the bending neck, a game in its back.
+    model: 'private/supervision.vtm'
+  },
   atari7800: {
     // Built in Blender from reference photos, as the 3DO (2026-12-22).
     model: 'private/atari7800.vtm'
