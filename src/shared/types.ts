@@ -10,8 +10,8 @@ export interface RecentItem {
   id: string
   title: string
   platform: string
-  /** A MAME game whose board has a cabinet of its own in the 3D game view: Capcom's CPS, or the Neo Geo's MVS. */
-  cabinet?: 'cps' | 'mvs'
+  /** An arcade game with a cabinet of its own in the 3D game view: Capcom's CPS or the Neo Geo's MVS in the MAME folders, and driving games'. */
+  cabinet?: 'cps' | 'mvs' | 'racing'
   /** ISO date (YYYY-MM-DD); missing if never played. */
   lastPlayed?: string
   /** Total time played, in minutes, where it's known (Steam's count, or pistonTV's for what it launches). */
@@ -684,17 +684,17 @@ export interface SpotlightDetails {
 
 /** Library tabs with their own layout setting. */
 /** The consoles with another name elsewhere, each a tab beside its Western twin's (main/library/regionalTab.ts). */
-export const REGIONAL_TABS = ['megadrive', 'megadrivejp', 'pcengine', 'saturnjp', 'sfc', 'sg-1000', 'msx1', 'msx2', 'msxturbor', 'x68000', 'fmtowns', 'pc88', 'pc98', 'apple2', 'zxspectrum', 'apple2gs', 'macintosh', 'atarist', 'arduboy', 'gamecom', 'vic20', 'atari5200', 'pv1000', 'supergrafx', 'supracan', 'channelf', 'arcadia', 'laseractive', 'scv', 'tic80', 'cdtv', 'archimedes', 'atarijaguarcd', 'gamate', 'gmaster', 'laserdisc', 'vpinball', 'pet', 'trs-80', 'bbcmicro', 'astrocde', 'x1', 'atari800'] as const
+export const REGIONAL_TABS = ['megadrive', 'megadrivejp', 'pcengine', 'saturnjp', 'sfc', 'sg-1000', 'msx1', 'msx2', 'msxturbor', 'x68000', 'fmtowns', 'pc88', 'pc98', 'apple2', 'zxspectrum', 'apple2gs', 'macintosh', 'atarist', 'arduboy', 'gamecom', 'vic20', 'atari5200', 'pv1000', 'supergrafx', 'supracan', 'channelf', 'arcadia', 'laseractive', 'scv', 'tic80', 'cdtv', 'archimedes', 'atarijaguarcd', 'gamate', 'gmaster', 'laserdisc', 'vpinball', 'pet', 'trs-80', 'bbcmicro', 'astrocde', 'atom', 'palm', 'x1', 'atari800'] as const
 export type RegionalTab = (typeof REGIONAL_TABS)[number]
 
-export type LayoutTab = 'steam' | 'media' | 'music' | 'switch' | 'ps2' | 'psx' | 'psp' | 'psvita' | 'ps3' | 'ps4' | 'xbox' | 'xbox360' | 'gamecube' | 'wii' | 'wiiu' | 'dreamcast' | 'saturn' | 'saturnjp' | 'n64' | 'nes' | 'famicom' | 'fds' | 'snes' | 'sfc' | 'sg-1000' | 'mastersystem' | 'genesis' | 'megadrive' | 'megadrivejp' | 'sega32x' | 'segacd' | 'tg16' | 'pcengine' | 'atari2600' | 'atari7800' | 'pico8' | 'wasm4' | 'ngage' | 'cdimono1' | 'colecovision' | 'intellivision' | 'odyssey2' | 'gameandwatch' | 'pokemini' | 'megaduck' | 'supervision' | 'msx1' | 'msx2' | 'msxturbor' | 'x68000' | 'fmtowns' | 'pc88' | 'pc98' | 'apple2' | 'zxspectrum' | 'apple2gs' | 'macintosh' | 'atarist' | 'arduboy' | 'gamecom' | 'vic20' | 'atari5200' | 'pv1000' | 'supergrafx' | 'supracan' | 'channelf' | 'arcadia' | 'laseractive' | 'scv' | 'tic80' | 'cdtv' | 'archimedes' | 'atarijaguarcd' | 'gamate' | 'gmaster' | 'laserdisc' | 'vpinball' | 'pet' | 'trs-80' | 'bbcmicro' | 'astrocde' | 'x1' | 'atari800' | 'virtualboy' | 'ngpc' | 'ngp' | 'wonderswancolor' | 'gx4000' | 'switch2' | 'jaguar' | 'gb' | 'gbc' | 'nds' | 'n3ds' | 'gba' | 'gamegear' | 'lynx' | 'neogeo' | 'neogeocd' | 'pcfx' | '3do' | 'amigacd32' | 'vectrex' | 'amiga' | 'c64' | 'dos' | 'arcade'
+export type LayoutTab = 'steam' | 'media' | 'music' | 'switch' | 'ps2' | 'psx' | 'psp' | 'psvita' | 'ps3' | 'ps4' | 'xbox' | 'xbox360' | 'gamecube' | 'wii' | 'wiiu' | 'dreamcast' | 'saturn' | 'saturnjp' | 'n64' | 'nes' | 'famicom' | 'fds' | 'snes' | 'sfc' | 'sg-1000' | 'mastersystem' | 'genesis' | 'megadrive' | 'megadrivejp' | 'sega32x' | 'segacd' | 'tg16' | 'pcengine' | 'atari2600' | 'atari7800' | 'pico8' | 'wasm4' | 'ngage' | 'cdimono1' | 'colecovision' | 'intellivision' | 'odyssey2' | 'gameandwatch' | 'pokemini' | 'megaduck' | 'supervision' | 'msx1' | 'msx2' | 'msxturbor' | 'x68000' | 'fmtowns' | 'pc88' | 'pc98' | 'apple2' | 'zxspectrum' | 'apple2gs' | 'macintosh' | 'atarist' | 'arduboy' | 'gamecom' | 'vic20' | 'atari5200' | 'pv1000' | 'supergrafx' | 'supracan' | 'channelf' | 'arcadia' | 'laseractive' | 'scv' | 'tic80' | 'cdtv' | 'archimedes' | 'atarijaguarcd' | 'gamate' | 'gmaster' | 'laserdisc' | 'vpinball' | 'pet' | 'trs-80' | 'bbcmicro' | 'astrocde' | 'atom' | 'palm' | 'x1' | 'atari800' | 'virtualboy' | 'ngpc' | 'ngp' | 'wonderswancolor' | 'gx4000' | 'switch2' | 'jaguar' | 'gb' | 'gbc' | 'nds' | 'n3ds' | 'gba' | 'gamegear' | 'lynx' | 'neogeo' | 'neogeocd' | 'pcfx' | '3do' | 'amigacd32' | 'vectrex' | 'amiga' | 'c64' | 'dos' | 'arcade'
 /** Tabs that can be switched off in Settings (Home always shows). */
 export type HideableTab = LayoutTab | 'apps'
 /** Where the tabs go, in order: the top bar (after Home) and the More screen. */
 export type TabArrangement = { bar: HideableTab[]; more: HideableTab[] }
 
 /** Screens with a recently played row, which can be laid out apart from the rest. */
-export type RecentsTab = 'home' | 'steam' | 'switch' | 'ps2' | 'psx' | 'psp' | 'psvita' | 'ps3' | 'ps4' | 'xbox' | 'xbox360' | 'gamecube' | 'wii' | 'wiiu' | 'dreamcast' | 'saturn' | 'saturnjp' | 'n64' | 'nes' | 'famicom' | 'fds' | 'snes' | 'sfc' | 'sg-1000' | 'mastersystem' | 'genesis' | 'megadrive' | 'megadrivejp' | 'sega32x' | 'segacd' | 'tg16' | 'pcengine' | 'atari2600' | 'atari7800' | 'pico8' | 'wasm4' | 'ngage' | 'cdimono1' | 'colecovision' | 'intellivision' | 'odyssey2' | 'gameandwatch' | 'pokemini' | 'megaduck' | 'supervision' | 'msx1' | 'msx2' | 'msxturbor' | 'x68000' | 'fmtowns' | 'pc88' | 'pc98' | 'apple2' | 'zxspectrum' | 'apple2gs' | 'macintosh' | 'atarist' | 'arduboy' | 'gamecom' | 'vic20' | 'atari5200' | 'pv1000' | 'supergrafx' | 'supracan' | 'channelf' | 'arcadia' | 'laseractive' | 'scv' | 'tic80' | 'cdtv' | 'archimedes' | 'atarijaguarcd' | 'gamate' | 'gmaster' | 'laserdisc' | 'vpinball' | 'pet' | 'trs-80' | 'bbcmicro' | 'astrocde' | 'x1' | 'atari800' | 'virtualboy' | 'ngpc' | 'ngp' | 'wonderswancolor' | 'gx4000' | 'switch2' | 'jaguar' | 'gb' | 'gbc' | 'nds' | 'n3ds' | 'gba' | 'gamegear' | 'lynx' | 'neogeo' | 'neogeocd' | 'pcfx' | '3do' | 'amigacd32' | 'vectrex' | 'amiga' | 'c64' | 'dos' | 'arcade'
+export type RecentsTab = 'home' | 'steam' | 'switch' | 'ps2' | 'psx' | 'psp' | 'psvita' | 'ps3' | 'ps4' | 'xbox' | 'xbox360' | 'gamecube' | 'wii' | 'wiiu' | 'dreamcast' | 'saturn' | 'saturnjp' | 'n64' | 'nes' | 'famicom' | 'fds' | 'snes' | 'sfc' | 'sg-1000' | 'mastersystem' | 'genesis' | 'megadrive' | 'megadrivejp' | 'sega32x' | 'segacd' | 'tg16' | 'pcengine' | 'atari2600' | 'atari7800' | 'pico8' | 'wasm4' | 'ngage' | 'cdimono1' | 'colecovision' | 'intellivision' | 'odyssey2' | 'gameandwatch' | 'pokemini' | 'megaduck' | 'supervision' | 'msx1' | 'msx2' | 'msxturbor' | 'x68000' | 'fmtowns' | 'pc88' | 'pc98' | 'apple2' | 'zxspectrum' | 'apple2gs' | 'macintosh' | 'atarist' | 'arduboy' | 'gamecom' | 'vic20' | 'atari5200' | 'pv1000' | 'supergrafx' | 'supracan' | 'channelf' | 'arcadia' | 'laseractive' | 'scv' | 'tic80' | 'cdtv' | 'archimedes' | 'atarijaguarcd' | 'gamate' | 'gmaster' | 'laserdisc' | 'vpinball' | 'pet' | 'trs-80' | 'bbcmicro' | 'astrocde' | 'atom' | 'palm' | 'x1' | 'atari800' | 'virtualboy' | 'ngpc' | 'ngp' | 'wonderswancolor' | 'gx4000' | 'switch2' | 'jaguar' | 'gb' | 'gbc' | 'nds' | 'n3ds' | 'gba' | 'gamegear' | 'lynx' | 'neogeo' | 'neogeocd' | 'pcfx' | '3do' | 'amigacd32' | 'vectrex' | 'amiga' | 'c64' | 'dos' | 'arcade'
 
 /** A library tab (Steam, Switch): sections of games and how to lay them out. */
 /** Select on a console game: the game options window. */
@@ -973,6 +973,8 @@ export interface Settings {
   'trs-80Layout': SteamLayout
   bbcmicroLayout: SteamLayout
   astrocdeLayout: SteamLayout
+  atomLayout: SteamLayout
+  palmLayout: SteamLayout
   x1Layout: SteamLayout
   atari800Layout: SteamLayout
   tg16Layout: SteamLayout

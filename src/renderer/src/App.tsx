@@ -1200,6 +1200,26 @@ export function App() {
           onNavigate={setScreen}
         />
       )}
+      {screen === 'atom' && home && (
+        <Library
+          screen="atom"
+          load={loadRegional.atom}
+          empty="No Acorn Atom games found. pistonTV looks in your EmuDeck roms/atom folder."
+          onFavorite={window.steamtv.toggleFavorite}
+          logos={home.platformLogos}
+          onNavigate={setScreen}
+        />
+      )}
+      {screen === 'palm' && home && (
+        <Library
+          screen="palm"
+          load={loadRegional.palm}
+          empty="No Palm games found. pistonTV looks in your EmuDeck roms/palm folder."
+          onFavorite={window.steamtv.toggleFavorite}
+          logos={home.platformLogos}
+          onNavigate={setScreen}
+        />
+      )}
       {screen === 'supergrafx' && home && (
         <Library
           screen="supergrafx"

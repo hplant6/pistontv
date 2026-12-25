@@ -81,6 +81,8 @@ export const CONSOLE_NAMES: Record<string, string> = {
   'trs-80': 'TRS-80',
   bbcmicro: 'BBC Micro',
   astrocde: 'Bally Astrocade',
+  atom: 'Acorn Atom',
+  palm: 'Palm',
   x1: 'Sharp X1',
   atari800: 'Atari 800',
   atarixe: 'Atari XE',

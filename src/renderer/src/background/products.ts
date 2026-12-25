@@ -465,6 +465,14 @@ const PRODUCT_LIST: Partial<Record<string, Product>> = {
     // Bally's Computer System, the Astrocade (1978), with its two hand grips. Built in Blender, measured from photos (2026-12-24).
     model: 'private/astrocade.vtm'
   },
+  atom: {
+    // Acorn's Atom (1980), all in its keyboard under a ribbed lid. Built in Blender, measured from photos (2026-12-24).
+    model: 'private/atom.vtm'
+  },
+  palm: {
+    // The Palm V (1999), its stylus in its rail. Built in Blender, measured from photos (2026-12-24), standing up.
+    model: 'private/palmv.vtm'
+  },
   vic20: {
     // The Commodore 64's case in its first colours: built from ours, its keys and badges measured from photos (2026-12-24).
     model: 'private/vic20.vtm'

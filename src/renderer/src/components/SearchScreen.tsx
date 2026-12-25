@@ -127,6 +127,8 @@ const LOADERS: Record<string, () => Promise<LibraryTab>> = {
   'trs-80': () => window.steamtv.getRegionalTab('trs-80'),
   bbcmicro: () => window.steamtv.getRegionalTab('bbcmicro'),
   astrocde: () => window.steamtv.getRegionalTab('astrocde'),
+  atom: () => window.steamtv.getRegionalTab('atom'),
+  palm: () => window.steamtv.getRegionalTab('palm'),
   x1: () => window.steamtv.getRegionalTab('x1'),
   atari800: () => window.steamtv.getRegionalTab('atari800'),
   mastersystem: () => window.steamtv.getMasterSystemTab(),

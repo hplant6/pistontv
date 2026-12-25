@@ -2,6 +2,7 @@ import { join } from 'node:path'
 import { REGIONAL_TABS, type LibraryTab, type RegionalTab } from '../../shared/types'
 import { recentsLayout, type Config } from '../config'
 import { atari800Command, x1Command, XE_TITLES } from './atari800'
+import { atomCommand, atomGames } from './atom'
 import { hypseusCommand, laserdiscGames, tableTitle, vpinballCommand } from './arcadeMachines'
 import { a5200Command, arcadiaCommand, archimedesCommand, arduboyCommand, astrocadeCommand, bbcMicroCommand, cdtvCommand, channelfCommand, gamateCommand, gamecomCommand, gmasterCommand, jaguarCdCommand, laserActiveCommand, petCommand, pv1000Command, scvCommand, sgxCommand, supracanCommand, tic80Command, trs80Command, xvicCommand } from './cartridges'
 import { discContent, dumpName, scanDiscImages, type DiscGame } from './discs'
@@ -14,6 +15,7 @@ import { kronosCommand } from './saturnTab'
 import { np2kaiCommand, quasi88Command } from './nec'
 import { appleWinCommand, fuseCommand, hatariCommand } from './homeComputers'
 import { iigsCommand, miniVmacCommand } from './apples'
+import { palmCommand, palmGames } from './palm'
 import { snes9xCommand } from './snesTab'
 import { pceCommand } from './tg16Tab'
 import { px68kCommand } from './x68000'
@@ -118,6 +120,9 @@ const REGIONS = {
   bbcmicro: { tab: 'bbcmicro', emulator: 'B2', images: /\.(ssd|dsd|zip)$/i, discs: true, open: (config, game) => bbcMicroCommand(config, game) },
   // MAME's astrocde.zip, the console's own ROM, sits beside its games.
   astrocde: { tab: 'astrocde', emulator: 'MAME', images: /^(?!astrocd\w\.(zip|7z)$|(astro|ballyhlc|bioswhit)\.bin$).*\.(bin|zip|7z)$/i, open: (config, game) => astrocadeCommand(config, game) },
+  // MAME's atom.zip and atom_discpack.zip, the computer's own ROMs, sit beside its games.
+  atom: { tab: 'atom', emulator: 'MAME', images: /\.(dsk|atm|tap|uef|zip)$/i, list: atomGames, open: (config, game) => atomCommand(config, game) },
+  palm: { tab: 'palm', emulator: 'Mu', images: /\.(prc|pqa|img|zip)$/i, list: palmGames, open: (config, game) => palmCommand(config, game) },
   supergrafx: { tab: 'supergrafx', emulator: 'Beetle SuperGrafx', images: /^(?!dummy\.).*\.(pce|sgx|chd|cue|ccd|zip|7z)$/i, discs: true, open: sgxCommand },
   // The handheld's own ROMs sit in the same folder.
   gamecom: { tab: 'gamecom', emulator: 'MAME', images: /^(?!gamecom\.(zip|7z)$|\[BIOS\]).*\.(tgc|bin|zip|7z)$/i, open: (config, game) => gamecomCommand(config, game) },

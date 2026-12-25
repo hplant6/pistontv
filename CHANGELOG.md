@@ -20,6 +20,10 @@ groups of `- ` points. Collect changes under `## Unreleased` until then.
 - **TRS-80** tab: programs and disks in roms/trs-80 open in RetroArch's MAME. It needs the computer's own ROMs, MAME's trs80l2.zip, in the same folder, and MAME still counts it as unfinished, so some games may not run. Clips play on a Model I's own monitor.
 - **BBC Micro** tab: disks in roms/bbcmicro open in RetroArch's B2, no ROMs needed, zipped or not. It has a turning Model B of its own.
 - **Bally Astrocade** tab: games in roms/astrocde open in RetroArch's MAME, which needs the console's own ROM, MAME's astrocde.zip, in the same folder. It has a turning console of its own with its two hand grips.
+- **Acorn Atom** tab: disks and tapes in roms/atom open in RetroArch's MAME, and pistonTV types the command that starts them. A game that comes as several files is listed once. It needs the computer's own ROMs, MAME's atom.zip and atom_discpack.zip, in the same folder. It has a turning Atom of its own.
+- **Palm** tab: programs and memory cards in roms/palm open in RetroArch's Mu, which needs the m515's ROM in RetroArch's system folder. Pocket PC games, which many Palm collections hold, are left out. Its games play on a Palm V of its own.
+- Driving games in the Arcade tab play on a sit-down racing cabinet, with a seat, a wheel and pedals, whatever board they're for.
+- WonderSwan games in roms/wonderswan play on the first WonderSwan, in see-through black, not the Color.
 - A 1970s TV, Zenith's orange portable of 1977, plays the clips of Channel F, Atari 2600, Odyssey 2 and Intellivision games.
 
 ## 1.5.0

@@ -117,6 +117,8 @@ New games show up the next time you open their tab, or when you come back to pis
 | TRS-80 | trs-80 | RetroArch (MAME), which needs the computer's own ROMs, MAME's `trs80l2.zip`, in the same folder. MAME counts this model as unfinished, so some games may not run | .cmd, .dsk, .dmk, .jv1, .zip |
 | BBC Micro | bbcmicro | RetroArch (B2), no ROMs needed | .ssd, .dsd, .zip |
 | Bally Astrocade | astrocde | RetroArch (MAME), which needs the console's own ROM, MAME's `astrocde.zip`, in the same folder | .bin, .zip, .7z |
+| Acorn Atom | atom | RetroArch (MAME), which needs the computer's own ROMs, MAME's `atom.zip` and `atom_discpack.zip`, in the same folder. A game that comes as several files is listed once, its disk first; pistonTV starts it for you | .dsk, .atm, .tap, .uef, .zip |
+| Palm | palm | RetroArch (Mu), which needs `palmos41-en-m515.rom` in RetroArch's system folder. Zips of Pocket PC games (.cab, .exe), which a Palm can't open, are left out | .prc, .pqa, .img, .zip (a .bin inside is taken for a memory card) |
 | Virtual Boy | virtualboy | RetroArch (Beetle VB) | .vb, .vboy, .bin, .zip, .7z |
 | Neo Geo Pocket Color | ngpc | RetroArch (Beetle NeoPop) | .ngc, .ngp, .ngpc, .npc, .bin, .zip, .7z |
 | Neo Geo Pocket | ngp | RetroArch (Beetle NeoPop) | .ngp, .ngc, .bin, .zip, .7z |

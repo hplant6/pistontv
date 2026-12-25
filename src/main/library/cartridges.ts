@@ -61,7 +61,7 @@ async function gamecomRoms(roms: string, data: string): Promise<void> {
 }
 
 /** RetroArch's MAME, which takes a command line in a file: the machine, where its ROMs are and the game in its slot. */
-async function mameCommand(config: Config, game: DiscGame, data: string, machine: string, roms: string, slot: string, rom = game.path): Promise<{ command: string; args: string[] }> {
+export async function mameCommand(config: Config, game: DiscGame, data: string, machine: string, roms: string, slot: string, rom = game.path): Promise<{ command: string; args: string[] }> {
   await mkdir(data, { recursive: true })
   const content = join(data, `${game.title.replace(/[/\\:*?"<>|]/g, '_')}.cmd`)
   await writeFile(content, `${machine} -rompath "${roms}" -${slot} "${rom}"\n`)

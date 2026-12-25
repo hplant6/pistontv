@@ -145,6 +145,8 @@ const ABOUT: Record<string, [string, string, Kind]> = {
   'trs-80': ['Tandy', '1977', 'computer'],
   bbcmicro: ['Acorn', '1981', 'computer'],
   astrocde: ['Bally', '1978', 'home'],
+  atom: ['Acorn', '1980', 'computer'],
+  palm: ['Palm', '1999', 'handheld'],
   x1: ['Sharp', '1982', 'computer'],
   atari800: ['Atari', '1979', 'computer'],
   mastersystem: ['Sega', '1985', 'home'],

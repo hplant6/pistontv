@@ -10,7 +10,7 @@ import { studioLit } from './studioRoom'
 // 2026-12-23), the HD ones on a flat screen. Private models,
 // each exported with its screen mapped edge to edge.
 
-export type TvKind = 'flat' | 'crt70' | 'crt80' | 'crt90' | 'crt00' | 'cabinet' | 'astrocity' | 'naomicab' | 'atomiscab' | 'upright' | 'lasercab' | 'pinball' | 'mvs' | 'gameboy' | 'gameboycolor' | 'gba' | 'nds' | 'n3ds' | 'gamegear' | 'lynx' | 'ngpc' | 'rgrotate' | 'pokemini' | 'megaduck' | 'supervision' | 'arduboy' | 'gamecom' | 'gamate' | 'gmaster' | 'ngp' | 'wonderswan' | 'ngage' | 'psp' | 'psvita' | 'switch' | 'switch2' | 'steamdeck' | 'vectrex' | 'amiga' | 'dos' | 'x68000' | 'fmtowns' | 'pc88' | 'pc98' | 'apple2' | 'apple2gs' | 'macintosh' | 'pet' | 'trs80' | 'atarist' | 'x1'
+export type TvKind = 'flat' | 'crt70' | 'crt80' | 'crt90' | 'crt00' | 'cabinet' | 'astrocity' | 'naomicab' | 'atomiscab' | 'upright' | 'lasercab' | 'racecab' | 'pinball' | 'mvs' | 'gameboy' | 'gameboycolor' | 'gba' | 'nds' | 'n3ds' | 'gamegear' | 'lynx' | 'ngpc' | 'rgrotate' | 'pokemini' | 'megaduck' | 'supervision' | 'arduboy' | 'gamecom' | 'gamate' | 'gmaster' | 'ngp' | 'wonderswan' | 'wonderswanmono' | 'palm' | 'ngage' | 'psp' | 'psvita' | 'switch' | 'switch2' | 'steamdeck' | 'vectrex' | 'amiga' | 'dos' | 'x68000' | 'fmtowns' | 'pc88' | 'pc98' | 'apple2' | 'apple2gs' | 'macintosh' | 'pet' | 'trs80' | 'atarist' | 'x1'
 
 interface Spec {
   url: string
@@ -217,6 +217,21 @@ const SPECS: Record<TvKind, Spec> = {
     tone: 0.9,
     marquee: { x: 0, y: 1.704, z: 0, w: 0.588, h: 0.196, tilt: 0, material: 'LD marquee' }
   },
+  racecab: {
+    // The arcade's driving games on a sit-down cabinet of our own design, of a 1990s racer's proportions, its seat before
+    // its screen, built in Blender (2026-12-24).
+    url: 'private/racecab.vtm',
+    width: 0.82,
+    bottom: 0,
+    screen: { x: 0, y: 1.194, w: 0.552, h: 0.414, z: -0.27 },
+    picture: 'surface',
+    screenMaterial: 'RC Screen',
+    // As the upright's.
+    shine: 0.02,
+    reflect: { 'RC dash': 0.12, 'RC bezel': 0.12, 'RC bezel wall': 0.12 },
+    tone: 0.9,
+    marquee: { x: 0, y: 1.77, z: 0, w: 0.79, h: 0.222, tilt: 0, material: 'RC marquee' }
+  },
   pinball: {
     // A pinball machine of about 1991 with artwork of our own, built in Blender, measured from photos (2026-12-24). The clip
     // plays on its backglass; a table without one (most of them) has the machine's own picture there.
@@ -372,6 +387,30 @@ const SPECS: Record<TvKind, Spec> = {
     // The backdrops' WonderSwan Color (background/products.ts), modelled standing (standUp 0, so it's still
     // measured). Its LCD's UVs are the picture's.
     url: 'private/wonderswancolor.vtm',
+    width: 0,
+    bottom: 0,
+    screen: { x: 0, y: 0, w: 0, h: 0, z: 0 },
+    picture: 'surface',
+    screenMaterial: 'LCD',
+    standUp: 0,
+    gloss: 1,
+    tone: 0.8
+  },
+  wonderswanmono: {
+    // The first WonderSwan (1999), in black and white, for its own games. As the Color.
+    url: 'private/wonderswan.vtm',
+    width: 0,
+    bottom: 0,
+    screen: { x: 0, y: 0, w: 0, h: 0, z: 0 },
+    picture: 'surface',
+    screenMaterial: 'LCD',
+    standUp: 0,
+    gloss: 1,
+    tone: 0.8
+  },
+  palm: {
+    // The backdrops' Palm V, its screen as square as Palm OS's pictures are.
+    url: 'private/palmv.vtm',
     width: 0,
     bottom: 0,
     screen: { x: 0, y: 0, w: 0, h: 0, z: 0 },
@@ -746,7 +785,7 @@ const ERA: Record<string, TvKind> = {
   // The 70s (Henry 2026-12-24).
   channelf: 'crt70', atari2600: 'crt70', odyssey2: 'crt70', intellivision: 'crt70',
   // The 80s.
-  nes: 'crt80', famicom: 'crt80', fds: 'crt80', 'sg-1000': 'crt80', mastersystem: 'crt80', atari5200: 'crt80', pv1000: 'crt80', supergrafx: 'crt80', supracan: 'crt90', arcadia: 'crt80', laseractive: 'crt90', scv: 'crt80', cdtv: 'crt90', archimedes: 'crt90', bbcmicro: 'crt80', astrocde: 'crt70', atarijaguarcd: 'crt90', atari7800: 'crt80', colecovision: 'crt80', gameandwatch: 'crt80', gx4000: 'crt80', c64: 'crt80', vic20: 'crt80', zxspectrum: 'crt80', atari800: 'crt80', atarixe: 'crt80', msx: 'crt80', msx1: 'crt80', msx2: 'crt80', tg16: 'crt80',
+  nes: 'crt80', famicom: 'crt80', fds: 'crt80', 'sg-1000': 'crt80', mastersystem: 'crt80', atari5200: 'crt80', pv1000: 'crt80', supergrafx: 'crt80', supracan: 'crt90', arcadia: 'crt80', laseractive: 'crt90', scv: 'crt80', cdtv: 'crt90', archimedes: 'crt90', bbcmicro: 'crt80', atom: 'crt80', astrocde: 'crt70', atarijaguarcd: 'crt90', atari7800: 'crt80', colecovision: 'crt80', gameandwatch: 'crt80', gx4000: 'crt80', c64: 'crt80', vic20: 'crt80', zxspectrum: 'crt80', atari800: 'crt80', atarixe: 'crt80', msx: 'crt80', msx1: 'crt80', msx2: 'crt80', tg16: 'crt80',
   // The CD add-on with the console it plugged into (Henry's TG16 tab holds both).
   tgcd: 'crt80', pcengine: 'crt80', pcenginecd: 'crt80',
   genesis: 'crt80', megadrive: 'crt80', megadrivejp: 'crt80',
@@ -759,6 +798,8 @@ const ERA: Record<string, TvKind> = {
   atomiswave: 'atomiscab',
   // Neo Geo games in the MAME folders (RecentItem.cabinet); the Neo Geo tab's stay on the TV, with the AES (Henry 2026-12-23).
   mvs: 'mvs',
+  // Driving games, of every board (RecentItem.cabinet).
+  racing: 'racecab',
   // The early 2000s, 4:3 (Henry 2026-12-23).
   ps2: 'crt00', gamecube: 'crt00', xbox: 'crt00',
   // Flat screens; the Wii too, its clips mostly widescreen (Henry 2026-12-23).
@@ -788,9 +829,10 @@ const ERA: Record<string, TvKind> = {
   lynx: 'lynx',
   ngpc: 'ngpc',
   ngp: 'ngp',
-  // The Color, for the first WonderSwan's games too, which it plays.
   wonderswancolor: 'wonderswan',
-  wonderswan: 'wonderswan',
+  // The first one's games, on the Color's tab.
+  wonderswan: 'wonderswanmono',
+  palm: 'palm',
   ngage: 'ngage',
   pico8: 'rgrotate',
   wasm4: 'rgrotate',

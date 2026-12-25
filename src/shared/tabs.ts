@@ -75,6 +75,8 @@ export const TAB_LIST: { id: 'home' | HideableTab; label: string }[] = [
   { id: 'trs-80', label: 'TRS-80' },
   { id: 'bbcmicro', label: 'BBC Micro' },
   { id: 'astrocde', label: 'Bally Astrocade' },
+  { id: 'atom', label: 'Acorn Atom' },
+  { id: 'palm', label: 'Palm' },
   { id: 'colecovision', label: 'ColecoVision' },
   { id: 'intellivision', label: 'Intellivision' },
   { id: 'odyssey2', label: 'Odyssey 2' },

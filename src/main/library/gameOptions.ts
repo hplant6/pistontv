@@ -211,6 +211,8 @@ export const DEFAULT_EMULATORS: Record<string, { name: string; core?: string }> 
   'trs-80': { name: 'MAME', core: 'mame' },
   bbcmicro: { name: 'B2', core: 'b2' },
   astrocde: { name: 'MAME', core: 'mame' },
+  atom: { name: 'MAME', core: 'mame' },
+  palm: { name: 'Mu', core: 'mu' },
   supergrafx: { name: 'Beetle SuperGrafx', core: 'mednafen_supergrafx' },
   x1: { name: 'x1', core: 'x1' },
   atari800: { name: 'Atari800', core: 'atari800' },

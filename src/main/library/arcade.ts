@@ -149,6 +149,21 @@ export function arcadeCoreChoices(config: Config, game: ArcadeGame): { id: strin
 
 const ROM_SET = /\.(zip|7z)$/i
 
+/** Driving games with a wheel, by set or by parent's: on a sit-down racing cabinet, whatever board they're for (Henry 2026-12-24). */
+const DRIVING = new Set(
+  [
+    // Sega's
+    'daytona indy500 overrev sgt24h srallyc stcc daytona2 dayto2pe dirtdvls eca lemans24 scud srally2 outrun toutrun smgp radm radr vr sgnascar',
+    'initd initdexp initdv2j initdv3j initdv3e inidv3cy f355 f355twin f355twn2 18wheelr crzytaxi wangmid wangmid2',
+    // Namco's
+    'polepos polepos2 finallap finalap2 finalap3 ridgerac ridgera2 ridgeracf raverace acedrive victlap dirtdash',
+    // Atari's and Midway's
+    'harddriv racedriv sfrush sfrushrk sf2049 sf2049se sf2049te crusnusa crusnwld crusnexo offroadc',
+    // Taito's, Konami's and others'
+    'chasehq sci contcirc sidebs sidebs2 batlgear batlgr2 konamigt wecleman hotchase racingj racingj2 gticlub midnrun thrilld windheat bigrun cischeat f1gpstar scudhamm speedrcr'
+  ].flatMap((sets) => sets.split(' '))
+)
+
 export async function arcadeGames(config: Config): Promise<ArcadeGame[]> {
   const { games: known, skip, cps, neogeo } = await arcadeNames()
   const root = process.env.STEAMTV_ARCADE_ROMS ?? romRoot(config)
@@ -187,7 +202,7 @@ export async function arcadeGames(config: Config): Promise<ArcadeGame[]> {
           // A set MAME doesn't know in a CPS folder: its parent's board, else the folder's (cps2/), else CPS1's.
           board: board ?? (system.id === 'cps' ? ((Number(dir.slice(3)) || 1) as 1 | 2 | 3) : undefined),
           // In the MAME folders, Capcom's and the Neo Geo's games still play on their own cabinets (Henry 2026-12-23).
-          cabinet: system.id !== 'arcade' ? undefined : board ? 'cps' : neogeo.has(set) || (parent && neogeo.has(parent)) ? 'mvs' : undefined,
+          cabinet: DRIVING.has(set) || (parent && DRIVING.has(parent)) ? 'racing' : system.id !== 'arcade' ? undefined : board ? 'cps' : neogeo.has(set) || (parent && neogeo.has(parent)) ? 'mvs' : undefined,
           year: Number(entry?.[1]) || undefined,
           path: join(root, dir, file),
           // A standalone emulator's sets have no other core to choose.

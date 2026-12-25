@@ -214,6 +214,8 @@ export interface Config {
   'trs-80Layout'?: SteamLayout
   bbcmicroLayout?: SteamLayout
   astrocdeLayout?: SteamLayout
+  atomLayout?: SteamLayout
+  palmLayout?: SteamLayout
   x1Layout?: SteamLayout
   atari800Layout?: SteamLayout
   /** How the SNES tab lays out its games (default rows). Set from Settings. */
@@ -504,6 +506,8 @@ export interface Config {
   xpetCore?: string
   /** The BBC Micro's core, B2. */
   b2Core?: string
+  /** Palm OS's core, Mu. */
+  muCore?: string
   /** RetroArch's a5200 core, for the Atari 5200 tab. */
   a5200Core?: string
   /** RetroArch's FreeChaF core, for the Channel F tab. */

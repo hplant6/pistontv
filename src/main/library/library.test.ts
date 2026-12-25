@@ -3,6 +3,7 @@ import { existsSync } from 'node:fs'
 import { mkdir, mkdtemp, readdir, readFile, rm, utimes, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { basename, dirname, join } from 'node:path'
+import { gzipSync } from 'node:zlib'
 import { describe, expect, it, vi } from 'vitest'
 import { launchUrl, shortcutGameId } from '../launch'
 
@@ -51,6 +52,8 @@ import { loadVirtualBoyGames, beetleVbCommand } from './virtualboyTab'
 import { loadNgpcGames, beetleNgpCommand } from './ngpcTab'
 import { loadNgpGames } from './ngpTab'
 import { beetleWswanCommand, loadWonderSwanGames } from './wonderswanTab'
+import { atomCommand, atomDiskStart, atomTape } from './atom'
+import { palmCommand } from './palm'
 import { cap32Command, loadGx4000Games, setCap32Options } from './gx4000Tab'
 import { loadSwitch2Games } from './switch2Tab'
 import { pico8Path, switch2Path } from './emulators'
@@ -1317,6 +1320,109 @@ describe('apple ii and zx spectrum', () => {
     const [muncher, ...ballys] = await loadRegionalGames(config, 'astrocde')
     expect([muncher.title, ballys]).toEqual(['Muncher', []])
     expect(await line(astrocadeCommand(config, muncher, data))).toBe(`astrocde -rompath "${join(root, 'astrocde')}" -cart "${muncher.path}"\n`)
+  })
+
+  it('lists an Atom game once, types for its disk and takes its tape apart', async () => {
+    const root = await mkdtemp(join(tmpdir(), 'steamtv-atom-'))
+    const data = join(root, 'data')
+    await mkdir(join(root, 'atom'))
+    // A disk's catalogue: two sectors, names in the first, addresses in the second.
+    const disk = Buffer.alloc(1024)
+    const entry = (i: number, name: string, start: number): void => {
+      disk.write(name.padEnd(7), 8 + i * 8, 'latin1')
+      disk.writeUInt16LE(start, 0x100 + 10 + i * 8)
+    }
+    entry(0, 'CODE', 0x5b94)
+    entry(1, 'EHRUN', 0xce86)
+    disk[0x105] = 2 * 8
+    expect(atomDiskStart(disk)).toBe('EHRUN')
+    const part = (name: string, load: number, start: number, size: number, fill: number): Buffer => {
+      const head = Buffer.alloc(22)
+      head.write(name, 'latin1')
+      head.writeUInt16LE(load, 16)
+      head.writeUInt16LE(start, 18)
+      head.writeUInt16LE(size, 20)
+      return Buffer.concat([head, Buffer.alloc(size, fill)])
+    }
+    // Instructions where the game goes, the game, and its map above it.
+    const tap = Buffer.concat([part('INFO', 0x2900, 0xc2b2, 100, 1), part('GAME', 0x2900, 0x2910, 600, 2), part('MAP', 0x2c00, 0x2c00, 50, 3)])
+    const { atm, plain } = atomTape(tap, false)!
+    expect([atm.toString('latin1', 0, 4), atm.readUInt16LE(16), atm.readUInt16LE(18), atm.readUInt16LE(20), atm.length, plain]).toEqual(['GAME', 0x2900, 0x2910, 0x300 + 50, 22 + 0x300 + 50, false])
+    expect([atm[22], atm[22 + 700], atm[22 + 0x300]]).toEqual([2, 0, 3])
+    // The same game off a .uef: its tape's blocks, gzipped.
+    const block = (name: string, n: number, load: number, start: number, body: Buffer): Buffer =>
+      Buffer.concat([Buffer.from(`****${name}\r`), Buffer.from([0x40, n >> 8, n & 255, body.length - 1, start >> 8, start & 255, load >> 8, load & 255]), body, Buffer.from([0])])
+    const chunk = (type: number, body: Buffer): Buffer => {
+      const head = Buffer.alloc(6)
+      head.writeUInt16LE(type, 0)
+      head.writeUInt32LE(body.length, 2)
+      return Buffer.concat([head, body])
+    }
+    const uef = gzipSync(
+      Buffer.concat([
+        Buffer.from('UEF File!\0\x05\0'),
+        chunk(0x110, Buffer.alloc(2)),
+        chunk(0x100, block('OLD GAME', 0, 0x2900, 0xc2b2, Buffer.alloc(256, 7))),
+        chunk(0x104, Buffer.concat([Buffer.from([8, 78, 255]), block('OLD GAME', 1, 0x2a00, 0xc2b2, Buffer.alloc(40, 8))]))
+      ])
+    )
+    const old = atomTape(uef, true)!
+    expect([old.plain, old.atm.toString('latin1', 0, 8), old.atm.readUInt16LE(16), old.atm.readUInt16LE(20), old.atm.length]).toEqual([true, 'OLD GAME', 0x2900, 296, 318])
+    const files: Record<string, Buffer> = { 'Egghead (2016)[32K].dsk': disk, 'Egghead (2016)[Atomulator].uef': uef, 'Old Game (1982)(Bug Byte).uef': uef, 'Mapped (1983).tap': tap, 'Egghead (2016).wav': disk, 'atom.zip': disk, 'atom_discpack.zip': disk }
+    for (const [name, body] of Object.entries(files)) await writeFile(join(root, 'atom', name), body)
+    const config = { romRoot: root, retroarch: ['retroarch'], arcadeCores: { mame: '/c/mame.so' } } as Config
+    const games = await loadRegionalGames(config, 'atom')
+    expect(games.map((g) => [g.title, basename(g.path)])).toEqual([
+      ['Egghead', 'Egghead (2016)[32K].dsk'],
+      ['Mapped', 'Mapped (1983).tap'],
+      ['Old Game', 'Old Game (1982)(Bug Byte).uef']
+    ])
+    const line = async (game: (typeof games)[number]): Promise<string> => readFile((await atomCommand(config, game, data)).args[3], 'utf8')
+    const roms = `-rompath "${join(root, 'atom')}"`
+    expect(await line(games[0])).toBe(`atom -autoboot_delay 4 -autoboot_command *RUN"EHRUN"\\n ${roms} -floppydisk1 "${games[0].path}"\n`)
+    // A lower-case name, which MAME can't type: a copy with it in capitals.
+    entry(1, 'runme', 0xce86)
+    await writeFile(games[0].path, disk)
+    expect(await line(games[0])).toBe(`atom -autoboot_delay 4 -autoboot_command *RUN"RUNME"\\n ${roms} -floppydisk1 "${join(data, basename(games[0].path))}"\n`)
+    expect(atomDiskStart(await readFile(join(data, basename(games[0].path))))).toBe('RUNME')
+    expect(await line(games[1])).toBe(`atom ${roms} -quickload "${join(data, 'Mapped.atm')}"\n`)
+    expect(await line(games[2])).toBe(`atom -autoboot_delay 4 -autoboot_command RUN\\n ${roms} -quickload "${join(data, 'Old Game.atm')}"\n`)
+  })
+
+  it('lists what a Palm can open, leaving Pocket PC games out, and opens cards as .img', async () => {
+    const root = await mkdtemp(join(tmpdir(), 'steamtv-palm-'))
+    const palm = join(root, 'palm')
+    await mkdir(palm)
+    const zip = (name: string, ...inside: string[]): void => {
+      execFileSync('python3', ['-c', `import sys, zipfile; z = zipfile.ZipFile(sys.argv[1], 'w'); [z.writestr(n, 'x') for n in sys.argv[2:]]; z.close()`, join(palm, name), ...inside])
+    }
+    zip('Batty (Europe) (ARM).zip', 'Batty.cab')
+    zip('BoxMan (Europe) (ARM).zip', 'BoxMan.exe', 'gx.dll')
+    zip('SEGA Classics (USA).zip', 'SEGA Classics (USA).bin')
+    zip('Zap (USA).zip', 'read me.txt', 'zap/ZAP.PRC')
+    await writeFile(join(palm, 'dummy.img'), '')
+    await writeFile(join(palm, 'Loose.prc'), 'x')
+    const config = { romRoot: root, retroarch: ['retroarch'], muCore: '/c/mu.so' } as Config
+    const games = await loadRegionalGames(config, 'palm')
+    expect(games.map((g) => g.title)).toEqual(['Loose', 'SEGA Classics', 'Zap'])
+    const content = async (game: (typeof games)[number]): Promise<string> => (await palmCommand(config, game, join(root, 'data'))).args[3]
+    expect(await content(games[0])).toBe(join(palm, 'Loose.prc'))
+    expect(basename(await content(games[1]))).toBe('SEGA Classics (USA).img')
+    expect(await readFile(await content(games[1]), 'utf8')).toBe('x')
+    expect(await content(games[2])).toBe(join(palm, 'Zap (USA).zip'))
+  })
+
+  it('puts driving games on the racing cabinet, clones too, whatever their board', async () => {
+    const root = await mkdtemp(join(tmpdir(), 'steamtv-racing-'))
+    await mkdir(join(root, 'mame'))
+    for (const name of ['outrun.zip', 'outrundx.zip', 'sf2ce.zip', 'pacman.zip']) await writeFile(join(root, 'mame', name), '')
+    process.env.STEAMTV_ARCADE_ROMS = root
+    try {
+      const games = await arcadeGames({} as Config)
+      expect(Object.fromEntries(games.map((g) => [g.id.slice(12), g.cabinet]))).toEqual({ outrun: 'racing', outrundx: 'racing', sf2ce: 'cps', pacman: undefined })
+    } finally {
+      delete process.env.STEAMTV_ARCADE_ROMS
+    }
   })
 
   it("lists LaserDisc games by their folders, from both of ES-DE's, and opens them with their own options", async () => {
