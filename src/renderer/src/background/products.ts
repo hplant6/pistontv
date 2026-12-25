@@ -438,6 +438,12 @@ const PRODUCT_LIST: Partial<Record<string, Product>> = {
     // Tall, as the arcade's.
     spin: { elevation: 6, margin: 1.03, tall: true }
   },
+  'type-x': {
+    // Taito's Vewlix L (2008) with TAITO Type X on its sign. Built in Blender, measured from a photo (2026-12-25).
+    model: 'private/vewlix.vtm',
+    // Tall, as the arcade's.
+    spin: { elevation: 6, margin: 1.03, tall: true }
+  },
   vpinball: {
     // A pinball machine of about 1991 with artwork of our own. Built in Blender (2026-12-24).
     model: 'private/pinball.vtm',
@@ -606,8 +612,9 @@ const PRODUCT_LIST: Partial<Record<string, Product>> = {
     model: 'private/pico8.vtm'
   },
   tic80: {
-    // The PICO-8 tab's.
-    model: 'private/pico8.vtm'
+    // Not a real console either: an AYANEO Pocket Micro, red and gold (Henry 2026-12-25), whose 3:2 screen is close to
+    // its pictures' shape. Built in Blender from measurements of the maker's pictures.
+    model: 'private/pocketmicro.vtm'
   },
   gx4000: {
     // Built in Blender from public-domain photos, as the 3DO (2026-12-23).

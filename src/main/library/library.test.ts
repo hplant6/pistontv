@@ -73,7 +73,7 @@ import { orderDisks, px68kCommand, x68000Content } from './x68000'
 import { atari800Command } from './atari800'
 import { np2kaiCommand, quasi88Command } from './nec'
 import { appleWinCommand, fuseCommand, hatariCommand } from './homeComputers'
-import { hypseusCommand, tableTitle, vpinballCommand } from './arcadeMachines'
+import { hypseusCommand, tableTitle, typexCommand, vpinballCommand } from './arcadeMachines'
 import { a5200Command, adamCommand, arcadiaCommand, archimedesCommand, arduboyCommand, astrocadeCommand, bbcMicroCommand, ccdToCue, cdtvCommand, channelfCommand, crvisionCommand, dragon32Command, dragonTapeCommand, gamateCommand, gamecomCommand, gmasterCommand, jaguarCdCommand, laserActiveCommand, motoCommand, oricCommand, petCommand, pocketstationCommand, pv1000Command, scvCommand, sgxCommand, supracanCommand, ti99Command, tic80Command, trs80Command, vmuCommand, vsmileCommand, xplus4Command, xvicCommand, zx81Command } from './cartridges'
 import { a2rImage } from './a2r'
 import type { DiscGame } from './discs'
@@ -1574,6 +1574,38 @@ describe('apple ii and zx spectrum', () => {
     expect(oric.map((game) => game.title)).toEqual(['Xenon 1', 'Zorgons Revenge'])
     expect(await line(oricCommand(config, oric[0], data))).toBe(`orica -autoboot_delay 4 -autoboot_command CLOAD""\\n ${roms('oric')} -cass "${oric[0].path}"\n`)
     expect(await line(oricCommand(config, oric[1], data))).toBe(`orica -ext microdisc ${roms('oric')} -flop1 "${oric[1].path}"\n`)
+  })
+
+  it('lists Type X games by folder or file, and runs them under Proton in their own folder', async () => {
+    const root = await mkdtemp(join(tmpdir(), 'steamtv-typex-'))
+    const files = {
+      'Raiden IV': ['game.exe', 'other.exe', 'data.bin'],
+      'Trouble Witches.exe': ['Trouble Witches.exe', 'tool.exe'],
+      'Battle Fantasia (Japan)': ['run.sh', 'game.exe'],
+      'Homura': ['homura_main.exe', 'config.exe'],
+      'Unclear': ['a.exe', 'b.exe'],
+      '.hidden': ['game.exe']
+    }
+    for (const [folder, names] of Object.entries(files)) {
+      await mkdir(join(root, 'type-x', folder), { recursive: true })
+      for (const name of names) await writeFile(join(root, 'type-x', folder, name), '')
+    }
+    for (const name of ['Shikigami no Shiro III.sh', 'Giga Wing.AppImage', 'dummy.bat', 'systeminfo.txt']) await writeFile(join(root, 'type-x', name), '')
+    const config = { romRoot: root, proton: '/p/proton' } as Config
+    const games = await loadRegionalGames(config, 'type-x')
+    const at = (...path: string[]): string => join(root, 'type-x', ...path)
+    expect(games.map((game) => [game.title, game.path])).toEqual([
+      ['Battle Fantasia', at('Battle Fantasia (Japan)', 'run.sh')],
+      ['Giga Wing', at('Giga Wing.AppImage')],
+      ['Homura', at('Homura', 'homura_main.exe')],
+      ['Raiden IV', at('Raiden IV', 'game.exe')],
+      ['Shikigami no Shiro III', at('Shikigami no Shiro III.sh')],
+      ['Trouble Witches', at('Trouble Witches.exe', 'Trouble Witches.exe')]
+    ])
+    expect(typexCommand(config, games[3])).toMatchObject({ command: '/p/proton', args: ['run', games[3].path], cwd: at('Raiden IV') })
+    expect(typexCommand(config, games[3]).env?.STEAM_COMPAT_DATA_PATH).toMatch(/proton\/type-x$/)
+    expect(typexCommand(config, games[0])).toEqual({ command: 'bash', args: [games[0].path], cwd: at('Battle Fantasia (Japan)') })
+    expect(typexCommand(config, games[1])).toEqual({ command: games[1].path, args: [], cwd: at() })
   })
 
   it('puts driving games on the racing cabinet, clones too, whatever their board', async () => {

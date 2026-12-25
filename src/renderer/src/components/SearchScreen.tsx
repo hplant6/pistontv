@@ -123,6 +123,7 @@ const LOADERS: Record<string, () => Promise<LibraryTab>> = {
   gmaster: () => window.steamtv.getRegionalTab('gmaster'),
   laserdisc: () => window.steamtv.getRegionalTab('laserdisc'),
   vpinball: () => window.steamtv.getRegionalTab('vpinball'),
+  'type-x': () => window.steamtv.getRegionalTab('type-x'),
   pet: () => window.steamtv.getRegionalTab('pet'),
   'trs-80': () => window.steamtv.getRegionalTab('trs-80'),
   bbcmicro: () => window.steamtv.getRegionalTab('bbcmicro'),

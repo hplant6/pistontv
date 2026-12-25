@@ -71,6 +71,7 @@ export const TAB_LIST: { id: 'home' | HideableTab; label: string }[] = [
   { id: 'gmaster', label: 'Game Master' },
   { id: 'laserdisc', label: 'LaserDisc Arcade' },
   { id: 'vpinball', label: 'Pinball' },
+  { id: 'type-x', label: 'Taito Type X' },
   { id: 'pet', label: 'Commodore PET' },
   { id: 'trs-80', label: 'TRS-80' },
   { id: 'bbcmicro', label: 'BBC Micro' },

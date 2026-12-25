@@ -141,6 +141,7 @@ const ABOUT: Record<string, [string, string, Kind]> = {
   gmaster: ['Hartung', '1990', 'handheld'],
   laserdisc: ['Arcade', '1983', 'arcade'],
   vpinball: ['Arcade', '', 'arcade'],
+  'type-x': ['Taito', '2004', 'arcade'],
   pet: ['Commodore', '1977', 'computer'],
   'trs-80': ['Tandy', '1977', 'computer'],
   bbcmicro: ['Acorn', '1981', 'computer'],

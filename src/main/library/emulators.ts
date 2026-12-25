@@ -381,6 +381,8 @@ export function emulatorInstalled(config: Config, tab: Exclude<LayoutTab, 'steam
       return existsSync(hypseusPath(config))
     case 'vpinball':
       return existsSync(vpinballPath(config))
+    case 'type-x':
+      return existsSync(protonPath(config))
     case 'channelf':
       return canRun(config.retroarch ?? RETROARCH) && existsSync(config.freeChafCore ?? FREECHAF_CORE)
     case 'laseractive':

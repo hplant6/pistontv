@@ -395,9 +395,11 @@ async function launchRegional(config: Config, platform: RegionalPlatform, id: st
   if (!game) return false
   const opened = await regionalCommand(config, platform, game).catch((e) => console.error(`steamtv: ${game.path}:`, e))
   if (!opened) return false
-  const { command, args, emulator } = opened
+  const { command, args, env, cwd, emulator } = opened
+  // Proton keeps a Windows of its own there, and wants the folder to exist.
+  if (env?.STEAM_COMPAT_DATA_PATH) await mkdir(env.STEAM_COMPAT_DATA_PATH, { recursive: true })
   console.log(`steamtv: launching ${game.path} in ${emulator}`)
-  if (!(await run(command, args, { played: id }))) return false
+  if (!(await run(command, args, { env, cwd, played: id }))) return false
   emulatorGame = game.title
   directIsApp = false
   await recordPlay(id)

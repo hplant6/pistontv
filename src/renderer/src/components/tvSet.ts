@@ -10,7 +10,7 @@ import { studioLit } from './studioRoom'
 // 2026-12-23), the HD ones on a flat screen. Private models,
 // each exported with its screen mapped edge to edge.
 
-export type TvKind = 'flat' | 'crt70' | 'crt80' | 'crt90' | 'crt00' | 'cabinet' | 'astrocity' | 'naomicab' | 'atomiscab' | 'upright' | 'laserdisccab' | 'racecab' | 'pinball' | 'mvs' | 'gameboy' | 'gameboycolor' | 'gba' | 'nds' | 'n3ds' | 'gamegear' | 'lynx' | 'ngpc' | 'rgrotate' | 'pokemini' | 'megaduck' | 'supervision' | 'arduboy' | 'gamecom' | 'gamate' | 'gmaster' | 'ngp' | 'wonderswan' | 'wonderswanmono' | 'palm' | 'nokia3650' | 'vmu' | 'pocketstation' | 'macbook' | 'ngage' | 'psp' | 'psvita' | 'switch' | 'switch2' | 'steamdeck' | 'vectrex' | 'amiga' | 'dos' | 'x68000' | 'fmtowns' | 'pc88' | 'pc98' | 'apple2' | 'apple2gs' | 'macintosh' | 'pet' | 'trs80' | 'atarist' | 'x1'
+export type TvKind = 'flat' | 'crt70' | 'crt80' | 'crt90' | 'crt00' | 'cabinet' | 'astrocity' | 'naomicab' | 'atomiscab' | 'upright' | 'laserdisccab' | 'vewlix' | 'racecab' | 'pinball' | 'mvs' | 'gameboy' | 'gameboycolor' | 'gba' | 'nds' | 'n3ds' | 'gamegear' | 'lynx' | 'ngpc' | 'rgrotate' | 'pocketmicro' | 'pokemini' | 'megaduck' | 'supervision' | 'arduboy' | 'gamecom' | 'gamate' | 'gmaster' | 'ngp' | 'wonderswan' | 'wonderswanmono' | 'palm' | 'nokia3650' | 'vmu' | 'pocketstation' | 'macbook' | 'ngage' | 'psp' | 'psvita' | 'switch' | 'switch2' | 'steamdeck' | 'vectrex' | 'amiga' | 'dos' | 'x68000' | 'fmtowns' | 'pc88' | 'pc98' | 'apple2' | 'apple2gs' | 'macintosh' | 'pet' | 'trs80' | 'atarist' | 'x1'
 
 interface Spec {
   url: string
@@ -60,9 +60,9 @@ interface Spec {
    * An arcade cabinet's marquee (Henry 2026-12-13): the lit sign over its screen, where the game's own goes, laid
    * just in front of the model's panel (its middle, size, lean back about x, and how far its ends curve back). With
    * `material`, drawn on the model's own panel instead (the mesh of that material, its UVs 0..1 across), whatever its
-   * shape; w and h then only give its proportions.
+   * shape; w and h then only give its proportions. With `own`, the model's own sign stays for a game with no logo.
    */
-  marquee?: { x: number; y: number; z: number; w: number; h: number; tilt: number; bow?: number; material?: string }
+  marquee?: { x: number; y: number; z: number; w: number; h: number; tilt: number; bow?: number; material?: string; own?: boolean }
 }
 
 const SPECS: Record<TvKind, Spec> = {
@@ -201,6 +201,21 @@ const SPECS: Record<TvKind, Spec> = {
     tone: 0.9,
     // The lit sign, on the model's own panel.
     marquee: { x: 0, y: 1.624, z: 0, w: 0.628, h: 0.196, tilt: 0, material: 'UP marquee' }
+  },
+  vewlix: {
+    // Taito's Vewlix L of 2008, built in Blender from measurements of a photo (2026-12-25): the Type X's games.
+    url: 'private/vewlix.vtm',
+    width: 0.7995,
+    bottom: 0,
+    screen: { x: 0, y: 1.0058, w: 0.698, h: 0.393, z: -0.206 },
+    // A flat wide panel: a 4:3 or upright game at its own shape.
+    picture: 'quad',
+    screenMaterial: 'Vewlix Screen',
+    // As the Astro City.
+    tone: 0.8,
+    reflect: { 'VW panel': 0.12, 'VW satin': 0.12, 'VW bezel': 0.12, 'VW black': 0.2 },
+    // The lit card over the screen: the model's own panel.
+    marquee: { x: 0, y: 1.3018, z: 0, w: 0.703, h: 0.1418, tilt: 0, material: 'VW marquee', own: true }
   },
   laserdisccab: {
     // The arcade's LaserDisc games: the upright again, LASERDISC on its own sign (Henry, 2026-12-25).
@@ -481,6 +496,20 @@ const SPECS: Record<TvKind, Spec> = {
     screenMaterial: 'LCD',
     standUp: 0,
     gloss: 1,
+    tone: 0.8
+  },
+  pocketmicro: {
+    // The backdrops' Pocket Micro (background/products.ts), TIC-80's, modelled standing (standUp 0, so it's still
+    // measured). Its screen is 3:2 and TIC-80's pictures are a little wider (240 x 136), so clips keep their own shape.
+    url: 'private/pocketmicro.vtm',
+    width: 0,
+    bottom: 0,
+    screen: { x: 0, y: 0, w: 0, h: 0, z: 0 },
+    picture: 'quad',
+    screenMaterial: 'LCD',
+    standUp: 0,
+    // Its bars black, as the MacBook's.
+    gloss: 0.06,
     tone: 0.8
   },
   pokemini: {
@@ -890,7 +919,7 @@ const ERA: Record<string, TvKind> = {
   ngage: 'ngage',
   pico8: 'rgrotate',
   wasm4: 'rgrotate',
-  tic80: 'rgrotate',
+  tic80: 'pocketmicro',
   pokemini: 'pokemini',
   megaduck: 'megaduck',
   supervision: 'supervision',
@@ -899,6 +928,7 @@ const ERA: Record<string, TvKind> = {
   gamate: 'gamate',
   gmaster: 'gmaster',
   laserdisc: 'laserdisccab',
+  'type-x': 'vewlix',
   vpinball: 'pinball',
   pet: 'pet',
   'trs-80': 'trs80',
@@ -918,7 +948,7 @@ export function tvFor(platform: string, year?: number): TvKind | null {
 }
 
 /** The handhelds: their screens fade up from off with a game's first picture (Henry, 2026-12-25). */
-export const HANDHELD_TVS = new Set<TvKind>(['gameboy', 'gameboycolor', 'gba', 'nds', 'n3ds', 'gamegear', 'lynx', 'ngpc', 'ngp', 'wonderswan', 'wonderswanmono', 'palm', 'nokia3650', 'vmu', 'pocketstation', 'ngage', 'rgrotate', 'pokemini', 'megaduck', 'supervision', 'arduboy', 'gamecom', 'gamate', 'gmaster', 'psp', 'psvita', 'switch', 'switch2', 'steamdeck'])
+export const HANDHELD_TVS = new Set<TvKind>(['gameboy', 'gameboycolor', 'gba', 'nds', 'n3ds', 'gamegear', 'lynx', 'ngpc', 'ngp', 'wonderswan', 'wonderswanmono', 'palm', 'nokia3650', 'vmu', 'pocketstation', 'ngage', 'rgrotate', 'pocketmicro', 'pokemini', 'megaduck', 'supervision', 'arduboy', 'gamecom', 'gamate', 'gmaster', 'psp', 'psvita', 'switch', 'switch2', 'steamdeck'])
 
 export interface TvSet {
   kind: TvKind
@@ -938,6 +968,8 @@ export interface TvSet {
   /** An arcade cabinet's lit sign: its map is the game's marquee (marquee.ts), its proportions `marqueeAspect`. */
   marquee: THREE.MeshBasicMaterial | null
   marqueeAspect: number
+  /** The sign the model came with, for a game with no logo (`own`). */
+  ownSign: THREE.Texture | null
   /** What to dispose with it (its own materials and the plane; the model's geometry is shared). */
   dispose: () => void
 }
@@ -1157,6 +1189,7 @@ export function makeTv(kind: TvKind, model: THREE.Group, envMap: THREE.Texture |
     }
   })
   let marquee: THREE.MeshBasicMaterial | null = null
+  let ownSign: THREE.Texture | null = null
   if (spec.marquee) {
     const m = spec.marquee
     let panel: THREE.Mesh | null = null
@@ -1177,6 +1210,14 @@ export function makeTv(kind: TvKind, model: THREE.Group, envMap: THREE.Texture |
     marquee = new THREE.MeshBasicMaterial({ color: 0x000000 })
     own.push(marquee)
     if (signPanel) {
+      const printed = (signPanel.material as THREE.MeshStandardMaterial).emissiveMap
+      if (m.own && printed) {
+        // Its own picture is the glTF's way up, on UVs flipped below.
+        ownSign = printed.clone()
+        ownSign.repeat.set(1, -1)
+        ownSign.offset.set(0, 1)
+        ownTextures.push(ownSign)
+      }
       // glTF's UVs run down, a canvas texture's up: flipped.
       const uv = geometry.getAttribute('uv') as THREE.BufferAttribute
       const flipped = new Float32Array(uv.count * 2)
@@ -1319,5 +1360,5 @@ export function makeTv(kind: TvKind, model: THREE.Group, envMap: THREE.Texture |
     picture.material.color.setScalar(k)
     for (const m of stillScreens) m.color.setScalar(m.map ? 0.85 * k : 0)
   }
-  return { kind, object, picture, light, idle: !!spec.idle, fit, screenAspect: fitQuad ? quadAspect : plane ? s.w / s.h : null, width, bottom, marquee, marqueeAspect: spec.marquee ? spec.marquee.w / spec.marquee.h : 1, dispose }
+  return { kind, object, picture, light, idle: !!spec.idle, fit, screenAspect: fitQuad ? quadAspect : plane ? s.w / s.h : null, width, bottom, marquee, marqueeAspect: spec.marquee ? spec.marquee.w / spec.marquee.h : 1, ownSign, dispose }
 }

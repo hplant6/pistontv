@@ -145,6 +145,7 @@ const ASSETS = [
   { from: 'models/uprightcab.glb', to: 'uprightcab.vtm', name: 'Upright arcade cabinet model', keepAttributes: true, textureSize: 2048 },
   // The same cabinet with LASERDISC on its sign (upright/swap_sign.py).
   { from: 'models/laserdisccab.glb', to: 'laserdisccab.vtm', name: 'LaserDisc arcade cabinet model', keepAttributes: true, textureSize: 2048 },
+  { from: 'models/vewlix.glb', to: 'vewlix.vtm', name: 'Taito Vewlix cabinet model', keepAttributes: true, textureSize: 2048 },
   // keepAttributes: its screen has no texture, so prune would drop the UVs its picture's drawn through (as the Vectrex's).
   { from: 'models/gameboy.glb', to: 'gameboy.vtm', name: 'Game Boy model', keepAttributes: true },
   { from: 'models/gameboycolor.glb', to: 'gameboycolor.vtm', name: 'Game Boy Color model', keepAttributes: true },
@@ -157,6 +158,8 @@ const ASSETS = [
   // keepAttributes: its LCD has no texture, and prune would drop the UVs its clips are drawn through.
   // The PICO-8 and WASM-4 tabs' handheld, an Anbernic RG Rotate: pico8.blend, pico8_build/_rot.py.
   { from: 'models/pico8.glb', to: 'pico8.vtm', name: 'RG Rotate model', keepAttributes: true },
+  // The TIC-80 tab's handheld, an AYANEO Pocket Micro: pmicro.blend, pmicro_build/_pmicro.py.
+  { from: 'models/pocketmicro.glb', to: 'pocketmicro.vtm', name: 'Pocket Micro model', keepAttributes: true },
   { from: 'models/ngage.glb', to: 'ngage.vtm', name: 'N-Gage model', keepAttributes: true },
   { from: 'models/cdimono1.glb', to: 'cdimono1.vtm', name: 'CD-i model' },
   // The MSX computers: msx1/msx2/msxturbor.blend, their _build folders (kb.py: the keyboards).

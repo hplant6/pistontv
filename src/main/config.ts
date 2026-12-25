@@ -210,6 +210,7 @@ export interface Config {
   gmasterLayout?: SteamLayout
   laserdiscLayout?: SteamLayout
   vpinballLayout?: SteamLayout
+  'type-xLayout'?: SteamLayout
   petLayout?: SteamLayout
   'trs-80Layout'?: SteamLayout
   bbcmicroLayout?: SteamLayout

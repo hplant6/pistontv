@@ -207,6 +207,7 @@ export const DEFAULT_EMULATORS: Record<string, { name: string; core?: string }> 
   laserdisc: { name: 'Hypseus Singe' },
   daphne: { name: 'Hypseus Singe' },
   vpinball: { name: 'Visual Pinball' },
+  'type-x': { name: 'Proton' },
   pet: { name: 'VICE', core: 'vice_xpet' },
   'trs-80': { name: 'MAME', core: 'mame' },
   bbcmicro: { name: 'B2', core: 'b2' },

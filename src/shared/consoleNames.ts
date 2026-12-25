@@ -77,6 +77,7 @@ export const CONSOLE_NAMES: Record<string, string> = {
   gmaster: 'Game Master',
   laserdisc: 'LaserDisc Arcade',
   vpinball: 'Pinball',
+  'type-x': 'Taito Type X',
   pet: 'Commodore PET',
   'trs-80': 'TRS-80',
   bbcmicro: 'BBC Micro',

@@ -3,7 +3,7 @@ import { REGIONAL_TABS, type LibraryTab, type RegionalTab } from '../../shared/t
 import { recentsLayout, type Config } from '../config'
 import { atari800Command, x1Command, XE_TITLES } from './atari800'
 import { atomCommand, atomGames } from './atom'
-import { hypseusCommand, laserdiscGames, tableTitle, vpinballCommand } from './arcadeMachines'
+import { hypseusCommand, laserdiscGames, tableTitle, typexCommand, typexGames, vpinballCommand } from './arcadeMachines'
 import { a5200Command, adamCommand, arcadiaCommand, archimedesCommand, arduboyCommand, astrocadeCommand, bbcMicroCommand, cdtvCommand, channelfCommand, crvisionCommand, dragon32Command, gamateCommand, gamecomCommand, gmasterCommand, jaguarCdCommand, laserActiveCommand, motoCommand, oricCommand, petCommand, pocketstationCommand, pv1000Command, scvCommand, sgxCommand, supracanCommand, ti99Command, tic80Command, trs80Command, vmuCommand, vsmileCommand, xplus4Command, xvicCommand, zx81Command } from './cartridges'
 import { discContent, dumpName, scanDiscImages, type DiscGame } from './discs'
 import { emulatedTab, fillEmulatedArt, withNames, type EmulatedGame } from './emulated'
@@ -31,7 +31,14 @@ import { px68kCommand } from './x68000'
 // The Arduboy, the VIC-20 and the Atari 5200 came last (cartridges.ts).
 // A tab shows only once its folder has games in it. The Famicom, whose Disk System is a console more, is famicomTab.ts.
 
-type Open = (config: Config, game: DiscGame) => Promise<{ command: string; args: string[] }>
+interface Opened {
+  command: string
+  args: string[]
+  env?: Record<string, string>
+  cwd?: string
+}
+
+type Open = (config: Config, game: DiscGame) => Promise<Opened>
 
 interface Region {
   tab: RegionalTab
@@ -117,6 +124,7 @@ const REGIONS = {
   laserdisc: { tab: 'laserdisc', emulator: 'Hypseus Singe', images: /\.daphne$/i, list: laserdiscGames, open: hypseusCommand },
   daphne: { tab: 'laserdisc', emulator: 'Hypseus Singe', images: /\.daphne$/i, list: laserdiscGames, as: 'laserdisc', open: hypseusCommand },
   vpinball: { tab: 'vpinball', emulator: 'Visual Pinball', images: /\.vp[tx]$/i, titleOf: tableTitle, open: async (config, game) => vpinballCommand(config, game) },
+  'type-x': { tab: 'type-x', emulator: 'Proton', images: /\.(exe|sh|appimage)$/i, list: typexGames, open: async (config, game) => typexCommand(config, game) },
   pet: { tab: 'pet', emulator: 'VICE', images: /\.(d64|d71|d80|d81|d82|g64|p00|prg|t64|tap|zip|7z)$/i, discs: true, open: petCommand },
   // The computer's own ROMs (MAME's trs80l2.zip) sit beside its games.
   'trs-80': { tab: 'trs-80', emulator: 'MAME', images: /^(?!trs80\w*\.(zip|7z)$).*\.(cmd|dsk|dmk|jv1|zip)$/i, discs: true, open: (config, game) => trs80Command(config, game) },
@@ -193,7 +201,7 @@ export const REGIONAL_ART_FILLERS = REGIONAL_TABS.map((tab) => (config: Config, 
 })
 
 /** What opens a game: its twin console's emulator. */
-export async function regionalCommand(config: Config, platform: RegionalPlatform, game: DiscGame): Promise<{ command: string; args: string[]; emulator: string }> {
+export async function regionalCommand(config: Config, platform: RegionalPlatform, game: DiscGame): Promise<Opened & { emulator: string }> {
   const { open, emulator }: Region = REGIONS[platform]
   return { ...(await open(config, game)), emulator }
 }

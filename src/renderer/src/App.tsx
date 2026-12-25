@@ -1170,6 +1170,16 @@ export function App() {
           onNavigate={setScreen}
         />
       )}
+      {screen === 'type-x' && home && (
+        <Library
+          screen="type-x"
+          load={loadRegional['type-x']}
+          empty="No Taito Type X games found. pistonTV looks in your EmuDeck roms/type-x folder."
+          onFavorite={window.steamtv.toggleFavorite}
+          logos={home.platformLogos}
+          onNavigate={setScreen}
+        />
+      )}
       {screen === 'trs-80' && home && (
         <Library
           screen="trs-80"
