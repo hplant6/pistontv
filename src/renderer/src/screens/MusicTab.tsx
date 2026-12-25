@@ -38,7 +38,7 @@ import { useAssistant } from '../assistant'
 // Albums (the grid, at the bottom, unless changed), Artists and Folders (the places, opening the
 // folder browser); then the Playlists made in pistonTV, as one section of them. The toolbar's Sort
 // orders the albums and Genre narrows them all. The bar's Add music opens the music sources over
-// the tab. The bar turns Henry's turntable. A on an album opens its page (Play all, Shuffle, its
+// the tab. The bar turns a record player, the playing album on it. A on an album opens its page (Play all, Shuffle, its
 // songs), which plays straight from the index; playing opens Now playing. Voice search here (R3,
 // a remote's Menu) asks Claude for music.
 

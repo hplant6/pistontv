@@ -50,18 +50,6 @@ const TURN = 0.42
 export const POSES: Partial<Record<string, Pose>> = {
   // The site's pile of tapes (its Video section): wider, as it lies flat.
   media: { width: 0.62, turn: 0.5 },
-  // Henry's turntable: the dust cover (Material.018) is clear plastic in Blender but loads solid
-  // and hides the record, so smoked and see-through, as in the left bar (products.ts).
-  music: {
-    fix: (m) => {
-      if (m.name === 'Material.018') {
-        m.transparent = true
-        m.opacity = 0.18
-        m.depthWrite = false
-        m.color.setRGB(0.55, 0.6, 0.6)
-      }
-    }
-  },
   ps3: {
     fix: (m) => {
       if (m.name === 'ps_icon') m.color.setScalar(0.8)

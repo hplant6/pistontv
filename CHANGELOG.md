@@ -9,6 +9,8 @@ groups of `- ` points. Collect changes under `## Unreleased` until then.
 ## Unreleased
 
 ### Added
+- **The album you're playing is on the record player** in the Music tab: its cover is the record's label, turning at 33⅓ while the song plays and winding down when you pause. The record player is a new one too, a gloss black Rega Planar 3.
+- The Video tab has a new pile of tapes: eight brands of blank tape from a 1980s that never was, and a few home recordings.
 - **TIC-80** tab: games in roms/tic80 open in RetroArch's TIC-80, no BIOS needed. Its games play on the same little handheld as PICO-8's and WASM-4's.
 - **Commodore CDTV** tab, for Commodore's CD player with an Amiga inside: games in roms/cdtv open in RetroArch's PUAE, zipped or not. It needs the CDTV's ROMs in RetroArch's system folder. It has a turning CDTV of its own with its remote.
 - **Acorn Archimedes** tab, for the British computer that began ARM: disks in roms/archimedes open in RetroArch's MAME. It needs the computer's own ROMs, MAME's aa3000.zip and aa310.zip, in the same folder, and MAME still counts it as unfinished, so some games may not run. It has a turning A3000 of its own.

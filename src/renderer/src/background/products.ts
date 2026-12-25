@@ -32,6 +32,8 @@ export interface Product {
   spin?: { elevation?: number; margin?: number; tall?: boolean; face?: number }
   /** A handheld: in the left bar's turning view (spin.ts), stood up this many degrees so its screen faces the camera, not the ceiling. */
   spinTilt?: number
+  /** A record player: its record's label shows the album that's playing (product/playingAlbum.ts). */
+  playingAlbum?: boolean
   /** Fixes for what glTF couldn't carry over from Blender, by material. */
   fix?: (material: MeshStandardMaterial) => void
 }
@@ -107,26 +109,23 @@ const PRODUCT_LIST: Partial<Record<string, Product>> = {
   },
   // The Video tab's bar turns a pile of VHS tapes.
   media: {
-    // A pile of VHS tapes: it sits low, so in closer and lifted a little. Bloom blurs the sleeves' bright art.
-    model: 'private/apps.vtm',
+    // A pile of blank VHS tapes, their 1980s brands and labels our own. Built in Blender (2026-12-24).
+    // It sits low, so in closer and lifted a little. Bloom blurs the sleeves' bright art.
+    model: 'private/vhs-pile.vtm',
     zoom: 1.12,
     shiftDown: -0.04,
-    bloom: false
+    bloom: false,
+    // White sleeves, which the bar's lights washed out; and a wide, low pile, so little room round it.
+    exposure: 0.72,
+    spin: { margin: 1, elevation: 24 }
   },
-  // The Music tab (to come): Henry's vinyl turntable, its record on the platter. Not tuned yet:
-  // two mirror-bright white metals (Material.004, .011) may need darkening for the floor's reflection.
   music: {
-    model: 'private/music.vtm',
-    // The dust cover (Material.018) is clear plastic in Blender, but came out solid and hid the
-    // record: smoked and see-through.
-    fix: (material) => {
-      if (material.name === 'Material.018') {
-        material.transparent = true
-        material.opacity = 0.18
-        material.depthWrite = false
-        material.color.setRGB(0.55, 0.6, 0.6)
-      }
-    }
+    // A Rega Planar 3 in gloss black, a record on and no dust cover (Henry: so the album's what you look at), built in Blender from Rega's photos (2026-12-24).
+    // The album that's playing is the record's label, so it's seen from well above.
+    model: 'private/planar3.vtm',
+    playingAlbum: true,
+    bloom: false,
+    spin: { margin: 1, elevation: 34, tall: true }
   },
   // On a Steam Deck, the Deck; anywhere else, the Steam Machine (Henry 2026-12-12).
   steam: typeof window !== 'undefined' && window.steamtv?.isSteamDeck ? STEAM_DECK : STEAM_MACHINE,

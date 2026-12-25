@@ -11,6 +11,7 @@ import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js'
 import { stageHeight } from '../../stage'
 import { pacer } from '../pace'
 import type { ConsoleBackdropQuality } from '../../../../shared/types'
+import { showPlayingAlbum } from './playingAlbum'
 import type { Product, Screen } from '../products'
 import { markReleased } from '../gpuRecovery'
 import { shadeAll } from '../../components/studioRoom'
@@ -175,6 +176,7 @@ export async function loadConsole(product: Product): Promise<THREE.Object3D> {
   for (const screen of [product.screen ?? []].flat()) {
     await showScreen(model, screen).catch((err) => console.error(`steamtv: ${screen.image}:`, err))
   }
+  if (product.playingAlbum) showPlayingAlbum(model)
   plainGlass(model)
   model.traverse((o) => {
     const m = o as THREE.Mesh

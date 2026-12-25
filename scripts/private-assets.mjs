@@ -227,8 +227,8 @@ const ASSETS = [
   // The Claude app's talking head (Beacon's; claude_talking.blend, exported with its eyes' and mouth's shape keys). Henry's
   // builds only (`mine`): it's a likeness of a film character, so it's never in the public release, which shows the ring.
   { from: 'models/claude-head.glb', to: 'claude-head.vtm', name: 'Claude talking head', keepAttributes: true, mine: true },
-  { from: 'models/apps.glb', to: 'apps.vtm', name: 'VHS tapes model' },
-  { from: 'models/music.glb', to: 'music.vtm', name: 'Turntable model' },
+  { from: 'models/vhs-pile.glb', to: 'vhs-pile.vtm', name: 'VHS tapes model', keepAttributes: true },
+  { from: 'models/planar3.glb', to: 'planar3.vtm', name: 'Turntable model', keepAttributes: true },
   // What the handhelds' screens show (their home screens), laid on the models' screens.
   { from: 'screens/psp.jpg', to: 'screen-psp.jpg', name: 'PSP screen' },
   { from: 'screens/psvita.jpg', to: 'screen-psvita.jpg', name: 'PS Vita screen' },
