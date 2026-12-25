@@ -249,15 +249,17 @@ const SPECS: Record<TvKind, Spec> = {
     marquee: { x: 0, y: 1.77, z: 0, w: 0.79, h: 0.222, tilt: 0, material: 'RC marquee' }
   },
   pinball: {
-    // A pinball machine of about 1991 with artwork of our own, built in Blender, measured from photos (2026-12-24). The clip
-    // plays on its backglass; a table without one (most of them) has the machine's own picture there.
+    // A pinball machine with a monitor in it (Henry 2026-12-25): the body of 1999's Revenge From Mars, artwork our own,
+    // built in Blender, measured from photos. The clip plays where the real one's picture stands, at the back of the
+    // playfield under the head; a table without one (most of them) has the machine's own picture there.
     url: 'private/pinball.vtm',
-    width: 0.712,
+    width: 0.65,
     bottom: 0,
-    screen: { x: 0, y: 1.66, w: 0.664, h: 0.492, z: -0.393 },
+    screen: { x: 0, y: 1.128, w: 0.48, h: 0.3, z: -0.39 },
     picture: 'quad',
     screenMaterial: 'Pinball Screen',
     idle: true,
+    gloss: 0.03,
     tone: 0.9
   },
   gameboy: {

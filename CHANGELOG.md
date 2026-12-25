@@ -17,7 +17,7 @@ groups of `- ` points. Collect changes under `## Unreleased` until then.
 - **Jaguar CD** tab: games in roms/atarijaguarcd open in BigPEmu, CloneCD (.ccd) dumps too. It has a turning Jaguar of its own with the CD drive on top.
 - **Gamate** and **Game Master** tabs, for two of the Game Boy's rivals of 1990: games in roms/gamate and roms/gmaster open in RetroArch's MAME, which needs each handheld's own ROMs beside its games. Both have a turning model whose screen plays the games' clips.
 - **LaserDisc Arcade** tab, for Dragon's Lair and the other film games: the folders in roms/laserdisc or roms/daphne open in Hypseus Singe, which most need their machine's own ROMs for. Their clips play on an arcade cabinet of their own.
-- **Pinball** tab: tables in roms/vpinball open in Visual Pinball. It has a pinball machine of its own, and a table's clip plays on its backglass.
+- **Pinball** tab: tables in roms/vpinball open in Visual Pinball. It has a pinball machine of its own, the kind with a monitor in its head, and a table's clip plays at the back of its playfield.
 - **Taito Type X** tab, for the arcade board that was a Windows PC: games in roms/type-x, a folder for each, open under Proton. It has a turning Vewlix cabinet of its own, whose wide screen plays the games' clips and whose sign shows each game's logo.
 - **Commodore PET** tab, for the all-in-one of 1977: disks, tapes and programs in roms/pet open in RetroArch's VICE, no ROMs needed. Its games' clips play on a blue-faced PET 2001's own screen.
 - **TRS-80** tab: programs and disks in roms/trs-80 open in RetroArch's MAME. It needs the computer's own ROMs, MAME's trs80l2.zip, in the same folder, and MAME still counts it as unfinished, so some games may not run. Clips play on a Model I's own monitor.

@@ -337,8 +337,8 @@ const TV: Record<TvKind, { width: number; x: number; z: number; yaw: number }> =
   vewlix: { width: 0.47, x: -0.118, z: 0.08, yaw: -0.34 },
   // Its seat before it: further back, and turned to show the screen past it.
   racecab: { width: 0.43, x: -0.118, z: -0.02, yaw: -0.36 },
-  // Twice as deep as it's wide: turned further, to show its side and its playfield.
-  pinball: { width: 0.355, x: -0.118, z: 0.02, yaw: -0.5 },
+  // Its picture's deep under its head: turned less than its length asks for, to keep the picture in view.
+  pinball: { width: 0.345, x: -0.118, z: 0.02, yaw: -0.2 },
   mvs: { width: 0.36, x: -0.118, z: 0.12, yaw: -0.3 },
   // In front of its box, to the right, covering the box's side, facing the viewer (Henry).
   gameboy: { width: 0.4, x: 0.16, z: 0.2, yaw: -0.05 },

@@ -445,7 +445,7 @@ const PRODUCT_LIST: Partial<Record<string, Product>> = {
     spin: { elevation: 6, margin: 1.03, tall: true }
   },
   vpinball: {
-    // A pinball machine of about 1991 with artwork of our own. Built in Blender (2026-12-24).
+    // A Pinball 2000 machine, the body of 1999's Revenge From Mars, with artwork of our own. Built in Blender (2026-12-25).
     model: 'private/pinball.vtm',
     // From higher up, into its playfield.
     spin: { elevation: 18, margin: 1.03, tall: true }
