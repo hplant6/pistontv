@@ -74,7 +74,7 @@ import { atari800Command } from './atari800'
 import { np2kaiCommand, quasi88Command } from './nec'
 import { appleWinCommand, fuseCommand, hatariCommand } from './homeComputers'
 import { hypseusCommand, tableTitle, vpinballCommand } from './arcadeMachines'
-import { a5200Command, arcadiaCommand, archimedesCommand, arduboyCommand, astrocadeCommand, bbcMicroCommand, ccdToCue, cdtvCommand, channelfCommand, crvisionCommand, gamateCommand, gamecomCommand, gmasterCommand, jaguarCdCommand, laserActiveCommand, petCommand, pv1000Command, scvCommand, sgxCommand, supracanCommand, ti99Command, tic80Command, trs80Command, vmuCommand, vsmileCommand, xvicCommand } from './cartridges'
+import { a5200Command, arcadiaCommand, archimedesCommand, arduboyCommand, astrocadeCommand, bbcMicroCommand, ccdToCue, cdtvCommand, channelfCommand, crvisionCommand, dragon32Command, dragonTapeCommand, gamateCommand, gamecomCommand, gmasterCommand, jaguarCdCommand, laserActiveCommand, motoCommand, petCommand, pv1000Command, scvCommand, sgxCommand, supracanCommand, ti99Command, tic80Command, trs80Command, vmuCommand, vsmileCommand, xvicCommand, zx81Command } from './cartridges'
 import { a2rImage } from './a2r'
 import type { DiscGame } from './discs'
 import { iigsCommand, miniVmacCommand } from './apples'
@@ -1511,6 +1511,39 @@ describe('apple ii and zx spectrum', () => {
     expect(await line(ti99Command(config, parsec, data))).toBe(`ti99_4a -rompath "${join(root, 'ti99')}" -cart "${parsec.path}"\n`)
   })
 
+  it('opens ZX81, Thomson and Dragon 32 games, types what starts a tape, and never lists their ROMs', async () => {
+    const root = await mkdtemp(join(tmpdir(), 'steamtv-dragon-'))
+    const tape = (type: number): Buffer => Buffer.from([0x55, 0x55, 0x55, 0x3c, 0x00, 0x0f, ...Buffer.from('GAME    '), type, 0, 0, 0, 0, 0, 0])
+    expect(dragonTapeCommand(tape(0))).toBe('CLOAD\\nRUN\\n')
+    expect(dragonTapeCommand(tape(2))).toBe('CLOADM:EXEC\\n')
+    expect(dragonTapeCommand(Buffer.alloc(40))).toBe('CLOADM:EXEC\\n')
+    const files: Record<string, Record<string, Buffer | string>> = {
+      zx81: { '3D Monster Maze.p': '', 'readme.txt': '' },
+      moto: { "L'Aigle d'Or (MO5).k7": '' },
+      dragon32: { 'Adventure.cas': tape(0), 'Berserk.rom': '', 'Chuckie Egg.cas': tape(2), 'dragon32.zip': '', 'dragon_fdc.zip': '' }
+    }
+    for (const [folder, names] of Object.entries(files)) {
+      await mkdir(join(root, folder))
+      for (const [name, bytes] of Object.entries(names)) await writeFile(join(root, folder, name), bytes)
+    }
+    const config = { romRoot: root, retroarch: ['retroarch'], eightyOneCore: '/c/81.so', theodoreCore: '/c/theodore.so' } as Config
+    const data = await mkdtemp(join(tmpdir(), 'steamtv-data-'))
+    const [maze, ...noMore] = await loadRegionalGames(config, 'zx81')
+    expect(noMore).toEqual([])
+    expect(zx81Command(config, maze).args).toEqual(['-L', '/c/81.so', '-f', maze.path])
+    const [aigle] = await loadRegionalGames(config, 'moto')
+    expect(motoCommand(config, aigle).args).toEqual(['-L', '/c/theodore.so', '-f', aigle.path])
+    const dragon = await loadRegionalGames(config, 'dragon32')
+    expect(dragon.map((game) => game.title)).toEqual(['Adventure', 'Berserk', 'Chuckie Egg'])
+    const lines = await Promise.all(dragon.map(async (game) => readFile((await dragon32Command(config, game, data)).args.at(-1)!, 'utf8')))
+    const roms = `-rompath "${join(root, 'dragon32')}"`
+    expect(lines).toEqual([
+      `dragon32 -autoboot_delay 4 -autoboot_command CLOAD\\nRUN\\n ${roms} -cass "${dragon[0].path}"\n`,
+      `dragon32 ${roms} -cart "${dragon[1].path}"\n`,
+      `dragon32 -autoboot_delay 4 -autoboot_command CLOADM:EXEC\\n ${roms} -cass "${dragon[2].path}"\n`
+    ])
+  })
+
   it('puts driving games on the racing cabinet, clones too, whatever their board', async () => {
     const root = await mkdtemp(join(tmpdir(), 'steamtv-racing-'))
     await mkdir(join(root, 'mame'))
@@ -1630,16 +1663,17 @@ describe('fm towns', () => {
 })
 
 describe('atari 800 and sharp x1', () => {
-  it('lists both Atari folders on one tab, with short names in full, and opens them', async () => {
+  it('lists the Atari 800 and the XEGS on a tab each, with short names in full, and opens them', async () => {
     const root = await mkdtemp(join(tmpdir(), 'steamtv-atari-'))
     for (const file of ['atari800/M.U.L.E. (1983)(Electronic Arts).atr', 'atarixe/brnblstr.zip', 'atarixe/dummy.a52', 'x1/Xevious (Disk 1).d88', 'x1/Xevious (Disk 2).d88']) {
       await mkdir(join(root, file.split('/')[0]), { recursive: true })
       await writeFile(join(root, file), '')
     }
     const config = { romRoot: root, retroarch: ['retroarch'], atari800Core: '/cores/a.so', x1Core: '/cores/x1.so' } as Config
-    expect((await regionalGames(config, 'atari800')).map((g) => g.id)).toEqual(['atarixe:brnblstr.zip', 'atari800:M.U.L.E. (1983)(Electronic Arts).atr'])
-    expect((await regionalGames(config, 'atari800'))[0].title).toBe('Barnyard Blaster')
-    expect(gameTab('atarixe:brnblstr.zip')).toBe('atari800')
+    expect((await regionalGames(config, 'atari800')).map((g) => g.id)).toEqual(['atari800:M.U.L.E. (1983)(Electronic Arts).atr'])
+    expect((await regionalGames(config, 'atarixe')).map((g) => g.id)).toEqual(['atarixe:brnblstr.zip'])
+    expect((await regionalGames(config, 'atarixe'))[0].title).toBe('Barnyard Blaster')
+    expect(gameTab('atarixe:brnblstr.zip')).toBe('atarixe')
     const [barnyard] = await loadRegionalGames(config, 'atarixe')
     expect(await atari800Command(config, barnyard)).toEqual({ command: 'retroarch', args: ['-L', '/cores/a.so', '-f', barnyard.path] })
     const [xevious, ...rest] = await loadRegionalGames(config, 'x1')

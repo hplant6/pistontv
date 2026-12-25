@@ -1290,6 +1290,46 @@ export function App() {
           onNavigate={setScreen}
         />
       )}
+      {screen === 'atarixe' && home && (
+        <Library
+          screen="atarixe"
+          load={loadRegional.atarixe}
+          empty="No Atari XEGS games found. pistonTV looks in your EmuDeck roms/atarixe folder."
+          onFavorite={window.steamtv.toggleFavorite}
+          logos={home.platformLogos}
+          onNavigate={setScreen}
+        />
+      )}
+      {screen === 'zx81' && home && (
+        <Library
+          screen="zx81"
+          load={loadRegional.zx81}
+          empty="No ZX81 games found. pistonTV looks in your EmuDeck roms/zx81 folder."
+          onFavorite={window.steamtv.toggleFavorite}
+          logos={home.platformLogos}
+          onNavigate={setScreen}
+        />
+      )}
+      {screen === 'moto' && home && (
+        <Library
+          screen="moto"
+          load={loadRegional.moto}
+          empty="No Thomson MO5 games found. pistonTV looks in your EmuDeck roms/moto folder."
+          onFavorite={window.steamtv.toggleFavorite}
+          logos={home.platformLogos}
+          onNavigate={setScreen}
+        />
+      )}
+      {screen === 'dragon32' && home && (
+        <Library
+          screen="dragon32"
+          load={loadRegional.dragon32}
+          empty="No Dragon 32 games found. pistonTV looks in your EmuDeck roms/dragon32 folder."
+          onFavorite={window.steamtv.toggleFavorite}
+          logos={home.platformLogos}
+          onNavigate={setScreen}
+        />
+      )}
       {screen === 'supergrafx' && home && (
         <Library
           screen="supergrafx"
@@ -1314,7 +1354,7 @@ export function App() {
         <Library
           screen="atari800"
           load={loadRegional.atari800}
-          empty="No Atari 800 games found. pistonTV looks in your EmuDeck roms/atari800 or roms/atarixe folder."
+          empty="No Atari 800 games found. pistonTV looks in your EmuDeck roms/atari800 folder."
           onFavorite={window.steamtv.toggleFavorite}
           logos={home.platformLogos}
           onNavigate={setScreen}

@@ -500,6 +500,22 @@ const PRODUCT_LIST: Partial<Record<string, Product>> = {
     // Sega's Visual Memory Unit (1998), the Dreamcast's memory card. Built in Blender, measured from photos (2026-12-24), standing up.
     model: 'private/vmu.vtm'
   },
+  atarixe: {
+    // The Atari XE Video Game System (1987), its keyboard plugged in. Built in Blender, measured from photos (2026-12-24).
+    model: 'private/xegs.vtm'
+  },
+  zx81: {
+    // The Sinclair ZX81 (1981). Built in Blender, measured from photos (2026-12-24).
+    model: 'private/zx81.vtm'
+  },
+  moto: {
+    // Thomson's MO5 (1984), the French schools' computer. Built in Blender, measured from photos (2026-12-24).
+    model: 'private/mo5.vtm'
+  },
+  dragon32: {
+    // The Welsh Dragon 32 (1982). Built in Blender, measured from photos (2026-12-24).
+    model: 'private/dragon32.vtm'
+  },
   vic20: {
     // The Commodore 64's case in its first colours: built from ours, its keys and badges measured from photos (2026-12-24).
     model: 'private/vic20.vtm'

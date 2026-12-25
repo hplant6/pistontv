@@ -84,6 +84,9 @@ export const TAB_LIST: { id: 'home' | HideableTab; label: string }[] = [
   { id: 'vsmile', label: 'V.Smile' },
   { id: 'ti99', label: 'TI-99/4A' },
   { id: 'vmu', label: 'Dreamcast VMU' },
+  { id: 'zx81', label: 'ZX81' },
+  { id: 'moto', label: 'Thomson MO5' },
+  { id: 'dragon32', label: 'Dragon 32' },
   { id: 'colecovision', label: 'ColecoVision' },
   { id: 'intellivision', label: 'Intellivision' },
   { id: 'odyssey2', label: 'Odyssey 2' },
@@ -107,6 +110,7 @@ export const TAB_LIST: { id: 'home' | HideableTab; label: string }[] = [
   { id: 'atarist', label: 'Atari ST' },
   { id: 'x1', label: 'Sharp X1' },
   { id: 'atari800', label: 'Atari 800' },
+  { id: 'atarixe', label: 'Atari XEGS' },
   { id: 'gx4000', label: 'GX4000' },
   { id: 'cdimono1', label: 'CD-i' },
   { id: 'ngage', label: 'N-Gage' },
@@ -177,7 +181,7 @@ export function newPlaylistPlace(screen: string): PlaylistPlace {
  */
 export function gameTab(id: string): LayoutTab | null {
   const prefix = id.slice(0, id.indexOf(':'))
-  const tab = prefix === 'shortcut' ? 'steam' : prefix === 'arcade' && id.startsWith('arcade:neogeo/') ? 'neogeo' : prefix === 'tgcd' ? 'tg16' : prefix === 'wonderswan' ? 'wonderswancolor' : prefix === 'pcenginecd' ? 'pcengine' : prefix === 'msx' ? 'msx1' : prefix === 'atarixe' ? 'atari800' : prefix === 'daphne' ? 'laserdisc' : prefix
+  const tab = prefix === 'shortcut' ? 'steam' : prefix === 'arcade' && id.startsWith('arcade:neogeo/') ? 'neogeo' : prefix === 'tgcd' ? 'tg16' : prefix === 'wonderswan' ? 'wonderswancolor' : prefix === 'pcenginecd' ? 'pcengine' : prefix === 'msx' ? 'msx1' : prefix === 'daphne' ? 'laserdisc' : prefix
   return (PLAYLIST_TABS as string[]).includes(tab) ? (tab as LayoutTab) : null
 }
 

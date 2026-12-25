@@ -96,7 +96,8 @@ New games show up the next time you open their tab, or when you come back to pis
 | Macintosh | macintosh | RetroArch (Mini vMac), which needs `MacII.ROM` in RetroArch's system folder | .dsk, .img, .hvf, .zip |
 | Atari ST | atarist | RetroArch (Hatari), which needs `tos.img` (the computer's TOS) in RetroArch's system folder | .st, .msa, .stx, .dim, .ipf, .m3u, .zip |
 | Sharp X1 | x1 | RetroArch (X1); IPLROM.X1 and IPLROM.X1T in an xmil folder in RetroArch's system folder are optional | .dx1, .2d, .2hd, .d88, .hdm, .xdf, .tap, .zip |
-| Atari 800 | atari800, atarixe | RetroArch (Atari800) | .atr, .atx, .xfd, .dcm, .cas, .car, .rom, .bin, .com, .xex, .zip, .7z |
+| Atari 800 | atari800 | RetroArch (Atari800) | .atr, .atx, .xfd, .dcm, .cas, .car, .rom, .bin, .com, .xex, .zip, .7z |
+| Atari XEGS | atarixe | RetroArch (Atari800) | .atr, .atx, .xfd, .dcm, .cas, .car, .rom, .bin, .com, .xex, .zip, .7z |
 | Atari 2600 | atari2600 | RetroArch (Stella) | .a26, .bin, .zip, .7z |
 | Atari 5200 | atari5200 | RetroArch (a5200) | .a52, .bin, .car, .rom, .zip, .7z |
 | PV-1000 | pv1000 | RetroArch (MAME), no BIOS needed | .bin, .zip, .7z |
@@ -126,6 +127,9 @@ New games show up the next time you open their tab, or when you come back to pis
 | V.Smile | vsmile | RetroArch (MAME), which needs the console's own ROM, MAME's `vsmile.zip`, in the same folder. MAME's V.Smile still has faults in its picture and sound | .bin, .zip, .7z |
 | TI-99/4A | ti99 | RetroArch (MAME), which needs the computer's own ROMs, MAME's `ti99_4a.zip`, in the same folder. It starts at the computer's title screen: press a key, then the game's number, so have a keyboard at hand | .rpk, .zip |
 | Dreamcast VMU | vmu | RetroArch (VeMUlator), no BIOS needed | .vms, .dci, .bin, .zip, .7z |
+| ZX81 | zx81 | RetroArch (EightyOne), no BIOS needed | .p, .tzx, .t81, .zip, .7z |
+| Thomson MO5 | moto | RetroArch (Theodore), no BIOS needed. It picks the computer (MO5, MO6, TO7, TO8...) by the file's name | .fd, .sap, .k7, .m7, .m5, .rom, .zip, .7z |
+| Dragon 32 | dragon32 | RetroArch (MAME), which needs the computer's own ROMs, MAME's `dragon32.zip` and, for its disk controller, `dragon_fdc.zip`, in the same folder. pistonTV types the command that starts a tape | .cas, .wav, .ccc, .rom, .zip |
 | Virtual Boy | virtualboy | RetroArch (Beetle VB) | .vb, .vboy, .bin, .zip, .7z |
 | Neo Geo Pocket Color | ngpc | RetroArch (Beetle NeoPop) | .ngc, .ngp, .ngpc, .npc, .bin, .zip, .7z |
 | Neo Geo Pocket | ngp | RetroArch (Beetle NeoPop) | .ngp, .ngc, .bin, .zip, .7z |

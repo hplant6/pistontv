@@ -822,7 +822,7 @@ const ERA: Record<string, TvKind> = {
   // The 70s (Henry 2026-12-24).
   channelf: 'crt70', atari2600: 'crt70', odyssey2: 'crt70', intellivision: 'crt70',
   // The 80s.
-  nes: 'crt80', famicom: 'crt80', fds: 'crt80', 'sg-1000': 'crt80', mastersystem: 'crt80', atari5200: 'crt80', pv1000: 'crt80', supergrafx: 'crt80', supracan: 'crt90', arcadia: 'crt80', laseractive: 'crt90', scv: 'crt80', cdtv: 'crt90', archimedes: 'crt90', bbcmicro: 'crt80', atom: 'crt80', amstradcpc: 'crt80', crvision: 'crt80', ti99: 'crt80', vsmile: 'crt00', astrocde: 'crt70', atarijaguarcd: 'crt90', atari7800: 'crt80', colecovision: 'crt80', gameandwatch: 'crt80', gx4000: 'crt80', c64: 'crt80', vic20: 'crt80', zxspectrum: 'crt80', atari800: 'crt80', atarixe: 'crt80', msx: 'crt80', msx1: 'crt80', msx2: 'crt80', tg16: 'crt80',
+  nes: 'crt80', famicom: 'crt80', fds: 'crt80', 'sg-1000': 'crt80', mastersystem: 'crt80', atari5200: 'crt80', pv1000: 'crt80', supergrafx: 'crt80', supracan: 'crt90', arcadia: 'crt80', laseractive: 'crt90', scv: 'crt80', cdtv: 'crt90', archimedes: 'crt90', bbcmicro: 'crt80', atom: 'crt80', amstradcpc: 'crt80', crvision: 'crt80', ti99: 'crt80', zx81: 'crt80', moto: 'crt80', dragon32: 'crt80', vsmile: 'crt00', astrocde: 'crt70', atarijaguarcd: 'crt90', atari7800: 'crt80', colecovision: 'crt80', gameandwatch: 'crt80', gx4000: 'crt80', c64: 'crt80', vic20: 'crt80', zxspectrum: 'crt80', atari800: 'crt80', atarixe: 'crt80', msx: 'crt80', msx1: 'crt80', msx2: 'crt80', tg16: 'crt80',
   // The CD add-on with the console it plugged into (Henry's TG16 tab holds both).
   tgcd: 'crt80', pcengine: 'crt80', pcenginecd: 'crt80',
   genesis: 'crt80', megadrive: 'crt80', megadrivejp: 'crt80',

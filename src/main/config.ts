@@ -223,6 +223,10 @@ export interface Config {
   vsmileLayout?: SteamLayout
   ti99Layout?: SteamLayout
   vmuLayout?: SteamLayout
+  atarixeLayout?: SteamLayout
+  zx81Layout?: SteamLayout
+  motoLayout?: SteamLayout
+  dragon32Layout?: SteamLayout
   x1Layout?: SteamLayout
   atari800Layout?: SteamLayout
   /** How the SNES tab lays out its games (default rows). Set from Settings. */
@@ -517,6 +521,8 @@ export interface Config {
   muCore?: string
   jollyCvCore?: string
   vemulatorCore?: string
+  eightyOneCore?: string
+  theodoreCore?: string
   /** How to start Ruffle, for Flash games (default: its Flatpak). */
   ruffle?: string[]
   /** The phone in EKA2L1 that Symbian games play on, by its code (NHL-8, a 3650, say; default: the last one used there). */

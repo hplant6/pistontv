@@ -157,6 +157,8 @@ export const B2_CORE = join(CORES, 'b2_libretro.so')
 export const MU_CORE = join(CORES, 'mu_libretro.so')
 export const JOLLYCV_CORE = join(CORES, 'jollycv_libretro.so')
 export const VEMULATOR_CORE = join(CORES, 'vemulator_libretro.so')
+export const EIGHTYONE_CORE = join(CORES, '81_libretro.so')
+export const THEODORE_CORE = join(CORES, 'theodore_libretro.so')
 export const A5200_CORE = join(CORES, 'a5200_libretro.so')
 export const FREECHAF_CORE = join(CORES, 'freechaf_libretro.so')
 export const TIC80_CORE = join(CORES, 'tic80_libretro.so')
@@ -334,6 +336,7 @@ export function emulatorInstalled(config: Config, tab: Exclude<LayoutTab, 'steam
     case 'astrocde':
     case 'vsmile':
     case 'ti99':
+    case 'dragon32':
     case 'atom':
       return canRun(config.retroarch ?? RETROARCH) && existsSync(arcadeCoreFile(config, 'mame'))
     case 'macintosh':
@@ -356,6 +359,10 @@ export function emulatorInstalled(config: Config, tab: Exclude<LayoutTab, 'steam
       return canRun(config.retroarch ?? RETROARCH) && existsSync(config.jollyCvCore ?? JOLLYCV_CORE)
     case 'vmu':
       return canRun(config.retroarch ?? RETROARCH) && existsSync(config.vemulatorCore ?? VEMULATOR_CORE)
+    case 'zx81':
+      return canRun(config.retroarch ?? RETROARCH) && existsSync(config.eightyOneCore ?? EIGHTYONE_CORE)
+    case 'moto':
+      return canRun(config.retroarch ?? RETROARCH) && existsSync(config.theodoreCore ?? THEODORE_CORE)
     case 'palm':
       return canRun(config.retroarch ?? RETROARCH) && existsSync(config.muCore ?? MU_CORE)
     case 'atari5200':
@@ -375,6 +382,7 @@ export function emulatorInstalled(config: Config, tab: Exclude<LayoutTab, 'steam
     case 'x1':
       return canRun(config.retroarch ?? RETROARCH) && existsSync(config.x1Core ?? X1_CORE)
     case 'atari800':
+    case 'atarixe':
       return canRun(config.retroarch ?? RETROARCH) && existsSync(config.atari800Core ?? ATARI800_CORE)
     case 'intellivision':
       return canRun(config.retroarch ?? RETROARCH) && existsSync(config.intellivisionCore ?? FREEINTV_CORE)

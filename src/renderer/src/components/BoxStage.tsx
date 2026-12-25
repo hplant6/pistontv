@@ -34,7 +34,7 @@ const DEPTH: Record<string, number> = {
   switch: 0.24, switch2: 0.24, psx: 0.24, dreamcast: 0.24, saturn: 0.26, saturnjp: 0.24, pcengine: 0.24, pcenginecd: 0.24, supergrafx: 0.24, segacd: 0.26, neogeocd: 0.24, pcfx: 0.24, '3do': 0.24, amigacd32: 0.24, cdimono1: 0.24, psp: 0.28, psvita: 0.28, nds: 0.3, n3ds: 0.3,
   // Cardboard boxes at their real depths (Henry 2026-12-24; NES, SNES, N64 and Game Boy from box protectors' sizes, the rest
   // by their kind); they were twice as deep. Then Sega's plastic clamshells.
-  nes: 0.13, famicom: 0.16, fds: 0.1, 'sg-1000': 0.15, snes: 0.27, sfc: 0.16, n64: 0.27, gb: 0.2, gbc: 0.2, gba: 0.19, atari7800: 0.14, atari2600: 0.12, atari5200: 0.16, pv1000: 0.15, supracan: 0.17, channelf: 0.17, arcadia: 0.15, laseractive: 0.03, scv: 0.17, tic80: 0.16, archimedes: 0.17, atarijaguarcd: 0.17, cdtv: 0.24, gamate: 0.2, gmaster: 0.2, laserdisc: 0.17, vpinball: 0.17, pet: 0.17, 'trs-80': 0.17, bbcmicro: 0.15, atom: 0.14, palm: 0.2, amstradcpc: 0.11, flash: 0.14, symbian: 0.2, crvision: 0.15, vsmile: 0.16, ti99: 0.14, vmu: 0.24, astrocde: 0.16, colecovision: 0.15, intellivision: 0.15, odyssey2: 0.17, gameandwatch: 0.3, pokemini: 0.22, megaduck: 0.22, supervision: 0.17, arduboy: 0.2, gamecom: 0.17, vic20: 0.15, msx: 0.15, msx1: 0.15, msx2: 0.15, msxturbor: 0.15, x68000: 0.17, fmtowns: 0.17, pc88: 0.17, pc98: 0.17, apple2: 0.17, zxspectrum: 0.15, apple2gs: 0.17, macintosh: 0.17, atarist: 0.17, x1: 0.17, atari800: 0.17, atarixe: 0.16, ngage: 0.22, pico8: 0.16, wasm4: 0.16, virtualboy: 0.19, ngpc: 0.17, ngp: 0.17, wonderswancolor: 0.18, wonderswan: 0.18, gx4000: 0.17, vectrex: 0.15, amiga: 0.17, dos: 0.17, c64: 0.17, jaguar: 0.16, lynx: 0.17, tg16: 0.15,
+  nes: 0.13, famicom: 0.16, fds: 0.1, 'sg-1000': 0.15, snes: 0.27, sfc: 0.16, n64: 0.27, gb: 0.2, gbc: 0.2, gba: 0.19, atari7800: 0.14, atari2600: 0.12, atari5200: 0.16, pv1000: 0.15, supracan: 0.17, channelf: 0.17, arcadia: 0.15, laseractive: 0.03, scv: 0.17, tic80: 0.16, archimedes: 0.17, atarijaguarcd: 0.17, cdtv: 0.24, gamate: 0.2, gmaster: 0.2, laserdisc: 0.17, vpinball: 0.17, pet: 0.17, 'trs-80': 0.17, bbcmicro: 0.15, atom: 0.14, palm: 0.2, amstradcpc: 0.11, flash: 0.14, symbian: 0.2, crvision: 0.15, vsmile: 0.16, ti99: 0.14, vmu: 0.24, zx81: 0.15, moto: 0.15, dragon32: 0.15, astrocde: 0.16, colecovision: 0.15, intellivision: 0.15, odyssey2: 0.17, gameandwatch: 0.3, pokemini: 0.22, megaduck: 0.22, supervision: 0.17, arduboy: 0.2, gamecom: 0.17, vic20: 0.15, msx: 0.15, msx1: 0.15, msx2: 0.15, msxturbor: 0.15, x68000: 0.17, fmtowns: 0.17, pc88: 0.17, pc98: 0.17, apple2: 0.17, zxspectrum: 0.15, apple2gs: 0.17, macintosh: 0.17, atarist: 0.17, x1: 0.17, atari800: 0.17, atarixe: 0.16, ngage: 0.22, pico8: 0.16, wasm4: 0.16, virtualboy: 0.19, ngpc: 0.17, ngp: 0.17, wonderswancolor: 0.18, wonderswan: 0.18, gx4000: 0.17, vectrex: 0.15, amiga: 0.17, dos: 0.17, c64: 0.17, jaguar: 0.16, lynx: 0.17, tg16: 0.15,
   genesis: 0.32, megadrive: 0.32, megadrivejp: 0.32, mastersystem: 0.32, gamegear: 0.17, sega32x: 0.17, neogeo: 0.4, atarijaguar: 0.16, app: 0.18, arcade: 0.17,
   cps: 0.17, mvs: 0.17, racing: 0.17, model2: 0.17, model3: 0.17, naomi: 0.17, naomi2: 0.17, stv: 0.17, atomiswave: 0.17,
   // The Video tab's films and shows: a DVD case, as the disc consoles'. Music's albums: a CD's jewel case.
@@ -483,6 +483,10 @@ const SCENE_CONSOLES: Record<string, { product: string; cm: number; yaw?: number
   crvision: { product: 'crvision', cm: 35 },
   vsmile: { product: 'vsmile', cm: 27 },
   ti99: { product: 'ti99', cm: 36 },
+  // 17 cm across: larger than to scale, still a small one.
+  zx81: { product: 'zx81', cm: 24 },
+  moto: { product: 'moto', cm: 33 },
+  dragon32: { product: 'dragon32', cm: 34 },
   // 39 cm across, its two hand grips before it.
   astrocde: { product: 'astrocde', cm: 34 },
   atarijaguarcd: { product: 'atarijaguarcd', cm: 24 },
@@ -497,7 +501,8 @@ const SCENE_CONSOLES: Record<string, { product: string; cm: number; yaw?: number
   msxturbor: { product: 'msxturbor', cm: 34, dx: -0.02 },
   // 40 cm across: the same.
   atari800: { product: 'atari800', cm: 34, dx: -0.02 },
-  atarixe: { product: 'atari800', cm: 34, dx: -0.02 },
+  // With its keyboard before it.
+  atarixe: { product: 'atarixe', cm: 33 },
   genesis: { product: 'genesis', cm: 34 },
   megadrive: { product: 'megadrive', cm: 34 },
   megadrivejp: { product: 'megadrivejp', cm: 34 },

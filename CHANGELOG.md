@@ -33,6 +33,10 @@ groups of `- ` points. Collect changes under `## Unreleased` until then.
 - **V.Smile** tab: games in roms/vsmile open in RetroArch's MAME, which needs the console's own ROM, MAME's vsmile.zip, in the same folder. It has a turning console of its own, in orange and purple.
 - **TI-99/4A** tab: cartridges (.rpk) in roms/ti99 open in RetroArch's MAME, which needs the computer's own ROMs, MAME's ti99_4a.zip, in the same folder. It has a turning computer of its own, in brushed metal.
 - **Dreamcast VMU** tab, for the memory card's own little games: those in roms/vmu open in RetroArch's VeMUlator, no BIOS needed. Their clips play on a VMU's own screen.
+- **Atari XEGS** tab: the games in roms/atarixe, on the Atari 800's tab until now, have one of their own, with a turning XEGS, its pastel buttons and its keyboard.
+- **ZX81** tab: tapes in roms/zx81 open in RetroArch's EightyOne, no BIOS needed. It has a turning ZX81 of its own, every keyword on its keys.
+- **Thomson MO5** tab, for the French schools' computers: tapes, disks and cartridges in roms/moto open in RetroArch's Theodore, no BIOS needed. It has a turning MO5 of its own.
+- **Dragon 32** tab, for the Welsh one: tapes and cartridges in roms/dragon32 open in RetroArch's MAME, and pistonTV types the command that starts a tape. It needs the computer's own ROMs, MAME's dragon32.zip and dragon_fdc.zip, in the same folder. It has a turning Dragon of its own.
 - A 1970s TV, Zenith's orange portable of 1977, plays the clips of Channel F, Atari 2600, Odyssey 2 and Intellivision games.
 
 ### Fixed

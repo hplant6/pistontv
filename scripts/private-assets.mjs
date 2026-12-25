@@ -187,6 +187,10 @@ const ASSETS = [
   { from: 'models/vsmile.glb', to: 'vsmile.vtm', name: 'V.Smile model', keepAttributes: true },
   { from: 'models/ti994a.glb', to: 'ti994a.vtm', name: 'TI-99/4A model', keepAttributes: true },
   { from: 'models/vmu.glb', to: 'vmu.vtm', name: 'Dreamcast VMU model', keepAttributes: true },
+  { from: 'models/xegs.glb', to: 'xegs.vtm', name: 'Atari XEGS model', keepAttributes: true },
+  { from: 'models/zx81.glb', to: 'zx81.vtm', name: 'ZX81 model', keepAttributes: true },
+  { from: 'models/mo5.glb', to: 'mo5.vtm', name: 'Thomson MO5 model', keepAttributes: true },
+  { from: 'models/dragon32.glb', to: 'dragon32.vtm', name: 'Dragon 32 model', keepAttributes: true },
   // `shelf`: no tab shows them (nothing plays the Odyssey's games; the System II's are the Channel F's), so they're kept in
   // the repo for the website's catalog (pistontv.org/models), not put in the app.
   { from: 'models/odyssey.glb', to: 'odyssey.vtm', name: 'Magnavox Odyssey model', keepAttributes: true, shelf: true },

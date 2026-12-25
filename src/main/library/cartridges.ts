@@ -4,7 +4,7 @@ import { homedir } from 'node:os'
 import { basename, join, relative } from 'node:path'
 import type { Config } from '../config'
 import { discContent, dumpName, type DiscGame } from './discs'
-import { A5200_CORE, arcadeCoreFile, ARDENS_CORE, ARDUOUS_CORE, ARES, FREECHAF_CORE, jaguarEmulator, PUAE_CORE, RETROARCH, sgxCoreFile, B2_CORE, TIC80_CORE, JOLLYCV_CORE, VEMULATOR_CORE, XPET_CORE, XVIC_CORE } from './emulators'
+import { A5200_CORE, arcadeCoreFile, ARDENS_CORE, ARDUOUS_CORE, ARES, FREECHAF_CORE, jaguarEmulator, PUAE_CORE, RETROARCH, sgxCoreFile, B2_CORE, TIC80_CORE, JOLLYCV_CORE, EIGHTYONE_CORE, THEODORE_CORE, VEMULATOR_CORE, XPET_CORE, XVIC_CORE } from './emulators'
 import { romRoot } from './emudeck'
 import { gameDisks } from './x68000'
 
@@ -221,3 +221,24 @@ export const vsmileCommand = (config: Config, game: DiscGame, data = join(DATA, 
 
 export const ti99Command = (config: Config, game: DiscGame, data = join(DATA, 'ti99')): Promise<{ command: string; args: string[] }> =>
   mameCommand(config, game, data, 'ti99_4a', join(romRoot(config), 'ti99'), 'cart')
+
+/** EightyOne, which loads and starts a ZX81's tape by itself. No BIOS. */
+export const zx81Command = (config: Config, game: DiscGame): { command: string; args: string[] } => open(config, config.eightyOneCore ?? EIGHTYONE_CORE, game.path)
+
+/** Theodore, which picks the Thomson (MO5, TO8...) by the file's name and starts it. No BIOS. */
+export const motoCommand = (config: Config, game: DiscGame): { command: string; args: string[] } => open(config, config.theodoreCore ?? THEODORE_CORE, game.path)
+
+/** What to type to start a Dragon's tape: its first block says if it holds BASIC (type 0) or machine code (2). */
+export function dragonTapeCommand(tape: Buffer): string {
+  const at = tape.indexOf(Buffer.from([0x55, 0x3c, 0x00, 0x0f]))
+  return at >= 0 && tape[at + 12] === 0 ? 'CLOAD\\nRUN\\n' : 'CLOADM:EXEC\\n'
+}
+
+/** MAME's Dragon 32: a cartridge starts by itself, a tape by the command typed for it. */
+export async function dragon32Command(config: Config, game: DiscGame, data = join(DATA, 'dragon32')): Promise<{ command: string; args: string[] }> {
+  const [file = game.path] = await gameDisks(game, data, ['cas', 'wav', 'ccc', 'rom'])
+  const roms = join(romRoot(config), 'dragon32')
+  if (!/\.(cas|wav)$/i.test(file)) return mameCommand(config, game, data, 'dragon32', roms, 'cart', file)
+  const typed = /\.cas$/i.test(file) ? dragonTapeCommand(await readFile(file)) : 'CLOADM:EXEC\\n'
+  return mameCommand(config, game, data, `dragon32 -autoboot_delay 4 -autoboot_command ${typed}`, roms, 'cass', file)
+}

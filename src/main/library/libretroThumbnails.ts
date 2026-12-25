@@ -129,6 +129,8 @@ const SYSTEMS: Record<string, string[]> = {
   amstradcpc: ['Amstrad - CPC'],
   crvision: ['VTech - CreatiVision'],
   vsmile: ['VTech - V.Smile'],
+  zx81: ['Sinclair - ZX 81'],
+  moto: ['Thomson - MOTO'],
   jaguar: ['Atari - Jaguar'],
   psx: ['Sony - PlayStation'],
   psp: ['Sony - PlayStation Portable'],

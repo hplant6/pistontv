@@ -4,7 +4,7 @@ import { recentsLayout, type Config } from '../config'
 import { atari800Command, x1Command, XE_TITLES } from './atari800'
 import { atomCommand, atomGames } from './atom'
 import { hypseusCommand, laserdiscGames, tableTitle, vpinballCommand } from './arcadeMachines'
-import { a5200Command, arcadiaCommand, archimedesCommand, arduboyCommand, astrocadeCommand, bbcMicroCommand, cdtvCommand, channelfCommand, crvisionCommand, gamateCommand, gamecomCommand, gmasterCommand, jaguarCdCommand, laserActiveCommand, petCommand, pv1000Command, scvCommand, sgxCommand, supracanCommand, ti99Command, tic80Command, trs80Command, vmuCommand, vsmileCommand, xvicCommand } from './cartridges'
+import { a5200Command, arcadiaCommand, archimedesCommand, arduboyCommand, astrocadeCommand, bbcMicroCommand, cdtvCommand, channelfCommand, crvisionCommand, dragon32Command, gamateCommand, gamecomCommand, gmasterCommand, jaguarCdCommand, laserActiveCommand, motoCommand, petCommand, pv1000Command, scvCommand, sgxCommand, supracanCommand, ti99Command, tic80Command, trs80Command, vmuCommand, vsmileCommand, xvicCommand, zx81Command } from './cartridges'
 import { discContent, dumpName, scanDiscImages, type DiscGame } from './discs'
 import { emulatedTab, fillEmulatedArt, withNames, type EmulatedGame } from './emulated'
 import { romRoot } from './emudeck'
@@ -135,13 +135,16 @@ const REGIONS = {
   vsmile: { tab: 'vsmile', emulator: 'MAME', images: /^(?!vsmile\w*\.(zip|7z)$|vsmile\w*bios).*\.(bin|zip|7z)$/i, open: (config, game) => vsmileCommand(config, game) },
   ti99: { tab: 'ti99', emulator: 'MAME', images: /^(?!ti99_\w*\.(zip|7z)$).*\.(rpk|zip)$/i, open: (config, game) => ti99Command(config, game) },
   vmu: { tab: 'vmu', emulator: 'VeMUlator', images: /\.(vms|dci|bin|zip|7z)$/i, open: async (config, game) => vmuCommand(config, game) },
+  zx81: { tab: 'zx81', emulator: 'EightyOne', images: /\.(p|tzx|t81|zip|7z)$/i, open: async (config, game) => zx81Command(config, game) },
+  moto: { tab: 'moto', emulator: 'Theodore', images: /\.(fd|sap|k7|m7|m5|rom|zip|7z)$/i, open: async (config, game) => motoCommand(config, game) },
+  // The computer's own ROMs (MAME's dragon32.zip, and dragon_fdc.zip for its disk drive) sit beside its games.
+  dragon32: { tab: 'dragon32', emulator: 'MAME', images: /^(?!dragon(32|64|_fdc)\w*\.(zip|7z)$).*\.(cas|wav|ccc|rom|zip)$/i, open: (config, game) => dragon32Command(config, game) },
   supergrafx: { tab: 'supergrafx', emulator: 'Beetle SuperGrafx', images: /^(?!dummy\.).*\.(pce|sgx|chd|cue|ccd|zip|7z)$/i, discs: true, open: sgxCommand },
   // The handheld's own ROMs sit in the same folder.
   gamecom: { tab: 'gamecom', emulator: 'MAME', images: /^(?!gamecom\.(zip|7z)$|\[BIOS\]).*\.(tgc|bin|zip|7z)$/i, open: (config, game) => gamecomCommand(config, game) },
   x1: { tab: 'x1', emulator: 'X1', images: /\.(dx1|2d|2hd|tfd|d88|88d|hdm|xdf|dup|tap|cmd|zip)$/i, discs: true, open: async (config, game) => x1Command(config, game) },
-  // ES-DE's two folders for Atari's 8-bit computers, on one tab.
   atari800: { tab: 'atari800', emulator: 'Atari800', images: ATARI, discs: true, titles: XE_TITLES, open: atari800Command },
-  atarixe: { tab: 'atari800', emulator: 'Atari800', images: ATARI, discs: true, titles: XE_TITLES, open: atari800Command }
+  atarixe: { tab: 'atarixe', emulator: 'Atari800', images: ATARI, discs: true, titles: XE_TITLES, open: atari800Command }
 } satisfies Record<string, Region>
 
 export type RegionalPlatform = keyof typeof REGIONS
