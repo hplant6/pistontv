@@ -99,11 +99,11 @@ export function WatchCard({ item, isDefault, onFocus, barOnHold = false }: { ite
           </span>
         )}
         {item.wide ? (
-          <img src={item.wide} alt="" />
+          <img loading="lazy" src={item.wide} alt="" />
         ) : item.cover ? (
           <>
-            <img className="wide-card-backdrop" src={item.cover} alt="" />
-            <img className="wide-card-poster" src={item.cover} alt="" />
+            <img loading="lazy" className="wide-card-backdrop" src={item.cover} alt="" />
+            <img loading="lazy" className="wide-card-poster" src={item.cover} alt="" />
           </>
         ) : null}
         <span className="watch-card-info">

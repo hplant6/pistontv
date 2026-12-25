@@ -46,12 +46,12 @@ export function CollectionGrid({
             <span className="wide-card-art">
               {item.favorite && <span className="favorite-star" aria-label="Favourite">★</span>}
               {item.wide ? (
-                <img src={item.wide} alt="" />
+                <img loading="lazy" src={item.wide} alt="" />
               ) : item.cover ? (
                 // No wide art: the poster, centred over a blurred copy of itself.
                 <>
-                  <img className="wide-card-backdrop" src={item.cover} alt="" />
-                  <img className="wide-card-poster" src={item.cover} alt="" />
+                  <img loading="lazy" className="wide-card-backdrop" src={item.cover} alt="" />
+                  <img loading="lazy" className="wide-card-poster" src={item.cover} alt="" />
                 </>
               ) : (
                 <span className="wide-card-title display">

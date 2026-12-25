@@ -13,7 +13,10 @@ interface Props {
   onFocus?: () => void
 }
 
-
+/**
+ * A game's card. Its art loads as it comes near the screen (lazy; before `src`, which starts the load): a tab makes all its
+ * cards at once, and PICO-8's 1,283 pictures asked for together used up the files the page may have open, freezing it.
+ */
 export function RecentCard({ item, logo, isDefault, onFocus }: Props) {
   // A film, show or episode in a playlist: its own card, which plays (or opens) it.
   if (item.media) return <MediaPoster item={item.media} isDefault={isDefault} onFocus={onFocus} />
@@ -30,12 +33,12 @@ export function RecentCard({ item, logo, isDefault, onFocus }: Props) {
       {item.favorite && <span className="favorite-star" aria-label="Favourite">★</span>}
       <div className="recent-art">
         {item.cover ? (
-          <img src={item.cover} alt="" />
+          <img loading="lazy" src={item.cover} alt="" />
         ) : item.wide ? (
           // Only wide art (an app's tile, a video thumbnail): centred over a blurred copy.
           <>
-            <img className="recent-art-backdrop" src={item.wide} alt="" />
-            <img className="recent-art-centred" src={item.wide} alt="" />
+            <img loading="lazy" className="recent-art-backdrop" src={item.wide} alt="" />
+            <img loading="lazy" className="recent-art-centred" src={item.wide} alt="" />
           </>
         ) : (
           <div className="recent-no-art display">

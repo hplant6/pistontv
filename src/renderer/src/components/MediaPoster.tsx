@@ -67,11 +67,11 @@ export function MediaPoster({
         )}
         {item.cover ? (
           // Lazy: a library's grid can run to thousands; the server's pictures come as they near the screen.
-          <img src={item.cover} alt="" loading="lazy" />
+          <img loading="lazy" src={item.cover} alt="" />
         ) : item.wide ? (
           <>
-            <img className="recent-art-backdrop" src={item.wide} alt="" />
-            <img className="recent-art-centred" src={item.wide} alt="" />
+            <img loading="lazy" className="recent-art-backdrop" src={item.wide} alt="" />
+            <img loading="lazy" className="recent-art-centred" src={item.wide} alt="" />
           </>
         ) : (
           <span className="recent-no-art display">
