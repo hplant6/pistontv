@@ -127,6 +127,8 @@ const SYSTEMS: Record<string, string[]> = {
   wonderswan: ['Bandai - WonderSwan', 'Bandai - WonderSwan Color'],
   gx4000: ['Amstrad - GX4000'],
   amstradcpc: ['Amstrad - CPC'],
+  crvision: ['VTech - CreatiVision'],
+  vsmile: ['VTech - V.Smile'],
   jaguar: ['Atari - Jaguar'],
   psx: ['Sony - PlayStation'],
   psp: ['Sony - PlayStation Portable'],

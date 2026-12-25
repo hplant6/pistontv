@@ -4,7 +4,7 @@ import { homedir } from 'node:os'
 import { basename, join, relative } from 'node:path'
 import type { Config } from '../config'
 import { discContent, dumpName, type DiscGame } from './discs'
-import { A5200_CORE, arcadeCoreFile, ARDENS_CORE, ARDUOUS_CORE, ARES, FREECHAF_CORE, jaguarEmulator, PUAE_CORE, RETROARCH, sgxCoreFile, B2_CORE, TIC80_CORE, XPET_CORE, XVIC_CORE } from './emulators'
+import { A5200_CORE, arcadeCoreFile, ARDENS_CORE, ARDUOUS_CORE, ARES, FREECHAF_CORE, jaguarEmulator, PUAE_CORE, RETROARCH, sgxCoreFile, B2_CORE, TIC80_CORE, JOLLYCV_CORE, VEMULATOR_CORE, XPET_CORE, XVIC_CORE } from './emulators'
 import { romRoot } from './emudeck'
 import { gameDisks } from './x68000'
 
@@ -209,3 +209,15 @@ export async function trs80Command(config: Config, game: DiscGame, data = join(D
 
 export const astrocadeCommand = (config: Config, game: DiscGame, data = join(DATA, 'astrocde')): Promise<{ command: string; args: string[] }> =>
   mameCommand(config, game, data, 'astrocde', join(romRoot(config), 'astrocde'), 'cart')
+
+/** JollyCV, which takes a .rom or .bin for a CreatiVision's, a zip by what's in it. It needs bioscv.rom in RetroArch's system folder. */
+export const crvisionCommand = (config: Config, game: DiscGame): { command: string; args: string[] } => open(config, config.jollyCvCore ?? JOLLYCV_CORE, game.path)
+
+/** VeMUlator with a Dreamcast memory card's game. No BIOS. */
+export const vmuCommand = (config: Config, game: DiscGame): { command: string; args: string[] } => open(config, config.vemulatorCore ?? VEMULATOR_CORE, game.path)
+
+export const vsmileCommand = (config: Config, game: DiscGame, data = join(DATA, 'vsmile')): Promise<{ command: string; args: string[] }> =>
+  mameCommand(config, game, data, 'vsmile', join(romRoot(config), 'vsmile'), 'cart')
+
+export const ti99Command = (config: Config, game: DiscGame, data = join(DATA, 'ti99')): Promise<{ command: string; args: string[] }> =>
+  mameCommand(config, game, data, 'ti99_4a', join(romRoot(config), 'ti99'), 'cart')

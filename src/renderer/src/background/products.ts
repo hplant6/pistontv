@@ -485,6 +485,22 @@ const PRODUCT_LIST: Partial<Record<string, Product>> = {
     // Nokia's 3650 (2003), its keys in a ring. Built in Blender, measured from photos (2026-12-24), standing up.
     model: 'private/nokia3650.vtm'
   },
+  crvision: {
+    // VTech's CreatiVision (1981), its two controllers docked as its keyboard. Built in Blender, measured from photos (2026-12-24).
+    model: 'private/creativision.vtm'
+  },
+  vsmile: {
+    // VTech's V.Smile (2004), in orange and purple. Built in Blender, measured from photos (2026-12-24).
+    model: 'private/vsmile.vtm'
+  },
+  ti99: {
+    // The Texas Instruments TI-99/4A (1981), in brushed metal. Built in Blender, measured from photos (2026-12-24).
+    model: 'private/ti994a.vtm'
+  },
+  vmu: {
+    // Sega's Visual Memory Unit (1998), the Dreamcast's memory card. Built in Blender, measured from photos (2026-12-24), standing up.
+    model: 'private/vmu.vtm'
+  },
   vic20: {
     // The Commodore 64's case in its first colours: built from ours, its keys and badges measured from photos (2026-12-24).
     model: 'private/vic20.vtm'

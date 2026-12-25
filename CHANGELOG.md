@@ -27,6 +27,10 @@ groups of `- ` points. Collect changes under `## Unreleased` until then.
 - **Amstrad CPC** tab: disks and tapes in roms/amstradcpc open in RetroArch's Caprice32. It has a turning CPC 464 of its own, tape deck and all.
 - **Flash** tab: .swf games in roms/flash open in Ruffle, full-screen, with a controller's buttons as the keys most of them use. They play on a white MacBook of 2006.
 - **Symbian** tab: .sis games in roms/symbian open in EKA2L1; pistonTV installs each on the emulated phone and starts it. They play on a yellow Nokia 3650.
+- **CreatiVision** tab: games in roms/crvision open in RetroArch's JollyCV, which needs bioscv.rom in RetroArch's system folder. It has a turning console of its own, its two controllers docked to make the keyboard.
+- **V.Smile** tab: games in roms/vsmile open in RetroArch's MAME, which needs the console's own ROM, MAME's vsmile.zip, in the same folder. It has a turning console of its own, in orange and purple.
+- **TI-99/4A** tab: cartridges (.rpk) in roms/ti99 open in RetroArch's MAME, which needs the computer's own ROMs, MAME's ti99_4a.zip, in the same folder. It has a turning computer of its own, in brushed metal.
+- **Dreamcast VMU** tab, for the memory card's own little games: those in roms/vmu open in RetroArch's VeMUlator, no BIOS needed. Their clips play on a VMU's own screen.
 - A 1970s TV, Zenith's orange portable of 1977, plays the clips of Channel F, Atari 2600, Odyssey 2 and Intellivision games.
 
 ### Fixed

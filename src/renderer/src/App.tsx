@@ -1250,6 +1250,46 @@ export function App() {
           onNavigate={setScreen}
         />
       )}
+      {screen === 'crvision' && home && (
+        <Library
+          screen="crvision"
+          load={loadRegional.crvision}
+          empty="No CreatiVision games found. pistonTV looks in your EmuDeck roms/crvision folder."
+          onFavorite={window.steamtv.toggleFavorite}
+          logos={home.platformLogos}
+          onNavigate={setScreen}
+        />
+      )}
+      {screen === 'vsmile' && home && (
+        <Library
+          screen="vsmile"
+          load={loadRegional.vsmile}
+          empty="No V.Smile games found. pistonTV looks in your EmuDeck roms/vsmile folder."
+          onFavorite={window.steamtv.toggleFavorite}
+          logos={home.platformLogos}
+          onNavigate={setScreen}
+        />
+      )}
+      {screen === 'ti99' && home && (
+        <Library
+          screen="ti99"
+          load={loadRegional.ti99}
+          empty="No TI-99/4A games found. pistonTV looks in your EmuDeck roms/ti99 folder."
+          onFavorite={window.steamtv.toggleFavorite}
+          logos={home.platformLogos}
+          onNavigate={setScreen}
+        />
+      )}
+      {screen === 'vmu' && home && (
+        <Library
+          screen="vmu"
+          load={loadRegional.vmu}
+          empty="No Dreamcast VMU games found. pistonTV looks in your EmuDeck roms/vmu folder."
+          onFavorite={window.steamtv.toggleFavorite}
+          logos={home.platformLogos}
+          onNavigate={setScreen}
+        />
+      )}
       {screen === 'supergrafx' && home && (
         <Library
           screen="supergrafx"

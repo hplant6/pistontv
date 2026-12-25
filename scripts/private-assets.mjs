@@ -183,6 +183,10 @@ const ASSETS = [
   { from: 'models/cpc464.glb', to: 'cpc464.vtm', name: 'Amstrad CPC 464 model', keepAttributes: true },
   { from: 'models/macbook.glb', to: 'macbook.vtm', name: 'MacBook model', keepAttributes: true },
   { from: 'models/nokia3650.glb', to: 'nokia3650.vtm', name: 'Nokia 3650 model', keepAttributes: true },
+  { from: 'models/creativision.glb', to: 'creativision.vtm', name: 'CreatiVision model', keepAttributes: true },
+  { from: 'models/vsmile.glb', to: 'vsmile.vtm', name: 'V.Smile model', keepAttributes: true },
+  { from: 'models/ti994a.glb', to: 'ti994a.vtm', name: 'TI-99/4A model', keepAttributes: true },
+  { from: 'models/vmu.glb', to: 'vmu.vtm', name: 'Dreamcast VMU model', keepAttributes: true },
   // `shelf`: no tab shows them (nothing plays the Odyssey's games; the System II's are the Channel F's), so they're kept in
   // the repo for the website's catalog (pistontv.org/models), not put in the app.
   { from: 'models/odyssey.glb', to: 'odyssey.vtm', name: 'Magnavox Odyssey model', keepAttributes: true, shelf: true },

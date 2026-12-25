@@ -122,6 +122,10 @@ New games show up the next time you open their tab, or when you come back to pis
 | Amstrad CPC | amstradcpc | RetroArch (Caprice32). A game on several disks or sides is listed once | .dsk, .cdt, .tap, .tzx, .voc, .sna, .kcr, .zip |
 | Flash | flash | Ruffle (the Flatpak `rs.ruffle.Ruffle`). The D-pad is the arrow keys, **A** the space bar, **B** X, **X** Z, **Y** C, **Start** Enter; many games want a mouse, so use one or a Steam controller layout with one. Links to web sites do nothing | .swf |
 | Symbian | symbian | EKA2L1 (AppImage), which needs a phone's ROM installed in it first (Install, then Device), an S60 one such as the Nokia 3650's. pistonTV puts the game on the phone and starts it. It plays on the phone last used there, which an N-Gage game makes the N-Gage; to always use another, set `symbianDevice` to its code in pistonTV's config | .sis, .sisx |
+| CreatiVision | crvision | RetroArch (JollyCV), which needs the console's BIOS, `bioscv.rom`, in RetroArch's `system` folder | .rom, .bin, .zip, .7z |
+| V.Smile | vsmile | RetroArch (MAME), which needs the console's own ROM, MAME's `vsmile.zip`, in the same folder. MAME's V.Smile still has faults in its picture and sound | .bin, .zip, .7z |
+| TI-99/4A | ti99 | RetroArch (MAME), which needs the computer's own ROMs, MAME's `ti99_4a.zip`, in the same folder. It starts at the computer's title screen: press a key, then the game's number, so have a keyboard at hand | .rpk, .zip |
+| Dreamcast VMU | vmu | RetroArch (VeMUlator), no BIOS needed | .vms, .dci, .bin, .zip, .7z |
 | Virtual Boy | virtualboy | RetroArch (Beetle VB) | .vb, .vboy, .bin, .zip, .7z |
 | Neo Geo Pocket Color | ngpc | RetroArch (Beetle NeoPop) | .ngc, .ngp, .ngpc, .npc, .bin, .zip, .7z |
 | Neo Geo Pocket | ngp | RetroArch (Beetle NeoPop) | .ngp, .ngc, .bin, .zip, .7z |

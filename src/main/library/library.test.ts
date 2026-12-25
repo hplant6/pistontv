@@ -74,7 +74,7 @@ import { atari800Command } from './atari800'
 import { np2kaiCommand, quasi88Command } from './nec'
 import { appleWinCommand, fuseCommand, hatariCommand } from './homeComputers'
 import { hypseusCommand, tableTitle, vpinballCommand } from './arcadeMachines'
-import { a5200Command, arcadiaCommand, archimedesCommand, arduboyCommand, astrocadeCommand, bbcMicroCommand, ccdToCue, cdtvCommand, channelfCommand, gamateCommand, gamecomCommand, gmasterCommand, jaguarCdCommand, laserActiveCommand, petCommand, pv1000Command, scvCommand, sgxCommand, supracanCommand, tic80Command, trs80Command, xvicCommand } from './cartridges'
+import { a5200Command, arcadiaCommand, archimedesCommand, arduboyCommand, astrocadeCommand, bbcMicroCommand, ccdToCue, cdtvCommand, channelfCommand, crvisionCommand, gamateCommand, gamecomCommand, gmasterCommand, jaguarCdCommand, laserActiveCommand, petCommand, pv1000Command, scvCommand, sgxCommand, supracanCommand, ti99Command, tic80Command, trs80Command, vmuCommand, vsmileCommand, xvicCommand } from './cartridges'
 import { a2rImage } from './a2r'
 import type { DiscGame } from './discs'
 import { iigsCommand, miniVmacCommand } from './apples'
@@ -1482,6 +1482,33 @@ describe('apple ii and zx spectrum', () => {
         if (used.some((prefix) => !declared.has(prefix)) || /\sxmlns:[\w-]+="[^"]*#[^"]*#/.test(svg)) broken.push(`${folder}/${file}`)
       }
     expect(broken).toEqual([])
+  })
+
+  it('opens CreatiVision, V.Smile, TI-99/4A and VMU games, and never lists their BIOS', async () => {
+    const root = await mkdtemp(join(tmpdir(), 'steamtv-vtech-'))
+    const files = {
+      crvision: ['Sonic Invader (1981)(VTech).rom', 'bioscv.rom', 'crvision.zip'],
+      vsmile: ["Alphabet Park Adventure (USA).zip", 'vsmile.zip'],
+      ti99: ['Parsec.rpk', 'ti99_4a.zip', 'readme.txt'],
+      vmu: ['Chao Adventure.vms', 'icon.vmi']
+    }
+    for (const [folder, names] of Object.entries(files)) {
+      await mkdir(join(root, folder))
+      for (const name of names) await writeFile(join(root, folder, name), '')
+    }
+    const config = { romRoot: root, retroarch: ['retroarch'], jollyCvCore: '/c/jolly.so', vemulatorCore: '/c/vemu.so' } as Config
+    const data = await mkdtemp(join(tmpdir(), 'steamtv-data-'))
+    const only = async (tab: 'crvision' | 'vsmile' | 'ti99' | 'vmu') => {
+      const games = await loadRegionalGames(config, tab)
+      expect(games).toHaveLength(1)
+      return games[0]
+    }
+    const [sonic, alphabet, parsec, chao] = [await only('crvision'), await only('vsmile'), await only('ti99'), await only('vmu')]
+    expect(crvisionCommand(config, sonic).args).toEqual(['-L', '/c/jolly.so', '-f', sonic.path])
+    expect(vmuCommand(config, chao).args).toEqual(['-L', '/c/vemu.so', '-f', chao.path])
+    const line = async (made: Promise<{ args: string[] }>) => readFile((await made).args.at(-1)!, 'utf8')
+    expect(await line(vsmileCommand(config, alphabet, data))).toBe(`vsmile -rompath "${join(root, 'vsmile')}" -cart "${alphabet.path}"\n`)
+    expect(await line(ti99Command(config, parsec, data))).toBe(`ti99_4a -rompath "${join(root, 'ti99')}" -cart "${parsec.path}"\n`)
   })
 
   it('puts driving games on the racing cabinet, clones too, whatever their board', async () => {

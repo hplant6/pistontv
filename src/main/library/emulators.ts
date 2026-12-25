@@ -155,6 +155,8 @@ export const XVIC_CORE = join(CORES, 'vice_xvic_libretro.so')
 export const XPET_CORE = join(CORES, 'vice_xpet_libretro.so')
 export const B2_CORE = join(CORES, 'b2_libretro.so')
 export const MU_CORE = join(CORES, 'mu_libretro.so')
+export const JOLLYCV_CORE = join(CORES, 'jollycv_libretro.so')
+export const VEMULATOR_CORE = join(CORES, 'vemulator_libretro.so')
 export const A5200_CORE = join(CORES, 'a5200_libretro.so')
 export const FREECHAF_CORE = join(CORES, 'freechaf_libretro.so')
 export const TIC80_CORE = join(CORES, 'tic80_libretro.so')
@@ -330,6 +332,8 @@ export function emulatorInstalled(config: Config, tab: Exclude<LayoutTab, 'steam
     case 'gmaster':
     case 'trs-80':
     case 'astrocde':
+    case 'vsmile':
+    case 'ti99':
     case 'atom':
       return canRun(config.retroarch ?? RETROARCH) && existsSync(arcadeCoreFile(config, 'mame'))
     case 'macintosh':
@@ -348,6 +352,10 @@ export function emulatorInstalled(config: Config, tab: Exclude<LayoutTab, 'steam
       return canRun(config.ruffle ?? RUFFLE)
     case 'symbian':
       return existsSync(eka2l1Path(config))
+    case 'crvision':
+      return canRun(config.retroarch ?? RETROARCH) && existsSync(config.jollyCvCore ?? JOLLYCV_CORE)
+    case 'vmu':
+      return canRun(config.retroarch ?? RETROARCH) && existsSync(config.vemulatorCore ?? VEMULATOR_CORE)
     case 'palm':
       return canRun(config.retroarch ?? RETROARCH) && existsSync(config.muCore ?? MU_CORE)
     case 'atari5200':

@@ -4,7 +4,7 @@ import { recentsLayout, type Config } from '../config'
 import { atari800Command, x1Command, XE_TITLES } from './atari800'
 import { atomCommand, atomGames } from './atom'
 import { hypseusCommand, laserdiscGames, tableTitle, vpinballCommand } from './arcadeMachines'
-import { a5200Command, arcadiaCommand, archimedesCommand, arduboyCommand, astrocadeCommand, bbcMicroCommand, cdtvCommand, channelfCommand, gamateCommand, gamecomCommand, gmasterCommand, jaguarCdCommand, laserActiveCommand, petCommand, pv1000Command, scvCommand, sgxCommand, supracanCommand, tic80Command, trs80Command, xvicCommand } from './cartridges'
+import { a5200Command, arcadiaCommand, archimedesCommand, arduboyCommand, astrocadeCommand, bbcMicroCommand, cdtvCommand, channelfCommand, crvisionCommand, gamateCommand, gamecomCommand, gmasterCommand, jaguarCdCommand, laserActiveCommand, petCommand, pv1000Command, scvCommand, sgxCommand, supracanCommand, ti99Command, tic80Command, trs80Command, vmuCommand, vsmileCommand, xvicCommand } from './cartridges'
 import { discContent, dumpName, scanDiscImages, type DiscGame } from './discs'
 import { emulatedTab, fillEmulatedArt, withNames, type EmulatedGame } from './emulated'
 import { romRoot } from './emudeck'
@@ -130,6 +130,11 @@ const REGIONS = {
   amstradcpc: { tab: 'amstradcpc', emulator: 'Caprice32', images: /\.(dsk|cdt|tap|tzx|voc|sna|kcr|zip)$/i, discs: true, open: async (config, game) => cap32Command(config, { ...game, path: await discContent(game) }) },
   flash: { tab: 'flash', emulator: 'Ruffle', images: /\.swf$/i, open: async (config, game) => ruffleCommand(config, game) },
   symbian: { tab: 'symbian', emulator: 'EKA2L1', images: /\.sisx?$/i, open: symbianCommand },
+  // RetroArch's BIOS for the CreatiVision, should it be kept here, isn't a game; nor are MAME's ROMs for the next two.
+  crvision: { tab: 'crvision', emulator: 'JollyCV', images: /^(?!bioscv\.rom$|crvision\.(zip|7z)$).*\.(rom|bin|zip|7z)$/i, open: async (config, game) => crvisionCommand(config, game) },
+  vsmile: { tab: 'vsmile', emulator: 'MAME', images: /^(?!vsmile\w*\.(zip|7z)$|vsmile\w*bios).*\.(bin|zip|7z)$/i, open: (config, game) => vsmileCommand(config, game) },
+  ti99: { tab: 'ti99', emulator: 'MAME', images: /^(?!ti99_\w*\.(zip|7z)$).*\.(rpk|zip)$/i, open: (config, game) => ti99Command(config, game) },
+  vmu: { tab: 'vmu', emulator: 'VeMUlator', images: /\.(vms|dci|bin|zip|7z)$/i, open: async (config, game) => vmuCommand(config, game) },
   supergrafx: { tab: 'supergrafx', emulator: 'Beetle SuperGrafx', images: /^(?!dummy\.).*\.(pce|sgx|chd|cue|ccd|zip|7z)$/i, discs: true, open: sgxCommand },
   // The handheld's own ROMs sit in the same folder.
   gamecom: { tab: 'gamecom', emulator: 'MAME', images: /^(?!gamecom\.(zip|7z)$|\[BIOS\]).*\.(tgc|bin|zip|7z)$/i, open: (config, game) => gamecomCommand(config, game) },
