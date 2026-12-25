@@ -24,7 +24,13 @@ groups of `- ` points. Collect changes under `## Unreleased` until then.
 - **Palm** tab: programs and memory cards in roms/palm open in RetroArch's Mu, which needs the m515's ROM in RetroArch's system folder. Pocket PC games, which many Palm collections hold, are left out. Its games play on a Palm V of its own.
 - Driving games in the Arcade tab play on a sit-down racing cabinet, with a seat, a wheel and pedals, whatever board they're for.
 - WonderSwan games in roms/wonderswan play on the first WonderSwan, in see-through black, not the Color.
+- **Amstrad CPC** tab: disks and tapes in roms/amstradcpc open in RetroArch's Caprice32. It has a turning CPC 464 of its own, tape deck and all.
+- **Flash** tab: .swf games in roms/flash open in Ruffle, full-screen, with a controller's buttons as the keys most of them use. They play on a white MacBook of 2006.
+- **Symbian** tab: .sis games in roms/symbian open in EKA2L1; pistonTV installs each on the emulated phone and starts it. They play on a yellow Nokia 3650.
 - A 1970s TV, Zenith's orange portable of 1977, plays the clips of Channel F, Atari 2600, Odyssey 2 and Intellivision games.
+
+### Fixed
+- Opening a tab with over a thousand games (PICO-8's, say) could freeze pistonTV: every card's picture was loaded at once. They load as they come near the screen.
 
 ## 1.5.0
 

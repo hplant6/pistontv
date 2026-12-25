@@ -216,6 +216,9 @@ export interface Config {
   astrocdeLayout?: SteamLayout
   atomLayout?: SteamLayout
   palmLayout?: SteamLayout
+  amstradcpcLayout?: SteamLayout
+  flashLayout?: SteamLayout
+  symbianLayout?: SteamLayout
   x1Layout?: SteamLayout
   atari800Layout?: SteamLayout
   /** How the SNES tab lays out its games (default rows). Set from Settings. */
@@ -508,6 +511,10 @@ export interface Config {
   b2Core?: string
   /** Palm OS's core, Mu. */
   muCore?: string
+  /** How to start Ruffle, for Flash games (default: its Flatpak). */
+  ruffle?: string[]
+  /** The phone in EKA2L1 that Symbian games play on, by its code (NHL-8, a 3650, say; default: the last one used there). */
+  symbianDevice?: string
   /** RetroArch's a5200 core, for the Atari 5200 tab. */
   a5200Core?: string
   /** RetroArch's FreeChaF core, for the Channel F tab. */

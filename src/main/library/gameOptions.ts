@@ -213,6 +213,7 @@ export const DEFAULT_EMULATORS: Record<string, { name: string; core?: string }> 
   astrocde: { name: 'MAME', core: 'mame' },
   atom: { name: 'MAME', core: 'mame' },
   palm: { name: 'Mu', core: 'mu' },
+  amstradcpc: { name: 'Caprice32', core: 'cap32' },
   supergrafx: { name: 'Beetle SuperGrafx', core: 'mednafen_supergrafx' },
   x1: { name: 'x1', core: 'x1' },
   atari800: { name: 'Atari800', core: 'atari800' },

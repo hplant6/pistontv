@@ -3,7 +3,7 @@ import { existsSync } from 'node:fs'
 import { mkdir, mkdtemp, readdir, readFile, rm, utimes, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { basename, dirname, join } from 'node:path'
-import { gzipSync } from 'node:zlib'
+import { deflateSync, gzipSync } from 'node:zlib'
 import { describe, expect, it, vi } from 'vitest'
 import { launchUrl, shortcutGameId } from '../launch'
 
@@ -54,6 +54,8 @@ import { loadNgpGames } from './ngpTab'
 import { beetleWswanCommand, loadWonderSwanGames } from './wonderswanTab'
 import { atomCommand, atomDiskStart, atomTape } from './atom'
 import { palmCommand } from './palm'
+import { ruffleCommand } from './flash'
+import { sisProgram, symbianCommand } from './symbian'
 import { cap32Command, loadGx4000Games, setCap32Options } from './gx4000Tab'
 import { loadSwitch2Games } from './switch2Tab'
 import { pico8Path, switch2Path } from './emulators'
@@ -1410,6 +1412,63 @@ describe('apple ii and zx spectrum', () => {
     expect(basename(await content(games[1]))).toBe('SEGA Classics (USA).img')
     expect(await readFile(await content(games[1]), 'utf8')).toBe('x')
     expect(await content(games[2])).toBe(join(palm, 'Zap (USA).zip'))
+  })
+
+  it('opens Flash games in Ruffle, let into their folder when it is the Flatpak', async () => {
+    const root = await mkdtemp(join(tmpdir(), 'steamtv-flash-'))
+    await mkdir(join(root, 'flash'))
+    for (const name of ['Snake.swf', 'systeminfo.txt']) await writeFile(join(root, 'flash', name), '')
+    const games = await loadRegionalGames({ romRoot: root } as Config, 'flash')
+    expect(games.map((g) => g.title)).toEqual(['Snake'])
+    const { command, args } = ruffleCommand({} as Config, games[0])
+    expect([command, ...args.slice(0, 4)]).toEqual(['flatpak', 'run', `--filesystem=${join(root, 'flash')}:ro`, 'rs.ruffle.Ruffle', '--fullscreen'])
+    expect(args.at(-1)).toBe(join(root, 'flash', 'Snake.swf'))
+    expect(ruffleCommand({ ruffle: ['/apps/ruffle'] } as Config, games[0]).args[0]).toBe('--fullscreen')
+  })
+
+  it("starts a Symbian game by its program's number, not its installer's", async () => {
+    const root = await mkdtemp(join(tmpdir(), 'steamtv-symbian-'))
+    // An installer of two files, the second the program, packed.
+    const installer = (uid: number, kind: number): Buffer => {
+      const numbers = (...list: number[]): Buffer => {
+        const b = Buffer.alloc(list.length * 4)
+        list.forEach((n, i) => b.writeUInt32LE(n, i * 4))
+        return b
+      }
+      const files = [
+        { name: '!:\\system\\apps\\Game\\Game.rsc', data: Buffer.from('words') },
+        { name: '!:\\system\\apps\\Game\\Game.app', data: numbers(0x10000079, kind, uid, 0) }
+      ]
+      const head = Buffer.alloc(100)
+      numbers(0x0f528094, 0x10003a12, 0x10000419).copy(head)
+      head.writeUInt16LE(1, 18)
+      head.writeUInt16LE(files.length, 20)
+      head.writeUInt32LE(100, 52)
+      let at = 100 + files.length * 48
+      const records: Buffer[] = []
+      const bodies: Buffer[] = []
+      for (const { name, data } of files) {
+        const path = Buffer.from(name, 'utf16le')
+        const packed = deflateSync(data)
+        records.push(numbers(0, 0, 0, 0, 0, path.length, at, packed.length, at + path.length, data.length, 0, 0))
+        bodies.push(path, packed)
+        at += path.length + packed.length
+      }
+      return Buffer.concat([head, ...records, ...bodies])
+    }
+    expect(sisProgram(installer(0x1020791e, 0x100039ce))).toBe(0x1020791e)
+    // Not an ordinary program: the installer's own number.
+    expect(sisProgram(installer(0x10000528, 0x100055c1))).toBe(0x0f528094)
+    expect(sisProgram(Buffer.from('not one'))).toBeUndefined()
+    await mkdir(join(root, 'symbian'))
+    const path = join(root, 'symbian', 'Dropathon (USA) (Demo).sis')
+    await writeFile(path, installer(0x1020791e, 0x100039ce))
+    const [game] = await loadRegionalGames({ romRoot: root } as Config, 'symbian')
+    expect(game.title).toBe('Dropathon')
+    expect(await symbianCommand({ eka2l1: '/apps/eka2l1', symbianDevice: 'NHL-8' } as Config, game)).toEqual({
+      command: '/apps/eka2l1',
+      args: ['--fullscreen', '--device', 'NHL-8', '--install', path, '--run', '0x1020791E']
+    })
   })
 
   it('puts driving games on the racing cabinet, clones too, whatever their board', async () => {

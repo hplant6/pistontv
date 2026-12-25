@@ -73,6 +73,7 @@ export const SUPERMODEL = ['flatpak', 'run', 'com.supermodel3.Supermodel']
 export const MELONDS = ['flatpak', 'run', 'net.kuribo64.melonDS']
 export const ARES = ['flatpak', 'run', 'dev.ares.ares']
 export const PPSSPP = ['flatpak', 'run', 'org.ppsspp.PPSSPP']
+export const RUFFLE = ['flatpak', 'run', 'rs.ruffle.Ruffle']
 export const CORES = join(homedir(), '.var', 'app', 'org.libretro.RetroArch', 'config', 'retroarch', 'cores')
 export const FLYCAST_CORE = join(CORES, 'flycast_libretro.so')
 export const MUPEN64_CORE = join(CORES, 'mupen64plus_next_libretro.so')
@@ -343,6 +344,10 @@ export function emulatorInstalled(config: Config, tab: Exclude<LayoutTab, 'steam
       return canRun(config.retroarch ?? RETROARCH) && existsSync(config.xpetCore ?? XPET_CORE)
     case 'bbcmicro':
       return canRun(config.retroarch ?? RETROARCH) && existsSync(config.b2Core ?? B2_CORE)
+    case 'flash':
+      return canRun(config.ruffle ?? RUFFLE)
+    case 'symbian':
+      return existsSync(eka2l1Path(config))
     case 'palm':
       return canRun(config.retroarch ?? RETROARCH) && existsSync(config.muCore ?? MU_CORE)
     case 'atari5200':
@@ -390,6 +395,7 @@ export function emulatorInstalled(config: Config, tab: Exclude<LayoutTab, 'steam
     case 'wonderswancolor':
       return canRun(config.retroarch ?? RETROARCH) && existsSync(config.beetleWswanCore ?? BEETLE_WSWAN_CORE)
     case 'gx4000':
+    case 'amstradcpc':
       return canRun(config.retroarch ?? RETROARCH) && existsSync(config.cap32Core ?? CAP32_CORE)
     case 'switch2':
       return existsSync(switch2Path(config) ?? '')

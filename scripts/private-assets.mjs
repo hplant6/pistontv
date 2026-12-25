@@ -180,6 +180,13 @@ const ASSETS = [
   { from: 'models/astrocade.glb', to: 'astrocade.vtm', name: 'Bally Astrocade model', keepAttributes: true },
   { from: 'models/atom.glb', to: 'atom.vtm', name: 'Acorn Atom model', keepAttributes: true },
   { from: 'models/palmv.glb', to: 'palmv.vtm', name: 'Palm V model', keepAttributes: true },
+  { from: 'models/cpc464.glb', to: 'cpc464.vtm', name: 'Amstrad CPC 464 model', keepAttributes: true },
+  { from: 'models/macbook.glb', to: 'macbook.vtm', name: 'MacBook model', keepAttributes: true },
+  { from: 'models/nokia3650.glb', to: 'nokia3650.vtm', name: 'Nokia 3650 model', keepAttributes: true },
+  // `shelf`: no tab shows them (nothing plays the Odyssey's games; the System II's are the Channel F's), so they're kept in
+  // the repo for the website's catalog (pistontv.org/models), not put in the app.
+  { from: 'models/odyssey.glb', to: 'odyssey.vtm', name: 'Magnavox Odyssey model', keepAttributes: true, shelf: true },
+  { from: 'models/channelf2.glb', to: 'channelf2.vtm', name: 'Channel F System II model', keepAttributes: true, shelf: true },
   { from: 'models/wonderswan.glb', to: 'wonderswan.vtm', name: 'WonderSwan model', keepAttributes: true },
   { from: 'models/racecab.glb', to: 'racecab.vtm', name: 'Racing arcade cabinet model', keepAttributes: true, textureSize: 2048 },
   { from: 'models/vic20.glb', to: 'vic20.vtm', name: 'VIC-20 model', keepAttributes: true },
@@ -311,7 +318,7 @@ if (process.argv.includes('--repo')) {
 }
 
 await rm(OUT, { recursive: true, force: true })
-const found = ASSETS.filter((asset) => existsSync(join(SOURCE, asset.from)) && !(asset.mine && process.env.VAPORTV_PUBLIC === '1'))
+const found = ASSETS.filter((asset) => !asset.shelf && existsSync(join(SOURCE, asset.from)) && !(asset.mine && process.env.VAPORTV_PUBLIC === '1'))
 if (found.length) await mkdir(OUT, { recursive: true })
 const key = found.some((asset) => asset.to.endsWith('.vtm')) ? await modelKey() : null
 for (const asset of found) {
@@ -320,7 +327,7 @@ for (const asset of found) {
 }
 // Ours from the repo, where there's the key to open them but not the .glb.
 if (existsSync(KEY_FILE)) {
-  for (const asset of ASSETS.filter((a) => OURS(a) && !found.includes(a) && existsSync(join(REPO_MODELS, a.to)))) {
+  for (const asset of ASSETS.filter((a) => OURS(a) && !a.shelf && !found.includes(a) && existsSync(join(REPO_MODELS, a.to)))) {
     await mkdir(OUT, { recursive: true })
     await copyFile(join(REPO_MODELS, asset.to), join(OUT, asset.to))
     found.push(asset)

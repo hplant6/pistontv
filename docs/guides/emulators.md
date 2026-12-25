@@ -119,6 +119,9 @@ New games show up the next time you open their tab, or when you come back to pis
 | Bally Astrocade | astrocde | RetroArch (MAME), which needs the console's own ROM, MAME's `astrocde.zip`, in the same folder | .bin, .zip, .7z |
 | Acorn Atom | atom | RetroArch (MAME), which needs the computer's own ROMs, MAME's `atom.zip` and `atom_discpack.zip`, in the same folder. A game that comes as several files is listed once, its disk first; pistonTV starts it for you | .dsk, .atm, .tap, .uef, .zip |
 | Palm | palm | RetroArch (Mu), which needs `palmos41-en-m515.rom` in RetroArch's system folder. Zips of Pocket PC games (.cab, .exe), which a Palm can't open, are left out | .prc, .pqa, .img, .zip (a .bin inside is taken for a memory card) |
+| Amstrad CPC | amstradcpc | RetroArch (Caprice32). A game on several disks or sides is listed once | .dsk, .cdt, .tap, .tzx, .voc, .sna, .kcr, .zip |
+| Flash | flash | Ruffle (the Flatpak `rs.ruffle.Ruffle`). The D-pad is the arrow keys, **A** the space bar, **B** X, **X** Z, **Y** C, **Start** Enter; many games want a mouse, so use one or a Steam controller layout with one. Links to web sites do nothing | .swf |
+| Symbian | symbian | EKA2L1 (AppImage), which needs a phone's ROM installed in it first (Install, then Device), an S60 one such as the Nokia 3650's. pistonTV puts the game on the phone and starts it. It plays on the phone last used there, which an N-Gage game makes the N-Gage; to always use another, set `symbianDevice` to its code in pistonTV's config | .sis, .sisx |
 | Virtual Boy | virtualboy | RetroArch (Beetle VB) | .vb, .vboy, .bin, .zip, .7z |
 | Neo Geo Pocket Color | ngpc | RetroArch (Beetle NeoPop) | .ngc, .ngp, .ngpc, .npc, .bin, .zip, .7z |
 | Neo Geo Pocket | ngp | RetroArch (Beetle NeoPop) | .ngp, .ngc, .bin, .zip, .7z |

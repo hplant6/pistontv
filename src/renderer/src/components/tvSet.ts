@@ -10,7 +10,7 @@ import { studioLit } from './studioRoom'
 // 2026-12-23), the HD ones on a flat screen. Private models,
 // each exported with its screen mapped edge to edge.
 
-export type TvKind = 'flat' | 'crt70' | 'crt80' | 'crt90' | 'crt00' | 'cabinet' | 'astrocity' | 'naomicab' | 'atomiscab' | 'upright' | 'lasercab' | 'racecab' | 'pinball' | 'mvs' | 'gameboy' | 'gameboycolor' | 'gba' | 'nds' | 'n3ds' | 'gamegear' | 'lynx' | 'ngpc' | 'rgrotate' | 'pokemini' | 'megaduck' | 'supervision' | 'arduboy' | 'gamecom' | 'gamate' | 'gmaster' | 'ngp' | 'wonderswan' | 'wonderswanmono' | 'palm' | 'ngage' | 'psp' | 'psvita' | 'switch' | 'switch2' | 'steamdeck' | 'vectrex' | 'amiga' | 'dos' | 'x68000' | 'fmtowns' | 'pc88' | 'pc98' | 'apple2' | 'apple2gs' | 'macintosh' | 'pet' | 'trs80' | 'atarist' | 'x1'
+export type TvKind = 'flat' | 'crt70' | 'crt80' | 'crt90' | 'crt00' | 'cabinet' | 'astrocity' | 'naomicab' | 'atomiscab' | 'upright' | 'lasercab' | 'racecab' | 'pinball' | 'mvs' | 'gameboy' | 'gameboycolor' | 'gba' | 'nds' | 'n3ds' | 'gamegear' | 'lynx' | 'ngpc' | 'rgrotate' | 'pokemini' | 'megaduck' | 'supervision' | 'arduboy' | 'gamecom' | 'gamate' | 'gmaster' | 'ngp' | 'wonderswan' | 'wonderswanmono' | 'palm' | 'nokia3650' | 'macbook' | 'ngage' | 'psp' | 'psvita' | 'switch' | 'switch2' | 'steamdeck' | 'vectrex' | 'amiga' | 'dos' | 'x68000' | 'fmtowns' | 'pc88' | 'pc98' | 'apple2' | 'apple2gs' | 'macintosh' | 'pet' | 'trs80' | 'atarist' | 'x1'
 
 interface Spec {
   url: string
@@ -420,6 +420,31 @@ const SPECS: Record<TvKind, Spec> = {
     gloss: 1,
     tone: 0.8
   },
+  nokia3650: {
+    // The backdrops' Nokia 3650 (2003), for Symbian's games. Its LCD's UVs are the picture's.
+    url: 'private/nokia3650.vtm',
+    width: 0,
+    bottom: 0,
+    screen: { x: 0, y: 0, w: 0, h: 0, z: 0 },
+    picture: 'surface',
+    screenMaterial: 'LCD',
+    standUp: 0,
+    gloss: 1,
+    tone: 0.8
+  },
+  macbook: {
+    // The backdrops' MacBook, in white (2006), for Flash's games: a wide screen, on which most of them leave bars.
+    url: 'private/macbook.vtm',
+    width: 0,
+    bottom: 0,
+    screen: { x: 0, y: 0, w: 0, h: 0, z: 0 },
+    picture: 'quad',
+    screenMaterial: 'LCD',
+    standUp: 0,
+    // Its bars black, not a grey mirror of the room.
+    gloss: 0.03,
+    tone: 0.72
+  },
   rgrotate: {
     // The backdrops' RG Rotate (background/products.ts), PICO-8's and WASM-4's, modelled standing (standUp 0, so it's
     // still measured). Its LCD's UVs are the picture's, a square one as theirs is.
@@ -785,7 +810,7 @@ const ERA: Record<string, TvKind> = {
   // The 70s (Henry 2026-12-24).
   channelf: 'crt70', atari2600: 'crt70', odyssey2: 'crt70', intellivision: 'crt70',
   // The 80s.
-  nes: 'crt80', famicom: 'crt80', fds: 'crt80', 'sg-1000': 'crt80', mastersystem: 'crt80', atari5200: 'crt80', pv1000: 'crt80', supergrafx: 'crt80', supracan: 'crt90', arcadia: 'crt80', laseractive: 'crt90', scv: 'crt80', cdtv: 'crt90', archimedes: 'crt90', bbcmicro: 'crt80', atom: 'crt80', astrocde: 'crt70', atarijaguarcd: 'crt90', atari7800: 'crt80', colecovision: 'crt80', gameandwatch: 'crt80', gx4000: 'crt80', c64: 'crt80', vic20: 'crt80', zxspectrum: 'crt80', atari800: 'crt80', atarixe: 'crt80', msx: 'crt80', msx1: 'crt80', msx2: 'crt80', tg16: 'crt80',
+  nes: 'crt80', famicom: 'crt80', fds: 'crt80', 'sg-1000': 'crt80', mastersystem: 'crt80', atari5200: 'crt80', pv1000: 'crt80', supergrafx: 'crt80', supracan: 'crt90', arcadia: 'crt80', laseractive: 'crt90', scv: 'crt80', cdtv: 'crt90', archimedes: 'crt90', bbcmicro: 'crt80', atom: 'crt80', amstradcpc: 'crt80', astrocde: 'crt70', atarijaguarcd: 'crt90', atari7800: 'crt80', colecovision: 'crt80', gameandwatch: 'crt80', gx4000: 'crt80', c64: 'crt80', vic20: 'crt80', zxspectrum: 'crt80', atari800: 'crt80', atarixe: 'crt80', msx: 'crt80', msx1: 'crt80', msx2: 'crt80', tg16: 'crt80',
   // The CD add-on with the console it plugged into (Henry's TG16 tab holds both).
   tgcd: 'crt80', pcengine: 'crt80', pcenginecd: 'crt80',
   genesis: 'crt80', megadrive: 'crt80', megadrivejp: 'crt80',
@@ -833,6 +858,8 @@ const ERA: Record<string, TvKind> = {
   // The first one's games, on the Color's tab.
   wonderswan: 'wonderswanmono',
   palm: 'palm',
+  symbian: 'nokia3650',
+  flash: 'macbook',
   ngage: 'ngage',
   pico8: 'rgrotate',
   wasm4: 'rgrotate',
@@ -1077,7 +1104,7 @@ export function makeTv(kind: TvKind, model: THREE.Group, envMap: THREE.Texture |
         own.push(mesh.material)
         quadScreen = mesh
       } else {
-        mesh.material = new THREE.MeshStandardMaterial({ color: 0x050506, roughness: 0.12, metalness: 0, envMap, envMapIntensity: 0.4 })
+        mesh.material = new THREE.MeshStandardMaterial({ color: 0x050506, roughness: 0.12, metalness: 0, envMap, envMapIntensity: spec.picture === 'quad' ? (spec.gloss ?? 0.4) : 0.4 })
         own.push(mesh.material)
         if (spec.picture === 'quad') quadScreen = mesh
       }
@@ -1163,8 +1190,11 @@ export function makeTv(kind: TvKind, model: THREE.Group, envMap: THREE.Texture |
     const points: THREE.Vector3[] = []
     for (let i = 0; i < pos.count; i++) points.push(new THREE.Vector3().fromBufferAttribute(pos, i))
     const mid = points.reduce((a, b) => a.add(b), new THREE.Vector3()).divideScalar(points.length)
-    const corner = (right: boolean, top: boolean): THREE.Vector3 =>
-      points.find((p) => p.x > mid.x === right && p.y > mid.y === top) ?? mid.clone()
+    // The outermost point each way: a screen can have others within it (the MacBook's), in any order.
+    const corner = (right: boolean, top: boolean): THREE.Vector3 => {
+      const reach = (p: THREE.Vector3): number => (right ? p.x - mid.x : mid.x - p.x) + (top ? p.y - mid.y : mid.y - p.y)
+      return points.reduce((best, p) => (reach(p) > reach(best) ? p : best), mid).clone()
+    }
     const [tl, tr, bl, br] = [corner(false, true), corner(true, true), corner(false, false), corner(true, false)]
     const geometry = new THREE.PlaneGeometry(1, 1)
     ownGeometry.push(geometry)

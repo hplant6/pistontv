@@ -15,7 +15,10 @@ import { kronosCommand } from './saturnTab'
 import { np2kaiCommand, quasi88Command } from './nec'
 import { appleWinCommand, fuseCommand, hatariCommand } from './homeComputers'
 import { iigsCommand, miniVmacCommand } from './apples'
+import { ruffleCommand } from './flash'
+import { cap32Command } from './gx4000Tab'
 import { palmCommand, palmGames } from './palm'
+import { symbianCommand } from './symbian'
 import { snes9xCommand } from './snesTab'
 import { pceCommand } from './tg16Tab'
 import { px68kCommand } from './x68000'
@@ -123,6 +126,10 @@ const REGIONS = {
   // MAME's atom.zip and atom_discpack.zip, the computer's own ROMs, sit beside its games.
   atom: { tab: 'atom', emulator: 'MAME', images: /\.(dsk|atm|tap|uef|zip)$/i, list: atomGames, open: (config, game) => atomCommand(config, game) },
   palm: { tab: 'palm', emulator: 'Mu', images: /\.(prc|pqa|img|zip)$/i, list: palmGames, open: (config, game) => palmCommand(config, game) },
+  // Its .cpr cartridges are the GX4000's, on that tab.
+  amstradcpc: { tab: 'amstradcpc', emulator: 'Caprice32', images: /\.(dsk|cdt|tap|tzx|voc|sna|kcr|zip)$/i, discs: true, open: async (config, game) => cap32Command(config, { ...game, path: await discContent(game) }) },
+  flash: { tab: 'flash', emulator: 'Ruffle', images: /\.swf$/i, open: async (config, game) => ruffleCommand(config, game) },
+  symbian: { tab: 'symbian', emulator: 'EKA2L1', images: /\.sisx?$/i, open: symbianCommand },
   supergrafx: { tab: 'supergrafx', emulator: 'Beetle SuperGrafx', images: /^(?!dummy\.).*\.(pce|sgx|chd|cue|ccd|zip|7z)$/i, discs: true, open: sgxCommand },
   // The handheld's own ROMs sit in the same folder.
   gamecom: { tab: 'gamecom', emulator: 'MAME', images: /^(?!gamecom\.(zip|7z)$|\[BIOS\]).*\.(tgc|bin|zip|7z)$/i, open: (config, game) => gamecomCommand(config, game) },

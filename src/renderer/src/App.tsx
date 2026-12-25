@@ -1220,6 +1220,36 @@ export function App() {
           onNavigate={setScreen}
         />
       )}
+      {screen === 'amstradcpc' && home && (
+        <Library
+          screen="amstradcpc"
+          load={loadRegional.amstradcpc}
+          empty="No Amstrad CPC games found. pistonTV looks in your EmuDeck roms/amstradcpc folder."
+          onFavorite={window.steamtv.toggleFavorite}
+          logos={home.platformLogos}
+          onNavigate={setScreen}
+        />
+      )}
+      {screen === 'flash' && home && (
+        <Library
+          screen="flash"
+          load={loadRegional.flash}
+          empty="No Flash games found. pistonTV looks in your EmuDeck roms/flash folder."
+          onFavorite={window.steamtv.toggleFavorite}
+          logos={home.platformLogos}
+          onNavigate={setScreen}
+        />
+      )}
+      {screen === 'symbian' && home && (
+        <Library
+          screen="symbian"
+          load={loadRegional.symbian}
+          empty="No Symbian games found. pistonTV looks in your EmuDeck roms/symbian folder."
+          onFavorite={window.steamtv.toggleFavorite}
+          logos={home.platformLogos}
+          onNavigate={setScreen}
+        />
+      )}
       {screen === 'supergrafx' && home && (
         <Library
           screen="supergrafx"

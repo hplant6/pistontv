@@ -473,6 +473,18 @@ const PRODUCT_LIST: Partial<Record<string, Product>> = {
     // The Palm V (1999), its stylus in its rail. Built in Blender, measured from photos (2026-12-24), standing up.
     model: 'private/palmv.vtm'
   },
+  amstradcpc: {
+    // The Amstrad CPC 464 (1984), its tape deck built in. Built in Blender, measured from photos (2026-12-24).
+    model: 'private/cpc464.vtm'
+  },
+  flash: {
+    // Apple's first MacBook, in white (2006), for the web's Flash games. Built in Blender, measured from photos (2026-12-24).
+    model: 'private/macbook.vtm'
+  },
+  symbian: {
+    // Nokia's 3650 (2003), its keys in a ring. Built in Blender, measured from photos (2026-12-24), standing up.
+    model: 'private/nokia3650.vtm'
+  },
   vic20: {
     // The Commodore 64's case in its first colours: built from ours, its keys and badges measured from photos (2026-12-24).
     model: 'private/vic20.vtm'
