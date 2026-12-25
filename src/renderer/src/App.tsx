@@ -1330,6 +1330,46 @@ export function App() {
           onNavigate={setScreen}
         />
       )}
+      {screen === 'pocketstation' && home && (
+        <Library
+          screen="pocketstation"
+          load={loadRegional.pocketstation}
+          empty="No PocketStation games found. pistonTV looks in your EmuDeck roms/pocketstation folder."
+          onFavorite={window.steamtv.toggleFavorite}
+          logos={home.platformLogos}
+          onNavigate={setScreen}
+        />
+      )}
+      {screen === 'adam' && home && (
+        <Library
+          screen="adam"
+          load={loadRegional.adam}
+          empty="No Coleco Adam games found. pistonTV looks in your EmuDeck roms/adam folder."
+          onFavorite={window.steamtv.toggleFavorite}
+          logos={home.platformLogos}
+          onNavigate={setScreen}
+        />
+      )}
+      {screen === 'plus4' && home && (
+        <Library
+          screen="plus4"
+          load={loadRegional.plus4}
+          empty="No Commodore Plus/4 games found. pistonTV looks in your EmuDeck roms/plus4 folder."
+          onFavorite={window.steamtv.toggleFavorite}
+          logos={home.platformLogos}
+          onNavigate={setScreen}
+        />
+      )}
+      {screen === 'oric' && home && (
+        <Library
+          screen="oric"
+          load={loadRegional.oric}
+          empty="No Oric games found. pistonTV looks in your EmuDeck roms/oric folder."
+          onFavorite={window.steamtv.toggleFavorite}
+          logos={home.platformLogos}
+          onNavigate={setScreen}
+        />
+      )}
       {screen === 'supergrafx' && home && (
         <Library
           screen="supergrafx"

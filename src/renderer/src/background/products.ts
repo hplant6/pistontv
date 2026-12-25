@@ -516,6 +516,22 @@ const PRODUCT_LIST: Partial<Record<string, Product>> = {
     // The Welsh Dragon 32 (1982). Built in Blender, measured from photos (2026-12-24).
     model: 'private/dragon32.vtm'
   },
+  pocketstation: {
+    // Sony's PocketStation (1999), the PlayStation's memory card with a screen. Built in Blender, measured from photos (2026-12-24).
+    model: 'private/pocketstation.vtm'
+  },
+  adam: {
+    // The Coleco Adam (1983), its memory console and keyboard. Built in Blender, measured from photos (2026-12-24).
+    model: 'private/adam.vtm'
+  },
+  plus4: {
+    // The Commodore Plus/4 (1984). Built in Blender, measured from photos (2026-12-24).
+    model: 'private/plus4.vtm'
+  },
+  oric: {
+    // The Oric Atmos (1984). Built in Blender, measured from photos (2026-12-24).
+    model: 'private/oricatmos.vtm'
+  },
   vic20: {
     // The Commodore 64's case in its first colours: built from ours, its keys and badges measured from photos (2026-12-24).
     model: 'private/vic20.vtm'

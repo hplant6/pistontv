@@ -4,7 +4,7 @@ import { recentsLayout, type Config } from '../config'
 import { atari800Command, x1Command, XE_TITLES } from './atari800'
 import { atomCommand, atomGames } from './atom'
 import { hypseusCommand, laserdiscGames, tableTitle, vpinballCommand } from './arcadeMachines'
-import { a5200Command, arcadiaCommand, archimedesCommand, arduboyCommand, astrocadeCommand, bbcMicroCommand, cdtvCommand, channelfCommand, crvisionCommand, dragon32Command, gamateCommand, gamecomCommand, gmasterCommand, jaguarCdCommand, laserActiveCommand, motoCommand, petCommand, pv1000Command, scvCommand, sgxCommand, supracanCommand, ti99Command, tic80Command, trs80Command, vmuCommand, vsmileCommand, xvicCommand, zx81Command } from './cartridges'
+import { a5200Command, adamCommand, arcadiaCommand, archimedesCommand, arduboyCommand, astrocadeCommand, bbcMicroCommand, cdtvCommand, channelfCommand, crvisionCommand, dragon32Command, gamateCommand, gamecomCommand, gmasterCommand, jaguarCdCommand, laserActiveCommand, motoCommand, oricCommand, petCommand, pocketstationCommand, pv1000Command, scvCommand, sgxCommand, supracanCommand, ti99Command, tic80Command, trs80Command, vmuCommand, vsmileCommand, xplus4Command, xvicCommand, zx81Command } from './cartridges'
 import { discContent, dumpName, scanDiscImages, type DiscGame } from './discs'
 import { emulatedTab, fillEmulatedArt, withNames, type EmulatedGame } from './emulated'
 import { romRoot } from './emudeck'
@@ -139,6 +139,11 @@ const REGIONS = {
   moto: { tab: 'moto', emulator: 'Theodore', images: /\.(fd|sap|k7|m7|m5|rom|zip|7z)$/i, open: async (config, game) => motoCommand(config, game) },
   // The computer's own ROMs (MAME's dragon32.zip, and dragon_fdc.zip for its disk drive) sit beside its games.
   dragon32: { tab: 'dragon32', emulator: 'MAME', images: /^(?!dragon(32|64|_fdc)\w*\.(zip|7z)$).*\.(cas|wav|ccc|rom|zip)$/i, open: (config, game) => dragon32Command(config, game) },
+  // These three's own ROMs, too, sit beside their games: MAME's pockstat.zip, adam*.zip, orica.zip and oric_microdisc.zip.
+  pocketstation: { tab: 'pocketstation', emulator: 'MAME', images: /\.gme$/i, open: (config, game) => pocketstationCommand(config, game) },
+  adam: { tab: 'adam', emulator: 'MAME', images: /^(?!adam(_\w+)?\.(zip|7z)$).*\.(ddp|dsk|col|rom|bin|zip)$/i, open: (config, game) => adamCommand(config, game) },
+  plus4: { tab: 'plus4', emulator: 'VICE', images: /\.(bin|crt|d64|d71|d81|g64|nib|p00|prg|t64|tap|zip|7z)$/i, discs: true, open: xplus4Command },
+  oric: { tab: 'oric', emulator: 'MAME', images: /^(?!(oric1|orica|oric_\w+)\.(zip|7z)$).*\.(tap|dsk|wav|zip)$/i, open: (config, game) => oricCommand(config, game) },
   supergrafx: { tab: 'supergrafx', emulator: 'Beetle SuperGrafx', images: /^(?!dummy\.).*\.(pce|sgx|chd|cue|ccd|zip|7z)$/i, discs: true, open: sgxCommand },
   // The handheld's own ROMs sit in the same folder.
   gamecom: { tab: 'gamecom', emulator: 'MAME', images: /^(?!gamecom\.(zip|7z)$|\[BIOS\]).*\.(tgc|bin|zip|7z)$/i, open: (config, game) => gamecomCommand(config, game) },

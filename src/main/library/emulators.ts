@@ -152,6 +152,7 @@ export const HATARI_CORE = join(CORES, 'hatari_libretro.so')
 export const ARDUOUS_CORE = join(CORES, 'arduous_libretro.so')
 export const ARDENS_CORE = join(CORES, 'ardens_libretro.so')
 export const XVIC_CORE = join(CORES, 'vice_xvic_libretro.so')
+export const XPLUS4_CORE = join(CORES, 'vice_xplus4_libretro.so')
 export const XPET_CORE = join(CORES, 'vice_xpet_libretro.so')
 export const B2_CORE = join(CORES, 'b2_libretro.so')
 export const MU_CORE = join(CORES, 'mu_libretro.so')
@@ -337,6 +338,9 @@ export function emulatorInstalled(config: Config, tab: Exclude<LayoutTab, 'steam
     case 'vsmile':
     case 'ti99':
     case 'dragon32':
+    case 'pocketstation':
+    case 'adam':
+    case 'oric':
     case 'atom':
       return canRun(config.retroarch ?? RETROARCH) && existsSync(arcadeCoreFile(config, 'mame'))
     case 'macintosh':
@@ -345,6 +349,8 @@ export function emulatorInstalled(config: Config, tab: Exclude<LayoutTab, 'steam
       return canRun(config.retroarch ?? RETROARCH) && existsSync(config.hatariCore ?? HATARI_CORE)
     case 'arduboy':
       return canRun(config.retroarch ?? RETROARCH) && (existsSync(config.arduousCore ?? ARDUOUS_CORE) || existsSync(config.ardensCore ?? ARDENS_CORE))
+    case 'plus4':
+      return canRun(config.retroarch ?? RETROARCH) && existsSync(config.xplus4Core ?? XPLUS4_CORE)
     case 'vic20':
       return canRun(config.retroarch ?? RETROARCH) && existsSync(config.xvicCore ?? XVIC_CORE)
     case 'pet':

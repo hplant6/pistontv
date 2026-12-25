@@ -130,6 +130,10 @@ New games show up the next time you open their tab, or when you come back to pis
 | ZX81 | zx81 | RetroArch (EightyOne), no BIOS needed | .p, .tzx, .t81, .zip, .7z |
 | Thomson MO5 | moto | RetroArch (Theodore), no BIOS needed. It picks the computer (MO5, MO6, TO7, TO8...) by the file's name | .fd, .sap, .k7, .m7, .m5, .rom, .zip, .7z |
 | Dragon 32 | dragon32 | RetroArch (MAME), which needs the computer's own ROMs, MAME's `dragon32.zip` and, for its disk controller, `dragon_fdc.zip`, in the same folder. pistonTV types the command that starts a tape | .cas, .wav, .ccc, .rom, .zip |
+| PocketStation | pocketstation | RetroArch (MAME), which needs the PocketStation's own ROM, MAME's `pockstat.zip`, in the same folder | .gme |
+| Coleco Adam | adam | RetroArch (MAME), which needs the computer's own ROMs in the same folder: MAME's `adam.zip`, and `adam_kb.zip`, `adam_ddp.zip`, `adam_fdc.zip` and `adam_prn.zip` for its keyboard, tape drive, disk drive and printer | .ddp, .dsk, .col, .rom, .bin, .zip |
+| Commodore Plus/4 | plus4 | RetroArch (VICE), no BIOS needed. Games of several disks are one tile | .d64, .d71, .d81, .g64, .nib, .prg, .p00, .t64, .tap, .crt, .bin, .zip, .7z |
+| Oric | oric | RetroArch (MAME), which needs the Atmos's own ROM, MAME's `orica.zip` and, for disks, `oric_microdisc.zip`, in the same folder. pistonTV types the command that loads a tape | .tap, .dsk, .wav, .zip |
 | Virtual Boy | virtualboy | RetroArch (Beetle VB) | .vb, .vboy, .bin, .zip, .7z |
 | Neo Geo Pocket Color | ngpc | RetroArch (Beetle NeoPop) | .ngc, .ngp, .ngpc, .npc, .bin, .zip, .7z |
 | Neo Geo Pocket | ngp | RetroArch (Beetle NeoPop) | .ngp, .ngc, .bin, .zip, .7z |

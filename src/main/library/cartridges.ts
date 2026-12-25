@@ -4,7 +4,7 @@ import { homedir } from 'node:os'
 import { basename, join, relative } from 'node:path'
 import type { Config } from '../config'
 import { discContent, dumpName, type DiscGame } from './discs'
-import { A5200_CORE, arcadeCoreFile, ARDENS_CORE, ARDUOUS_CORE, ARES, FREECHAF_CORE, jaguarEmulator, PUAE_CORE, RETROARCH, sgxCoreFile, B2_CORE, TIC80_CORE, JOLLYCV_CORE, EIGHTYONE_CORE, THEODORE_CORE, VEMULATOR_CORE, XPET_CORE, XVIC_CORE } from './emulators'
+import { A5200_CORE, arcadeCoreFile, ARDENS_CORE, ARDUOUS_CORE, ARES, FREECHAF_CORE, jaguarEmulator, PUAE_CORE, RETROARCH, sgxCoreFile, B2_CORE, TIC80_CORE, JOLLYCV_CORE, EIGHTYONE_CORE, THEODORE_CORE, VEMULATOR_CORE, XPET_CORE, XPLUS4_CORE, XVIC_CORE } from './emulators'
 import { romRoot } from './emudeck'
 import { gameDisks } from './x68000'
 
@@ -241,4 +241,26 @@ export async function dragon32Command(config: Config, game: DiscGame, data = joi
   if (!/\.(cas|wav)$/i.test(file)) return mameCommand(config, game, data, 'dragon32', roms, 'cart', file)
   const typed = /\.cas$/i.test(file) ? dragonTapeCommand(await readFile(file)) : 'CLOADM:EXEC\\n'
   return mameCommand(config, game, data, `dragon32 -autoboot_delay 4 -autoboot_command ${typed}`, roms, 'cass', file)
+}
+
+/** VICE's Plus/4, which loads and starts disks, tapes and programs by itself. No BIOS. */
+export const xplus4Command = async (config: Config, game: DiscGame): Promise<{ command: string; args: string[] }> =>
+  open(config, config.xplus4Core ?? XPLUS4_CORE, game.discs.some((disc) => /\.(zip|7z)$/i.test(disc)) ? game.path : await discContent(game))
+
+/** MAME's PocketStation, which reads .gme saves only (the 128 KB card and its header). */
+export const pocketstationCommand = (config: Config, game: DiscGame, data = join(DATA, 'pocketstation')): Promise<{ command: string; args: string[] }> =>
+  mameCommand(config, game, data, 'pockstat', join(romRoot(config), 'pocketstation'), 'cart')
+
+/** MAME's Coleco Adam: Digital Data Packs, disks and cartridges all start by themselves. */
+export async function adamCommand(config: Config, game: DiscGame, data = join(DATA, 'adam')): Promise<{ command: string; args: string[] }> {
+  const [file = game.path] = await gameDisks(game, data, ['ddp', 'dsk', 'col', 'rom', 'bin'])
+  return mameCommand(config, game, data, 'adam', join(romRoot(config), 'adam'), /\.ddp$/i.test(file) ? 'cass1' : /\.dsk$/i.test(file) ? 'flop1' : 'cart1', file)
+}
+
+/** MAME's Oric Atmos: a tape by the command typed for it, a disk with Oric's own Microdisc drive plugged in. */
+export async function oricCommand(config: Config, game: DiscGame, data = join(DATA, 'oric')): Promise<{ command: string; args: string[] }> {
+  const [file = game.path] = await gameDisks(game, data, ['tap', 'dsk', 'wav'])
+  const roms = join(romRoot(config), 'oric')
+  if (/\.dsk$/i.test(file)) return mameCommand(config, game, data, 'orica -ext microdisc', roms, 'flop1', file)
+  return mameCommand(config, game, data, 'orica -autoboot_delay 4 -autoboot_command CLOAD""\\n', roms, 'cass', file)
 }

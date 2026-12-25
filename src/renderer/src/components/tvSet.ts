@@ -10,7 +10,7 @@ import { studioLit } from './studioRoom'
 // 2026-12-23), the HD ones on a flat screen. Private models,
 // each exported with its screen mapped edge to edge.
 
-export type TvKind = 'flat' | 'crt70' | 'crt80' | 'crt90' | 'crt00' | 'cabinet' | 'astrocity' | 'naomicab' | 'atomiscab' | 'upright' | 'lasercab' | 'racecab' | 'pinball' | 'mvs' | 'gameboy' | 'gameboycolor' | 'gba' | 'nds' | 'n3ds' | 'gamegear' | 'lynx' | 'ngpc' | 'rgrotate' | 'pokemini' | 'megaduck' | 'supervision' | 'arduboy' | 'gamecom' | 'gamate' | 'gmaster' | 'ngp' | 'wonderswan' | 'wonderswanmono' | 'palm' | 'nokia3650' | 'vmu' | 'macbook' | 'ngage' | 'psp' | 'psvita' | 'switch' | 'switch2' | 'steamdeck' | 'vectrex' | 'amiga' | 'dos' | 'x68000' | 'fmtowns' | 'pc88' | 'pc98' | 'apple2' | 'apple2gs' | 'macintosh' | 'pet' | 'trs80' | 'atarist' | 'x1'
+export type TvKind = 'flat' | 'crt70' | 'crt80' | 'crt90' | 'crt00' | 'cabinet' | 'astrocity' | 'naomicab' | 'atomiscab' | 'upright' | 'lasercab' | 'racecab' | 'pinball' | 'mvs' | 'gameboy' | 'gameboycolor' | 'gba' | 'nds' | 'n3ds' | 'gamegear' | 'lynx' | 'ngpc' | 'rgrotate' | 'pokemini' | 'megaduck' | 'supervision' | 'arduboy' | 'gamecom' | 'gamate' | 'gmaster' | 'ngp' | 'wonderswan' | 'wonderswanmono' | 'palm' | 'nokia3650' | 'vmu' | 'pocketstation' | 'macbook' | 'ngage' | 'psp' | 'psvita' | 'switch' | 'switch2' | 'steamdeck' | 'vectrex' | 'amiga' | 'dos' | 'x68000' | 'fmtowns' | 'pc88' | 'pc98' | 'apple2' | 'apple2gs' | 'macintosh' | 'pet' | 'trs80' | 'atarist' | 'x1'
 
 interface Spec {
   url: string
@@ -432,6 +432,18 @@ const SPECS: Record<TvKind, Spec> = {
     gloss: 1,
     tone: 0.8
   },
+  pocketstation: {
+    // The backdrops' PocketStation, standing up. Its LCD's UVs are the picture's.
+    url: 'private/pocketstation.vtm',
+    width: 0,
+    bottom: 0,
+    screen: { x: 0, y: 0, w: 0, h: 0, z: 0 },
+    picture: 'surface',
+    screenMaterial: 'LCD',
+    standUp: 0,
+    gloss: 1,
+    tone: 0.8
+  },
   nokia3650: {
     // The backdrops' Nokia 3650 (2003), for Symbian's games. Its LCD's UVs are the picture's.
     url: 'private/nokia3650.vtm',
@@ -822,7 +834,7 @@ const ERA: Record<string, TvKind> = {
   // The 70s (Henry 2026-12-24).
   channelf: 'crt70', atari2600: 'crt70', odyssey2: 'crt70', intellivision: 'crt70',
   // The 80s.
-  nes: 'crt80', famicom: 'crt80', fds: 'crt80', 'sg-1000': 'crt80', mastersystem: 'crt80', atari5200: 'crt80', pv1000: 'crt80', supergrafx: 'crt80', supracan: 'crt90', arcadia: 'crt80', laseractive: 'crt90', scv: 'crt80', cdtv: 'crt90', archimedes: 'crt90', bbcmicro: 'crt80', atom: 'crt80', amstradcpc: 'crt80', crvision: 'crt80', ti99: 'crt80', zx81: 'crt80', moto: 'crt80', dragon32: 'crt80', vsmile: 'crt00', astrocde: 'crt70', atarijaguarcd: 'crt90', atari7800: 'crt80', colecovision: 'crt80', gameandwatch: 'crt80', gx4000: 'crt80', c64: 'crt80', vic20: 'crt80', zxspectrum: 'crt80', atari800: 'crt80', atarixe: 'crt80', msx: 'crt80', msx1: 'crt80', msx2: 'crt80', tg16: 'crt80',
+  nes: 'crt80', famicom: 'crt80', fds: 'crt80', 'sg-1000': 'crt80', mastersystem: 'crt80', atari5200: 'crt80', pv1000: 'crt80', supergrafx: 'crt80', supracan: 'crt90', arcadia: 'crt80', laseractive: 'crt90', scv: 'crt80', cdtv: 'crt90', archimedes: 'crt90', bbcmicro: 'crt80', atom: 'crt80', amstradcpc: 'crt80', crvision: 'crt80', ti99: 'crt80', zx81: 'crt80', moto: 'crt80', dragon32: 'crt80', adam: 'crt80', plus4: 'crt80', oric: 'crt80', vsmile: 'crt00', astrocde: 'crt70', atarijaguarcd: 'crt90', atari7800: 'crt80', colecovision: 'crt80', gameandwatch: 'crt80', gx4000: 'crt80', c64: 'crt80', vic20: 'crt80', zxspectrum: 'crt80', atari800: 'crt80', atarixe: 'crt80', msx: 'crt80', msx1: 'crt80', msx2: 'crt80', tg16: 'crt80',
   // The CD add-on with the console it plugged into (Henry's TG16 tab holds both).
   tgcd: 'crt80', pcengine: 'crt80', pcenginecd: 'crt80',
   genesis: 'crt80', megadrive: 'crt80', megadrivejp: 'crt80',
@@ -872,6 +884,7 @@ const ERA: Record<string, TvKind> = {
   palm: 'palm',
   symbian: 'nokia3650',
   vmu: 'vmu',
+  pocketstation: 'pocketstation',
   flash: 'macbook',
   ngage: 'ngage',
   pico8: 'rgrotate',

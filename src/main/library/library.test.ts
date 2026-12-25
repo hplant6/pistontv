@@ -74,7 +74,7 @@ import { atari800Command } from './atari800'
 import { np2kaiCommand, quasi88Command } from './nec'
 import { appleWinCommand, fuseCommand, hatariCommand } from './homeComputers'
 import { hypseusCommand, tableTitle, vpinballCommand } from './arcadeMachines'
-import { a5200Command, arcadiaCommand, archimedesCommand, arduboyCommand, astrocadeCommand, bbcMicroCommand, ccdToCue, cdtvCommand, channelfCommand, crvisionCommand, dragon32Command, dragonTapeCommand, gamateCommand, gamecomCommand, gmasterCommand, jaguarCdCommand, laserActiveCommand, motoCommand, petCommand, pv1000Command, scvCommand, sgxCommand, supracanCommand, ti99Command, tic80Command, trs80Command, vmuCommand, vsmileCommand, xvicCommand, zx81Command } from './cartridges'
+import { a5200Command, adamCommand, arcadiaCommand, archimedesCommand, arduboyCommand, astrocadeCommand, bbcMicroCommand, ccdToCue, cdtvCommand, channelfCommand, crvisionCommand, dragon32Command, dragonTapeCommand, gamateCommand, gamecomCommand, gmasterCommand, jaguarCdCommand, laserActiveCommand, motoCommand, oricCommand, petCommand, pocketstationCommand, pv1000Command, scvCommand, sgxCommand, supracanCommand, ti99Command, tic80Command, trs80Command, vmuCommand, vsmileCommand, xplus4Command, xvicCommand, zx81Command } from './cartridges'
 import { a2rImage } from './a2r'
 import type { DiscGame } from './discs'
 import { iigsCommand, miniVmacCommand } from './apples'
@@ -1542,6 +1542,38 @@ describe('apple ii and zx spectrum', () => {
       `dragon32 ${roms} -cart "${dragon[1].path}"\n`,
       `dragon32 -autoboot_delay 4 -autoboot_command CLOADM:EXEC\\n ${roms} -cass "${dragon[2].path}"\n`
     ])
+  })
+
+  it('opens PocketStation, Adam, Plus/4 and Oric games, and never lists their ROMs', async () => {
+    const root = await mkdtemp(join(tmpdir(), 'steamtv-oric-'))
+    const files: Record<string, string[]> = {
+      pocketstation: ['Chocobo World.gme', 'pockstat.zip'],
+      adam: ["Buck Rogers.ddp", 'CPM.dsk', 'Donkey Kong.col', 'adam.zip', 'adam_ddp.zip', 'adam_kb.zip'],
+      plus4: ['Ghost Town.prg', 'Quest (Disk 1).d64', 'Quest (Disk 2).d64'],
+      oric: ['Xenon 1.tap', 'Zorgons Revenge.dsk', 'oric1.zip', 'oric_microdisc.zip', 'orica.zip']
+    }
+    for (const [folder, names] of Object.entries(files)) {
+      await mkdir(join(root, folder))
+      for (const name of names) await writeFile(join(root, folder, name), '')
+    }
+    const config = { romRoot: root, retroarch: ['retroarch'], xplus4Core: '/c/xplus4.so' } as Config
+    const data = await mkdtemp(join(tmpdir(), 'steamtv-data-'))
+    const line = async (command: Promise<{ args: string[] }>): Promise<string> => readFile((await command).args.at(-1)!, 'utf8')
+    const roms = (folder: string): string => `-rompath "${join(root, folder)}"`
+    const pocket = await loadRegionalGames(config, 'pocketstation')
+    expect(pocket.map((game) => game.title)).toEqual(['Chocobo World'])
+    expect(await line(pocketstationCommand(config, pocket[0], data))).toBe(`pockstat ${roms('pocketstation')} -cart "${pocket[0].path}"\n`)
+    const adam = await loadRegionalGames(config, 'adam')
+    expect(adam.map((game) => game.title)).toEqual(['Buck Rogers', 'CPM', 'Donkey Kong'])
+    expect(await Promise.all(adam.map((game) => line(adamCommand(config, game, data))))).toEqual(['cass1', 'flop1', 'cart1'].map((slot, i) => `adam ${roms('adam')} -${slot} "${adam[i].path}"\n`))
+    const [ghost, quest, ...noMore] = await loadRegionalGames(config, 'plus4')
+    expect(noMore).toEqual([])
+    expect((await xplus4Command(config, ghost)).args).toEqual(['-L', '/c/xplus4.so', '-f', join(root, 'plus4', 'Ghost Town.prg')])
+    expect((await xplus4Command(config, quest)).args[3]).toMatch(/\.m3u$/)
+    const oric = await loadRegionalGames(config, 'oric')
+    expect(oric.map((game) => game.title)).toEqual(['Xenon 1', 'Zorgons Revenge'])
+    expect(await line(oricCommand(config, oric[0], data))).toBe(`orica -autoboot_delay 4 -autoboot_command CLOAD""\\n ${roms('oric')} -cass "${oric[0].path}"\n`)
+    expect(await line(oricCommand(config, oric[1], data))).toBe(`orica -ext microdisc ${roms('oric')} -flop1 "${oric[1].path}"\n`)
   })
 
   it('puts driving games on the racing cabinet, clones too, whatever their board', async () => {

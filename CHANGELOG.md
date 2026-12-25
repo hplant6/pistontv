@@ -37,6 +37,10 @@ groups of `- ` points. Collect changes under `## Unreleased` until then.
 - **ZX81** tab: tapes in roms/zx81 open in RetroArch's EightyOne, no BIOS needed. It has a turning ZX81 of its own, every keyword on its keys.
 - **Thomson MO5** tab, for the French schools' computers: tapes, disks and cartridges in roms/moto open in RetroArch's Theodore, no BIOS needed. It has a turning MO5 of its own.
 - **Dragon 32** tab, for the Welsh one: tapes and cartridges in roms/dragon32 open in RetroArch's MAME, and pistonTV types the command that starts a tape. It needs the computer's own ROMs, MAME's dragon32.zip and dragon_fdc.zip, in the same folder. It has a turning Dragon of its own.
+- **PocketStation** tab, for the PlayStation's memory card with a screen: its little games (.gme) in roms/pocketstation open in RetroArch's MAME, which needs the card's own ROM, pockstat.zip, in the same folder. Their clips play on a PocketStation's own screen.
+- **Coleco Adam** tab: Digital Data Packs, disks and cartridges in roms/adam open in RetroArch's MAME, which needs the computer's own ROMs in the same folder. It has a turning Adam of its own, with its keyboard and both tape drives.
+- **Commodore Plus/4** tab: disks, tapes and programs in roms/plus4 open in RetroArch's VICE, no BIOS needed. It has a turning Plus/4 of its own.
+- **Oric** tab: tapes and disks in roms/oric open in RetroArch's MAME, and pistonTV types the command that loads a tape. It needs the computer's own ROM, MAME's orica.zip, in the same folder. It has a turning Oric Atmos of its own, red underside and all.
 - A 1970s TV, Zenith's orange portable of 1977, plays the clips of Channel F, Atari 2600, Odyssey 2 and Intellivision games.
 
 ### Fixed

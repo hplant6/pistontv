@@ -105,6 +105,7 @@ const SYSTEMS: Record<string, string[]> = {
   arduboy: ['Arduboy Inc - Arduboy'],
   gamecom: ['Tiger - Game.com'],
   vic20: ['Commodore - VIC-20'],
+  plus4: ['Commodore - Plus-4'],
   atari5200: ['Atari - 5200'],
   pv1000: ['Casio - PV-1000'],
   supracan: ["Funtech - Super Acan"],
