@@ -1471,6 +1471,19 @@ describe('apple ii and zx spectrum', () => {
     })
   })
 
+  it("has only system images a browser will draw: no prefix undeclared, no namespace that isn't an address", async () => {
+    const assets = join(__dirname, '../../renderer/src/assets')
+    const broken: string[] = []
+    for (const folder of ['controllers', 'logos'])
+      for (const file of (await readdir(join(assets, folder))).filter((name) => name.endsWith('.svg'))) {
+        const svg = (await readFile(join(assets, folder, file), 'utf8')).replace(/<!--[\s\S]*?-->|<style[\s\S]*?<\/style>/g, '')
+        const declared = new Set(['xml', 'xmlns', ...[...svg.matchAll(/\sxmlns:([\w-]+)=/g)].map((m) => m[1])])
+        const used = [...svg.matchAll(/<\/?([\w-]+):[\w-]+|\s([\w-]+):[\w-]+="/g)].map((m) => m[1] ?? m[2])
+        if (used.some((prefix) => !declared.has(prefix)) || /\sxmlns:[\w-]+="[^"]*#[^"]*#/.test(svg)) broken.push(`${folder}/${file}`)
+      }
+    expect(broken).toEqual([])
+  })
+
   it('puts driving games on the racing cabinet, clones too, whatever their board', async () => {
     const root = await mkdtemp(join(tmpdir(), 'steamtv-racing-'))
     await mkdir(join(root, 'mame'))

@@ -31,6 +31,7 @@ groups of `- ` points. Collect changes under `## Unreleased` until then.
 
 ### Fixed
 - Opening a tab with over a thousand games (PICO-8's, say) could freeze pistonTV: every card's picture was loaded at once. They load as they come near the screen.
+- The Sharp X68000, Sharp X1 and Atari 5200 have their controller's drawing on the More screen, not a broken image.
 
 ## 1.5.0
 
