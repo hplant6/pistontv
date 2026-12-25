@@ -24,6 +24,28 @@ export function studioRoom(glow: Glow): THREE.Scene {
   return scene
 }
 
+/** Plastic polished like a mirror (the white MacBook's case): marked so by its material's name in Blender. */
+export const isGlossy = (material: THREE.Material): boolean => /glossy/i.test(material.name)
+
+/**
+ * What glossy plastic mirrors on top of its room: tall soft windows all round, leaning, from above eye level to well below the
+ * floor's edge. A lid leaning back mirrors what's low behind it, where a studio has nothing, and looked like painted card.
+ */
+export function addWindows(room: THREE.Scene, power = 9): THREE.Scene {
+  const geometry = new THREE.PlaneGeometry(1, 1)
+  const white = new THREE.MeshBasicMaterial({ color: new THREE.Color(power, power, power), side: THREE.DoubleSide })
+  for (let i = 0; i < 6; i++) {
+    const a = ((i + 0.35) * Math.PI) / 3
+    const mesh = new THREE.Mesh(geometry, white)
+    mesh.position.set(Math.sin(a) * 5, -4.2, Math.cos(a) * 5)
+    mesh.lookAt(0, 0, 0)
+    mesh.rotateZ(0.42)
+    mesh.scale.set(i % 2 ? 0.22 : 0.75, 9, 1)
+    room.add(mesh)
+  }
+  return room
+}
+
 /**
  * Lights a model's material from the studio (its environment). Shiny plastic mirrors the big soft lights as it is; plastic
  * made dull in Blender (its specular level) needs them stronger to show at all. Their light adds to its own colour, so

@@ -10,7 +10,7 @@ import { studioLit } from './studioRoom'
 // 2026-12-23), the HD ones on a flat screen. Private models,
 // each exported with its screen mapped edge to edge.
 
-export type TvKind = 'flat' | 'crt70' | 'crt80' | 'crt90' | 'crt00' | 'cabinet' | 'astrocity' | 'naomicab' | 'atomiscab' | 'upright' | 'lasercab' | 'racecab' | 'pinball' | 'mvs' | 'gameboy' | 'gameboycolor' | 'gba' | 'nds' | 'n3ds' | 'gamegear' | 'lynx' | 'ngpc' | 'rgrotate' | 'pokemini' | 'megaduck' | 'supervision' | 'arduboy' | 'gamecom' | 'gamate' | 'gmaster' | 'ngp' | 'wonderswan' | 'wonderswanmono' | 'palm' | 'nokia3650' | 'vmu' | 'pocketstation' | 'macbook' | 'ngage' | 'psp' | 'psvita' | 'switch' | 'switch2' | 'steamdeck' | 'vectrex' | 'amiga' | 'dos' | 'x68000' | 'fmtowns' | 'pc88' | 'pc98' | 'apple2' | 'apple2gs' | 'macintosh' | 'pet' | 'trs80' | 'atarist' | 'x1'
+export type TvKind = 'flat' | 'crt70' | 'crt80' | 'crt90' | 'crt00' | 'cabinet' | 'astrocity' | 'naomicab' | 'atomiscab' | 'upright' | 'laserdisccab' | 'racecab' | 'pinball' | 'mvs' | 'gameboy' | 'gameboycolor' | 'gba' | 'nds' | 'n3ds' | 'gamegear' | 'lynx' | 'ngpc' | 'rgrotate' | 'pokemini' | 'megaduck' | 'supervision' | 'arduboy' | 'gamecom' | 'gamate' | 'gmaster' | 'ngp' | 'wonderswan' | 'wonderswanmono' | 'palm' | 'nokia3650' | 'vmu' | 'pocketstation' | 'macbook' | 'ngage' | 'psp' | 'psvita' | 'switch' | 'switch2' | 'steamdeck' | 'vectrex' | 'amiga' | 'dos' | 'x68000' | 'fmtowns' | 'pc88' | 'pc98' | 'apple2' | 'apple2gs' | 'macintosh' | 'pet' | 'trs80' | 'atarist' | 'x1'
 
 interface Spec {
   url: string
@@ -202,20 +202,21 @@ const SPECS: Record<TvKind, Spec> = {
     // The lit sign, on the model's own panel.
     marquee: { x: 0, y: 1.624, z: 0, w: 0.628, h: 0.196, tilt: 0, material: 'UP marquee' }
   },
-  lasercab: {
-    // The arcade's LaserDisc games on a cabinet of our own design, at the size of Dragon's Lair's, a score display over its
-    // screen, built in Blender (2026-12-24).
-    url: 'private/lasercab.vtm',
-    width: 0.641,
+  laserdisccab: {
+    // The arcade's LaserDisc games: the upright again, LASERDISC on its own sign (Henry, 2026-12-25).
+    url: 'private/laserdisccab.vtm',
+    width: 0.681,
     bottom: 0,
     screen: { x: 0, y: 1.153, w: 0.508, h: 0.386, z: 0.02 },
     picture: 'surface',
-    screenMaterial: 'LD Screen',
-    // As the upright's, whose shape its screen has.
+    screenMaterial: 'Upright Screen',
+    // Its glass leans just so that the key light glares straight off it.
     shine: 0.02,
-    reflect: { 'LD panel': 0.12, 'LD bezel': 0.12, 'LD bezel wall': 0.12 },
+    // The control panel and the card round the tube: shiny black, not a grey mirror of the room.
+    reflect: { 'UP panel': 0.12, 'UP bezel': 0.12, 'UP bezel wall': 0.12 },
     tone: 0.9,
-    marquee: { x: 0, y: 1.704, z: 0, w: 0.588, h: 0.196, tilt: 0, material: 'LD marquee' }
+    // The lit sign, on the model's own panel.
+    marquee: { x: 0, y: 1.624, z: 0, w: 0.628, h: 0.196, tilt: 0, material: 'UP marquee' }
   },
   racecab: {
     // The arcade's driving games on a sit-down cabinet of our own design, of a 1990s racer's proportions, its seat before
@@ -897,7 +898,7 @@ const ERA: Record<string, TvKind> = {
   gamecom: 'gamecom',
   gamate: 'gamate',
   gmaster: 'gmaster',
-  laserdisc: 'lasercab',
+  laserdisc: 'laserdisccab',
   vpinball: 'pinball',
   pet: 'pet',
   'trs-80': 'trs80',
@@ -916,11 +917,16 @@ export function tvFor(platform: string, year?: number): TvKind | null {
   return ERA[platform] ?? null
 }
 
+/** The handhelds: their screens fade up from off with a game's first picture (Henry, 2026-12-25). */
+export const HANDHELD_TVS = new Set<TvKind>(['gameboy', 'gameboycolor', 'gba', 'nds', 'n3ds', 'gamegear', 'lynx', 'ngpc', 'ngp', 'wonderswan', 'wonderswanmono', 'palm', 'nokia3650', 'vmu', 'pocketstation', 'ngage', 'rgrotate', 'pokemini', 'megaduck', 'supervision', 'arduboy', 'gamecom', 'gamate', 'gmaster', 'psp', 'psvita', 'switch', 'switch2', 'steamdeck'])
+
 export interface TvSet {
   kind: TvKind
   object: THREE.Group
   /** What the picture's drawn on: a plane over the screen, or the screen itself. */
   picture: THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial>
+  /** How bright its screens are: 0 off, 1 the picture as it is. */
+  light: (k: number) => void
   /** Sized to a picture's proportions (a plane only; a CRT's fills its glass). */
   fit: (aspect: number) => void
   /** The screen's proportions, where a picture's shown at its own (bars round it); null: it fills the glass. */
@@ -992,6 +998,9 @@ export function makeTv(kind: TvKind, model: THREE.Group, envMap: THREE.Texture |
   // half; the screens draw an uncropped copy of it (a clone shares the video or image).
   const dualMaterial = new THREE.MeshBasicMaterial({ color: 0x000000 })
   const screenMaterial = new THREE.MeshBasicMaterial({ color: 0x000000 })
+  // The other screens' stills (a 3DS's bottom one): lit with the picture, off without one.
+  const stillScreens: THREE.MeshBasicMaterial[] = []
+  let lit = 0
   let dualSource: THREE.Texture | null = null
   tv.updateMatrixWorld(true)
   tv.traverse((o) => {
@@ -1029,6 +1038,7 @@ export function makeTv(kind: TvKind, model: THREE.Group, envMap: THREE.Texture |
         // Lit a little less than full, as a screen's light; black until its image is in.
         const basic = new THREE.MeshBasicMaterial({ color: 0x000000 })
         own.push(basic)
+        stillScreens.push(basic)
         mesh.material = basic
         void new THREE.TextureLoader().loadAsync(still.image).then((map) => {
           map.colorSpace = THREE.SRGBColorSpace
@@ -1045,7 +1055,7 @@ export function makeTv(kind: TvKind, model: THREE.Group, envMap: THREE.Texture |
           }
           ownTextures.push(map)
           basic.map = map
-          basic.color.setScalar(0.85)
+          basic.color.setScalar(0.85 * lit)
           basic.needsUpdate = true
         })
         return
@@ -1304,5 +1314,10 @@ export function makeTv(kind: TvKind, model: THREE.Group, envMap: THREE.Texture |
       plane.material.dispose()
     }
   }
-  return { kind, object, picture, idle: !!spec.idle, fit, screenAspect: fitQuad ? quadAspect : plane ? s.w / s.h : null, width, bottom, marquee, marqueeAspect: spec.marquee ? spec.marquee.w / spec.marquee.h : 1, dispose }
+  const light = (k: number): void => {
+    lit = k
+    picture.material.color.setScalar(k)
+    for (const m of stillScreens) m.color.setScalar(m.map ? 0.85 * k : 0)
+  }
+  return { kind, object, picture, light, idle: !!spec.idle, fit, screenAspect: fitQuad ? quadAspect : plane ? s.w / s.h : null, width, bottom, marquee, marqueeAspect: spec.marquee ? spec.marquee.w / spec.marquee.h : 1, dispose }
 }

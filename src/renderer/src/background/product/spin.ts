@@ -6,6 +6,7 @@ import { idleMs } from '../../input/idle'
 import { arrival, ARRIVE_ABOVE, ARRIVE_BACK } from './arrival'
 import type { Product } from '../products'
 import { addRig, borrowConsole, environment } from './scene'
+import { isGlossy } from '../../components/studioRoom'
 import { reportContextLost } from '../gpuRecovery'
 
 // A console turning slowly on the spot, as in the early PlayStation's menus: the left bar's
@@ -19,7 +20,7 @@ import { reportContextLost } from '../gpuRecovery'
 // and each kind of material's shaders compiled once rather than for every view, which was most
 // of the wait before a console appeared.
 
-type Shared = { renderer: THREE.WebGLRenderer; environment: THREE.Texture; width: number; height: number }
+type Shared = { renderer: THREE.WebGLRenderer; environment: THREE.Texture; gloss: THREE.Texture | null; width: number; height: number }
 let shared: Shared | null = null
 
 function sharedRenderer(): Shared {
@@ -37,8 +38,19 @@ function sharedRenderer(): Shared {
     shared = null
     reportContextLost('turning consoles')
   })
-  shared = { renderer, environment: environment(renderer), width: 0, height: 0 }
+  shared = { renderer, environment: environment(renderer), gloss: null, width: 0, height: 0 }
   return shared
+}
+
+/** Glossy plastic (the white MacBook's) mirrors windows all round as well as the neon. */
+function polish(s: Shared, model: THREE.Object3D): void {
+  model.traverse((o) => {
+    const material = (o as THREE.Mesh).material as THREE.MeshStandardMaterial | undefined
+    if (!material?.isMeshStandardMaterial || !isGlossy(material)) return
+    s.gloss ??= environment(s.renderer, true)
+    material.envMap = s.gloss
+    material.envMapIntensity = 0.6
+  })
 }
 
 /** Draws `scene` `width` by `height` pixels in the shared renderer's corner, and copies it onto `target`. */
@@ -141,6 +153,7 @@ export function startSpin(
     .then((borrowed) => {
       release = borrowed.release
       if (stopped) return release()
+      polish(s, stand)
       let size = borrowed.size
       if (product.spinTilt) {
         stand.rotation.x = THREE.MathUtils.degToRad(product.spinTilt)
@@ -250,6 +263,7 @@ async function warmOne(product: Product): Promise<void> {
   const stand = new THREE.Group()
   scene.add(stand)
   const { size, release } = await borrowConsole(stand, product)
+  polish(s, stand)
   try {
     const target = new THREE.Vector3(0, size.y / 2, 0)
     const camera = new THREE.PerspectiveCamera(FOV, 1, 0.01, 50)

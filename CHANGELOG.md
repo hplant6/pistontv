@@ -16,7 +16,7 @@ groups of `- ` points. Collect changes under `## Unreleased` until then.
 - **Acorn Archimedes** tab, for the British computer that began ARM: disks in roms/archimedes open in RetroArch's MAME. It needs the computer's own ROMs, MAME's aa3000.zip and aa310.zip, in the same folder, and MAME still counts it as unfinished, so some games may not run. It has a turning A3000 of its own.
 - **Jaguar CD** tab: games in roms/atarijaguarcd open in BigPEmu, CloneCD (.ccd) dumps too. It has a turning Jaguar of its own with the CD drive on top.
 - **Gamate** and **Game Master** tabs, for two of the Game Boy's rivals of 1990: games in roms/gamate and roms/gmaster open in RetroArch's MAME, which needs each handheld's own ROMs beside its games. Both have a turning model whose screen plays the games' clips.
-- **LaserDisc Arcade** tab, for Dragon's Lair and the other film games: the folders in roms/laserdisc or roms/daphne open in Hypseus Singe, which most need their machine's own ROMs for. Their clips play on an arcade cabinet of their own, the game's sign lit on top.
+- **LaserDisc Arcade** tab, for Dragon's Lair and the other film games: the folders in roms/laserdisc or roms/daphne open in Hypseus Singe, which most need their machine's own ROMs for. Their clips play on an arcade cabinet of their own.
 - **Pinball** tab: tables in roms/vpinball open in Visual Pinball. It has a pinball machine of its own, and a table's clip plays on its backglass.
 - **Commodore PET** tab, for the all-in-one of 1977: disks, tapes and programs in roms/pet open in RetroArch's VICE, no ROMs needed. Its games' clips play on a blue-faced PET 2001's own screen.
 - **TRS-80** tab: programs and disks in roms/trs-80 open in RetroArch's MAME. It needs the computer's own ROMs, MAME's trs80l2.zip, in the same folder, and MAME still counts it as unfinished, so some games may not run. Clips play on a Model I's own monitor.
@@ -42,6 +42,11 @@ groups of `- ` points. Collect changes under `## Unreleased` until then.
 - **Commodore Plus/4** tab: disks, tapes and programs in roms/plus4 open in RetroArch's VICE, no BIOS needed. It has a turning Plus/4 of its own.
 - **Oric** tab: tapes and disks in roms/oric open in RetroArch's MAME, and pistonTV types the command that loads a tape. It needs the computer's own ROM, MAME's orica.zip, in the same folder. It has a turning Oric Atmos of its own, red underside and all.
 - A 1970s TV, Zenith's orange portable of 1977, plays the clips of Channel F, Atari 2600, Odyssey 2 and Intellivision games.
+
+### Changed
+- **The handhelds are switched off until you pick a game.** Every one, from the Game Boy to the Switch, has a dark screen that comes on with the game's picture, where some showed a home screen or a pale LCD first. The 3DS's two screens come on together.
+- **The 3D models have been gone over one by one.** Softer, cleaner shadows on nearly all of them, and no more power cables trailing from the backs of the computers and consoles. The Switch 2 has its real curved triggers, the WonderSwan Color a proper see-through shell with its insides showing, the white MacBook its gloss, and the Xbox 360 lettering you can read.
+- The LaserDisc Arcade tab uses the arcade cabinet, with its own sign.
 
 ### Fixed
 - Opening a tab with over a thousand games (PICO-8's, say) could freeze pistonTV: every card's picture was loaded at once. They load as they come near the screen.

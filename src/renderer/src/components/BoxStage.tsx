@@ -3,14 +3,14 @@ import * as THREE from 'three'
 import { gpuGeneration, markReleased, useGpuGeneration } from '../background/gpuRecovery'
 import { pacer } from '../background/pace'
 import { currentGlow, watchGlow } from './backdropGlow'
-import { studioLit, studioRoom } from './studioRoom'
+import { addWindows, isGlossy, studioLit, studioRoom } from './studioRoom'
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
 import { blankSleeve, CLAMSHELL_YAW, isClamshell, keepCaseFor, loadKeepCase, makeKeepCase, spinePrintFor, type KeepCase } from './keepCase'
 import { withStickers } from './stickers'
 import { arrival, ARRIVE_ABOVE, ARRIVE_BACK } from '../background/product/arrival'
 import { blankJacket, DISC_OUT, loadRecordModel, makeRecord, WHITE_LABEL } from './recordSleeve'
 import { blankBoxAspect, blankPaper, CARD_YAW, isCardboard, isLongBox, loadCardboardLogo, loadCardModel, longBoxDepth, makeCardboardBox } from './cardboardBox'
-import { loadTv, makeTv, tvFor, type TvKind, type TvSet } from './tvSet'
+import { HANDHELD_TVS, loadTv, makeTv, tvFor, type TvKind, type TvSet } from './tvSet'
 import { marqueeTexture } from './marquee'
 import { loadConsole } from '../background/product/scene'
 import { compileScene, uploadTextures } from '../background/compileScene'
@@ -234,6 +234,8 @@ const SHOT_MS = 5000
 /** A game's screenshot before its clip: held this long, then faded into it (Henry 2026-12-15: it flashed by). */
 const STILL_MS = 1000
 const FADE_MS = 600
+/** A handheld's screen coming on. */
+const WAKE_MS = 700
 
 /**
  * The still fading into the clip, as one picture any of the screens can show: drawn afresh each frame, as a
@@ -330,8 +332,7 @@ const TV: Record<TvKind, { width: number; x: number; z: number; yaw: number }> =
   naomicab: { width: 0.41, x: -0.118, z: 0.12, yaw: -0.34 },
   atomiscab: { width: 0.43, x: -0.118, z: 0.12, yaw: -0.34 },
   upright: { width: 0.38, x: -0.118, z: 0.12, yaw: -0.3 },
-  // As tall as the upright.
-  lasercab: { width: 0.342, x: -0.118, z: 0.12, yaw: -0.3 },
+  laserdisccab: { width: 0.38, x: -0.118, z: 0.12, yaw: -0.3 },
   // Its seat before it: further back, and turned to show the screen past it.
   racecab: { width: 0.43, x: -0.118, z: -0.02, yaw: -0.36 },
   // Twice as deep as it's wide: turned further, to show its side and its playfield.
@@ -421,7 +422,7 @@ const TV: Record<TvKind, { width: number; x: number; z: number; yaw: number }> =
 /** The case in the TV scene: its height, where it stands (its bottom on the floor), and its extra turn. */
 const TV_CASE = { height: 0.56, width: 0.44, x: 0.26, z: 0.3, yaw: -0.18 }
 /** The case before each TV: its size as a share of that (Henry: 10% smaller before the Hitachi, then 15% more), and a nudge across. */
-const TV_CASE_SCALE: Partial<Record<TvKind, number>> = { flat: 0.765, crt70: 0.765, crt80: 0.765, crt90: 0.765, crt00: 0.765, vectrex: 0.765, amiga: 0.69, dos: 0.62, x68000: 0.62, fmtowns: 0.62, pc88: 0.62, pc98: 0.62, apple2: 0.62, apple2gs: 0.62, macintosh: 0.62, macbook: 0.62, pet: 0.62, trs80: 0.62, atarist: 0.62, x1: 0.62, cabinet: 0.48, astrocity: 0.48, naomicab: 0.48, atomiscab: 0.48, upright: 0.48, lasercab: 0.48, racecab: 0.48, pinball: 0.48, mvs: 0.48, gameboy: 1.03, gameboycolor: 1.03, gba: 1.1, nds: 0.9, n3ds: 0.9, gamegear: 1.2, lynx: 1, ngpc: 1.1, ngp: 1.1, wonderswan: 1.1, wonderswanmono: 1.1, palm: 1, nokia3650: 1, vmu: 1, pocketstation: 1, ngage: 1, rgrotate: 1, pokemini: 1, megaduck: 1, supervision: 1, arduboy: 1, gamecom: 1, gamate: 1, gmaster: 1, psp: 1.38, psvita: 1.2, switch: 1.32, switch2: 1.25, steamdeck: 1.15 }
+const TV_CASE_SCALE: Partial<Record<TvKind, number>> = { flat: 0.765, crt70: 0.765, crt80: 0.765, crt90: 0.765, crt00: 0.765, vectrex: 0.765, amiga: 0.69, dos: 0.62, x68000: 0.62, fmtowns: 0.62, pc88: 0.62, pc98: 0.62, apple2: 0.62, apple2gs: 0.62, macintosh: 0.62, macbook: 0.62, pet: 0.62, trs80: 0.62, atarist: 0.62, x1: 0.62, cabinet: 0.48, astrocity: 0.48, naomicab: 0.48, atomiscab: 0.48, upright: 0.48, laserdisccab: 0.48, racecab: 0.48, pinball: 0.48, mvs: 0.48, gameboy: 1.03, gameboycolor: 1.03, gba: 1.1, nds: 0.9, n3ds: 0.9, gamegear: 1.2, lynx: 1, ngpc: 1.1, ngp: 1.1, wonderswan: 1.1, wonderswanmono: 1.1, palm: 1, nokia3650: 1, vmu: 1, pocketstation: 1, ngage: 1, rgrotate: 1, pokemini: 1, megaduck: 1, supervision: 1, arduboy: 1, gamecom: 1, gamate: 1, gmaster: 1, psp: 1.38, psvita: 1.2, switch: 1.32, switch2: 1.25, steamdeck: 1.15 }
 // More turn for the case, past TV_CASE.yaw (none yet).
 /** The TV-scene kinds that are a handheld itself. */
 const HANDHELDS = new Set<TvKind>(['gameboy', 'gameboycolor', 'gba', 'nds', 'n3ds'])
@@ -433,8 +434,8 @@ const TV_CASE_BY_SYSTEM: Record<string, { scale: number; dx: number }> = { snes:
 // The case further back (behind a handheld), past TV_CASE.z; or forward, in front of a wide console's end.
 const TV_CASE_DZ: Partial<Record<TvKind, number>> = { crt70: 0.1, crt80: 0.1, crt90: 0.1, crt00: 0.1, vectrex: 0.1, amiga: 0.1, dos: 0.1, x68000: 0.1, fmtowns: 0.1, pc88: 0.1, pc98: 0.1, apple2: 0.1, apple2gs: 0.1, macintosh: 0.1, macbook: 0.1, pet: 0.1, trs80: 0.1, atarist: 0.1, x1: 0.1, gameboy: -0.45, gameboycolor: -0.45, gba: -0.65, nds: -0.65, n3ds: -0.65, gamegear: -0.65, lynx: -0.65, ngpc: -0.65, ngp: -0.65, wonderswan: -0.65, wonderswanmono: -0.65, palm: -0.65, nokia3650: -0.65, vmu: -0.65, pocketstation: -0.65, ngage: -0.65, rgrotate: -0.65, pokemini: -0.65, megaduck: -0.65, supervision: -0.65, arduboy: -0.65, gamecom: -0.65, gamate: -0.65, gmaster: -0.65, psp: -0.65, psvita: -0.65, switch: -0.65, switch2: -0.65, steamdeck: -0.65 }
 /** The arcade cabinets: no case in front (Henry 2026-12-13), the game's marquee lit on the cabinet instead. */
-const NO_CASE = new Set<TvKind>(['cabinet', 'astrocity', 'naomicab', 'atomiscab', 'upright', 'lasercab', 'racecab', 'pinball', 'mvs'])
-const TV_CASE_DX: Partial<Record<TvKind, number>> = { flat: 0.042, crt70: 0.11, crt80: 0.11, crt90: 0.11, crt00: 0.11, vectrex: 0.11, amiga: 0.13, dos: 0.155, x68000: 0.155, fmtowns: 0.155, pc88: 0.155, pc98: 0.155, apple2: 0.155, apple2gs: 0.155, macintosh: 0.155, macbook: 0.155, pet: 0.155, trs80: 0.155, atarist: 0.155, x1: 0.155, cabinet: 0.06, astrocity: 0.06, naomicab: 0.06, atomiscab: 0.06, upright: 0.06, lasercab: 0.06, racecab: 0.06, pinball: 0.06, mvs: 0.06, gameboy: -0.52, gameboycolor: -0.52, gba: -0.68, nds: -0.5, n3ds: -0.5, gamegear: -0.72, lynx: -0.76, ngpc: -0.68, ngp: -0.68, wonderswan: -0.68, wonderswanmono: -0.68, palm: -0.6, nokia3650: -0.6, vmu: -0.6, pocketstation: -0.6, ngage: -0.74, rgrotate: -0.74, pokemini: -0.78, megaduck: -0.78, supervision: -0.78, arduboy: -0.78, gamecom: -0.76, gamate: -0.76, gmaster: -0.76, psp: -0.72, psvita: -0.72, switch: -0.75, switch2: -0.78, steamdeck: -0.8 }
+const NO_CASE = new Set<TvKind>(['cabinet', 'astrocity', 'naomicab', 'atomiscab', 'upright', 'laserdisccab', 'racecab', 'pinball', 'mvs'])
+const TV_CASE_DX: Partial<Record<TvKind, number>> = { flat: 0.042, crt70: 0.11, crt80: 0.11, crt90: 0.11, crt00: 0.11, vectrex: 0.11, amiga: 0.13, dos: 0.155, x68000: 0.155, fmtowns: 0.155, pc88: 0.155, pc98: 0.155, apple2: 0.155, apple2gs: 0.155, macintosh: 0.155, macbook: 0.155, pet: 0.155, trs80: 0.155, atarist: 0.155, x1: 0.155, cabinet: 0.06, astrocity: 0.06, naomicab: 0.06, atomiscab: 0.06, upright: 0.06, laserdisccab: 0.06, racecab: 0.06, pinball: 0.06, mvs: 0.06, gameboy: -0.52, gameboycolor: -0.52, gba: -0.68, nds: -0.5, n3ds: -0.5, gamegear: -0.72, lynx: -0.76, ngpc: -0.68, ngp: -0.68, wonderswan: -0.68, wonderswanmono: -0.68, palm: -0.6, nokia3650: -0.6, vmu: -0.6, pocketstation: -0.6, ngage: -0.74, rgrotate: -0.74, pokemini: -0.78, megaduck: -0.78, supervision: -0.78, arduboy: -0.78, gamecom: -0.76, gamate: -0.76, gmaster: -0.76, psp: -0.72, psvita: -0.72, switch: -0.75, switch2: -0.78, steamdeck: -0.8 }
 /**
  * The console itself in the TV scene (Henry 2026-12-12): its backdrop model on the floor to the TV's left, at its
  * real size beside the TV (the list's turning model put away meanwhile). By the system's tab: its model (PRODUCTS),
@@ -477,9 +478,9 @@ const SCENE_CONSOLES: Record<string, { product: string; cm: number; yaw?: number
   // A computer all in its keyboard, 48 cm across.
   archimedes: { product: 'archimedes', cm: 36 },
   // The same, 41 cm across and 34 deep.
-  bbcmicro: { product: 'bbcmicro', cm: 34.5 },
+  bbcmicro: { product: 'bbcmicro', cm: 31.3 },
   // 38 cm across, 24 deep.
-  atom: { product: 'atom', cm: 33 },
+  atom: { product: 'atom', cm: 30 },
   // 57 cm across, its tape deck and all.
   amstradcpc: { product: 'amstradcpc', cm: 46 },
   crvision: { product: 'crvision', cm: 35 },
@@ -487,14 +488,14 @@ const SCENE_CONSOLES: Record<string, { product: string; cm: number; yaw?: number
   ti99: { product: 'ti99', cm: 36 },
   // 17 cm across: larger than to scale, still a small one.
   zx81: { product: 'zx81', cm: 24 },
-  moto: { product: 'moto', cm: 33 },
+  moto: { product: 'moto', cm: 28.2 },
   dragon32: { product: 'dragon32', cm: 34 },
   // With its keyboard before it.
   adam: { product: 'adam', cm: 36 },
   plus4: { product: 'plus4', cm: 34 },
   oric: { product: 'oric', cm: 32 },
   // 39 cm across, its two hand grips before it.
-  astrocde: { product: 'astrocde', cm: 34 },
+  astrocde: { product: 'astrocde', cm: 31.5 },
   atarijaguarcd: { product: 'atarijaguarcd', cm: 24 },
   // Wider than the consoles: a little under its 40 cm and to the left, clear of the game's box.
   c64: { product: 'c64', cm: 34.5, dx: -0.02 },
@@ -784,6 +785,10 @@ function makeStage(): Stage {
   scene.add(fill)
 
   const calm = matchMedia('(prefers-reduced-motion: reduce)')
+  /** When a handheld's screen began coming on (null: it isn't). */
+  let wakeAt: number | null = null
+  /** How much of the scene's arrival is left (1: all of it). */
+  let arriveLeft = 1
   // Once a tab opened (attach), as its scene (or case) first shows.
   let arriving = arrival(calm.matches)
   let firstSeen = 0
@@ -811,6 +816,16 @@ function makeStage(): Stage {
     }
     return studio
   }
+  // The same with windows all round it, for glossy plastic.
+  let gloss: THREE.Texture | null = null
+  const glossTexture = (): THREE.Texture => {
+    if (!gloss) {
+      const pmrem = new THREE.PMREMGenerator(renderer)
+      gloss = pmrem.fromScene(addWindows(studioRoom(currentGlow())), 0.03).texture
+      pmrem.dispose()
+    }
+    return gloss
+  }
   const unwatchGlow = watchGlow(() => {
     bounce.groundColor.set(currentGlow().floor)
     const old = studio
@@ -821,6 +836,15 @@ function makeStage(): Stage {
         if (material && 'envMap' in material && material.envMap === old) material.envMap = studioTexture()
       })
       old.dispose()
+    }
+    const oldGloss = gloss
+    gloss = null
+    if (oldGloss) {
+      scene.traverse((o) => {
+        const material = (o as THREE.Mesh).material as THREE.MeshStandardMaterial | undefined
+        if (material && 'envMap' in material && material.envMap === oldGloss) material.envMap = glossTexture()
+      })
+      oldGloss.dispose()
     }
     dirty = true
   })
@@ -924,7 +948,7 @@ function makeStage(): Stage {
           o.castShadow = true
           const material = (o as THREE.Mesh).material as THREE.MeshStandardMaterial | undefined
           if (!material?.isMeshStandardMaterial || material.envMap) return
-          studioLit(material, studioTexture())
+          studioLit(material, isGlossy(material) ? glossTexture() : studioTexture())
         })
         holder.scale.setScalar(scale)
         const turn = spot.yaw + (entry.yaw ?? 0)
@@ -1110,7 +1134,10 @@ function makeStage(): Stage {
   const toClip = (): void => {
     fade = null
     const was = board?.face.map
-    setFace(new THREE.VideoTexture(clip), false, clip.videoWidth, clip.videoHeight)
+    const video = new THREE.VideoTexture(clip)
+    // Its frame now, not from the next one on: a blank frame flashed between the still and the clip.
+    if (clip.readyState >= 2) video.needsUpdate = true
+    setFace(video, false, clip.videoWidth, clip.videoHeight)
     if (board && was) {
       was.dispose()
       board.textures = board.textures.filter((t) => t !== was)
@@ -1351,8 +1378,12 @@ function makeStage(): Stage {
       tv.object.visible = ease > 0.5
       const map = ease > 0.5 ? (shown?.face.map ?? null) : null
       if (map !== tv.picture.material.map) {
+        // A handheld's first picture: its screen comes on with it.
+        const first = map && !tv.picture.material.map && HANDHELD_TVS.has(tv.kind) && !calm.matches
+        if (first) wakeAt = now
+        else if (!map) wakeAt = null
         tv.picture.material.map = map
-        tv.picture.material.color.set(map ? 0xffffff : 0x000000)
+        if (wakeAt === null) tv.light(map ? 1 : 0)
         if (tv.idle) tv.picture.visible = !!map
         // Clear round the pictures while they fade (drawFade).
         tv.picture.material.transparent = map instanceof FadeTexture
@@ -1361,6 +1392,17 @@ function makeStage(): Stage {
         const w = image?.videoWidth || image?.naturalWidth || image?.width
         const h = image?.videoHeight || image?.naturalHeight || image?.height
         if (w && h) tv.fit(w / h)
+      }
+      if (wakeAt !== null) {
+        // It arrives dark: on once the scene has faded in, and the still's second counted from then.
+        if (!arriving.done() && arriveLeft > 0.5) {
+          wakeAt = now
+          if (Number.isFinite(clipFrom) && clipFrom > now) clipFrom = now + WAKE_MS + STILL_MS
+        }
+        const t = Math.min(1, (now - wakeAt) / WAKE_MS)
+        tv.light(t * t * (3 - 2 * t))
+        if (t >= 1) wakeAt = null
+        animating = true
       }
     }
     // The board on its own only when it's asked for (Game art: Video), or where there's no TV for it: a system with
@@ -1410,6 +1452,7 @@ function makeStage(): Stage {
       const consoleDue = sceneIn && !live.noConsole && consoles.get(sceneSystem()) === null && now < firstSeen + 700
       const left = arriving.step(now, !seen || consoleDue)
       placeCamera(left)
+      arriveLeft = left
       // Faded up with its first steps: often the page is all in by now, and it popped. By its progress, not the
       // clock: a scene's first frame can take long enough to draw to miss a timed fade.
       canvas.style.opacity = left > 0.5 ? String((1 - left) * 2) : ''
@@ -1551,6 +1594,7 @@ function makeStage(): Stage {
     for (const holder of consoles.values()) holder?.traverse((o) => (o as THREE.Mesh).geometry?.dispose())
     room?.dispose()
     studio?.dispose()
+    gloss?.dispose()
     unwatchGlow()
     clip.removeEventListener('playing', onPlaying)
     floor.geometry.dispose()

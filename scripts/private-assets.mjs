@@ -143,6 +143,8 @@ const ASSETS = [
   { from: 'models/neogeomvs.glb', to: 'neogeomvs.vtm', name: 'Neo Geo MVS cabinet model', keepAttributes: true, textureSize: 2048 },
   // The classic arcade games' wood-sided upright, our own design (uprightcab_build/SOURCES.md).
   { from: 'models/uprightcab.glb', to: 'uprightcab.vtm', name: 'Upright arcade cabinet model', keepAttributes: true, textureSize: 2048 },
+  // The same cabinet with LASERDISC on its sign (upright/swap_sign.py).
+  { from: 'models/laserdisccab.glb', to: 'laserdisccab.vtm', name: 'LaserDisc arcade cabinet model', keepAttributes: true, textureSize: 2048 },
   // keepAttributes: its screen has no texture, so prune would drop the UVs its picture's drawn through (as the Vectrex's).
   { from: 'models/gameboy.glb', to: 'gameboy.vtm', name: 'Game Boy model', keepAttributes: true },
   { from: 'models/gameboycolor.glb', to: 'gameboycolor.vtm', name: 'Game Boy Color model', keepAttributes: true },
@@ -172,7 +174,6 @@ const ASSETS = [
   { from: 'models/gamecom.glb', to: 'gamecom.vtm', name: 'Game.com model', keepAttributes: true },
   { from: 'models/gamate.glb', to: 'gamate.vtm', name: 'Gamate model', keepAttributes: true },
   { from: 'models/gmaster.glb', to: 'gmaster.vtm', name: 'Game Master model', keepAttributes: true },
-  { from: 'models/lasercab.glb', to: 'lasercab.vtm', name: 'LaserDisc arcade cabinet model', keepAttributes: true, textureSize: 2048 },
   { from: 'models/pinball.glb', to: 'pinball.vtm', name: 'Pinball machine model', keepAttributes: true, textureSize: 2048 },
   { from: 'models/pet.glb', to: 'pet.vtm', name: 'Commodore PET model', keepAttributes: true },
   { from: 'models/trs80.glb', to: 'trs80.vtm', name: 'TRS-80 model', keepAttributes: true },
@@ -238,22 +239,10 @@ const ASSETS = [
   { from: 'models/vhs-pile.glb', to: 'vhs-pile.vtm', name: 'VHS tapes model', keepAttributes: true },
   { from: 'models/planar3.glb', to: 'planar3.vtm', name: 'Turntable model', keepAttributes: true },
   // What the handhelds' screens show (their home screens), laid on the models' screens.
-  { from: 'screens/psp.jpg', to: 'screen-psp.jpg', name: 'PSP screen' },
-  { from: 'screens/psvita.jpg', to: 'screen-psvita.jpg', name: 'PS Vita screen' },
-  { from: 'screens/steamdeck.jpg', to: 'screen-steamdeck.jpg', name: 'Steam Deck screen' },
-  { from: 'screens/switch.jpg', to: 'screen-switch.jpg', name: 'Switch screen' },
   { from: 'screens/arcade-43.jpg', to: 'screen-arcade.jpg', name: 'Arcade cabinet screen' },
   { from: 'screens/apps.jpg', to: 'screen-apps.jpg', name: 'Apps TV screen' },
   { from: 'screens/apps-pistontv.jpg', to: 'screen-apps-pistontv.jpg', name: 'Apps TV screen (pistonTV logo, on the Sony PVM)' },
-  { from: 'screens/gameboy.jpg', to: 'screen-gameboy.jpg', name: 'Game Boy screen' },
-  { from: 'screens/gameboycolor.jpg', to: 'screen-gameboycolor.jpg', name: 'Game Boy Color screen' },
-  { from: 'screens/gba.jpg', to: 'screen-gba.jpg', name: 'Game Boy Advance screen' },
-  { from: 'screens/lynx.jpg', to: 'screen-lynx.jpg', name: 'Atari Lynx screen' },
-  { from: 'screens/nds-top.jpg', to: 'screen-nds-top.jpg', name: 'Nintendo DS top screen' },
-  { from: 'screens/nds-bottom.jpg', to: 'screen-nds-bottom.jpg', name: 'Nintendo DS bottom screen' },
-  { from: 'screens/3ds-top.jpg', to: 'screen-3ds-top.jpg', name: 'Nintendo 3DS top screen' },
   { from: 'screens/3ds-bottom.jpg', to: 'screen-3ds-bottom.jpg', name: 'Nintendo 3DS bottom screen' },
-  { from: 'screens/gamegear.jpg', to: 'screen-gamegear.jpg', name: 'Game Gear screen' }
 ]
 
 /** Not built by us, so never in the repo: the downloaded props, cases, TVs and head. (Henry's Steam Machine is in it: his say, 2026-12-23.) */

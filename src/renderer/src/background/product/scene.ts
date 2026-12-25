@@ -14,7 +14,7 @@ import type { ConsoleBackdropQuality } from '../../../../shared/types'
 import { showPlayingAlbum } from './playingAlbum'
 import type { Product, Screen } from '../products'
 import { markReleased } from '../gpuRecovery'
-import { shadeAll } from '../../components/studioRoom'
+import { addWindows, shadeAll } from '../../components/studioRoom'
 
 // A console's backdrop: the console in black on a black mirror floor, lit at its edges by a
 // magenta tube on one side and a cyan one on the other, the camera slowly swinging round it
@@ -96,7 +96,7 @@ export function addRig(scene: THREE.Scene, scale: number, target: THREE.Vector3,
  * What the console's gloss reflects: a dark room with a strip of each colour either side
  * and a pale one behind, so its top shades from magenta to cyan as the camera swings.
  */
-export function environment(renderer: THREE.WebGLRenderer): THREE.Texture {
+export function environment(renderer: THREE.WebGLRenderer, windows = false): THREE.Texture {
   const room = new THREE.Scene()
   room.background = new THREE.Color(0x000000)
   const strip = (colour: THREE.Color, x: number, y: number, z: number, w: number, h: number): void => {
@@ -108,6 +108,7 @@ export function environment(renderer: THREE.WebGLRenderer): THREE.Texture {
   strip(MAGENTA.clone().multiplyScalar(3), -4, 0.4, -1.5, 3, 0.6)
   strip(CYAN.clone().multiplyScalar(3), 4, 0.4, -1.5, 3, 0.6)
   strip(new THREE.Color(1, 0.92, 0.97).multiplyScalar(1.5), 0, 3, -4, 6, 0.3)
+  if (windows) addWindows(room, 6)
   const pmrem = new THREE.PMREMGenerator(renderer)
   const texture = pmrem.fromScene(room, 0.02).texture
   pmrem.dispose()
@@ -175,6 +176,16 @@ export async function loadConsole(product: Product): Promise<THREE.Object3D> {
   }
   for (const screen of [product.screen ?? []].flat()) {
     await showScreen(model, screen).catch((err) => console.error(`steamtv: ${screen.image}:`, err))
+  }
+  if (product.screenOff) {
+    // Off: dark glass, whatever the model's own screen is.
+    const off = new THREE.MeshPhysicalMaterial({ name: product.screenOff, color: 0x050506, roughness: 0.12, metalness: 0, specularIntensity: 0.3, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })
+    model.traverse((o) => {
+      const m = o as THREE.Mesh
+      if (!m.isMesh || [m.material].flat()[0]?.name !== product.screenOff) return
+      off.side = [m.material].flat()[0].side
+      m.material = off
+    })
   }
   if (product.playingAlbum) showPlayingAlbum(model)
   plainGlass(model)

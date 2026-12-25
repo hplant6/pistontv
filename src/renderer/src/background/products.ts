@@ -22,8 +22,10 @@ export interface Product {
   exposure?: number
   /** False to leave out the glow round its brightest light (on by default at High and Medium quality). */
   bloom?: boolean
-  /** A handheld's screen showing its home screen (an image laid flat across the model's screen, lit); a DS's two, a list. */
+  /** A picture on its screen (an image laid flat across the model's screen, lit); several, a list. */
   screen?: Screen | Screen[]
+  /** A handheld: its screen's material, drawn switched off (HANDHELDS_OFF below). */
+  screenOff?: string
   /**
    * The left bar's turning view (spin.ts), for a console that comes out small in it (a tall,
    * thin arcade cabinet): the camera this many degrees above it (default 18), the room left
@@ -39,7 +41,7 @@ export interface Product {
 }
 
 /**
- * What goes on a handheld's screen. The image (from scripts/private-assets.mjs: they're the
+ * What goes on a screen. The image (from scripts/private-assets.mjs: they're the
  * makers' own home screens, so not in the repo) covers the parts with `material` (in the node
  * named `node`, if given), mapped flat across their widest two directions and cropped to fit;
  * `flipX`/`flipY` turn it the right way round where the model's axes run the other way. With
@@ -78,7 +80,7 @@ const STEAM_DECK: Product = {
   // small at the others' distance.
   zoom: 1.1,
   shiftDown: 0.05,
-  screen: { image: 'private/screen-steamdeck.jpg', material: 'LCD' }
+  screenOff: 'LCD'
 }
 
 export const STEAM_MACHINE: Product = {
@@ -136,8 +138,7 @@ const PRODUCT_LIST: Partial<Record<string, Product>> = {
   },
   psvita: {
     // The first Vita (PCH-1101), built in Blender from public-domain photos, as the 3DO (2026-12-22), standing up.
-    model: 'private/psvita.vtm',
-    screen: { image: 'private/screen-psvita.jpg', material: 'LCD' }
+    model: 'private/psvita.vtm'
   },
   ps4: {
     // The launch PS4 (CUH-1000), built in Blender from public-domain photos, as the 3DO (2026-12-22).
@@ -147,8 +148,7 @@ const PRODUCT_LIST: Partial<Record<string, Product>> = {
     // The first Switch with its blue and red Joy-Cons on, built in Blender from public-domain photos, as the 3DO
     // (2026-12-22), standing up.
     model: 'private/switch.vtm',
-    zoom: 1.25,
-    screen: { image: 'private/screen-switch.jpg', material: 'LCD' }
+    zoom: 1.25
   },
   wiiu: {
     // The black 32 GB one. Built in Blender from reference photos, as the 3DO (2026-12-22).
@@ -353,8 +353,7 @@ const PRODUCT_LIST: Partial<Record<string, Product>> = {
   },
   psp: {
     // The PSP-1000, built in Blender from public-domain photos, as the 3DO (2026-12-22), standing up.
-    model: 'private/psp.vtm',
-    screen: { image: 'private/screen-psp.jpg', material: 'LCD' }
+    model: 'private/psp.vtm'
   },
   gb: {
     // The DMG-01, built in Blender from reference photos, as the 3DO (2026-12-22).
@@ -362,14 +361,11 @@ const PRODUCT_LIST: Partial<Record<string, Product>> = {
     spinTilt: 45,
     // Light grey plastic, like the NES.
     white: 0.35,
-    exposure: 0.75,
-    // The boot screen on the LCD.
-    screen: { image: 'private/screen-gameboy.jpg', material: 'GB Screen', flipY: true }
+    exposure: 0.75
   },
   lynx: {
     // The first Lynx (PAG-0201), built in Blender from public-domain photos, as the 3DO (2026-12-22), standing up.
-    model: 'private/lynx.vtm',
-    screen: { image: 'private/screen-lynx.jpg', material: 'LCD' }
+    model: 'private/lynx.vtm'
   },
   ngage: {
     // Built in Blender from public-domain photos (2026-12-23): the original one of 2003, standing up.
@@ -437,8 +433,8 @@ const PRODUCT_LIST: Partial<Record<string, Product>> = {
     model: 'private/gmaster.vtm'
   },
   laserdisc: {
-    // The arcade's LaserDisc games: a cabinet of our own design at the size of Dragon's Lair's, a score display over its screen. Built in Blender (2026-12-24).
-    model: 'private/lasercab.vtm',
+    // The arcade's LaserDisc games: the wood-sided upright, as MAME's older games with LASERDISC on its sign (Henry, 2026-12-25).
+    model: 'private/laserdisccab.vtm',
     // Tall, as the arcade's.
     spin: { elevation: 6, margin: 1.03, tall: true }
   },
@@ -627,35 +623,23 @@ const PRODUCT_LIST: Partial<Record<string, Product>> = {
   },
   gamegear: {
     // Built in Blender from public-domain photos, as the 3DO (2026-12-22), standing up.
-    model: 'private/gamegear.vtm',
-    screen: { image: 'private/screen-gamegear.jpg', material: 'LCD' }
+    model: 'private/gamegear.vtm'
   },
   n3ds: {
     // An Aqua Blue Nintendo 3DS, opened, on its base: built in Blender from public-domain photos, as the 3DO (2026-12-22).
-    model: 'private/3ds.vtm',
-    screen: [
-      { image: 'private/screen-3ds-top.jpg', material: 'LCD', node: 'LCD_Top_Screen' },
-      { image: 'private/screen-3ds-bottom.jpg', material: 'LCD', node: 'LCD_Bottom_Screen' }
-    ]
+    model: 'private/3ds.vtm'
   },
   nds: {
     // A black Nintendo DS Lite, opened, on its base: built in Blender from public-domain photos, as the 3DO (2026-12-22).
-    model: 'private/nds.vtm',
-    // Both LCDs share one material: each is its own node's.
-    screen: [
-      { image: 'private/screen-nds-top.jpg', material: 'LCD', node: 'LCD_Top_Screen' },
-      { image: 'private/screen-nds-bottom.jpg', material: 'LCD', node: 'LCD_Bottom_Screen', flipY: true }
-    ]
+    model: 'private/nds.vtm'
   },
   gba: {
     // The first Game Boy Advance (AGB-001, Indigo), built in Blender from public-domain photos, as the 3DO (2026-12-22), standing up.
-    model: 'private/gba.vtm',
-    screen: { image: 'private/screen-gba.jpg', material: 'LCD' }
+    model: 'private/gba.vtm'
   },
   gbc: {
     // The see-through Atomic Purple one, built in Blender from public-domain photos, as the 3DO (2026-12-22), standing up.
-    model: 'private/gameboycolor.vtm',
-    screen: { image: 'private/screen-gameboycolor.jpg', material: 'LCD' }
+    model: 'private/gameboycolor.vtm'
   },
   saturn: {
     // The first US one (MK-80000), black. Built in Blender from reference photos, as the 3DO (2026-12-22).
@@ -694,5 +678,11 @@ const PRODUCT_LIST: Partial<Record<string, Product>> = {
 
 /** Tabs with a backdrop of their own that isn't a console: Apps' TV, Video's VHS tapes, Music's turntable (Henry 2026-12-08). */
 export const NOT_CONSOLES = new Set(['apps', 'media', 'music'])
+
+// Every handheld is switched off until a game's picture fades up on it (Henry, 2026-12-25): a home screen or a pale LCD
+// changing to the game's colours looked strange. The TV scene's start black too (tvSet.ts).
+const HANDHELDS_OFF = ['psvita', 'switch', 'switch2', 'psp', 'lynx', 'ngage', 'pokemini', 'megaduck', 'supervision', 'arduboy', 'gamecom', 'gamate', 'gmaster', 'palm', 'symbian', 'vmu', 'pocketstation', 'ngp', 'ngpc', 'wonderswancolor', 'pico8', 'wasm4', 'tic80', 'gamegear', 'n3ds', 'nds', 'gba', 'gbc']
+for (const id of HANDHELDS_OFF) PRODUCT_LIST[id]!.screenOff = 'LCD'
+PRODUCT_LIST.gb!.screenOff = 'GB Screen'
 
 export const PRODUCTS: Partial<Record<string, Product>> = PRODUCT_LIST
