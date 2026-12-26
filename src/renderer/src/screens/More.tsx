@@ -5,8 +5,11 @@ import { ListView, type ListSelected } from './ListView'
 import { remember, remembered } from './sideLayout'
 import { ConsoleSpin, useSpinningConsoles } from '../background/ConsoleSpin'
 import { PRODUCTS } from '../background/products'
-import { NavBar, TABS, type Screen } from '../components/NavBar'
-import { LOGOS } from '../components/SideBar'
+import { NavBar, type Screen } from '../components/NavBar'
+import { customTab, isCustomTab, tabLabel } from '../../../shared/tabs'
+import { systemNames } from '../components/CombinedTabs'
+import { ABOUT, KIND_NAME } from '../tabAbout'
+import { tabLogo, tabModel } from '../tabLook'
 import { usePageScroll } from './usePageScroll'
 
 /** Each console's controller in outline (from Henry's ES-DE theme, cathode-es-de), by tab id: the tiles' line drawings. */
@@ -38,9 +41,10 @@ const SLIDE_OUT_MS = 400
  * the bottom once it's drawn; left, the console slides away and the logo comes back down.
  */
 function MoreTile({ id, label, isDefault, onOpen }: { id: Screen; label: string; isDefault: boolean; onOpen: () => void }) {
-  const logo = LOGOS[id]
-  const controller = CONTROLLERS[id]
-  const hasModel = !!PRODUCTS[id]
+  const logo = tabLogo(id)
+  const model = tabModel(id)
+  const controller = CONTROLLERS[model]
+  const hasModel = !!PRODUCTS[model]
   const spinning = useSpinningConsoles()
   const [focused, setFocused] = useState(false)
   const picked = focused && hasModel && !!spinning
@@ -79,141 +83,13 @@ function MoreTile({ id, label, isDefault, onOpen }: { id: Screen; label: string;
       <span className="more-tile-head">{logo ? <img className="more-tile-logo" src={logo} alt="" /> : <span className="more-tile-name display">{label}</span>}</span>
       {hasModel && (
         <span className="more-tile-console">
-          {mounted && <ConsoleSpin tab={id} className="more-tile-spin" arrives={false} turnSeconds={TURN_SECONDS} onReady={() => setReady(true)} />}
+          {mounted && <ConsoleSpin tab={model} className="more-tile-spin" arrives={false} turnSeconds={TURN_SECONDS} onReady={() => setReady(true)} />}
         </span>
       )}
     </button>
   )
 }
 
-/** Each tab's few words in list view: who made it, when, and what it is. */
-const ABOUT: Record<string, [string, string, Kind]> = {
-  steam: ['Valve', '2003', 'pc'],
-  switch: ['Nintendo', '2017', 'hybrid'],
-  ps3: ['Sony', '2006', 'home'],
-  ps4: ['Sony', '2013', 'home'],
-  xbox: ['Microsoft', '2001', 'home'],
-  xbox360: ['Microsoft', '2005', 'home'],
-  ps2: ['Sony', '2000', 'home'],
-  psx: ['Sony', '1994', 'home'],
-  psp: ['Sony', '2004', 'handheld'],
-  psvita: ['Sony', '2011', 'handheld'],
-  gamecube: ['Nintendo', '2001', 'home'],
-  wii: ['Nintendo', '2006', 'home'],
-  wiiu: ['Nintendo', '2012', 'home'],
-  dreamcast: ['Sega', '1998', 'home'],
-  saturn: ['Sega', '1994', 'home'],
-  saturnjp: ['Sega', '1994', 'home'],
-  n64: ['Nintendo', '1996', 'home'],
-  nes: ['Nintendo', '1983', 'home'],
-  famicom: ['Nintendo', '1983', 'home'],
-  fds: ['Nintendo', '1986', 'home'],
-  snes: ['Nintendo', '1990', 'home'],
-  sfc: ['Nintendo', '1990', 'home'],
-  'sg-1000': ['Sega', '1983', 'home'],
-  msx1: ['Microsoft + ASCII', '1983', 'computer'],
-  msx2: ['Microsoft + ASCII', '1985', 'computer'],
-  msxturbor: ['Panasonic', '1990', 'computer'],
-  x68000: ['Sharp', '1987', 'computer'],
-  fmtowns: ['Fujitsu', '1989', 'computer'],
-  pc88: ['NEC', '1981', 'computer'],
-  pc98: ['NEC', '1982', 'computer'],
-  apple2: ['Apple', '1977', 'computer'],
-  zxspectrum: ['Sinclair', '1982', 'computer'],
-  apple2gs: ['Apple', '1986', 'computer'],
-  macintosh: ['Apple', '1984', 'computer'],
-  atarist: ['Atari', '1985', 'computer'],
-  arduboy: ['Arduboy', '2015', 'handheld'],
-  gamecom: ['Tiger', '1997', 'handheld'],
-  vic20: ['Commodore', '1980', 'computer'],
-  atari5200: ['Atari', '1982', 'home'],
-  pv1000: ['Casio', '1983', 'home'],
-  supracan: ['Funtech', '1995', 'home'],
-  channelf: ['Fairchild', '1976', 'home'],
-  arcadia: ['Emerson', '1982', 'home'],
-  laseractive: ['Pioneer', '1993', 'home'],
-  scv: ['Epoch', '1984', 'home'],
-  tic80: ['Nesbox', '2017', 'handheld'],
-  cdtv: ['Commodore', '1991', 'home'],
-  archimedes: ['Acorn', '1987', 'computer'],
-  atarijaguarcd: ['Atari', '1995', 'home'],
-  gamate: ['Bit Corporation', '1990', 'handheld'],
-  gmaster: ['Hartung', '1990', 'handheld'],
-  laserdisc: ['Arcade', '1983', 'arcade'],
-  vpinball: ['Arcade', '', 'arcade'],
-  'type-x': ['Taito', '2004', 'arcade'],
-  pet: ['Commodore', '1977', 'computer'],
-  'trs-80': ['Tandy', '1977', 'computer'],
-  bbcmicro: ['Acorn', '1981', 'computer'],
-  astrocde: ['Bally', '1978', 'home'],
-  atom: ['Acorn', '1980', 'computer'],
-  palm: ['Palm', '1999', 'handheld'],
-  amstradcpc: ['Amstrad', '1984', 'computer'],
-  flash: ['Macromedia', '1996', 'computer'],
-  symbian: ['Nokia', '2002', 'handheld'],
-  crvision: ['VTech', '1981', 'home'],
-  vsmile: ['VTech', '2004', 'home'],
-  ti99: ['Texas Instruments', '1981', 'computer'],
-  vmu: ['Sega', '1998', 'handheld'],
-  zx81: ['Sinclair', '1981', 'computer'],
-  moto: ['Thomson', '1984', 'computer'],
-  dragon32: ['Dragon Data', '1982', 'computer'],
-  pocketstation: ['Sony', '1999', 'handheld'],
-  adam: ['Coleco', '1983', 'computer'],
-  plus4: ['Commodore', '1984', 'computer'],
-  oric: ['Tangerine', '1983', 'computer'],
-  x1: ['Sharp', '1982', 'computer'],
-  atari800: ['Atari', '1979', 'computer'],
-  atarixe: ['Atari', '1987', 'home'],
-  mastersystem: ['Sega', '1985', 'home'],
-  genesis: ['Sega', '1988', 'home'],
-  megadrive: ['Sega', '1990', 'home'],
-  megadrivejp: ['Sega', '1988', 'home'],
-  sega32x: ['Sega', '1994', 'home'],
-  segacd: ['Sega', '1991', 'home'],
-  tg16: ['NEC', '1987', 'home'],
-  pcengine: ['NEC', '1987', 'home'],
-  supergrafx: ['NEC', '1989', 'home'],
-  atari7800: ['Atari', '1986', 'home'],
-  ngage: ['Nokia', '2003', 'handheld'],
-  pico8: ['Lexaloffle', '2015', 'handheld'],
-  wasm4: ['Aduros', '2021', 'handheld'],
-  cdimono1: ['Philips', '1991', 'home'],
-  colecovision: ['Coleco', '1982', 'home'],
-  intellivision: ['Mattel', '1980', 'home'],
-  odyssey2: ['Magnavox', '1978', 'home'],
-  gameandwatch: ['Nintendo', '1980', 'handheld'],
-  pokemini: ['Nintendo', '2001', 'handheld'],
-  megaduck: ['Welback', '1993', 'handheld'],
-  supervision: ['Watara', '1992', 'handheld'],
-  atari2600: ['Atari', '1977', 'home'],
-  virtualboy: ['Nintendo', '1995', 'home'],
-  ngpc: ['SNK', '1999', 'handheld'],
-  ngp: ['SNK', '1998', 'handheld'],
-  wonderswancolor: ['Bandai', '2000', 'handheld'],
-  gx4000: ['Amstrad', '1990', 'home'],
-  switch2: ['Nintendo', '2025', 'hybrid'],
-  jaguar: ['Atari', '1993', 'home'],
-  gb: ['Nintendo', '1989', 'handheld'],
-  gbc: ['Nintendo', '1998', 'handheld'],
-  gba: ['Nintendo', '2001', 'handheld'],
-  nds: ['Nintendo', '2004', 'handheld'],
-  n3ds: ['Nintendo', '2011', 'handheld'],
-  gamegear: ['Sega', '1990', 'handheld'],
-  lynx: ['Atari', '1989', 'handheld'],
-  neogeo: ['SNK', '1990', 'home'],
-  neogeocd: ['SNK', '1994', 'home'],
-  pcfx: ['NEC', '1994', 'home'],
-  '3do': ['Panasonic', '1993', 'home'],
-  amigacd32: ['Commodore', '1993', 'home'],
-  vectrex: ['GCE', '1982', 'home'],
-  amiga: ['Commodore', '1985', 'computer'],
-  c64: ['Commodore', '1982', 'computer'],
-  dos: ['IBM PC', '1981', 'computer'],
-  arcade: ['Arcade', '', 'arcade']
-}
-type Kind = 'home' | 'computer' | 'hybrid' | 'handheld' | 'pc' | 'arcade'
-const KIND_NAME: Record<Kind, string> = { home: 'Home console', computer: 'Home computer', hybrid: 'Home and handheld', handheld: 'Handheld', pc: 'PC games', arcade: 'Arcade machines' }
 const OTHER_NAME: Record<string, string> = { apps: 'Apps', media: 'Films and TV', music: 'Music' }
 
 /** A tab in list view: its name, and what list view shows of it (it opens the tab). */
@@ -238,11 +114,12 @@ function MoreStage({ tab, hidden }: { tab: Screen | null; hidden: boolean }) {
     return () => clearTimeout(timer)
   }, [tab])
   if (!shown) return null
-  const logo = LOGOS[shown]
+  const logo = tabLogo(shown)
+  const model = tabModel(shown)
   return (
-    <div className={`more-stage${hidden ? ' hidden' : ''}${ready || !PRODUCTS[shown] || spinning === false ? ' ready' : ''}`}>
-      {PRODUCTS[shown] && spinning !== false ? (
-        <ConsoleSpin key={shown} tab={shown} className="more-stage-spin" motion="sway" onReady={() => setReady(true)} />
+    <div className={`more-stage${hidden ? ' hidden' : ''}${ready || !PRODUCTS[model] || spinning === false ? ' ready' : ''}`}>
+      {PRODUCTS[model] && spinning !== false ? (
+        <ConsoleSpin key={shown} tab={model} className="more-stage-spin" motion="sway" onReady={() => setReady(true)} />
       ) : logo ? (
         <img className="more-stage-logo" src={logo} alt="" />
       ) : null}
@@ -260,7 +137,8 @@ const LISTS: { id: string; name: string; has: (id: Screen) => boolean }[] = [
   { id: 'all', name: 'Everything', has: () => true },
   { id: 'home', name: 'Home consoles', has: (id) => ['home', 'computer', 'hybrid', 'pc', 'arcade'].includes(ABOUT[id]?.[2] ?? '') },
   { id: 'handheld', name: 'Handhelds', has: (id) => ['handheld', 'hybrid'].includes(ABOUT[id]?.[2] ?? '') },
-  { id: 'other', name: 'Apps, video and music', has: (id) => !ABOUT[id] }
+  { id: 'yours', name: 'Your tabs', has: isCustomTab },
+  { id: 'other', name: 'Apps, video and music', has: (id) => !ABOUT[id] && !isCustomTab(id) }
 ]
 
 /**
@@ -270,7 +148,7 @@ const LISTS: { id: string; name: string; has: (id: Screen) => boolean }[] = [
 export function More({ onNavigate }: { onNavigate: (screen: Screen) => void }) {
   const scroll = usePageScroll()
   const { more } = useTabArrangement()
-  const tabs = more.map((id) => TABS.find((t) => t.id === id) ?? { id: id as Screen, label: id })
+  const tabs = more.map((id): { id: Screen; label: string } => ({ id, label: tabLabel(id) }))
   const start = tabs.some((t) => t.id === lastPicked) ? lastPicked : tabs[0]?.id
   const open = (id: Screen): void => {
     pickedFromMore(id)
@@ -284,7 +162,7 @@ export function More({ onNavigate }: { onNavigate: (screen: Screen) => void }) {
     const current = lists.find((l) => l.id === list) ?? lists[0]
     const entryOf = (t: { id: Screen; label: string }): MoreEntry => {
       const about = ABOUT[t.id]
-      const facts = about ? [about[0] === 'Arcade' ? '' : about[0], about[1], KIND_NAME[about[2]]].filter(Boolean) : [OTHER_NAME[t.id] ?? 'pistonTV']
+      const facts = about ? [about[0] === 'Arcade' ? '' : about[0], about[1], KIND_NAME[about[2]]].filter(Boolean) : [OTHER_NAME[t.id] ?? (systemNames(customTab(t.id)?.systems ?? []) || 'pistonTV')]
       return { id: t.id, title: t.label, selected: { facts, caseKind: 'console', media: null, soloBoard: false, attrs: { 'data-more-tab': t.id }, open: () => open(t.id) } }
     }
     return (

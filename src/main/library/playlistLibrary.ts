@@ -2,7 +2,8 @@ import type { Config } from '../config'
 import { catalog } from '../media/servers'
 import { mediaKey } from '../../shared/mediaKey'
 import { mediaLine } from '../../shared/playlistLines'
-import { emulatedGames, hasSteam, steamRoot } from './recents'
+import { hasSteam, steamRoot } from './recents'
+import { allGames } from './systems'
 import { activeUserDir, steamGames } from './steam'
 import { shortcutId, shortcutTabGames, steamId } from './steamTab'
 
@@ -18,7 +19,7 @@ export async function playlistLibrary(config: Config): Promise<{ id: string; lin
     for (const game of await steamGames(root, userDir).catch(() => [])) out.push({ id: steamId(game.appid), line: `${game.title} (steam)` })
     for (const game of await shortcutTabGames(config, userDir).catch(() => [])) out.push({ id: shortcutId(game.appid), line: `${game.title} (steam)` })
   }
-  for (const game of await emulatedGames(config).catch(() => [])) out.push({ id: game.id, line: `${game.title} (${game.platform})` })
+  for (const game of await allGames(config).catch(() => [])) out.push({ id: game.id, line: `${game.title} (${game.platform})` })
   for (const item of await catalog().catch(() => [])) out.push({ id: mediaKey(item.source, item.id), line: mediaLine(item) })
   return out
 }

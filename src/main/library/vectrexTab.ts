@@ -1,9 +1,8 @@
 import { join } from 'node:path'
-import type { LibraryTab } from '../../shared/types'
-import { recentsLayout, type Config } from '../config'
+import type { Config } from '../config'
 import { scanVectrex, type VectrexGame } from './vectrex'
 import { dumpName } from './discs'
-import { emulatedTab, fillEmulatedArt, withNames, type EmulatedGame } from './emulated'
+import { fillEmulatedArt, withNames, type EmulatedGame } from './emulated'
 import { romRoot } from './emudeck'
 import { RETROARCH, VECX_CORE } from './emulators'
 
@@ -21,10 +20,6 @@ function asEmulated(game: VectrexGame): EmulatedGame {
 
 export async function vectrexGames(config: Config): Promise<EmulatedGame[]> {
   return withNames(config, (await loadVectrexGames(config)).map(asEmulated))
-}
-
-export async function loadVectrexTab(config: Config): Promise<LibraryTab> {
-  return emulatedTab(await vectrexGames(config), config.vectrexLayout ?? 'rows', recentsLayout(config, 'vectrex'))
 }
 
 export function fillVectrexArt(config: Config, onUpdate: () => void): void {

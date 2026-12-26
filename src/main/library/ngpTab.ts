@@ -1,9 +1,8 @@
 import { join } from 'node:path'
-import type { LibraryTab } from '../../shared/types'
-import { recentsLayout, type Config } from '../config'
+import type { Config } from '../config'
 import { scanNgp, type NgpGame } from './ngp'
 import { dumpName } from './discs'
-import { emulatedTab, fillEmulatedArt, withNames, type EmulatedGame } from './emulated'
+import { fillEmulatedArt, withNames, type EmulatedGame } from './emulated'
 import { romRoot } from './emudeck'
 
 export function ngpRoot(config: Config): string {
@@ -20,10 +19,6 @@ function asEmulated(game: NgpGame): EmulatedGame {
 
 export async function ngpGames(config: Config): Promise<EmulatedGame[]> {
   return withNames(config, (await loadNgpGames(config)).map(asEmulated))
-}
-
-export async function loadNgpTab(config: Config): Promise<LibraryTab> {
-  return emulatedTab(await ngpGames(config), config.ngpLayout ?? 'rows', recentsLayout(config, 'ngp'))
 }
 
 export function fillNgpArt(config: Config, onUpdate: () => void): void {

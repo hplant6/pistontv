@@ -8,7 +8,8 @@ export function ToggleRow({
   detail,
   on,
   onToggle,
-  onFocus
+  onFocus,
+  data
 }: {
   label: string
   /** A second line under the name (a track's credit). */
@@ -18,6 +19,8 @@ export function ToggleRow({
   onToggle: () => void
   /** For a list that scrolls to the row the cursor is on. */
   onFocus?: (el: HTMLElement) => void
+  /** data- attributes, for finding it on the page. */
+  data?: Record<`data-${string}`, string>
 }) {
   return (
     <button
@@ -27,6 +30,7 @@ export function ToggleRow({
       aria-checked={on}
       aria-label={label}
       data-focusable=""
+      {...data}
       data-select-sound="move"
       onClick={onToggle}
       onFocus={onFocus && ((e) => onFocus(e.currentTarget))}

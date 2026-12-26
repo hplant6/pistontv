@@ -1,8 +1,7 @@
 import { join } from 'node:path'
-import type { LibraryTab } from '../../shared/types'
-import { recentsLayout, type Config } from '../config'
+import type { Config } from '../config'
 import { dumpName } from './discs'
-import { emulatedTab, fillEmulatedArt, withNames, type EmulatedGame } from './emulated'
+import { fillEmulatedArt, withNames, type EmulatedGame } from './emulated'
 import { romRoot } from './emudeck'
 import { MGBA_CORE, RETROARCH } from './emulators'
 import { scanGba, type GbaGame } from './gba'
@@ -21,10 +20,6 @@ function asEmulated(game: GbaGame): EmulatedGame {
 
 export async function gbaGames(config: Config): Promise<EmulatedGame[]> {
   return withNames(config, (await loadGbaGames(config)).map(asEmulated))
-}
-
-export async function loadGbaTab(config: Config): Promise<LibraryTab> {
-  return emulatedTab(await gbaGames(config), config.gbaLayout ?? 'rows', recentsLayout(config, 'gba'))
 }
 
 export function fillGbaArt(config: Config, onUpdate: () => void): void {

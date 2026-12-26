@@ -1,7 +1,6 @@
-import type { LibraryTab } from '../../shared/types'
-import { recentsLayout, type Config } from '../config'
+import type { Config } from '../config'
 import { romRoot } from './emudeck'
-import { emulatedTab, fillEmulatedArt, withNames, type EmulatedGame } from './emulated'
+import { fillEmulatedArt, withNames, type EmulatedGame } from './emulated'
 import { scanSwitch, type SwitchGame } from './switch'
 
 export function switchRoot(config: Config): string {
@@ -19,10 +18,6 @@ function asEmulated(game: SwitchGame): EmulatedGame {
 
 export async function switchGames(config: Config): Promise<EmulatedGame[]> {
   return withNames(config, (await loadSwitchGames(config)).map(asEmulated))
-}
-
-export async function loadSwitchTab(config: Config): Promise<LibraryTab> {
-  return emulatedTab(await switchGames(config), config.switchLayout ?? 'rows', recentsLayout(config, 'switch'))
 }
 
 export function fillSwitchArt(config: Config, onUpdate: () => void): void {

@@ -1,8 +1,7 @@
 import { join } from 'node:path'
-import type { LibraryTab } from '../../shared/types'
-import { recentsLayout, type Config } from '../config'
+import type { Config } from '../config'
 import { dumpName } from './discs'
-import { emulatedTab, fillEmulatedArt, withNames, type EmulatedGame } from './emulated'
+import { fillEmulatedArt, withNames, type EmulatedGame } from './emulated'
 import { romRoot } from './emudeck'
 import { GENESIS_PLUS_GX_CORE, RETROARCH } from './emulators'
 import { scanMasterSystem, type MasterSystemGame } from './mastersystem'
@@ -21,10 +20,6 @@ function asEmulated(game: MasterSystemGame): EmulatedGame {
 
 export async function masterSystemGames(config: Config): Promise<EmulatedGame[]> {
   return withNames(config, (await loadMasterSystemGames(config)).map(asEmulated))
-}
-
-export async function loadMasterSystemTab(config: Config): Promise<LibraryTab> {
-  return emulatedTab(await masterSystemGames(config), config.mastersystemLayout ?? 'rows', recentsLayout(config, 'mastersystem'))
 }
 
 export function fillMasterSystemArt(config: Config, onUpdate: () => void): void {

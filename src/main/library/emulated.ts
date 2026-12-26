@@ -2,11 +2,11 @@ import { startArtJob } from '../artProgress'
 import { TAB_LIST } from '../../shared/tabs'
 import { existsSync } from 'node:fs'
 import { stat } from 'node:fs/promises'
-import type { LibraryTab, RecentItem, SteamLayout } from '../../shared/types'
+import type { CollectionRow, LibraryTab, RecentItem, SteamLayout } from '../../shared/types'
 import type { Config } from '../config'
 import { minutes, readFavorites, readHistory, readPlaytime, readRemovedRecents, stillRecent } from '../history'
 import { artUrl } from './art'
-import { gameFacts, gameMedia } from './esde'
+import { gameFacts, gameMedia, type GameFacts } from './esde'
 import { isoDate } from './dates'
 import type { Played } from './steam'
 import { hasLibretroThumbnails, libretroAvailable, libretroCover, libretroMissed, noteLibretroMiss } from './libretroThumbnails'
@@ -35,6 +35,8 @@ export interface EmulatedGame {
   localPortrait?: string
   /** SteamGridDB art to fetch, when more than a game's (an app's icon too). */
   artKinds?: ArtKind[]
+  /** Its year, where pistonTV's own lists have it (MAME's for arcade sets). */
+  year?: number
   /** Its file (or folder): when it was added, for the left bar's sort. */
   path?: string
 }
@@ -79,29 +81,66 @@ export async function emulatedItem(game: EmulatedGame, lastPlayed?: number, favo
   }
 }
 
-/** A tab: favourites and recently played (when there are any), then every game A–Z. */
-export async function emulatedTab(games: EmulatedGame[], layout: SteamLayout, recentsLayout: SteamLayout): Promise<LibraryTab> {
+/** What ES-DE knows of each game: by its folder for an arcade set (it keeps a gamelist a folder), else by the console's. */
+async function factsOf(games: EmulatedGame[]): Promise<Map<string, GameFacts>> {
+  const byFolder = new Map<string, EmulatedGame[]>()
+  for (const game of games) {
+    const folder = game.id.startsWith('arcade:') ? game.id.slice('arcade:'.length, game.id.lastIndexOf('/')) : game.platform
+    const group = byFolder.get(folder)
+    if (group) group.push(game)
+    else byFolder.set(folder, [game])
+  }
+  const found = await Promise.all([...byFolder].map(([folder, group]) => gameFacts(folder, group)))
+  return new Map(found.flatMap((facts) => [...facts]))
+}
+
+/** One of the systems a combined tab gathers: a list of its own on it. */
+export interface TabPart {
+  /** Its row's id, kept with the tab's sections. */
+  id: string
+  name: string
+  games: EmulatedGame[]
+  startsHidden?: boolean
+}
+
+/** A console's tab: favourites and recently played (when there are any), then every game A–Z. */
+export const emulatedTab = (games: EmulatedGame[], layout: SteamLayout, recentsLayout: SteamLayout): Promise<LibraryTab> => gamesTab(games, [], layout, recentsLayout)
+
+/** A tab that gathers several systems (Arcade, and those you make): as a console's, with a list for each system that has games. */
+export function combinedTab(parts: TabPart[], layout: SteamLayout, recentsLayout: SteamLayout): Promise<LibraryTab> {
+  // Once each, though two of its systems have it (Arcade and CPS2, both chosen).
+  const games = [...new Map(parts.flatMap((part) => part.games).map((game) => [game.id, game])).values()]
+  return gamesTab(games.sort((a, b) => a.title.localeCompare(b.title)), parts, layout, recentsLayout)
+}
+
+async function gamesTab(games: EmulatedGame[], parts: TabPart[], layout: SteamLayout, recentsLayout: SteamLayout): Promise<LibraryTab> {
   // No games at all: no sections, so the tab shows its own "nothing found" message.
   if (!games.length) return { layout, recentsLayout, rows: [] }
-  const history = await readHistory()
-  const favorites = await readFavorites()
-  const playtime = await readPlaytime()
+  const [history, favorites, playtime, removed] = await Promise.all([readHistory(), readFavorites(), readPlaytime(), readRemovedRecents()])
   // For the left bar's Genres, Years and sort: what ES-DE knows of each, and when its file arrived.
-  const facts = await gameFacts(games[0].platform, games)
+  const facts = await factsOf(games)
+  const liked = new Set(favorites)
   const items = await Promise.all(
     games.map(async (game) => ({
-      ...(await emulatedItem(game, history[game.id], favorites.includes(game.id), playtime[game.id])),
-      ...facts.get(game.id),
+      ...(await emulatedItem(game, history[game.id], liked.has(game.id), playtime[game.id])),
+      genre: facts.get(game.id)?.genre,
+      year: facts.get(game.id)?.year ?? game.year,
       added: game.path ? await stat(game.path).then((info) => info.mtimeMs, () => undefined) : undefined
     }))
   )
   const byId = new Map(items.map((item) => [item.id, item]))
   const favorite = favorites.map((id) => byId.get(id)).filter((item) => item !== undefined)
-  const removed = await readRemovedRecents()
   const recent = items.filter((item) => history[item.id] && stillRecent(removed, item.id, history[item.id])).sort((a, b) => history[b.id] - history[a.id])
-  const rows = []
+  const rows: CollectionRow[] = []
   if (favorite.length) rows.push({ id: 'favorites', name: 'Favorites', items: favorite, notInstalled: 0 })
-  if (recent.length) rows.push({ id: 'recent', name: 'Recently played', items: recent, notInstalled: 0 })
+  // A combined tab (Arcade) has it first.
+  if (recent.length) rows[parts.length ? 'unshift' : 'push']({ id: 'recent', name: 'Recently played', items: recent, notInstalled: 0 })
+  // Every system with games; Customize shows or hides each. A hidden one's games still count in All games and Genres.
+  for (const { id, name, games: own, startsHidden } of parts) {
+    const has = new Set(own.map((game) => game.id))
+    const listed = items.filter((item) => has.has(item.id))
+    if (listed.length) rows.push({ id, name, items: listed, notInstalled: 0, ...(startsHidden ? { startsHidden: true } : {}) })
+  }
   rows.push({ id: 'all', name: 'All games', items, notInstalled: 0, hint: 'Y to favourite' })
   return { layout, recentsLayout, rows }
 }

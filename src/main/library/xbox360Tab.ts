@@ -1,7 +1,6 @@
 import { join } from 'node:path'
-import type { LibraryTab } from '../../shared/types'
-import { recentsLayout, type Config } from '../config'
-import { emulatedTab, fillEmulatedArt, withNames, type EmulatedGame } from './emulated'
+import type { Config } from '../config'
+import { fillEmulatedArt, withNames, type EmulatedGame } from './emulated'
 import { steamRoot } from './recents'
 import { romRoot, xeniaPrefix } from './emudeck'
 import { protonPath, xeniaPath } from './emulators'
@@ -25,10 +24,6 @@ function asEmulated(game: Xbox360Game): EmulatedGame {
 
 export async function xbox360Games(config: Config): Promise<EmulatedGame[]> {
   return withNames(config, (await loadXbox360Games(config)).map(asEmulated))
-}
-
-export async function loadXbox360Tab(config: Config): Promise<LibraryTab> {
-  return emulatedTab(await xbox360Games(config), config.xbox360Layout ?? 'rows', recentsLayout(config, 'xbox360'))
 }
 
 export function fillXbox360Art(config: Config, onUpdate: () => void): void {

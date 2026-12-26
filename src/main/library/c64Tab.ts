@@ -1,9 +1,8 @@
 import { join } from 'node:path'
-import type { LibraryTab } from '../../shared/types'
-import { recentsLayout, type Config } from '../config'
+import type { Config } from '../config'
 import { scanC64, type C64Game } from './c64'
 import { discContent, dumpName } from './discs'
-import { emulatedTab, fillEmulatedArt, withNames, type EmulatedGame } from './emulated'
+import { fillEmulatedArt, withNames, type EmulatedGame } from './emulated'
 import { romRoot } from './emudeck'
 import { RETROARCH, VICE_CORE } from './emulators'
 
@@ -21,10 +20,6 @@ function asEmulated(game: C64Game): EmulatedGame {
 
 export async function c64Games(config: Config): Promise<EmulatedGame[]> {
   return withNames(config, (await loadC64Games(config)).map(asEmulated))
-}
-
-export async function loadC64Tab(config: Config): Promise<LibraryTab> {
-  return emulatedTab(await c64Games(config), config.c64Layout ?? 'rows', recentsLayout(config, 'c64'))
 }
 
 export function fillC64Art(config: Config, onUpdate: () => void): void {

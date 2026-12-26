@@ -1,9 +1,8 @@
 import { join } from 'node:path'
-import type { LibraryTab } from '../../shared/types'
-import { recentsLayout, type Config } from '../config'
+import type { Config } from '../config'
 import { scanMegaDuck, type MegaDuckGame } from './megaduck'
 import { dumpName } from './discs'
-import { emulatedTab, fillEmulatedArt, withNames, type EmulatedGame } from './emulated'
+import { fillEmulatedArt, withNames, type EmulatedGame } from './emulated'
 import { romRoot } from './emudeck'
 import { SAMEDUCK_CORE, RETROARCH } from './emulators'
 
@@ -21,10 +20,6 @@ function asEmulated(game: MegaDuckGame): EmulatedGame {
 
 export async function megaduckGames(config: Config): Promise<EmulatedGame[]> {
   return withNames(config, (await loadMegaDuckGames(config)).map(asEmulated))
-}
-
-export async function loadMegaDuckTab(config: Config): Promise<LibraryTab> {
-  return emulatedTab(await megaduckGames(config), config.megaduckLayout ?? 'rows', recentsLayout(config, 'megaduck'))
 }
 
 export function fillMegaDuckArt(config: Config, onUpdate: () => void): void {

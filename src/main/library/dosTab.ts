@@ -1,9 +1,8 @@
 import { join } from 'node:path'
-import type { LibraryTab } from '../../shared/types'
-import { recentsLayout, type Config } from '../config'
+import type { Config } from '../config'
 import { scanDos, type DosGame } from './dos'
 import { discContent, dumpName } from './discs'
-import { emulatedTab, fillEmulatedArt, withNames, type EmulatedGame } from './emulated'
+import { fillEmulatedArt, withNames, type EmulatedGame } from './emulated'
 import { romRoot } from './emudeck'
 import { RETROARCH, DOSBOX_CORE } from './emulators'
 
@@ -21,10 +20,6 @@ function asEmulated(game: DosGame): EmulatedGame {
 
 export async function dosGames(config: Config): Promise<EmulatedGame[]> {
   return withNames(config, (await loadDosGames(config)).map(asEmulated))
-}
-
-export async function loadDosTab(config: Config): Promise<LibraryTab> {
-  return emulatedTab(await dosGames(config), config.dosLayout ?? 'rows', recentsLayout(config, 'dos'))
 }
 
 export function fillDosArt(config: Config, onUpdate: () => void): void {

@@ -10,8 +10,7 @@ import home from '../../fixtures/home.json'
 import { EXTRAS } from '../shared/build'
 import { DEFAULT_COMBOS, resolveCombos, resolveControls, resolveKeys, type Combos, type Controls, type KeyBinds } from '../shared/controls'
 import { sunTimes, type SunTimes } from '../shared/sun'
-import { REGIONAL_TABS, type RegionalTab } from '../shared/types'
-import type { AppDetails, AssistantKind, ClaudeLoginState, MediaChoice, MediaPlayback, MediaLibrary, MediaServer, MediaSort, PlaylistChoice, PlaylistPlace, SearchContext, GameOptions, SteamGameDetails, PlaceMatch, Playlist, TemperatureUnit, BackdropStyle, BrowseKind, ConsoleStatus, CustomBackdrop, DriveFolder, InstallOptions, ScreensaverClockSpot, ScreensaverSources, ScreensaverStyle, BackdropTime, ClockCorners, ConsoleBackdropQuality, HomeData, LaunchKind, LayoutTab, VisualizerLook, CoverMotion, VisualizerPower, MusicKind, MusicVolume, PowerAction, RecentsTab, Settings, SteamLayout, TabArrangement, UpdateInfo, UpdateState, HideableTab, VoicePurpose, BugReportInput, TranslatorSettings, TvPatch, ThemeId, ThemeOptions } from '../shared/types'
+import type { AnyTab, AppDetails, AssistantKind, ClaudeLoginState, ConsoleTab, CustomTabId, LibraryTab, TabsShown, TabSystem, MediaChoice, MediaPlayback, MediaLibrary, MediaServer, MediaSort, PlaylistChoice, PlaylistPlace, SearchContext, GameOptions, SteamGameDetails, PlaceMatch, Playlist, TemperatureUnit, BackdropStyle, BrowseKind, ConsoleStatus, CustomBackdrop, DriveFolder, InstallOptions, ScreensaverClockSpot, ScreensaverSources, ScreensaverStyle, BackdropTime, ClockCorners, ConsoleBackdropQuality, HomeData, LaunchKind, LayoutTab, VisualizerLook, CoverMotion, VisualizerPower, MusicKind, MusicVolume, PowerAction, RecentsTab, Settings, SteamLayout, TabArrangement, UpdateInfo, UpdateState, HideableTab, VoicePurpose, BugReportInput, TranslatorSettings, TvPatch, ThemeId, ThemeOptions } from '../shared/types'
 import { slateOptions } from '../shared/theme'
 import { clampLevel, LEVEL_FROM_VOLUME } from '../shared/musicLevel'
 import { configPath, loadConfig, recentsLayout, retireConsoleBackdrops, saveConfig, type Config } from './config'
@@ -24,7 +23,7 @@ import {
   changePlaylistItems,
   setPlaylistFresh,
   deletePlaylist,
-  forgetInPlaylists,
+  forgetInPlaylists, forgetPlace,
   movePlaylist,
   orderPlaylists,
   setPlaylistHomeStyle,
@@ -74,72 +73,17 @@ import { systemBattery } from './battery'
 import { systemStats } from './systemStats'
 import { cleanClockCorners } from '../shared/clock'
 import { handleArtScheme, registerArtScheme } from './library/art'
-import { dreamcastGames, fillDreamcastArt, loadDreamcastTab } from './library/dreamcastTab'
-import { fillN64Art, loadN64Tab, n64Games } from './library/n64Tab'
 import { deleteGame, emulatorName, gameOptions } from './library/gameOptions'
-import { fillSaturnArt, loadSaturnTab, saturnGames } from './library/saturnTab'
-import { fillNesArt, loadNesTab, nesGames } from './library/nesTab'
-import { loadRegionalTab, REGIONAL_ART_FILLERS, REGIONAL_LOADERS, regionalGames } from './library/regionalTab'
-import { famicomGames, fdsGames, fillFamicomArt, fillFdsArt, loadFamicomTab, loadFdsTab } from './library/famicomTab'
-import { fillSnesArt, loadSnesTab, snesGames } from './library/snesTab'
-import { fillGenesisArt, loadGenesisTab, genesisGames } from './library/genesisTab'
-import { fillSega32xArt, loadSega32xTab, sega32xGames } from './library/sega32xTab'
-import { fillGbArt, fillGbcArt, gbcGames, gbGames, loadGbcTab, loadGbTab } from './library/gameboyTab'
-import { fillGbaArt, gbaGames, loadGbaTab } from './library/gbaTab'
-import { fillLynxArt, loadLynxTab, lynxGames } from './library/lynxTab'
-import { fillNdsArt, loadNdsTab, ndsGames } from './library/ndsTab'
-import { atari7800Games, fillAtari7800Art, loadAtari7800Tab } from './library/atari7800Tab'
-import { pico8Games, pico8Root, fillPico8Art, loadPico8Tab } from './library/pico8Tab'
-import { wasm4Games, fillWasm4Art, loadWasm4Tab } from './library/wasm4Tab'
-import { ngageGames, fillNgageArt, loadNgageTab } from './library/ngageTab'
-import { cdIGames, fillCdIArt, loadCdITab } from './library/cdimono1Tab'
-import { colecoVisionGames, fillColecoVisionArt, loadColecoVisionTab } from './library/colecovisionTab'
-import { intellivisionGames, fillIntellivisionArt, loadIntellivisionTab } from './library/intellivisionTab'
-import { odyssey2Games, fillOdyssey2Art, loadOdyssey2Tab } from './library/odyssey2Tab'
-import { gameandwatchGames, fillGameAndWatchArt, loadGameAndWatchTab } from './library/gameandwatchTab'
-import { pokeminiGames, fillPokeMiniArt, loadPokeMiniTab } from './library/pokeminiTab'
-import { megaduckGames, fillMegaDuckArt, loadMegaDuckTab } from './library/megaduckTab'
-import { supervisionGames, fillSupervisionArt, loadSupervisionTab } from './library/supervisionTab'
-import { atari2600Games, fillAtari2600Art, loadAtari2600Tab } from './library/atari2600Tab'
-import { virtualBoyGames, fillVirtualBoyArt, loadVirtualBoyTab } from './library/virtualboyTab'
-import { ngpcGames, fillNgpcArt, loadNgpcTab } from './library/ngpcTab'
-import { ngpGames, fillNgpArt, loadNgpTab } from './library/ngpTab'
-import { wonderSwanGames, fillWonderSwanArt, loadWonderSwanTab } from './library/wonderswanTab'
-import { gx4000Games, fillGx4000Art, loadGx4000Tab } from './library/gx4000Tab'
-import { switch2Games, fillSwitch2Art, loadSwitch2Tab } from './library/switch2Tab'
-import { fillN3dsArt, loadN3dsTab, n3dsGames } from './library/n3dsTab'
-import { fillGameGearArt, gameGearGames, loadGameGearTab } from './library/gamegearTab'
-import { fillSegaCdArt, loadSegaCdTab, segaCdGames } from './library/segacdTab'
-import { fillNeoGeoCdArt, loadNeoGeoCdTab, neoGeoCdGames } from './library/neogeocdTab'
-import { fillPcfxArt, loadPcfxTab, pcfxGames } from './library/pcfxTab'
-import { fillThreeDoArt, loadThreeDoTab, threeDoGames } from './library/threedoTab'
-import { amigaCd32Games, fillAmigaCd32Art, loadAmigaCd32Tab } from './library/amigacd32Tab'
-import { fillVectrexArt, loadVectrexTab, vectrexGames } from './library/vectrexTab'
-import { amigaGames, fillAmigaArt, loadAmigaTab } from './library/amigaTab'
-import { c64Games, fillC64Art, loadC64Tab } from './library/c64Tab'
-import { dosGames, fillDosArt, loadDosTab } from './library/dosTab'
-import { fillTg16Art, loadTg16Tab, tg16Games } from './library/tg16Tab'
-import { fillMasterSystemArt, loadMasterSystemTab, masterSystemGames } from './library/mastersystemTab'
-import { fillJaguarArt, jaguarGames, loadJaguarTab } from './library/jaguarTab'
-import { fillPs4Art, loadPs4Tab, ps4Games } from './library/ps4Tab'
-import { fillVitaArt, loadVitaTab, vitaGames } from './library/vitaTab'
-import { fillWiiUArt, loadWiiUTab, wiiUGames } from './library/wiiuTab'
-import { fillPsxArt, loadPsxTab, psxGames } from './library/psxTab'
-import { fillPspArt, loadPspTab, pspGames } from './library/pspTab'
+import { pico8Root } from './library/pico8Tab'
 import { emulatorInstalled } from './library/emulators'
 import { emuDeckPaths, romRoot } from './library/emudeck'
 import type { EmulatedGame } from './library/emulated'
-import { fillGameCubeArt, gamecubeGames, loadGameCubeTab } from './library/gamecubeTab'
-import { fillPs2Art, loadPs2Tab, ps2Games } from './library/ps2Tab'
-import { fillXboxArt, loadXboxTab, xboxGames } from './library/xboxTab'
-import { fillWiiArt, loadWiiTab, wiiGames } from './library/wiiTab'
-import { fillPs3Art, loadPs3Tab, ps3Folders, ps3Games } from './library/ps3Tab'
+import { ps3Folders } from './library/ps3Tab'
 import { emulatedItem, fillEmulatedArt } from './library/emulated'
 import { appArt, hasSteam, loadRecents, loadYourGames, serviceArtGames, steamRoot } from './library/recents'
 import { activeUserDir, shortcutPlay, steamGameFacts } from './library/steam'
 import { artUrl } from './library/art'
 import { isoDate } from './library/dates'
-import { arcadeGames, arcadeTabGames, fillArcadeArt, loadArcadeTab, loadNeoGeoTab, neoGeoGames } from './library/arcade'
 import { ART_CACHE, chooseArt, gameCovers, resetArt, savePortrait, searchGames } from './library/steamgriddb'
 import { searchDuckDuckGo } from './library/duckduckgo'
 import { hasLibretroThumbnails, libretroCovers } from './library/libretroThumbnails'
@@ -147,8 +91,6 @@ import { searchWebImages, webCover } from './library/webImages'
 import { fillSteamStoreArt } from './library/steamStoreArt'
 import { adoptSteamFavorites, fillShortcutArt, loadSteamTab, ownedItem, shortcutItem, shortcutTabGames } from './library/steamTab'
 import { ownedGames } from './library/steamOwned'
-import { fillSwitchArt, loadSwitchTab, switchGames } from './library/switchTab'
-import { fillXbox360Art, loadXbox360Tab, xbox360Games } from './library/xbox360Tab'
 import { getLocation, locationSettings, searchPlaces, setPlace, setTemperatureUnit } from './location'
 import { emulatorIcons } from './emulatorIcons'
 import { BUILT_IN_PLAYLIST_IDS, currentMusic, loudnessGain, importMusic, musicChoices, musicFolder, musicTracks, PLAYLIST, SHUFFLE, trackUrl } from './music'
@@ -184,8 +126,12 @@ import { stepVolume } from './volume'
 import { registerBrowser } from './browser'
 import { registerTerminal } from './terminal'
 import { getWeather } from './weather'
-import { arrangeTabs, TAB_LIST } from '../shared/tabs'
+import { arrangeTabs, gameTab, isCustomTab, TAB_LIST } from '../shared/tabs'
+import { ARCADE_EXTRAS, boardTab, isBoardTab, type ArcadeExtra } from '../shared/arcade'
+import { cleanDraft, gathering, newCustomId, withCustomTab, withoutCustomTab, withSplitArcade, type CustomTabDraft } from './customTabs'
+import { arcadeGames, arcadeList } from './library/arcade'
 import { isSteamDeck } from './device'
+import { allGames, CONSOLE_TABS, loadConsoleTab, loadCustomTab, SYSTEMS } from './library/systems'
 
 // Every call the page makes to main goes in Report a problem's activity trail (trail.ts): before any handler is registered.
 traceIpc(ipcMain)
@@ -542,23 +488,9 @@ async function recordSteamShortcut(): Promise<void> {
   await writeFile(join(dir, 'steam-shortcut.env'), `STEAMTV_GAME_ID=${gameId}\nSTEAMTV_APPID=${STEAMTV_APPID}\n`).catch(() => {})
 }
 
-/** The console tabs, each with what finds its games (a tab shows once it has games and its emulator). */
-type ConsoleTab = Exclude<LayoutTab, 'steam' | 'media' | 'music'>
-const CONSOLE_GAMES: [ConsoleTab, (config: Config) => Promise<unknown[]>][] = [
-  ['switch', switchGames], ['ps2', ps2Games], ['psx', psxGames], ['psp', pspGames], ['ps3', ps3Games], ['ps4', ps4Games], ['psvita', vitaGames],
-  ['xbox', xboxGames], ['xbox360', xbox360Games], ['gamecube', gamecubeGames], ['wii', wiiGames], ['wiiu', wiiUGames],
-  ['dreamcast', dreamcastGames], ['saturn', saturnGames], ['n64', n64Games], ['nes', nesGames], ['famicom', famicomGames], ['fds', fdsGames],
-  ...REGIONAL_TABS.map((tab): [ConsoleTab, (config: Config) => Promise<unknown[]>] => [tab, (config) => regionalGames(config, tab)]),
-  ['snes', snesGames],
-  ['genesis', genesisGames], ['sega32x', sega32xGames], ['segacd', segaCdGames], ['mastersystem', masterSystemGames], ['gamegear', gameGearGames],
-  ['gb', gbGames], ['gbc', gbcGames], ['gba', gbaGames], ['nds', ndsGames], ['n3ds', n3dsGames], ['lynx', lynxGames],
-  ['tg16', tg16Games], ['pcfx', pcfxGames], ['3do', threeDoGames], ['amigacd32', amigaCd32Games], ['vectrex', vectrexGames], ['amiga', amigaGames], ['c64', c64Games], ['dos', dosGames], ['jaguar', jaguarGames], ['atari7800', atari7800Games], ['pico8', pico8Games], ['wasm4', wasm4Games], ['ngage', ngageGames], ['cdimono1', cdIGames], ['colecovision', colecoVisionGames], ['intellivision', intellivisionGames], ['odyssey2', odyssey2Games], ['gameandwatch', gameandwatchGames], ['pokemini', pokeminiGames], ['megaduck', megaduckGames], ['supervision', supervisionGames], ['atari2600', atari2600Games], ['virtualboy', virtualBoyGames], ['ngpc', ngpcGames], ['ngp', ngpGames], ['wonderswancolor', wonderSwanGames], ['gx4000', gx4000Games], ['switch2', switch2Games],
-  ['neogeo', neoGeoGames], ['neogeocd', neoGeoCdGames], ['arcade', arcadeTabGames]
-]
-
-/** How many games each console has (CONSOLE_GAMES' order); one that can't be read, none. */
+/** How many games each console has (CONSOLE_TABS' order); one that can't be read, none. */
 function consoleCounts(config: Config): Promise<number[]> {
-  return Promise.all(CONSOLE_GAMES.map(([, load]) => load(config).then((games) => games.length, () => 0)))
+  return Promise.all(CONSOLE_TABS.map((tab) => SYSTEMS[tab].games(config).then((games) => games.length, () => 0)))
 }
 
 /** Settings → Consoles and first-run setup: the games folder, where it came from, and each console found in it. */
@@ -570,8 +502,9 @@ ipcMain.handle('consoles:status', async (): Promise<ConsoleStatus> => {
   const source = config.romRoot ? 'chosen' : emudeckRoot && root === emudeckRoot ? 'emudeck' : exists ? 'found' : 'none'
   const counts = await consoleCounts(config)
   const label = (tab: string): string => TAB_LIST.find((t) => t.id === tab)?.label ?? tab
-  const systems = CONSOLE_GAMES.flatMap(([tab], i) =>
-    counts[i] > 0 ? [{ tab, label: label(tab), games: counts[i], ready: emulatorInstalled(config, tab), emulator: emulatorName(tab) }] : []
+  // Arcade's boards are counted with Arcade.
+  const systems = CONSOLE_TABS.flatMap((tab, i) =>
+    counts[i] > 0 && !isBoardTab(tab) ? [{ tab, label: label(tab), games: counts[i], ready: emulatorInstalled(config, tab), emulator: emulatorName(tab) }] : []
   )
   return { root, exists, source, emudeckRoot, systems }
 })
@@ -592,7 +525,7 @@ async function availableTabs(config: Config): Promise<Record<LayoutTab, boolean>
   if (tabsCache && Date.now() - tabsCache.at < TABS_TTL) return tabsCache.tabs
   const counts = await consoleCounts(config)
   // A console tab needs its emulator as well as games.
-  const consoles = Object.fromEntries(CONSOLE_GAMES.map(([tab], i) => [tab, counts[i] > 0 && emulatorInstalled(config, tab)])) as Record<ConsoleTab, boolean>
+  const consoles = Object.fromEntries(CONSOLE_TABS.map((tab, i) => [tab, counts[i] > 0 && emulatorInstalled(config, tab)])) as Record<ConsoleTab, boolean>
   const tabs: Record<LayoutTab, boolean> = {
     steam: hasSteam(config),
     // Video: once a media server's signed in to (no asking the server: that's for the tab itself),
@@ -625,12 +558,7 @@ async function setupRun(
 
 /** The console game behind a card id (Recents or a console tab), for the Artwork window. */
 async function emulatedGame(config: Config, id: string): Promise<EmulatedGame | undefined> {
-  const loaders = [switchGames, ps2Games, psxGames, pspGames, ps3Games, xboxGames, xbox360Games, gamecubeGames, wiiGames, wiiUGames, dreamcastGames, saturnGames, n64Games, nesGames, famicomGames, fdsGames, ...REGIONAL_LOADERS, snesGames, genesisGames, sega32xGames, gbGames, gbcGames, gbaGames, lynxGames, ndsGames, n3dsGames, gameGearGames, segaCdGames, tg16Games, masterSystemGames, jaguarGames, atari7800Games, pico8Games, wasm4Games, ngageGames, cdIGames, colecoVisionGames, intellivisionGames, odyssey2Games, gameandwatchGames, pokeminiGames, megaduckGames, supervisionGames, atari2600Games, virtualBoyGames, ngpcGames, ngpGames, wonderSwanGames, gx4000Games, switch2Games, ps4Games, vitaGames, arcadeGames, neoGeoCdGames, pcfxGames, threeDoGames, amigaCd32Games, vectrexGames, amigaGames, c64Games, dosGames]
-  for (const load of loaders) {
-    const game = (await load(config).catch(() => [])).find((g) => g.id === id)
-    if (game) return game
-  }
-  return undefined
+  return (await allGames(config)).find((g) => g.id === id)
 }
 
 /** The game behind a card, for the Artwork window; Steam's own games aren't ours to change. */
@@ -796,7 +724,7 @@ function favoriteAppIds(config: Config): string[] {
   return config.favoriteApps ?? DEFAULT_FAVORITE_APPS
 }
 
-const RECENTS_TABS: RecentsTab[] = ['home', 'steam', 'switch', 'ps2', 'psx', 'psp', 'psvita', 'ps3', 'ps4', 'xbox', 'xbox360', 'gamecube', 'wii', 'wiiu', 'dreamcast', 'saturn', 'n64', 'nes', 'famicom', 'fds', ...REGIONAL_TABS, 'snes', 'mastersystem', 'genesis', 'sega32x', 'segacd', 'tg16', 'atari2600', 'atari7800', 'pico8', 'wasm4', 'ngage', 'cdimono1', 'colecovision', 'intellivision', 'odyssey2', 'gameandwatch', 'pokemini', 'megaduck', 'supervision', 'msx1', 'msx2', 'msxturbor', 'x68000', 'fmtowns', 'pc88', 'pc98', 'apple2', 'zxspectrum', 'apple2gs', 'macintosh', 'atarist', 'arduboy', 'vic20', 'atari5200', 'x1', 'atari800', 'virtualboy', 'ngpc', 'ngp', 'wonderswancolor', 'gx4000', 'switch2', 'jaguar', 'gb', 'gbc', 'gba', 'nds', 'n3ds', 'gamegear', 'lynx', 'neogeo', 'neogeocd', 'pcfx', '3do', 'amigacd32', 'vectrex', 'amiga', 'c64', 'dos', 'arcade']
+const RECENTS_TABS: RecentsTab[] = ['home', 'steam', ...CONSOLE_TABS]
 
 /** RetroArch's footer icon (as the RetroArch platforms use in fixtures/home.json). */
 const RETROARCH_LOGO = 'fixtures/logos/retroarch.svg'
@@ -1032,7 +960,9 @@ ipcMain.handle('setup:dismissRepair', (_event, key: string) => saveConfig({ repa
 /** Tabs with something in them (Apps always has its list). */
 async function tabsWithContent(config: Config): Promise<HideableTab[]> {
   const tabs = await availableTabs(config)
-  return ['apps', ...(Object.keys(tabs) as LayoutTab[]).filter((tab) => tabs[tab])]
+  // A combined tab shows once any of its systems would.
+  const custom = (config.customTabs ?? []).filter((tab) => tab.systems.some((system) => tabs[system])).map((tab) => tab.id)
+  return ['apps', ...(Object.keys(tabs) as LayoutTab[]).filter((tab) => tabs[tab]), ...custom]
 }
 
 // What the bar and More show: tabs with something in them, less those switched off, where Settings put them.
@@ -1042,20 +972,65 @@ ipcMain.on('device:isSteamDeck', (event) => {
   event.returnValue = onSteamDeck
 })
 
-ipcMain.handle('tabs:available', async (): Promise<TabArrangement> => {
+async function arrangedTabs(config: Config): Promise<TabArrangement & { available: HideableTab[] }> {
+  const available = await tabsWithContent(config)
+  return { ...arrangeTabs(available, config.tabsHidden ?? [], config.tabLayout, config.arcadeSplit), available }
+}
+ipcMain.handle('tabs:available', async (): Promise<TabsShown> => {
   const config = await loadConfig()
-  return arrangeTabs(await tabsWithContent(config), config.tabsHidden ?? [], config.tabLayout)
+  const { bar, more } = await arrangedTabs(config)
+  return { bar, more, custom: config.customTabs ?? [] }
 })
 // Settings → Tabs lists the tabs with something in them: where each sits, and those off (in bar order).
 // A tab that fits in neither the bar nor More is listed as off too, so it can be swapped in.
 ipcMain.handle('tabs:settings', async () => {
   const config = await loadConfig()
-  const available = await tabsWithContent(config)
-  const hidden = config.tabsHidden ?? []
-  const arranged = arrangeTabs(available, hidden, config.tabLayout)
-  const placed = new Set([...arranged.bar, ...arranged.more])
-  const off = TAB_LIST.map((t) => t.id).filter((t): t is HideableTab => t !== 'home' && available.includes(t) && !placed.has(t))
-  return { ...arranged, off }
+  const { bar, more, available } = await arrangedTabs(config)
+  const placed = new Set([...bar, ...more])
+  const custom = config.customTabs ?? []
+  const off = [...TAB_LIST.map((t) => t.id), ...custom.map((t) => t.id)].filter((t) => t !== 'home' && available.includes(t) && !placed.has(t))
+  return { bar, more, off, custom, arcade: { split: !!config.arcadeSplit, boards: available.some(isBoardTab) } }
+})
+// The systems a combined tab can gather: those with games and their emulator, in the bar's order.
+ipcMain.handle('tabs:systems', async (): Promise<TabSystem[]> => {
+  const config = await loadConfig()
+  const [counts, tabs] = await Promise.all([consoleCounts(config), availableTabs(config)])
+  const games = new Map(CONSOLE_TABS.map((tab, i) => [tab as string, counts[i]]))
+  return TAB_LIST.flatMap(({ id }) => {
+    const count = games.get(id) ?? 0
+    return count > 0 && tabs[id as ConsoleTab] ? [{ tab: id as ConsoleTab, games: count }] : []
+  })
+})
+ipcMain.handle('tabs:saveCustom', async (_event, draft: CustomTabDraft): Promise<CustomTabId> => {
+  const shown = await arrangedTabs(await loadConfig())
+  let id = draft.id
+  await saveConfig((config) => {
+    const saved = config.customTabs ?? []
+    if (id && !saved.some((tab) => tab.id === id)) throw new Error('That tab has been deleted.')
+    id ??= newCustomId(saved)
+    return withCustomTab(config, { id, ...cleanDraft(draft, CONSOLE_TABS) }, { bar: shown.bar, more: shown.more })
+  })
+  return id!
+})
+ipcMain.handle('tabs:deleteCustom', async (_event, id: CustomTabId) => {
+  await saveConfig((config) => withoutCustomTab(config, id))
+  await forgetPlace(id)
+})
+ipcMain.handle('tabs:splitArcade', (_event, on: boolean) => saveConfig((config) => withSplitArcade(config, on === true)))
+ipcMain.handle('tabs:arcadeExtras', async (): Promise<ArcadeExtra[]> => (await loadConfig()).arcadeExtras ?? [])
+ipcMain.handle('tabs:setArcadeExtras', (_event, extras: ArcadeExtra[]) => saveConfig({ arcadeExtras: ARCADE_EXTRAS.filter((tab) => Array.isArray(extras) && extras.includes(tab)) }))
+ipcMain.handle('tabs:ofGame', async (_event, id: string): Promise<AnyTab[]> => {
+  const config = await loadConfig()
+  const own = gameTab(id)
+  if (!own) return []
+  const tabs: AnyTab[] = [own]
+  // Which board a Capcom set's for isn't in its id: from a shared folder, only MAME's list says.
+  const board = own === 'arcade' ? (await arcadeGames(config)).find((game) => game.id === id) : undefined
+  const list = board && arcadeList(board)
+  if (list) tabs.push(boardTab(list))
+  if ((config.arcadeExtras as string[] | undefined)?.includes(own)) tabs.push('arcade')
+  // A combined tab with Arcade in it has its boards' games, not what Arcade gathers besides.
+  return [...tabs, ...gathering(config, tabs.filter((tab) => tab !== 'arcade' || own === 'arcade'))]
 })
 ipcMain.handle('tabs:set', async (_event, arrangement: TabArrangement, off: HideableTab[]) => {
   // Tabs with nothing in them aren't listed, so keep where they were for when they have games.
@@ -1081,129 +1056,6 @@ ipcMain.handle('launch', async (_event, kind: LaunchKind, id: string, name?: str
 ipcMain.handle('settings:get', async (): Promise<Settings> => {
   const config = await loadConfig()
   return {
-    steamLayout: config.steamLayout ?? 'rows',
-    switchLayout: config.switchLayout ?? 'rows',
-    ps2Layout: config.ps2Layout ?? 'rows',
-    xboxLayout: config.xboxLayout ?? 'rows',
-    ps3Layout: config.ps3Layout ?? 'rows',
-    xbox360Layout: config.xbox360Layout ?? 'rows',
-    gamecubeLayout: config.gamecubeLayout ?? 'rows',
-    wiiLayout: config.wiiLayout ?? 'rows',
-    dreamcastLayout: config.dreamcastLayout ?? 'rows',
-    n64Layout: config.n64Layout ?? 'rows',
-    saturnLayout: config.saturnLayout ?? 'rows',
-    nesLayout: config.nesLayout ?? 'rows',
-    famicomLayout: config.famicomLayout ?? 'rows',
-    fdsLayout: config.fdsLayout ?? 'rows',
-    megadriveLayout: config.megadriveLayout ?? 'rows',
-    megadrivejpLayout: config.megadrivejpLayout ?? 'rows',
-    pcengineLayout: config.pcengineLayout ?? 'rows',
-    saturnjpLayout: config.saturnjpLayout ?? 'rows',
-    sfcLayout: config.sfcLayout ?? 'rows',
-    'sg-1000Layout': config['sg-1000Layout'] ?? 'rows',
-    msx1Layout: config.msx1Layout ?? 'rows',
-    msx2Layout: config.msx2Layout ?? 'rows',
-    msxturborLayout: config.msxturborLayout ?? 'rows',
-    x68000Layout: config.x68000Layout ?? 'rows',
-    fmtownsLayout: config.fmtownsLayout ?? 'rows',
-    pc88Layout: config.pc88Layout ?? 'rows',
-    pc98Layout: config.pc98Layout ?? 'rows',
-    apple2Layout: config.apple2Layout ?? 'rows',
-    zxspectrumLayout: config.zxspectrumLayout ?? 'rows',
-    apple2gsLayout: config.apple2gsLayout ?? 'rows',
-    macintoshLayout: config.macintoshLayout ?? 'rows',
-    ataristLayout: config.ataristLayout ?? 'rows',
-    arduboyLayout: config.arduboyLayout ?? 'rows',
-    gamecomLayout: config.gamecomLayout ?? 'rows',
-    vic20Layout: config.vic20Layout ?? 'rows',
-    atari5200Layout: config.atari5200Layout ?? 'rows',
-    pv1000Layout: config.pv1000Layout ?? 'rows',
-    supergrafxLayout: config.supergrafxLayout ?? 'rows',
-    supracanLayout: config.supracanLayout ?? 'rows',
-    channelfLayout: config.channelfLayout ?? 'rows',
-    arcadiaLayout: config.arcadiaLayout ?? 'rows',
-    laseractiveLayout: config.laseractiveLayout ?? 'rows',
-    scvLayout: config.scvLayout ?? 'rows',
-    tic80Layout: config.tic80Layout ?? 'rows',
-    cdtvLayout: config.cdtvLayout ?? 'rows',
-    archimedesLayout: config.archimedesLayout ?? 'rows',
-    atarijaguarcdLayout: config.atarijaguarcdLayout ?? 'rows',
-    gamateLayout: config.gamateLayout ?? 'rows',
-    gmasterLayout: config.gmasterLayout ?? 'rows',
-    laserdiscLayout: config.laserdiscLayout ?? 'rows',
-    vpinballLayout: config.vpinballLayout ?? 'rows',
-    'type-xLayout': config['type-xLayout'] ?? 'rows',
-    petLayout: config.petLayout ?? 'rows',
-    'trs-80Layout': config['trs-80Layout'] ?? 'rows',
-    bbcmicroLayout: config.bbcmicroLayout ?? 'rows',
-    astrocdeLayout: config.astrocdeLayout ?? 'rows',
-    atomLayout: config.atomLayout ?? 'rows',
-    palmLayout: config.palmLayout ?? 'rows',
-    amstradcpcLayout: config.amstradcpcLayout ?? 'rows',
-    flashLayout: config.flashLayout ?? 'rows',
-    symbianLayout: config.symbianLayout ?? 'rows',
-    crvisionLayout: config.crvisionLayout ?? 'rows',
-    vsmileLayout: config.vsmileLayout ?? 'rows',
-    ti99Layout: config.ti99Layout ?? 'rows',
-    vmuLayout: config.vmuLayout ?? 'rows',
-    atarixeLayout: config.atarixeLayout ?? 'rows',
-    zx81Layout: config.zx81Layout ?? 'rows',
-    motoLayout: config.motoLayout ?? 'rows',
-    dragon32Layout: config.dragon32Layout ?? 'rows',
-    pocketstationLayout: config.pocketstationLayout ?? 'rows',
-    adamLayout: config.adamLayout ?? 'rows',
-    plus4Layout: config.plus4Layout ?? 'rows',
-    oricLayout: config.oricLayout ?? 'rows',
-    x1Layout: config.x1Layout ?? 'rows',
-    atari800Layout: config.atari800Layout ?? 'rows',
-    snesLayout: config.snesLayout ?? 'rows',
-    genesisLayout: config.genesisLayout ?? 'rows',
-    sega32xLayout: config.sega32xLayout ?? 'rows',
-    gbLayout: config.gbLayout ?? 'rows',
-    gbcLayout: config.gbcLayout ?? 'rows',
-    gbaLayout: config.gbaLayout ?? 'rows',
-    lynxLayout: config.lynxLayout ?? 'rows',
-    ndsLayout: config.ndsLayout ?? 'rows',
-    atari7800Layout: config.atari7800Layout ?? 'rows',
-    pico8Layout: config.pico8Layout ?? 'rows',
-    wasm4Layout: config.wasm4Layout ?? 'rows',
-    ngageLayout: config.ngageLayout ?? 'rows',
-    cdimono1Layout: config.cdimono1Layout ?? 'rows',
-    colecovisionLayout: config.colecovisionLayout ?? 'rows',
-    intellivisionLayout: config.intellivisionLayout ?? 'rows',
-    odyssey2Layout: config.odyssey2Layout ?? 'rows',
-    gameandwatchLayout: config.gameandwatchLayout ?? 'rows',
-    pokeminiLayout: config.pokeminiLayout ?? 'rows',
-    megaduckLayout: config.megaduckLayout ?? 'rows',
-    supervisionLayout: config.supervisionLayout ?? 'rows',
-    atari2600Layout: config.atari2600Layout ?? 'rows',
-    virtualboyLayout: config.virtualboyLayout ?? 'rows',
-    ngpcLayout: config.ngpcLayout ?? 'rows',
-    ngpLayout: config.ngpLayout ?? 'rows',
-    wonderswancolorLayout: config.wonderswancolorLayout ?? 'rows',
-    gx4000Layout: config.gx4000Layout ?? 'rows',
-    switch2Layout: config.switch2Layout ?? 'rows',
-    n3dsLayout: config.n3dsLayout ?? 'rows',
-    gamegearLayout: config.gamegearLayout ?? 'rows',
-    segacdLayout: config.segacdLayout ?? 'rows',
-    tg16Layout: config.tg16Layout ?? 'rows',
-    mastersystemLayout: config.mastersystemLayout ?? 'rows',
-    jaguarLayout: config.jaguarLayout ?? 'rows',
-    ps4Layout: config.ps4Layout ?? 'rows',
-    psvitaLayout: config.psvitaLayout ?? 'rows',
-    neogeoLayout: config.neogeoLayout ?? 'rows',
-    neogeocdLayout: config.neogeocdLayout ?? 'rows',
-    pcfxLayout: config.pcfxLayout ?? 'rows',
-    '3doLayout': config['3doLayout'] ?? 'rows',
-    amigacd32Layout: config.amigacd32Layout ?? 'rows',
-    vectrexLayout: config.vectrexLayout ?? 'rows',
-    amigaLayout: config.amigaLayout ?? 'rows',
-    c64Layout: config.c64Layout ?? 'rows',
-    dosLayout: config.dosLayout ?? 'rows',
-    wiiuLayout: config.wiiuLayout ?? 'rows',
-    psxLayout: config.psxLayout ?? 'rows',
-    pspLayout: config.pspLayout ?? 'rows',
-    arcadeLayout: config.arcadeLayout ?? 'rows',
     favoritesLayout: config.favoritesLayout ?? 'rows',
     recentsLayouts: Object.fromEntries(RECENTS_TABS.map((tab) => [tab, recentsLayout(config, tab)])) as Record<RecentsTab, SteamLayout>,
     musicTracks: await musicTracks(config),
@@ -1261,17 +1113,24 @@ ipcMain.handle('settings:get', async (): Promise<Settings> => {
     braveSearchKeyHint: config.braveSearchKey ? config.braveSearchKey.slice(-4) : null
   }
 })
-ipcMain.handle('steam-tab:get', async () => {
+async function steamTab(): Promise<LibraryTab> {
   await adoptSteamFavorites(await loadConfig()).catch(() => {})
   const config = await loadConfig()
   fillArt()
   // The left bar's Genres and Years are off for now, so Steam's store isn't asked for them
   // (fillStoreFacts with steamAppIds, in library/steamStore.ts, fills them a game at a time).
   return loadSteamTab(config)
+}
+/** Tabs that also look for missing art each time they're opened; the rest leave it to Home. */
+const ART_ON_OPENING: AnyTab[] = ['switch', 'ps2', 'ps3', 'xbox', 'xbox360', 'gamecube', 'wii', 'dreamcast', 'arcade']
+/** A games tab's lists: Steam's, a console's or a combined tab's. */
+ipcMain.handle('tab:get', async (_event, tab: AnyTab): Promise<LibraryTab> => {
+  if (tab === 'steam') return steamTab()
+  if (isCustomTab(tab)) return loadCustomTab(await loadConfig(), tab)
+  if (!CONSOLE_TABS.includes(tab as ConsoleTab)) throw new Error(`No games tab called ${String(tab)}`)
+  if (ART_ON_OPENING.includes(tab)) fillArt()
+  return loadConsoleTab(await loadConfig(), tab as ConsoleTab)
 })
-ipcMain.handle('settings:tabLayout', (_event, tab: LayoutTab, layout: SteamLayout) =>
-  saveConfig({ [`${tab}Layout`]: layout })
-)
 ipcMain.handle('settings:favoritesLayout', (_event, layout: SteamLayout) => saveConfig({ favoritesLayout: layout }))
 ipcMain.handle('settings:recentsLayout', async (_event, tab: RecentsTab, layout: SteamLayout) => {
   await saveConfig((config) => ({ recentsLayouts: { ...config.recentsLayouts, [tab]: layout } }))
@@ -1558,8 +1417,7 @@ function fillArt(): void {
       const updated = (): void => {
         if (win && !win.isDestroyed()) win.webContents.send('art:updated')
       }
-      ;[fillSwitchArt, fillPs2Art, fillPs3Art, fillXboxArt, fillXbox360Art, fillGameCubeArt, fillWiiArt, fillDreamcastArt, fillSaturnArt, fillN64Art, fillNesArt, fillFamicomArt, fillFdsArt, ...REGIONAL_ART_FILLERS, fillSnesArt, fillGenesisArt, fillSega32xArt, fillGbArt, fillGbcArt, fillGbaArt, fillLynxArt, fillNdsArt, fillAtari7800Art, fillPico8Art, fillWasm4Art, fillNgageArt, fillCdIArt, fillColecoVisionArt, fillIntellivisionArt, fillOdyssey2Art, fillGameAndWatchArt, fillPokeMiniArt, fillMegaDuckArt, fillSupervisionArt, fillAtari2600Art, fillVirtualBoyArt, fillNgpcArt, fillNgpArt, fillWonderSwanArt, fillGx4000Art, fillSwitch2Art, fillN3dsArt, fillGameGearArt, fillSegaCdArt, fillTg16Art, fillMasterSystemArt, fillJaguarArt, fillPs4Art, fillVitaArt, fillWiiUArt, fillPsxArt, fillPspArt, fillArcadeArt, fillNeoGeoCdArt, fillPcfxArt, fillThreeDoArt, fillAmigaCd32Art, fillVectrexArt, fillAmigaArt, fillC64Art].forEach((fill) => fill(config, updated))
-      ;[fillSwitchArt, fillPs2Art, fillPs3Art, fillXboxArt, fillXbox360Art, fillGameCubeArt, fillWiiArt, fillDreamcastArt, fillSaturnArt, fillN64Art, fillNesArt, fillFamicomArt, fillFdsArt, ...REGIONAL_ART_FILLERS, fillSnesArt, fillGenesisArt, fillSega32xArt, fillGbArt, fillGbcArt, fillGbaArt, fillLynxArt, fillNdsArt, fillAtari7800Art, fillPico8Art, fillWasm4Art, fillNgageArt, fillCdIArt, fillColecoVisionArt, fillIntellivisionArt, fillOdyssey2Art, fillGameAndWatchArt, fillPokeMiniArt, fillMegaDuckArt, fillSupervisionArt, fillAtari2600Art, fillVirtualBoyArt, fillNgpcArt, fillNgpArt, fillWonderSwanArt, fillGx4000Art, fillSwitch2Art, fillN3dsArt, fillGameGearArt, fillSegaCdArt, fillTg16Art, fillMasterSystemArt, fillJaguarArt, fillPs4Art, fillVitaArt, fillWiiUArt, fillPsxArt, fillPspArt, fillArcadeArt, fillNeoGeoCdArt, fillPcfxArt, fillThreeDoArt, fillAmigaCd32Art, fillVectrexArt, fillAmigaArt, fillDosArt].forEach((fill) => fill(config, updated))
+      for (const tab of CONSOLE_TABS) SYSTEMS[tab].fillArt?.(config, updated)
       fillEmulatedArt('services', config.steamGridDbKey, async () => serviceArtGames(), updated)
       fillShortcutArt(config, updated)
       fillSteamStoreArt(config, updated)
@@ -1572,16 +1430,6 @@ ipcMain.handle('recents:remove', async (_event, id: string) => {
   await removeFromRecents(id)
   // The tabs and Home reload as they do when art arrives.
   if (win && !win.isDestroyed()) win.webContents.send('art:updated')
-})
-ipcMain.handle('ps3-tab:get', async () => {
-  const config = await loadConfig()
-  fillArt()
-  return loadPs3Tab(config)
-})
-ipcMain.handle('xbox360-tab:get', async () => {
-  const config = await loadConfig()
-  fillArt()
-  return loadXbox360Tab(config)
 })
 // Select on a console game: its name, emulator and deleting it (art has its own window).
 ipcMain.handle('gamePlaylists:list', async () => playlistRows(await loadConfig(), await readPlaylists()))
@@ -1642,7 +1490,7 @@ ipcMain.handle('media:playExternal', async (_event, source: string, itemId: stri
 ipcMain.handle('media:report', (_event, kind: 'start' | 'progress' | 'stop' | 'cancel', playback: MediaPlayback, position: number, paused: boolean) =>
   media.report(kind, playback, position, paused).catch((err) => logInput(`media: report ${kind} failed: ${err}`))
 )
-ipcMain.handle('gamePlaylists:forTab', async (_event, tab: LayoutTab) =>
+ipcMain.handle('gamePlaylists:forTab', async (_event, tab: AnyTab) =>
   playlistRows(await loadConfig(), (await readPlaylists()).filter((p) => showsOn(p, tab)))
 )
 ipcMain.handle('gamePlaylists:forGame', async (_event, id: string): Promise<PlaylistChoice[]> =>
@@ -1800,94 +1648,6 @@ ipcMain.handle('game:delete', async (_event, id: string) => {
   tabsCache = null
   win?.webContents.send('art:updated')
 })
-ipcMain.handle('arcade-tab:get', async () => {
-  const config = await loadConfig()
-  fillArt()
-  return loadArcadeTab(config)
-})
-ipcMain.handle('dreamcast-tab:get', async () => {
-  const config = await loadConfig()
-  fillArt()
-  return loadDreamcastTab(config)
-})
-ipcMain.handle('n64-tab:get', async () => loadN64Tab(await loadConfig()))
-ipcMain.handle('saturn-tab:get', async () => loadSaturnTab(await loadConfig()))
-ipcMain.handle('nes-tab:get', async () => loadNesTab(await loadConfig()))
-ipcMain.handle('famicom-tab:get', async () => loadFamicomTab(await loadConfig()))
-ipcMain.handle('fds-tab:get', async () => loadFdsTab(await loadConfig()))
-ipcMain.handle('regional-tab:get', async (_event, tab: RegionalTab) => loadRegionalTab(await loadConfig(), tab))
-ipcMain.handle('snes-tab:get', async () => loadSnesTab(await loadConfig()))
-ipcMain.handle('genesis-tab:get', async () => loadGenesisTab(await loadConfig()))
-ipcMain.handle('sega32x-tab:get', async () => loadSega32xTab(await loadConfig()))
-ipcMain.handle('gb-tab:get', async () => loadGbTab(await loadConfig()))
-ipcMain.handle('gbc-tab:get', async () => loadGbcTab(await loadConfig()))
-ipcMain.handle('gba-tab:get', async () => loadGbaTab(await loadConfig()))
-ipcMain.handle('lynx-tab:get', async () => loadLynxTab(await loadConfig()))
-ipcMain.handle('nds-tab:get', async () => loadNdsTab(await loadConfig()))
-ipcMain.handle('atari7800-tab:get', async () => loadAtari7800Tab(await loadConfig()))
-ipcMain.handle('pico8-tab:get', async () => loadPico8Tab(await loadConfig()))
-ipcMain.handle('wasm4-tab:get', async () => loadWasm4Tab(await loadConfig()))
-ipcMain.handle('ngage-tab:get', async () => loadNgageTab(await loadConfig()))
-ipcMain.handle('cdimono1-tab:get', async () => loadCdITab(await loadConfig()))
-ipcMain.handle('colecovision-tab:get', async () => loadColecoVisionTab(await loadConfig()))
-ipcMain.handle('intellivision-tab:get', async () => loadIntellivisionTab(await loadConfig()))
-ipcMain.handle('odyssey2-tab:get', async () => loadOdyssey2Tab(await loadConfig()))
-ipcMain.handle('gameandwatch-tab:get', async () => loadGameAndWatchTab(await loadConfig()))
-ipcMain.handle('pokemini-tab:get', async () => loadPokeMiniTab(await loadConfig()))
-ipcMain.handle('megaduck-tab:get', async () => loadMegaDuckTab(await loadConfig()))
-ipcMain.handle('supervision-tab:get', async () => loadSupervisionTab(await loadConfig()))
-ipcMain.handle('atari2600-tab:get', async () => loadAtari2600Tab(await loadConfig()))
-ipcMain.handle('virtualboy-tab:get', async () => loadVirtualBoyTab(await loadConfig()))
-ipcMain.handle('ngpc-tab:get', async () => loadNgpcTab(await loadConfig()))
-ipcMain.handle('ngp-tab:get', async () => loadNgpTab(await loadConfig()))
-ipcMain.handle('wonderswancolor-tab:get', async () => loadWonderSwanTab(await loadConfig()))
-ipcMain.handle('gx4000-tab:get', async () => loadGx4000Tab(await loadConfig()))
-ipcMain.handle('switch2-tab:get', async () => loadSwitch2Tab(await loadConfig()))
-ipcMain.handle('n3ds-tab:get', async () => loadN3dsTab(await loadConfig()))
-ipcMain.handle('gamegear-tab:get', async () => loadGameGearTab(await loadConfig()))
-ipcMain.handle('segacd-tab:get', async () => loadSegaCdTab(await loadConfig()))
-ipcMain.handle('tg16-tab:get', async () => loadTg16Tab(await loadConfig()))
-ipcMain.handle('mastersystem-tab:get', async () => loadMasterSystemTab(await loadConfig()))
-ipcMain.handle('jaguar-tab:get', async () => loadJaguarTab(await loadConfig()))
-ipcMain.handle('ps4-tab:get', async () => loadPs4Tab(await loadConfig()))
-ipcMain.handle('psvita-tab:get', async () => loadVitaTab(await loadConfig()))
-ipcMain.handle('neogeo-tab:get', async () => loadNeoGeoTab(await loadConfig()))
-ipcMain.handle('neogeocd-tab:get', async () => loadNeoGeoCdTab(await loadConfig()))
-ipcMain.handle('pcfx-tab:get', async () => loadPcfxTab(await loadConfig()))
-ipcMain.handle('3do-tab:get', async () => loadThreeDoTab(await loadConfig()))
-ipcMain.handle('amigacd32-tab:get', async () => loadAmigaCd32Tab(await loadConfig()))
-ipcMain.handle('vectrex-tab:get', async () => loadVectrexTab(await loadConfig()))
-ipcMain.handle('amiga-tab:get', async () => loadAmigaTab(await loadConfig()))
-ipcMain.handle('c64-tab:get', async () => loadC64Tab(await loadConfig()))
-ipcMain.handle('dos-tab:get', async () => loadDosTab(await loadConfig()))
-ipcMain.handle('wiiu-tab:get', async () => loadWiiUTab(await loadConfig()))
-ipcMain.handle('psx-tab:get', async () => loadPsxTab(await loadConfig()))
-ipcMain.handle('psp-tab:get', async () => loadPspTab(await loadConfig()))
-ipcMain.handle('xbox-tab:get', async () => {
-  const config = await loadConfig()
-  fillArt()
-  return loadXboxTab(config)
-})
-ipcMain.handle('ps2-tab:get', async () => {
-  const config = await loadConfig()
-  fillArt()
-  return loadPs2Tab(config)
-})
-ipcMain.handle('wii-tab:get', async () => {
-  const config = await loadConfig()
-  fillArt()
-  return loadWiiTab(config)
-})
-ipcMain.handle('gamecube-tab:get', async () => {
-  const config = await loadConfig()
-  fillArt()
-  return loadGameCubeTab(config)
-})
-ipcMain.handle('switch-tab:get', async () => {
-  const config = await loadConfig()
-  fillArt()
-  return loadSwitchTab(config)
-})
 
 // Give the select sound a moment to play before the window goes.
 ipcMain.handle('quit', () => setTimeout(() => app.quit(), 400))
@@ -1918,6 +1678,10 @@ function settingsSummary(c: Config): Record<string, unknown> {
   for (const [key, value] of Object.entries(record)) if (key.endsWith('Layout') && !(key in out)) out[key] = choice(value)
   out.tabLayout = c.tabLayout ?? null
   out.tabsHidden = c.tabsHidden ?? []
+  // Combined tabs without their names.
+  out.customTabs = (c.customTabs ?? []).map((tab) => ({ id: tab.id, systems: tab.systems, hideOwn: !!tab.hideOwn }))
+  out.arcadeSplit = !!c.arcadeSplit
+  out.arcadeExtras = c.arcadeExtras ?? []
   out.controlsMoved = c.controls ? Object.keys(c.controls).length : 0
   const COUNTS = ['favoriteApps', 'favorites', 'playlists', 'customApps', 'steamCollections', 'gameEmulators', 'gameTitles', 'backdropShuffleOff', 'clockCorners']
   for (const key of COUNTS) {

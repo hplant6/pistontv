@@ -2,9 +2,8 @@ import { existsSync } from 'node:fs'
 import { readFile } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
-import type { LibraryTab } from '../../shared/types'
-import { recentsLayout, type Config } from '../config'
-import { emulatedTab, fillEmulatedArt, withNames, type EmulatedGame } from './emulated'
+import type { Config } from '../config'
+import { fillEmulatedArt, withNames, type EmulatedGame } from './emulated'
 import { emuDeckPaths } from './emudeck'
 import { vita3kPath } from './emulators'
 import { scanVita, vitaPrefPath, type VitaGame } from './vita'
@@ -36,10 +35,6 @@ function asEmulated(game: VitaGame): EmulatedGame {
 
 export async function vitaGames(config: Config): Promise<EmulatedGame[]> {
   return withNames(config, (await loadVitaGames(config)).map(asEmulated))
-}
-
-export async function loadVitaTab(config: Config): Promise<LibraryTab> {
-  return emulatedTab(await vitaGames(config), config.psvitaLayout ?? 'rows', recentsLayout(config, 'psvita'))
 }
 
 export function fillVitaArt(config: Config, onUpdate: () => void): void {

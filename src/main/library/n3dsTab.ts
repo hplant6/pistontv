@@ -1,8 +1,7 @@
 import { join } from 'node:path'
-import type { LibraryTab } from '../../shared/types'
-import { recentsLayout, type Config } from '../config'
+import type { Config } from '../config'
 import { dumpName } from './discs'
-import { emulatedTab, fillEmulatedArt, withNames, type EmulatedGame } from './emulated'
+import { fillEmulatedArt, withNames, type EmulatedGame } from './emulated'
 import { romRoot } from './emudeck'
 import { n3dsEmulator } from './emulators'
 import { scanN3ds, type N3dsGame } from './n3ds'
@@ -21,10 +20,6 @@ function asEmulated(game: N3dsGame): EmulatedGame {
 
 export async function n3dsGames(config: Config): Promise<EmulatedGame[]> {
   return withNames(config, (await loadN3dsGames(config)).map(asEmulated))
-}
-
-export async function loadN3dsTab(config: Config): Promise<LibraryTab> {
-  return emulatedTab(await n3dsGames(config), config.n3dsLayout ?? 'rows', recentsLayout(config, 'n3ds'))
 }
 
 export function fillN3dsArt(config: Config, onUpdate: () => void): void {

@@ -1,9 +1,8 @@
 import { join } from 'node:path'
-import type { LibraryTab } from '../../shared/types'
-import { recentsLayout, type Config } from '../config'
+import type { Config } from '../config'
 import { scanAmiga, type AmigaGame } from './amiga'
 import { discContent, dumpName } from './discs'
-import { emulatedTab, fillEmulatedArt, withNames, type EmulatedGame } from './emulated'
+import { fillEmulatedArt, withNames, type EmulatedGame } from './emulated'
 import { romRoot } from './emudeck'
 
 export function amigaRoot(config: Config): string {
@@ -20,10 +19,6 @@ function asEmulated(game: AmigaGame): EmulatedGame {
 
 export async function amigaGames(config: Config): Promise<EmulatedGame[]> {
   return withNames(config, (await loadAmigaGames(config)).map(asEmulated))
-}
-
-export async function loadAmigaTab(config: Config): Promise<LibraryTab> {
-  return emulatedTab(await amigaGames(config), config.amigaLayout ?? 'rows', recentsLayout(config, 'amiga'))
 }
 
 export function fillAmigaArt(config: Config, onUpdate: () => void): void {

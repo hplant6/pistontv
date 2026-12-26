@@ -1,7 +1,6 @@
 import { join } from 'node:path'
-import type { LibraryTab } from '../../shared/types'
-import { recentsLayout, type Config } from '../config'
-import { emulatedTab, fillEmulatedArt, withNames, type EmulatedGame } from './emulated'
+import type { Config } from '../config'
+import { fillEmulatedArt, withNames, type EmulatedGame } from './emulated'
 import { scanPs2, type Ps2Game } from './ps2'
 import { romRoot } from './emudeck'
 import { dumpName } from './discs'
@@ -21,10 +20,6 @@ function asEmulated(game: Ps2Game): EmulatedGame {
 
 export async function ps2Games(config: Config): Promise<EmulatedGame[]> {
   return withNames(config, (await loadPs2Games(config)).map(asEmulated))
-}
-
-export async function loadPs2Tab(config: Config): Promise<LibraryTab> {
-  return emulatedTab(await ps2Games(config), config.ps2Layout ?? 'rows', recentsLayout(config, 'ps2'))
 }
 
 export function fillPs2Art(config: Config, onUpdate: () => void): void {

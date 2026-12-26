@@ -1,9 +1,8 @@
 import { join } from 'node:path'
-import type { LibraryTab } from '../../shared/types'
-import { recentsLayout, type Config } from '../config'
+import type { Config } from '../config'
 import { scanOdyssey2, type Odyssey2Game } from './odyssey2'
 import { dumpName } from './discs'
-import { emulatedTab, fillEmulatedArt, withNames, type EmulatedGame } from './emulated'
+import { fillEmulatedArt, withNames, type EmulatedGame } from './emulated'
 import { romRoot } from './emudeck'
 import { O2EM_CORE, RETROARCH } from './emulators'
 
@@ -21,10 +20,6 @@ function asEmulated(game: Odyssey2Game): EmulatedGame {
 
 export async function odyssey2Games(config: Config): Promise<EmulatedGame[]> {
   return withNames(config, (await loadOdyssey2Games(config)).map(asEmulated))
-}
-
-export async function loadOdyssey2Tab(config: Config): Promise<LibraryTab> {
-  return emulatedTab(await odyssey2Games(config), config.odyssey2Layout ?? 'rows', recentsLayout(config, 'odyssey2'))
 }
 
 export function fillOdyssey2Art(config: Config, onUpdate: () => void): void {

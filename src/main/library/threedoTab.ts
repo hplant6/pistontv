@@ -1,8 +1,7 @@
 import { join } from 'node:path'
-import type { LibraryTab } from '../../shared/types'
-import { recentsLayout, type Config } from '../config'
+import type { Config } from '../config'
 import { dumpName } from './discs'
-import { emulatedTab, fillEmulatedArt, withNames, type EmulatedGame } from './emulated'
+import { fillEmulatedArt, withNames, type EmulatedGame } from './emulated'
 import { romRoot } from './emudeck'
 import { OPERA_CORE, RETROARCH } from './emulators'
 import { scanThreeDo, type ThreeDoGame } from './threedo'
@@ -21,10 +20,6 @@ function asEmulated(game: ThreeDoGame): EmulatedGame {
 
 export async function threeDoGames(config: Config): Promise<EmulatedGame[]> {
   return withNames(config, (await loadThreeDoGames(config)).map(asEmulated))
-}
-
-export async function loadThreeDoTab(config: Config): Promise<LibraryTab> {
-  return emulatedTab(await threeDoGames(config), config['3doLayout'] ?? 'rows', recentsLayout(config, '3do'))
 }
 
 export function fillThreeDoArt(config: Config, onUpdate: () => void): void {

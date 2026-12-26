@@ -1,8 +1,7 @@
 import { join } from 'node:path'
-import type { LibraryTab } from '../../shared/types'
-import { recentsLayout, type Config } from '../config'
+import type { Config } from '../config'
 import { dumpName } from './discs'
-import { emulatedTab, fillEmulatedArt, withNames, type EmulatedGame } from './emulated'
+import { fillEmulatedArt, withNames, type EmulatedGame } from './emulated'
 import { romRoot } from './emudeck'
 import { duckstationPath } from './emulators'
 import { scanPsx, type PsxGame } from './psx'
@@ -21,10 +20,6 @@ function asEmulated(game: PsxGame): EmulatedGame {
 
 export async function psxGames(config: Config): Promise<EmulatedGame[]> {
   return withNames(config, (await loadPsxGames(config)).map(asEmulated))
-}
-
-export async function loadPsxTab(config: Config): Promise<LibraryTab> {
-  return emulatedTab(await psxGames(config), config.psxLayout ?? 'rows', recentsLayout(config, 'psx'))
 }
 
 export function fillPsxArt(config: Config, onUpdate: () => void): void {

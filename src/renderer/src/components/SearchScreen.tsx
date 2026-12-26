@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import type { AppItem, LibraryTab, MediaItem, PlaylistRow, RecentItem, VoiceState } from '../../../shared/types'
+import type { AppItem, MediaItem, PlaylistRow, RecentItem, VoiceState } from '../../../shared/types'
+import { isBoardTab } from '../../../shared/arcade'
+import { customTab, isGameTab, type GameTab } from '../../../shared/tabs'
 import { mediaKey } from '../../../shared/mediaKey'
 import { mediaLine } from '../../../shared/playlistLines'
 import { asksClaude, clearWinner, parseQuery, search } from '../../../shared/search'
@@ -37,132 +39,6 @@ export const SEARCH_EVENT = 'steamtv:search'
 /** The library is read again when search opens after this long. */
 const STALE_MS = 2 * 60 * 1000
 
-const LOADERS: Record<string, () => Promise<LibraryTab>> = {
-  steam: () => window.steamtv.getSteamTab(),
-  switch: () => window.steamtv.getSwitchTab(),
-  ps3: () => window.steamtv.getPs3Tab(),
-  xbox: () => window.steamtv.getXboxTab(),
-  xbox360: () => window.steamtv.getXbox360Tab(),
-  ps2: () => window.steamtv.getPs2Tab(),
-  psx: () => window.steamtv.getPsxTab(),
-  psp: () => window.steamtv.getPspTab(),
-  gamecube: () => window.steamtv.getGameCubeTab(),
-  wii: () => window.steamtv.getWiiTab(),
-  wiiu: () => window.steamtv.getWiiUTab(),
-  dreamcast: () => window.steamtv.getDreamcastTab(),
-  saturn: () => window.steamtv.getSaturnTab(),
-  saturnjp: () => window.steamtv.getRegionalTab('saturnjp'),
-  n64: () => window.steamtv.getN64Tab(),
-  nes: () => window.steamtv.getNesTab(),
-  famicom: () => window.steamtv.getFamicomTab(),
-  fds: () => window.steamtv.getFdsTab(),
-  snes: () => window.steamtv.getSnesTab(),
-  sfc: () => window.steamtv.getRegionalTab('sfc'),
-  genesis: () => window.steamtv.getGenesisTab(),
-  megadrive: () => window.steamtv.getRegionalTab('megadrive'),
-  megadrivejp: () => window.steamtv.getRegionalTab('megadrivejp'),
-  sega32x: () => window.steamtv.getSega32xTab(),
-  gb: () => window.steamtv.getGbTab(),
-  gbc: () => window.steamtv.getGbcTab(),
-  gba: () => window.steamtv.getGbaTab(),
-  lynx: () => window.steamtv.getLynxTab(),
-  nds: () => window.steamtv.getNdsTab(),
-  atari7800: () => window.steamtv.getAtari7800Tab(),
-  pico8: () => window.steamtv.getPico8Tab(),
-  wasm4: () => window.steamtv.getWasm4Tab(),
-  ngage: () => window.steamtv.getNgageTab(),
-  cdimono1: () => window.steamtv.getCdITab(),
-  colecovision: () => window.steamtv.getColecoVisionTab(),
-  intellivision: () => window.steamtv.getIntellivisionTab(),
-  odyssey2: () => window.steamtv.getOdyssey2Tab(),
-  gameandwatch: () => window.steamtv.getGameAndWatchTab(),
-  pokemini: () => window.steamtv.getPokeMiniTab(),
-  megaduck: () => window.steamtv.getMegaDuckTab(),
-  supervision: () => window.steamtv.getSupervisionTab(),
-  atari2600: () => window.steamtv.getAtari2600Tab(),
-  virtualboy: () => window.steamtv.getVirtualBoyTab(),
-  ngpc: () => window.steamtv.getNgpcTab(),
-  ngp: () => window.steamtv.getNgpTab(),
-  wonderswancolor: () => window.steamtv.getWonderSwanTab(),
-  gx4000: () => window.steamtv.getGx4000Tab(),
-  switch2: () => window.steamtv.getSwitch2Tab(),
-  n3ds: () => window.steamtv.getN3dsTab(),
-  gamegear: () => window.steamtv.getGameGearTab(),
-  segacd: () => window.steamtv.getSegaCdTab(),
-  tg16: () => window.steamtv.getTg16Tab(),
-  pcengine: () => window.steamtv.getRegionalTab('pcengine'),
-  'sg-1000': () => window.steamtv.getRegionalTab('sg-1000'),
-  msx1: () => window.steamtv.getRegionalTab('msx1'),
-  msx2: () => window.steamtv.getRegionalTab('msx2'),
-  msxturbor: () => window.steamtv.getRegionalTab('msxturbor'),
-  x68000: () => window.steamtv.getRegionalTab('x68000'),
-  fmtowns: () => window.steamtv.getRegionalTab('fmtowns'),
-  pc88: () => window.steamtv.getRegionalTab('pc88'),
-  pc98: () => window.steamtv.getRegionalTab('pc98'),
-  apple2: () => window.steamtv.getRegionalTab('apple2'),
-  zxspectrum: () => window.steamtv.getRegionalTab('zxspectrum'),
-  apple2gs: () => window.steamtv.getRegionalTab('apple2gs'),
-  macintosh: () => window.steamtv.getRegionalTab('macintosh'),
-  atarist: () => window.steamtv.getRegionalTab('atarist'),
-  arduboy: () => window.steamtv.getRegionalTab('arduboy'),
-  gamecom: () => window.steamtv.getRegionalTab('gamecom'),
-  vic20: () => window.steamtv.getRegionalTab('vic20'),
-  atari5200: () => window.steamtv.getRegionalTab('atari5200'),
-  pv1000: () => window.steamtv.getRegionalTab('pv1000'),
-  supergrafx: () => window.steamtv.getRegionalTab('supergrafx'),
-  supracan: () => window.steamtv.getRegionalTab('supracan'),
-  channelf: () => window.steamtv.getRegionalTab('channelf'),
-  arcadia: () => window.steamtv.getRegionalTab('arcadia'),
-  laseractive: () => window.steamtv.getRegionalTab('laseractive'),
-  scv: () => window.steamtv.getRegionalTab('scv'),
-  tic80: () => window.steamtv.getRegionalTab('tic80'),
-  cdtv: () => window.steamtv.getRegionalTab('cdtv'),
-  archimedes: () => window.steamtv.getRegionalTab('archimedes'),
-  atarijaguarcd: () => window.steamtv.getRegionalTab('atarijaguarcd'),
-  gamate: () => window.steamtv.getRegionalTab('gamate'),
-  gmaster: () => window.steamtv.getRegionalTab('gmaster'),
-  laserdisc: () => window.steamtv.getRegionalTab('laserdisc'),
-  vpinball: () => window.steamtv.getRegionalTab('vpinball'),
-  'type-x': () => window.steamtv.getRegionalTab('type-x'),
-  pet: () => window.steamtv.getRegionalTab('pet'),
-  'trs-80': () => window.steamtv.getRegionalTab('trs-80'),
-  bbcmicro: () => window.steamtv.getRegionalTab('bbcmicro'),
-  astrocde: () => window.steamtv.getRegionalTab('astrocde'),
-  atom: () => window.steamtv.getRegionalTab('atom'),
-  palm: () => window.steamtv.getRegionalTab('palm'),
-  amstradcpc: () => window.steamtv.getRegionalTab('amstradcpc'),
-  flash: () => window.steamtv.getRegionalTab('flash'),
-  symbian: () => window.steamtv.getRegionalTab('symbian'),
-  crvision: () => window.steamtv.getRegionalTab('crvision'),
-  vsmile: () => window.steamtv.getRegionalTab('vsmile'),
-  ti99: () => window.steamtv.getRegionalTab('ti99'),
-  vmu: () => window.steamtv.getRegionalTab('vmu'),
-  atarixe: () => window.steamtv.getRegionalTab('atarixe'),
-  zx81: () => window.steamtv.getRegionalTab('zx81'),
-  moto: () => window.steamtv.getRegionalTab('moto'),
-  dragon32: () => window.steamtv.getRegionalTab('dragon32'),
-  pocketstation: () => window.steamtv.getRegionalTab('pocketstation'),
-  adam: () => window.steamtv.getRegionalTab('adam'),
-  plus4: () => window.steamtv.getRegionalTab('plus4'),
-  oric: () => window.steamtv.getRegionalTab('oric'),
-  x1: () => window.steamtv.getRegionalTab('x1'),
-  atari800: () => window.steamtv.getRegionalTab('atari800'),
-  mastersystem: () => window.steamtv.getMasterSystemTab(),
-  jaguar: () => window.steamtv.getJaguarTab(),
-  ps4: () => window.steamtv.getPs4Tab(),
-  psvita: () => window.steamtv.getVitaTab(),
-  neogeo: () => window.steamtv.getNeoGeoTab(),
-  neogeocd: () => window.steamtv.getNeoGeoCdTab(),
-  pcfx: () => window.steamtv.getPcfxTab(),
-  '3do': () => window.steamtv.getThreeDoTab(),
-  amigacd32: () => window.steamtv.getAmigaCd32Tab(),
-  vectrex: () => window.steamtv.getVectrexTab(),
-  amiga: () => window.steamtv.getAmigaTab(),
-  c64: () => window.steamtv.getC64Tab(),
-  dos: () => window.steamtv.getDosTab(),
-  arcade: () => window.steamtv.getArcadeTab()
-}
-
 let library: { games: RecentItem[]; at: number } | null = null
 
 /** Longest the films and shows are waited for (a server that's slow to answer): without them, games only. */
@@ -187,10 +63,17 @@ function cardId(el: HTMLElement | null | undefined): string | undefined {
   return el.dataset.mediaSource ? mediaKey(el.dataset.mediaSource, id) : id
 }
 
+/** Without the tabs whose games are all on others here (Arcade's boards, combined tabs), so none is read twice. */
+function withoutRepeats(tabs: GameTab[]): GameTab[] {
+  const here = new Set<string>(tabs)
+  const covered = (tab: string): boolean => here.has(tab) || (isBoardTab(tab) && here.has('arcade'))
+  return tabs.filter((tab) => !(isBoardTab(tab) && here.has('arcade')) && !customTab(tab)?.systems.every(covered))
+}
+
 /** Every game in the tabs that show, once each, the recently played first (each tab lists those first). */
 async function loadGames(tabs: string[]): Promise<RecentItem[]> {
   if (library && Date.now() - library.at < STALE_MS) return library.games
-  const loaded = await Promise.all(tabs.filter((t) => LOADERS[t]).map((t) => LOADERS[t]().catch(() => null)))
+  const loaded = await Promise.all(withoutRepeats(tabs.filter(isGameTab)).map((t) => window.steamtv.getTab(t).catch(() => null)))
   const seen = new Set<string>()
   const games: RecentItem[] = []
   for (const tab of loaded)

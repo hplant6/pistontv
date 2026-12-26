@@ -3,9 +3,9 @@ import type { BackdropQuality, PanelEffects, PerformanceTier } from '../shared/p
 import { app } from 'electron'
 import { chmod, mkdir, readFile, rename, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
-import type { ArcadeRow } from '../shared/arcade'
+import type { ArcadeExtra, ArcadeRow } from '../shared/arcade'
 import type { Combos, Controls, KeyBinds } from '../shared/controls'
-import type { BackdropStyle, MediaKind, BackdropTime, ClockCorners, ConsoleBackdropQuality, HideableTab, MusicBar, ThemeId, ThemeOptions, MusicVolume, VisualizerLook, CoverMotion, VisualizerPower, Playlist, TabArrangement, RecentsTab, ScreensaverClockSpot, ScreensaverSources, ScreensaverStyle, SteamLayout } from '../shared/types'
+import type { BackdropStyle, MediaKind, BackdropTime, ClockCorners, ConsoleBackdropQuality, ConsoleTab, CustomTab, HideableTab, LayoutTab, MusicBar, ThemeId, ThemeOptions, MusicVolume, VisualizerLook, CoverMotion, VisualizerPower, Playlist, TabArrangement, RecentsTab, ScreensaverClockSpot, ScreensaverSources, ScreensaverStyle, SteamLayout } from '../shared/types'
 
 /** A media server signed in to (media/servers.ts). */
 export interface MediaAccount {
@@ -20,7 +20,13 @@ export interface MediaAccount {
   token: string
 }
 
-export interface Config {
+/**
+ * How each tab laid out its games before sections (tabSections), one `<tab>Layout` a tab. No longer
+ * set, but a tab whose sections were never changed still starts from its own (default rows).
+ */
+type TabLayouts = { [Tab in LayoutTab as `${Tab}Layout`]?: SteamLayout }
+
+export interface Config extends TabLayouts {
   /** Fetch installed Steam games' trailers from Steam's store for the list view (default on; about 6 MB a game). */
   steamTrailers?: boolean
   /** The Steam tab's Customize: free-to-play games in Not installed and New (default on), and the Not installed list (default on). */
@@ -87,24 +93,16 @@ export interface Config {
   steamCollections?: string[]
   /** Steam's Favorites collection has been copied into pistonTV's favourites (once). */
   steamFavoritesAdopted?: boolean
-  /** How the Steam tab lays out collections (default rows). Set from Settings. */
-  steamLayout?: SteamLayout
-  /** How the Switch tab lays out its games (default rows). Set from Settings. */
-  switchLayout?: SteamLayout
   /** Folder holding a subfolder per system (switch/, ...). Defaults to EmuDeck's (see emudeck.ts). */
   romRoot?: string
   /** Name overrides for Switch games, by folder (or file) name. */
   switchTitles?: Record<string, string>
-  /** How the PS3 tab lays out its games (default rows). Set from Settings. */
-  ps3Layout?: SteamLayout
   /** Name overrides for PS3 games, by title id (e.g. "BCUS98296"). */
   ps3Titles?: Record<string, string>
   /** RPCS3 AppImage (default ~/Applications/rpcs3.AppImage). */
   rpcs3?: string
   /** RPCS3's config folder, where vfs.yml says where games live (default ~/.config/rpcs3). */
   rpcs3Config?: string
-  /** How the Xbox 360 tab lays out its games (default rows). Set from Settings. */
-  xbox360Layout?: SteamLayout
   /** Name overrides for Xbox 360 games, by disc image file name. */
   xbox360Titles?: Record<string, string>
   /** Xenia Canary's Windows exe (default romRoot/xbox360/xenia_canary.exe). */
@@ -121,26 +119,18 @@ export interface Config {
   vita3k?: string
   /** Vita3K's ux0 folder (default: from Vita3K's config.yml pref-path, else ~/.local/share/Vita3K/Vita3K/ux0). */
   vitaUx0?: string
-  /** How the PS Vita tab lays out its games (default rows). Set from Settings. */
-  psvitaLayout?: SteamLayout
   /** Name overrides for Vita games, by title id (e.g. PCSE00120). */
   vitaTitles?: Record<string, string>
   /** ShadPS4's AppImage, for the PS4 tab (default ~/Applications/Shadps4-qt.AppImage, as EmuDeck installs it). */
   shadps4?: string
-  /** How the PS4 tab lays out its games (default rows). Set from Settings. */
-  ps4Layout?: SteamLayout
   /** Name overrides for PS4 games, by title id (e.g. CUSA00900). */
   ps4Titles?: Record<string, string>
   /** Proton used to run Xenia (default Steam's "Proton - Experimental"). */
   proton?: string
-  /** How the Xbox tab lays out its games (default rows). Set from Settings. */
-  xboxLayout?: SteamLayout
   /** Name overrides for Xbox games, by folder name (relative to roms/xbox). */
   xboxTitles?: Record<string, string>
   /** Command that runs xemu (default ["flatpak", "run", "app.xemu.xemu"]). */
   xemu?: string[]
-  /** How the PS2 tab lays out its games (default rows). Set from Settings. */
-  ps2Layout?: SteamLayout
   /** Name overrides for PS2 games, by file name (relative to roms/ps2). */
   ps2Titles?: Record<string, string>
   /** PCSX2's AppImage (default EmuDeck's, ~/Applications/pcsx2-Qt.AppImage). */
@@ -151,176 +141,13 @@ export interface Config {
   duckstation?: string
   /** PPSSPP for the PSP tab, as a command (default: its Flatpak). */
   ppsspp?: string[]
-  /** How the Wii tab lays out its games (default rows). Set from Settings. */
-  wiiLayout?: SteamLayout
   /** Name overrides for Wii games, by file name (relative to roms/wii). */
   wiiTitles?: Record<string, string>
-  /** How the GameCube tab lays out its games (default rows). Set from Settings. */
-  gamecubeLayout?: SteamLayout
   /** Name overrides for GameCube games, by file name (relative to roms/gc). */
   gamecubeTitles?: Record<string, string>
   /** Command that runs Dolphin (default ["flatpak", "run", "org.DolphinEmu.dolphin-emu"]). */
   dolphin?: string[]
-  /** How the Dreamcast tab lays out its games (default rows). Set from Settings. */
-  dreamcastLayout?: SteamLayout
-  /** How the N64 tab lays out its games (default rows). Set from Settings. */
-  n64Layout?: SteamLayout
-  /** How the Saturn tab lays out its games (default rows). Set from Settings. */
-  saturnLayout?: SteamLayout
-  /** How the NES tab lays out its games (default rows). Set from Settings. */
-  nesLayout?: SteamLayout
-  /** How the Famicom and Famicom Disk System tabs lay out their games (default rows). Set from Settings. */
-  famicomLayout?: SteamLayout
-  fdsLayout?: SteamLayout
   /** The regional consoles' tabs (regionalTab.ts). */
-  megadriveLayout?: SteamLayout
-  megadrivejpLayout?: SteamLayout
-  pcengineLayout?: SteamLayout
-  saturnjpLayout?: SteamLayout
-  sfcLayout?: SteamLayout
-  'sg-1000Layout'?: SteamLayout
-  msx1Layout?: SteamLayout
-  msx2Layout?: SteamLayout
-  msxturborLayout?: SteamLayout
-  x68000Layout?: SteamLayout
-  fmtownsLayout?: SteamLayout
-  pc88Layout?: SteamLayout
-  pc98Layout?: SteamLayout
-  apple2Layout?: SteamLayout
-  zxspectrumLayout?: SteamLayout
-  apple2gsLayout?: SteamLayout
-  macintoshLayout?: SteamLayout
-  ataristLayout?: SteamLayout
-  arduboyLayout?: SteamLayout
-  gamecomLayout?: SteamLayout
-  vic20Layout?: SteamLayout
-  atari5200Layout?: SteamLayout
-  pv1000Layout?: SteamLayout
-  supergrafxLayout?: SteamLayout
-  supracanLayout?: SteamLayout
-  channelfLayout?: SteamLayout
-  arcadiaLayout?: SteamLayout
-  laseractiveLayout?: SteamLayout
-  scvLayout?: SteamLayout
-  tic80Layout?: SteamLayout
-  cdtvLayout?: SteamLayout
-  archimedesLayout?: SteamLayout
-  atarijaguarcdLayout?: SteamLayout
-  gamateLayout?: SteamLayout
-  gmasterLayout?: SteamLayout
-  laserdiscLayout?: SteamLayout
-  vpinballLayout?: SteamLayout
-  'type-xLayout'?: SteamLayout
-  petLayout?: SteamLayout
-  'trs-80Layout'?: SteamLayout
-  bbcmicroLayout?: SteamLayout
-  astrocdeLayout?: SteamLayout
-  atomLayout?: SteamLayout
-  palmLayout?: SteamLayout
-  amstradcpcLayout?: SteamLayout
-  flashLayout?: SteamLayout
-  symbianLayout?: SteamLayout
-  crvisionLayout?: SteamLayout
-  vsmileLayout?: SteamLayout
-  ti99Layout?: SteamLayout
-  vmuLayout?: SteamLayout
-  atarixeLayout?: SteamLayout
-  zx81Layout?: SteamLayout
-  motoLayout?: SteamLayout
-  dragon32Layout?: SteamLayout
-  pocketstationLayout?: SteamLayout
-  adamLayout?: SteamLayout
-  plus4Layout?: SteamLayout
-  oricLayout?: SteamLayout
-  x1Layout?: SteamLayout
-  atari800Layout?: SteamLayout
-  /** How the SNES tab lays out its games (default rows). Set from Settings. */
-  snesLayout?: SteamLayout
-  /** How the Genesis tab lays out its games (default rows). Set from Settings. */
-  genesisLayout?: SteamLayout
-  /** How the 32X tab lays out its games (default rows). Set from Settings. */
-  sega32xLayout?: SteamLayout
-  /** How the Game Boy tab lays out its games (default rows). Set from Settings. */
-  gbLayout?: SteamLayout
-  /** How the Game Boy Color tab lays out its games (default rows). Set from Settings. */
-  gbcLayout?: SteamLayout
-  /** How the Game Boy Advance tab lays out its games (default rows). Set from Settings. */
-  gbaLayout?: SteamLayout
-  /** How the Atari Lynx tab lays out its games (default rows). Set from Settings. */
-  lynxLayout?: SteamLayout
-  /** How the Nintendo DS tab lays out its games (default rows). Set from Settings. */
-  ndsLayout?: SteamLayout
-  /** How the Atari 7800 tab lays out its games (default rows). Set from Settings. */
-  atari7800Layout?: SteamLayout
-  /** How the PICO-8 tab lays out its games (default rows). Set from Settings. */
-  pico8Layout?: SteamLayout
-  /** How the WASM-4 tab lays out its games (default rows). Set from Settings. */
-  wasm4Layout?: SteamLayout
-  /** How the N-Gage tab lays out its games (default rows). Set from Settings. */
-  ngageLayout?: SteamLayout
-  /** How the CD-i tab lays out its games (default rows). Set from Settings. */
-  cdimono1Layout?: SteamLayout
-  /** How the ColecoVision tab lays out its games (default rows). Set from Settings. */
-  colecovisionLayout?: SteamLayout
-  /** How the Intellivision tab lays out its games (default rows). Set from Settings. */
-  intellivisionLayout?: SteamLayout
-  /** How the Odyssey 2 tab lays out its games (default rows). Set from Settings. */
-  odyssey2Layout?: SteamLayout
-  /** How the Game & Watch tab lays out its games (default rows). Set from Settings. */
-  gameandwatchLayout?: SteamLayout
-  /** How the Pokémon Mini tab lays out its games (default rows). Set from Settings. */
-  pokeminiLayout?: SteamLayout
-  /** How the Mega Duck tab lays out its games (default rows). Set from Settings. */
-  megaduckLayout?: SteamLayout
-  /** How the Watara Supervision tab lays out its games (default rows). Set from Settings. */
-  supervisionLayout?: SteamLayout
-  /** How the Atari 2600 tab lays out its games (default rows). Set from Settings. */
-  atari2600Layout?: SteamLayout
-  /** How the Virtual Boy tab lays out its games (default rows). Set from Settings. */
-  virtualboyLayout?: SteamLayout
-  /** How the Neo Geo Pocket Color tab lays out its games (default rows). Set from Settings. */
-  ngpcLayout?: SteamLayout
-  ngpLayout?: SteamLayout
-  wonderswancolorLayout?: SteamLayout
-  gx4000Layout?: SteamLayout
-  switch2Layout?: SteamLayout
-  /** How the Nintendo 3DS tab lays out its games (default rows). Set from Settings. */
-  n3dsLayout?: SteamLayout
-  /** How the Game Gear tab lays out its games (default rows). Set from Settings. */
-  gamegearLayout?: SteamLayout
-  /** How the Sega CD tab lays out its games (default rows). Set from Settings. */
-  segacdLayout?: SteamLayout
-  /** How the Neo Geo CD tab lays out its games (default rows). Set from Settings. */
-  neogeocdLayout?: SteamLayout
-  /** How the PC-FX tab lays out its games (default rows). Set from Settings. */
-  pcfxLayout?: SteamLayout
-  /** How the 3DO tab lays out its games (default rows). Set from Settings. */
-  '3doLayout'?: SteamLayout
-  /** How the Amiga CD32 tab lays out its games (default rows). Set from Settings. */
-  amigacd32Layout?: SteamLayout
-  /** How the Vectrex tab lays out its games (default rows). Set from Settings. */
-  vectrexLayout?: SteamLayout
-  /** How the Amiga tab lays out its games (default rows). Set from Settings. */
-  amigaLayout?: SteamLayout
-  /** How the Commodore 64 tab lays out its games (default rows). Set from Settings. */
-  c64Layout?: SteamLayout
-  /** How the DOS tab lays out its games (default rows). Set from Settings. */
-  dosLayout?: SteamLayout
-  /** How the TurboGrafx-16 tab lays out its games (default rows). Set from Settings. */
-  tg16Layout?: SteamLayout
-  /** How the Master System tab lays out its games (default rows). Set from Settings. */
-  mastersystemLayout?: SteamLayout
-  /** How the Atari Jaguar tab lays out its games (default rows). Set from Settings. */
-  jaguarLayout?: SteamLayout
-  /** How the Neo Geo tab lays out its games (default rows). Set from Settings. */
-  neogeoLayout?: SteamLayout
-  /** How the Wii U tab lays out its games (default rows). Set from Settings. */
-  wiiuLayout?: SteamLayout
-  /** How the PSX and PSP tabs lay out their games (default rows). Set from Settings. */
-  psxLayout?: SteamLayout
-  pspLayout?: SteamLayout
-  /** How the Arcade tab lays out its games (default rows). Set from Settings. */
-  arcadeLayout?: SteamLayout
   /** Arcade game names by ROM set (e.g. "ngfrog": "Frog Feast"), for sets MAME's list doesn't know. */
   arcadeTitles?: Record<string, string>
   /** Arcade systems switched off back when Settings chose them: they start hidden in the Arcade tab's Customize. No longer set. */
@@ -696,6 +523,14 @@ export interface Config {
   tabsHidden?: HideableTab[]
   /** Where tabs go and in what order, once arranged in Settings → Tabs (before that, bar order fills the bar, then More). */
   tabLayout?: TabArrangement
+  /** The tabs you made (Settings → Tabs), each gathering several systems. */
+  customTabs?: CustomTab[]
+  /** The own tabs those switched off (Hide their own tabs), so they come back with them. */
+  tabsHidByCustom?: ConsoleTab[]
+  /** Settings → Tabs: Arcade's boards with games are tabs of their own too. */
+  arcadeSplit?: boolean
+  /** What Arcade gathers besides its boards (its Customize → Systems). */
+  arcadeExtras?: ArcadeExtra[]
   /** An update's version whose window was put off with Later: it doesn't open by itself again. */
   updateDismissed?: string
   /** The setup damage (SetupDamage's missing parts, joined) whose repair window was put off with Later. */
@@ -760,8 +595,11 @@ async function writeConfig(patch: Partial<Config> | ((config: Config) => Partial
   await rename(tmp, path)
 }
 
+/** A tab's layout from before sections: see TabLayouts. */
+export const layoutOf = (config: Config, tab: LayoutTab): SteamLayout => config[`${tab}Layout`] ?? 'rows'
+
 /** A screen's Recents layout: as chosen, else its tab's own layout (Rows on Home). */
 export function recentsLayout(config: Config, tab: RecentsTab): SteamLayout {
   // Home's and Steam's recents are a carousel by default; the consoles' follow their tab.
-  return config.recentsLayouts?.[tab] ?? (tab === 'home' || tab === 'steam' ? 'rows' : (config[`${tab}Layout`] ?? 'rows'))
+  return config.recentsLayouts?.[tab] ?? (tab === 'home' || tab === 'steam' ? 'rows' : layoutOf(config, tab))
 }

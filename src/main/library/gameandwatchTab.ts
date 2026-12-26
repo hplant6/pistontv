@@ -1,10 +1,9 @@
 import { readdirSync } from 'node:fs'
 import { join } from 'node:path'
-import type { LibraryTab } from '../../shared/types'
-import { recentsLayout, type Config } from '../config'
+import type { Config } from '../config'
 import { scanGameAndWatch, type GameAndWatchGame } from './gameandwatch'
 import { dumpName } from './discs'
-import { emulatedTab, fillEmulatedArt, withNames, type EmulatedGame } from './emulated'
+import { fillEmulatedArt, withNames, type EmulatedGame } from './emulated'
 import { romRoot } from './emudeck'
 import { GW_CORE, RETROARCH } from './emulators'
 
@@ -34,10 +33,6 @@ function asEmulated(game: GameAndWatchGame): EmulatedGame {
 
 export async function gameandwatchGames(config: Config): Promise<EmulatedGame[]> {
   return withNames(config, (await loadGameAndWatchGames(config)).map(asEmulated))
-}
-
-export async function loadGameAndWatchTab(config: Config): Promise<LibraryTab> {
-  return emulatedTab(await gameandwatchGames(config), config.gameandwatchLayout ?? 'rows', recentsLayout(config, 'gameandwatch'))
 }
 
 export function fillGameAndWatchArt(config: Config, onUpdate: () => void): void {

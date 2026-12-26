@@ -5,7 +5,8 @@ import type { Config } from './config'
 import { readFavorites, readHistory, readPlaytime } from './history'
 import { gameTexts } from './library/esde'
 import { playlistRows } from './library/playlistItems'
-import { emulatedGames, hasSteam, steamRoot } from './library/recents'
+import { hasSteam, steamRoot } from './library/recents'
+import { allGames } from './library/systems'
 import { activeUserDir, steamGames } from './library/steam'
 import { shortcutId, shortcutTabGames, steamId } from './library/steamTab'
 import { catalog } from './media/servers'
@@ -59,7 +60,7 @@ export async function readLibrary(config: Config): Promise<LibraryEntry[]> {
     for (const g of await shortcutTabGames(config, userDir).catch(() => []))
       out.push({ id: shortcutId(g.appid), title: g.title, kind: 'game', platform: 'Steam', last: day(g.lastPlayed), favorite: favorites.has(shortcutId(g.appid)) })
   }
-  const emulated = await emulatedGames(config).catch(() => [])
+  const emulated = await allGames(config).catch(() => [])
   const [history, playtime, texts] = await Promise.all([readHistory(), readPlaytime(), gameTexts(emulated)])
   for (const g of emulated) {
     const text = texts.get(g.id)

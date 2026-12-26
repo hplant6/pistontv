@@ -1,8 +1,7 @@
 import { join } from 'node:path'
-import type { LibraryTab } from '../../shared/types'
-import { recentsLayout, type Config } from '../config'
+import type { Config } from '../config'
 import { dumpName } from './discs'
-import { emulatedTab, fillEmulatedArt, withNames, type EmulatedGame } from './emulated'
+import { fillEmulatedArt, withNames, type EmulatedGame } from './emulated'
 import { romRoot } from './emudeck'
 import { scanFamicom, scanFds, type FamicomGame } from './famicom'
 
@@ -35,14 +34,6 @@ export async function famicomGames(config: Config): Promise<EmulatedGame[]> {
 
 export async function fdsGames(config: Config): Promise<EmulatedGame[]> {
   return withNames(config, (await loadFdsGames(config)).map(asEmulated('fds')))
-}
-
-export async function loadFamicomTab(config: Config): Promise<LibraryTab> {
-  return emulatedTab(await famicomGames(config), config.famicomLayout ?? 'rows', recentsLayout(config, 'famicom'))
-}
-
-export async function loadFdsTab(config: Config): Promise<LibraryTab> {
-  return emulatedTab(await fdsGames(config), config.fdsLayout ?? 'rows', recentsLayout(config, 'fds'))
 }
 
 export function fillFamicomArt(config: Config, onUpdate: () => void): void {

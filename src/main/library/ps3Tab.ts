@@ -1,9 +1,8 @@
 import { readFile } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
-import type { LibraryTab } from '../../shared/types'
-import { recentsLayout, type Config } from '../config'
-import { emulatedTab, fillEmulatedArt, withNames, type EmulatedGame } from './emulated'
+import type { Config } from '../config'
+import { fillEmulatedArt, withNames, type EmulatedGame } from './emulated'
 import { scanPs3, type Ps3Game } from './ps3'
 
 const RPCS3_CONFIG = join(homedir(), '.config', 'rpcs3')
@@ -33,10 +32,6 @@ function asEmulated(game: Ps3Game): EmulatedGame {
 
 export async function ps3Games(config: Config): Promise<EmulatedGame[]> {
   return withNames(config, (await loadPs3Games(config)).map(asEmulated))
-}
-
-export async function loadPs3Tab(config: Config): Promise<LibraryTab> {
-  return emulatedTab(await ps3Games(config), config.ps3Layout ?? 'rows', recentsLayout(config, 'ps3'))
 }
 
 export function fillPs3Art(config: Config, onUpdate: () => void): void {

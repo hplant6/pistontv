@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { gameTab, newPlaylistPlace, PLAYLIST_TABS, playlistPlacesLabel, playlistTakes, TAB_LIST } from '../../../shared/tabs'
-import type { PlaylistChoice, PlaylistPlace, PlaylistRow } from '../../../shared/types'
+import { gameTab, newPlaylistPlace, PLAYLIST_TABS, playlistPlacesLabel, playlistTakes, tabLabel } from '../../../shared/tabs'
+import type { AnyTab, PlaylistChoice, PlaylistPlace, PlaylistRow } from '../../../shared/types'
 import { isGrid, SECTION_STYLES, type SectionStyle } from '../../../shared/tabSections'
 import { SortMenu } from './SideBar'
 import { useTabArrangement } from '../availableTabs'
@@ -75,12 +75,29 @@ export function NewPlaylistKeyboard({
 }
 
 /**
+ * Every tab the game's on (its own, its arcade board's, the combined ones that gather it), and the one its
+ * playlists are for just now: the tab you're on, if it's one of them, else the game's own.
+ */
+function useGameTabs(gameId: string): { tab: AnyTab | null; tabs: AnyTab[] } {
+  const own = gameTab(gameId)
+  const [tabs, setTabs] = useState<AnyTab[]>(own ? [own] : [])
+  useEffect(() => {
+    let current = true
+    void window.steamtv.tabs.ofGame(gameId).then((found) => current && setTabs(found))
+    return () => {
+      current = false
+    }
+  }, [gameId])
+  return { tab: tabs.find((tab) => tab === currentScreen()) ?? own, tabs }
+}
+
+/**
  * The game menu's Playlists step: a row per playlist that can take the game (Home's, and its
  * own tab's) with Add (Added once the game's in it; pressed again, it comes out). The New
  * playlist buttons sit below the box (NewPlaylistButtons).
  */
 export function PlaylistChoices({ gameId, gameTitle }: { gameId: string; gameTitle: string }) {
-  const tab = gameTab(gameId)
+  const { tab, tabs } = useGameTabs(gameId)
   const [choices, setChoices] = useState<PlaylistChoice[] | null>(null)
 
   useEffect(() => {
@@ -104,7 +121,7 @@ export function PlaylistChoices({ gameId, gameTitle }: { gameId: string; gameTit
 
   if (!choices) return null
   // One on another console's tab is for that console's games, so it isn't offered (unless the game's in it, to take it out).
-  const open = choices.filter((choice) => choice.has || playlistTakes(choice.showOn, tab))
+  const open = choices.filter((choice) => choice.has || playlistTakes(choice.showOn, tabs))
   const tabName = tab && playlistPlacesLabel([tab])
   // Under a heading each: Home's (any system; one on Home and a tab too is here), the game's own tab's, and any other.
   const sections: [string, PlaylistChoice[]][] = [
@@ -149,7 +166,7 @@ export function PlaylistChoices({ gameId, gameTitle }: { gameId: string; gameTit
  * system, and (a game on a tab) a new one for its own tab, for that console's games only.
  */
 export function NewPlaylistButtons({ gameId, onNew }: { gameId: string; onNew: (place: PlaylistPlace) => void }) {
-  const tab = gameTab(gameId)
+  const { tab } = useGameTabs(gameId)
   const tabName = tab && playlistPlacesLabel([tab])
   const button = (place: PlaylistPlace, name: string, detail: string) => (
     <button key={place} className="playlist-new" tabIndex={-1} data-focusable="" data-select-sound="move" onClick={() => onNew(place)}>
@@ -502,7 +519,7 @@ function GamePlaylistDialog({
   // Home and the tabs that show (a tab switched off, or with no games, isn't offered unless it's already chosen).
   const arrangement = useTabArrangement()
   const showing = new Set<string>([...arrangement.bar, ...arrangement.more, ...playlist.showOn])
-  const places: PlaylistPlace[] = ['home', ...PLAYLIST_TABS.filter((tab) => showing.has(tab))]
+  const places: PlaylistPlace[] = ['home', ...PLAYLIST_TABS.filter((tab) => showing.has(tab)), ...arrangement.custom.map((tab) => tab.id).filter((tab) => showing.has(tab))]
 
   useTrapClose(onClose, !naming)
 
@@ -586,7 +603,7 @@ function GamePlaylistDialog({
           {places.map((place) => (
             <ToggleRow
               key={place}
-              label={TAB_LIST.find((tab) => tab.id === place)?.label ?? place}
+              label={tabLabel(place)}
               detail={place === 'home' ? 'A row on Home' : 'In the tab’s list'}
               on={playlist.showOn.includes(place)}
               onToggle={() => toggleShowOn(place)}

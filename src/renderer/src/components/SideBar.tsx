@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { LIBRARY_SORTS } from '../../../shared/librarySort'
 import type { RecentItem } from '../../../shared/types'
+import { isCustomTab } from '../../../shared/tabs'
 import { ConsoleSpin } from '../background/ConsoleSpin'
+import { nameSize } from '../nameSize'
 import { focus, useTrapClose } from '../input/focus'
 import { LivingPanels, SIDE_BAR_PANELS } from './LivingPanels'
 
@@ -50,6 +52,7 @@ export const SIDE_GRID_CARDS = '.side-grid [data-focusable]'
 export function SideBar({
   tab,
   logo,
+  model = tab,
   title,
   lists,
   selected,
@@ -67,8 +70,10 @@ export function SideBar({
 }: {
   /** The tab's id, for its console's logo. */
   tab: string
-  /** Another logo to show instead, while it's there (an arcade system's, on its list). */
+  /** Its logo (a picture's address), where that isn't the console's own: a combined tab's, or the system's whose list is chosen. */
   logo?: string
+  /** The tab whose console turns above the lists, where that isn't its own. */
+  model?: string
   /** The console's name: under its logo for screen readers, or shown if it has none. */
   title: string
   lists: SideList<unknown>[]
@@ -94,7 +99,7 @@ export function SideBar({
   onSelect: (id: string) => void
 }) {
   const box = useRef<HTMLDivElement>(null)
-  const logoUrl = (logo && LOGOS[logo]) || LOGOS[tab]
+  const logoUrl = logo ?? LOGOS[tab]
   const current = lists.find((list) => list.id === selected)
   const [sorting, setSorting] = useState(false)
   const [menuOpen, setMenuOpen] = useState<string | null>(null)
@@ -137,10 +142,10 @@ export function SideBar({
         <span className="side-bar-ghost" aria-hidden="true">
           {logoUrl ? <img src={logoUrl} alt="" /> : <span>{title}</span>}
         </span>
-        {logoUrl ? <img className="side-bar-logo" src={logoUrl} alt={title} /> : <span className="side-bar-name">{title}</span>}
+        {logoUrl ? <img className="side-bar-logo" src={logoUrl} alt={title} /> : <span className="side-bar-name" style={isCustomTab(tab) ? { fontSize: nameSize(title) } : undefined}>{title}</span>}
       </h1>
       {/* Hidden, the bar doesn't draw it. */}
-      {spinning && <ConsoleSpin tab={tab} />}
+      {spinning && <ConsoleSpin tab={model} />}
       {sort !== undefined && (
         <div className="side-bar-sort">
           <button

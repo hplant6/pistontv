@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useLayoutEffect, useState } from 'react'
 import type { HideableTab } from '../../../shared/types'
-import { BAR_ROOM, TAB_LIST } from '../../../shared/tabs'
+import { BAR_ROOM, tabLabel } from '../../../shared/tabs'
 import { focus, GRAB_CANCEL_EVENT, GRAB_MOVE_EVENT, type Direction } from '../input/focus'
 import { refreshTabs } from '../availableTabs'
+import { CombinedTabsSettings } from './CombinedTabs'
 import { toast } from './Toast'
 import { MoveIcon } from './icons'
 import { hasGrid, setTabView, tabLayout, type TabLayout, tabView, THEME_CHANGED_EVENT } from '../theme'
@@ -15,7 +16,7 @@ const PLACES: Place[] = ['bar', 'more', 'off']
 const ROOM: Record<Place, number> = { bar: BAR_ROOM, more: Infinity, off: Infinity }
 const FULL: Record<Place, string> = { bar: `The bar holds ${BAR_ROOM} tabs besides Home and More`, more: '', off: '' }
 
-const label = (id: HideableTab | 'home'): string => TAB_LIST.find((t) => t.id === id)?.label ?? id
+const label = tabLabel
 
 /**
  * One step up or down for a picked-up tab: within its place, or over the edge into the next
@@ -57,9 +58,8 @@ export function TabsSettings() {
   // The tab being moved, and where everything was when it was picked up (for B).
   const [grab, setGrab] = useState<{ id: HideableTab; before: Places } | null>(null)
 
-  useEffect(() => {
-    window.steamtv.tabs.get().then(({ bar, more, off }) => setPlaces({ bar, more, off }))
-  }, [])
+  const load = useCallback(() => void window.steamtv.tabs.get().then(({ bar, more, off }) => setPlaces({ bar, more, off })), [])
+  useEffect(load, [load])
 
   // A tab moving into another place is a new row there: keep the cursor on it. Moving within
   // its place it keeps the cursor but not its spot, so the pane is told to follow it (it scrolls
@@ -142,6 +142,7 @@ export function TabsSettings() {
   if (!places) return null
   return (
     <>
+      <CombinedTabsSettings onChanged={load} />
       {group(
         'bar',
         'Top bar',
@@ -154,7 +155,7 @@ export function TabsSettings() {
         </div>
       )}
       {group('more', 'More', 'Any number of tabs, as tiles on the More screen: the More tab at the end of the bar opens it.', places.more)}
-      {group('off', 'Off', "Tabs you don't use. Consoles appear in this list once they have games.", places.off)}
+      {group('off', 'Off', "Tabs you don't use. Consoles appear in this list once they have games, and so do Arcade’s boards, which start here.", places.off)}
       <TabViews tabs={['home', ...places.bar, 'more', ...places.more]} />
     </>
   )

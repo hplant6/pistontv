@@ -1,8 +1,7 @@
 import { join } from 'node:path'
-import type { LibraryTab } from '../../shared/types'
-import { recentsLayout, type Config } from '../config'
+import type { Config } from '../config'
 import { discContent, dumpName } from './discs'
-import { emulatedTab, fillEmulatedArt, withNames, type EmulatedGame } from './emulated'
+import { fillEmulatedArt, withNames, type EmulatedGame } from './emulated'
 import { romRoot } from './emudeck'
 import { PCFX_CORE, RETROARCH } from './emulators'
 import { scanPcfx, type PcfxGame } from './pcfx'
@@ -21,10 +20,6 @@ function asEmulated(game: PcfxGame): EmulatedGame {
 
 export async function pcfxGames(config: Config): Promise<EmulatedGame[]> {
   return withNames(config, (await loadPcfxGames(config)).map(asEmulated))
-}
-
-export async function loadPcfxTab(config: Config): Promise<LibraryTab> {
-  return emulatedTab(await pcfxGames(config), config.pcfxLayout ?? 'rows', recentsLayout(config, 'pcfx'))
 }
 
 export function fillPcfxArt(config: Config, onUpdate: () => void): void {

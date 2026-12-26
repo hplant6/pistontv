@@ -183,3 +183,16 @@ export async function forgetInPlaylists(item: string): Promise<void> {
   if (!(await readPlaylists()).some((p) => p.items.includes(item))) return
   await change((playlists) => ({ next: playlists.map((p) => ({ ...p, items: p.items.filter((i) => i !== item) })), result: undefined }))
 }
+
+/** A deleted tab: playlists come off it. One that showed nowhere else goes on Home, so it isn't lost from sight. */
+export function withoutPlace(playlists: GamePlaylist[], place: PlaylistPlace): GamePlaylist[] {
+  return playlists.map((p) => {
+    if (!showsOn(p, place)) return p
+    const left = placesOf(p).filter((other) => other !== place)
+    return { ...p, showOn: left.length ? left : ['home'] }
+  })
+}
+
+export async function forgetPlace(place: PlaylistPlace): Promise<void> {
+  if ((await readPlaylists()).some((p) => showsOn(p, place))) await change((playlists) => ({ next: withoutPlace(playlists, place), result: undefined }))
+}

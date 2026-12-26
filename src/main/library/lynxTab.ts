@@ -1,8 +1,7 @@
 import { join } from 'node:path'
-import type { LibraryTab } from '../../shared/types'
-import { recentsLayout, type Config } from '../config'
+import type { Config } from '../config'
 import { dumpName } from './discs'
-import { emulatedTab, fillEmulatedArt, withNames, type EmulatedGame } from './emulated'
+import { fillEmulatedArt, withNames, type EmulatedGame } from './emulated'
 import { romRoot } from './emudeck'
 import { lynxCoreFile, RETROARCH } from './emulators'
 import { scanLynx, type LynxGame } from './lynx'
@@ -21,10 +20,6 @@ function asEmulated(game: LynxGame): EmulatedGame {
 
 export async function lynxGames(config: Config): Promise<EmulatedGame[]> {
   return withNames(config, (await loadLynxGames(config)).map(asEmulated))
-}
-
-export async function loadLynxTab(config: Config): Promise<LibraryTab> {
-  return emulatedTab(await lynxGames(config), config.lynxLayout ?? 'rows', recentsLayout(config, 'lynx'))
 }
 
 export function fillLynxArt(config: Config, onUpdate: () => void): void {

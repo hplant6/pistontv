@@ -1,9 +1,8 @@
 import { join } from 'node:path'
-import type { LibraryTab } from '../../shared/types'
-import { recentsLayout, type Config } from '../config'
+import type { Config } from '../config'
 import { scanCdI, type CdIGame } from './cdimono1'
 import { dumpName } from './discs'
-import { emulatedTab, fillEmulatedArt, withNames, type EmulatedGame } from './emulated'
+import { fillEmulatedArt, withNames, type EmulatedGame } from './emulated'
 import { romRoot } from './emudeck'
 import { cdiCoreFile, RETROARCH } from './emulators'
 
@@ -21,10 +20,6 @@ function asEmulated(game: CdIGame): EmulatedGame {
 
 export async function cdIGames(config: Config): Promise<EmulatedGame[]> {
   return withNames(config, (await loadCdIGames(config)).map(asEmulated))
-}
-
-export async function loadCdITab(config: Config): Promise<LibraryTab> {
-  return emulatedTab(await cdIGames(config), config.cdimono1Layout ?? 'rows', recentsLayout(config, 'cdimono1'))
 }
 
 export function fillCdIArt(config: Config, onUpdate: () => void): void {

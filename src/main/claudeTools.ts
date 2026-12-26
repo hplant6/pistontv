@@ -5,7 +5,7 @@ import type { AddressInfo } from 'node:net'
 import { homedir } from 'node:os'
 import { dirname, join } from 'node:path'
 import type { ClaudeEvent, MusicTags, PlaylistPlace } from '../shared/types'
-import { PLAYLIST_TABS } from '../shared/tabs'
+import { isPlaylistTab } from '../shared/tabs'
 import { findInLibrary, libraryOverview, pickCards, readLibrary, type LibraryEntry, type LibraryQuery } from './claudeLibrary'
 import { loadConfig, saveConfig } from './config'
 import { assistantKind } from './assistant'
@@ -368,7 +368,7 @@ export async function saveDraft(id: string, keep: number[], places?: PlaylistPla
     host?.send({ type: 'musicPlaylists' })
   } else {
     // Home, or the tabs chosen (a game playlist on a console's or Steam's tab, a film one on Video's).
-    const showOn = (places ?? ['home']).filter((p) => p === 'home' || (PLAYLIST_TABS as string[]).includes(p))
+    const showOn = (places ?? ['home']).filter((p) => p === 'home' || isPlaylistTab(p))
     playlist = await createPlaylistFrom(name, [...new Set(ids)], d.request, showOn.length ? showOn : ['home'])
     host?.playlistsChanged()
   }

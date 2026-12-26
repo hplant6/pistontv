@@ -22,6 +22,17 @@ export const ARCADE_LISTS: { id: ArcadeList; name: string }[] = [
   { id: 'arcade', name: 'MAME' }
 ]
 
+/** The boards' own tabs, beside Arcade's (off until switched on: shared/tabs.ts). MAME's list is `arcade`, its tab `mame`: Arcade's tab has the other name. */
+export type BoardTab = Exclude<ArcadeList, 'arcade'> | 'mame'
+export const boardTab = (list: ArcadeList): BoardTab => (list === 'arcade' ? 'mame' : list)
+export const boardList = (tab: BoardTab): ArcadeList => (tab === 'mame' ? 'arcade' : tab)
+export const BOARD_TABS: BoardTab[] = ARCADE_LISTS.map((list) => boardTab(list.id))
+export const isBoardTab = (tab: string): tab is BoardTab => (BOARD_TABS as string[]).includes(tab)
+
+/** Tabs of their own that Arcade can gather too (its Customize → Systems): none until chosen. */
+export const ARCADE_EXTRAS = ['neogeo', 'laserdisc', 'vpinball', 'type-x'] as const
+export type ArcadeExtra = (typeof ARCADE_EXTRAS)[number]
+
 export const arcadeListName = (id: ArcadeList): string => ARCADE_LISTS.find((list) => list.id === id)?.name ?? id
 
 /** Whether `list` is hidden by what's saved (an old 'cps' hides all three boards). */

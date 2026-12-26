@@ -1,9 +1,8 @@
 import { join } from 'node:path'
-import type { LibraryTab } from '../../shared/types'
-import { recentsLayout, type Config } from '../config'
+import type { Config } from '../config'
 import { scanWonderSwan, type WonderSwanGame } from './wonderswan'
 import { dumpName } from './discs'
-import { emulatedTab, fillEmulatedArt, withNames, type EmulatedGame } from './emulated'
+import { fillEmulatedArt, withNames, type EmulatedGame } from './emulated'
 import { romRoot } from './emudeck'
 import { BEETLE_WSWAN_CORE, RETROARCH } from './emulators'
 
@@ -39,10 +38,6 @@ function asEmulated(game: WonderSwanGame): EmulatedGame {
 
 export async function wonderSwanGames(config: Config): Promise<EmulatedGame[]> {
   return withNames(config, (await loadWonderSwanGames(config)).map(asEmulated))
-}
-
-export async function loadWonderSwanTab(config: Config): Promise<LibraryTab> {
-  return emulatedTab(await wonderSwanGames(config), config.wonderswancolorLayout ?? 'rows', recentsLayout(config, 'wonderswancolor'))
 }
 
 export function fillWonderSwanArt(config: Config, onUpdate: () => void): void {

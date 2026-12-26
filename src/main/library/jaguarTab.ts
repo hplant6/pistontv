@@ -1,8 +1,7 @@
 import { join } from 'node:path'
-import type { LibraryTab } from '../../shared/types'
-import { recentsLayout, type Config } from '../config'
+import type { Config } from '../config'
 import { dumpName } from './discs'
-import { emulatedTab, fillEmulatedArt, withNames, type EmulatedGame } from './emulated'
+import { fillEmulatedArt, withNames, type EmulatedGame } from './emulated'
 import { romRoot } from './emudeck'
 import { jaguarEmulator, RETROARCH, VIRTUALJAGUAR_CORE } from './emulators'
 import { scanJaguar, type JaguarGame } from './jaguar'
@@ -21,10 +20,6 @@ function asEmulated(game: JaguarGame): EmulatedGame {
 
 export async function jaguarGames(config: Config): Promise<EmulatedGame[]> {
   return withNames(config, (await loadJaguarGames(config)).map(asEmulated))
-}
-
-export async function loadJaguarTab(config: Config): Promise<LibraryTab> {
-  return emulatedTab(await jaguarGames(config), config.jaguarLayout ?? 'rows', recentsLayout(config, 'jaguar'))
 }
 
 export function fillJaguarArt(config: Config, onUpdate: () => void): void {

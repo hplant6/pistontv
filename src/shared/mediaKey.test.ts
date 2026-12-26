@@ -13,8 +13,8 @@ describe('media in playlists', () => {
   it('belongs to the Media tab, so Home and Media playlists take it and console ones don’t', () => {
     const tab = gameTab(mediaKey('a', 'b'))
     expect(tab).toBe('media')
-    expect(playlistTakes(['home'], tab)).toBe(true)
-    expect(playlistTakes(['media'], tab)).toBe(true)
-    expect(playlistTakes(['snes'], tab)).toBe(false)
+    expect(playlistTakes(['home'], tab ? [tab] : [])).toBe(true)
+    expect(playlistTakes(['media'], tab ? [tab] : [])).toBe(true)
+    expect(playlistTakes(['snes'], tab ? [tab] : [])).toBe(false)
   })
 })

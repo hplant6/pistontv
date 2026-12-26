@@ -1,8 +1,7 @@
 import { join } from 'node:path'
-import type { LibraryTab } from '../../shared/types'
-import { recentsLayout, type Config } from '../config'
+import type { Config } from '../config'
 import { discContent, dumpName } from './discs'
-import { emulatedTab, fillEmulatedArt, withNames, type EmulatedGame } from './emulated'
+import { fillEmulatedArt, withNames, type EmulatedGame } from './emulated'
 import { romRoot } from './emudeck'
 import { GENESIS_PLUS_GX_CORE, RETROARCH } from './emulators'
 import { scanSegaCd, type SegaCdGame } from './segacd'
@@ -21,10 +20,6 @@ function asEmulated(game: SegaCdGame): EmulatedGame {
 
 export async function segaCdGames(config: Config): Promise<EmulatedGame[]> {
   return withNames(config, (await loadSegaCdGames(config)).map(asEmulated))
-}
-
-export async function loadSegaCdTab(config: Config): Promise<LibraryTab> {
-  return emulatedTab(await segaCdGames(config), config.segacdLayout ?? 'rows', recentsLayout(config, 'segacd'))
 }
 
 export function fillSegaCdArt(config: Config, onUpdate: () => void): void {

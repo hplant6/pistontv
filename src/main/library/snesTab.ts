@@ -1,8 +1,7 @@
 import { join } from 'node:path'
-import type { LibraryTab } from '../../shared/types'
-import { recentsLayout, type Config } from '../config'
+import type { Config } from '../config'
 import { dumpName } from './discs'
-import { emulatedTab, fillEmulatedArt, withNames, type EmulatedGame } from './emulated'
+import { fillEmulatedArt, withNames, type EmulatedGame } from './emulated'
 import { romRoot } from './emudeck'
 import { SNES9X_CORE, RETROARCH } from './emulators'
 import { scanSnes, type SnesGame } from './snes'
@@ -21,10 +20,6 @@ function asEmulated(game: SnesGame): EmulatedGame {
 
 export async function snesGames(config: Config): Promise<EmulatedGame[]> {
   return withNames(config, (await loadSnesGames(config)).map(asEmulated))
-}
-
-export async function loadSnesTab(config: Config): Promise<LibraryTab> {
-  return emulatedTab(await snesGames(config), config.snesLayout ?? 'rows', recentsLayout(config, 'snes'))
 }
 
 export function fillSnesArt(config: Config, onUpdate: () => void): void {

@@ -1,10 +1,9 @@
 import { mkdir, writeFile } from 'node:fs/promises'
 import { basename, dirname, join } from 'node:path'
-import type { LibraryTab } from '../../shared/types'
-import { recentsLayout, type Config } from '../config'
+import type { Config } from '../config'
 import { scanGx4000, type Gx4000Game } from './gx4000'
 import { dumpName } from './discs'
-import { emulatedTab, fillEmulatedArt, withNames, type EmulatedGame } from './emulated'
+import { fillEmulatedArt, withNames, type EmulatedGame } from './emulated'
 import { romRoot } from './emudeck'
 import { CAP32_CORE, CORES, RETROARCH } from './emulators'
 
@@ -22,10 +21,6 @@ function asEmulated(game: Gx4000Game): EmulatedGame {
 
 export async function gx4000Games(config: Config): Promise<EmulatedGame[]> {
   return withNames(config, (await loadGx4000Games(config)).map(asEmulated))
-}
-
-export async function loadGx4000Tab(config: Config): Promise<LibraryTab> {
-  return emulatedTab(await gx4000Games(config), config.gx4000Layout ?? 'rows', recentsLayout(config, 'gx4000'))
 }
 
 export function fillGx4000Art(config: Config, onUpdate: () => void): void {

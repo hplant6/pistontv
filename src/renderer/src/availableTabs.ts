@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
-import type { HideableTab, TabArrangement } from '../../shared/types'
-import { arrangeTabs, TAB_LIST } from '../../shared/tabs'
+import type { TabsShown } from '../../shared/types'
+import { arrangeTabs, setCustomTabs, TAB_LIST } from '../../shared/tabs'
 import { registerDiagnostics } from './diagnostics'
 
 // Which tabs show, and where: the bar (after Home) or the More screen. Those with something in
@@ -11,31 +11,35 @@ import { registerDiagnostics } from './diagnostics'
 const REFRESH_MS = 5 * 60 * 1000
 
 // Until the first answer, every tab, in bar order.
-let arrangement: TabArrangement = arrangeTabs(
-  TAB_LIST.map((t) => t.id).filter((t): t is HideableTab => t !== 'home'),
-  []
-)
+let arrangement: TabsShown = {
+  ...arrangeTabs(
+    TAB_LIST.map((t) => t.id).filter((t) => t !== 'home'),
+    []
+  ),
+  custom: []
+}
 const listeners = new Set<() => void>()
 registerDiagnostics('tabs', () => arrangement)
 
-function load(): void {
-  window.steamtv.getAvailableTabs().then((next) => {
+function load(): Promise<void> {
+  return window.steamtv.getAvailableTabs().then((next) => {
     arrangement = next
+    setCustomTabs(next.custom)
     for (const listener of listeners) listener()
   })
 }
 
-/** Settings changed which tabs show or where: look again now. */
-export function refreshTabs(): void {
-  load()
+/** Settings changed which tabs show or where: look again now. Resolves once they're in. */
+export function refreshTabs(): Promise<void> {
+  return load()
 }
 
 let started = false
 function start(): void {
   if (started) return
   started = true
-  load()
-  setInterval(load, REFRESH_MS)
+  void load()
+  setInterval(() => void load(), REFRESH_MS)
 }
 
 /**
@@ -57,7 +61,7 @@ export function inMore(screen: string): boolean {
 }
 
 /** Re-renders when the tabs change; returns where they go now. */
-export function useTabArrangement(): TabArrangement {
+export function useTabArrangement(): TabsShown {
   const [, setVersion] = useState(0)
   useEffect(() => {
     start()

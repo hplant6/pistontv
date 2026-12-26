@@ -1,14 +1,11 @@
 import { existsSync } from 'node:fs'
-import { readdir, stat } from 'node:fs/promises'
+import { readdir } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { basename, dirname, join } from 'node:path'
-import { ARCADE_LISTS, arcadeListHidden, arcadeListName, type ArcadeList } from '../../shared/arcade'
-import type { CollectionRow, LibraryTab } from '../../shared/types'
-import { recentsLayout, type Config } from '../config'
-import { readFavorites, readHistory, readPlaytime, readRemovedRecents, stillRecent } from '../history'
-import { emulatedItem, emulatedTab, fillEmulatedArt, withNames, type EmulatedGame } from './emulated'
+import { ARCADE_LISTS, arcadeListHidden, type ArcadeList } from '../../shared/arcade'
+import type { Config } from '../config'
+import { fillEmulatedArt, withNames, type EmulatedGame, type TabPart } from './emulated'
 import { romRoot } from './emudeck'
-import { gameFacts } from './esde'
 import { arcadeCoreFile, model2Installed, model2Path, protonPath, RETROARCH, steamDir, SUPERMODEL, supermodelInstalled, type ArcadeCore } from './emulators'
 
 // The Arcade tab gathers several boards' folders: each game is a MAME-style ROM set
@@ -114,8 +111,6 @@ export interface ArcadeGame extends EmulatedGame {
   path: string
   /** A Capcom set's CPS board (whatever folder it's in), for the bar's CPS1, CPS2 and CPS3. */
   board?: 1 | 2 | 3
-  /** Its year, as MAME has it. */
-  year?: number
   /** The core it opens in: the one chosen for it, else its board's. */
   core: string
   defaultCore: Core
@@ -164,7 +159,20 @@ const DRIVING = new Set(
   ].flatMap((sets) => sets.split(' '))
 )
 
-export async function arcadeGames(config: Config): Promise<ArcadeGame[]> {
+/**
+ * Every arcade set there is. The board tabs, Arcade's and the counts ask for them at the same moment: with one
+ * config, they share one read of the folders (thousands of files) and MAME's names.
+ */
+export function arcadeGames(config: Config): Promise<ArcadeGame[]> {
+  const under = reading.get(config)
+  if (under) return under
+  const read = readArcadeGames(config).finally(() => reading.delete(config))
+  reading.set(config, read)
+  return read
+}
+const reading = new WeakMap<Config, Promise<ArcadeGame[]>>()
+
+async function readArcadeGames(config: Config): Promise<ArcadeGame[]> {
   const { games: known, skip, cps, neogeo } = await arcadeNames()
   const root = process.env.STEAMTV_ARCADE_ROMS ?? romRoot(config)
   const titles = config.arcadeTitles ?? {}
@@ -236,58 +244,26 @@ export async function neoGeoGames(config: Config): Promise<ArcadeGame[]> {
   return (await arcadeGames(config)).filter(isNeoGeo)
 }
 
-export async function loadNeoGeoTab(config: Config): Promise<LibraryTab> {
-  return emulatedTab(await neoGeoGames(config), config.neogeoLayout ?? 'rows', recentsLayout(config, 'neogeo'))
-}
-
 /** Which of the bar's system lists a set goes in: its CPS board's, if it's Capcom's, else its board's. */
 export function arcadeList(game: ArcadeGame): ArcadeList | null {
   if (game.board) return `cps${game.board}`
   return game.system === 'cps' || game.system === 'neogeo' ? null : game.system
 }
 
-/**
- * The Arcade tab: Recently played and Favorites (when there are any), a list per system
- * (Atomiswave, NAOMI, NAOMI 2, ST-V, CPS1-3, MAME) bar those hidden in Settings, then every game A–Z.
- */
-export async function loadArcadeTab(config: Config): Promise<LibraryTab> {
-  const layout = config.arcadeLayout ?? 'rows'
-  const recents = recentsLayout(config, 'arcade')
-  const games = await arcadeTabGames(config)
-  if (!games.length) return { layout, recentsLayout: recents, rows: [] }
-  const [history, favorites, playtime] = await Promise.all([readHistory(), readFavorites(), readPlaytime()])
-  // Genres from ES-DE, folder by folder (it keeps a gamelist per folder: arcade/, cps/, naomi/...); years from it, else MAME.
-  const byDir = new Map<string, ArcadeGame[]>()
-  for (const game of games) {
-    const dir = game.id.slice('arcade:'.length, game.id.lastIndexOf('/'))
-    byDir.set(dir, [...(byDir.get(dir) ?? []), game])
+/** One board's games, for its own tab. */
+export async function boardGames(config: Config, list: ArcadeList): Promise<ArcadeGame[]> {
+  return (await arcadeGames(config)).filter((game) => arcadeList(game) === list)
+}
+
+/** The Arcade tab's lists, one a board. Ones switched off back when Settings did start hidden. */
+export async function arcadeParts(config: Config): Promise<TabPart[]> {
+  const byList = new Map<ArcadeList, ArcadeGame[]>()
+  for (const game of await arcadeGames(config)) {
+    const list = arcadeList(game)
+    if (list) byList.set(list, [...(byList.get(list) ?? []), game])
   }
-  const facts = new Map([...(await Promise.all([...byDir].map(([dir, sets]) => gameFacts(dir, sets))))].flatMap((found) => [...found]))
-  const items = await Promise.all(
-    games.map(async (game) => ({
-      ...(await emulatedItem(game, history[game.id], favorites.includes(game.id), playtime[game.id])),
-      genre: facts.get(game.id)?.genre,
-      year: facts.get(game.id)?.year ?? game.year,
-      added: await stat(game.path).then((info) => info.mtimeMs, () => undefined)
-    }))
-  )
-  const byId = new Map(items.map((item) => [item.id, item]))
-  const rows: CollectionRow[] = []
-  const removed = await readRemovedRecents()
-  const recent = items.filter((item) => history[item.id] && stillRecent(removed, item.id, history[item.id])).sort((a, b) => history[b.id] - history[a.id])
-  if (recent.length) rows.push({ id: 'recent', name: 'Recently played', items: recent, notInstalled: 0 })
-  const favorite = favorites.map((id) => byId.get(id)).filter((item) => item !== undefined)
-  if (favorite.length) rows.push({ id: 'favorites', name: 'Favorites', items: favorite, notInstalled: 0 })
-  // Every system with games; Customize shows or hides each. Ones switched off back when Settings
-  // did start hidden. A hidden one's games still count in All games, Genres and Years.
   const hidden = config.arcadeRowsHidden ?? []
-  const lists = games.map(arcadeList)
-  for (const { id } of ARCADE_LISTS) {
-    const listed = items.filter((_, i) => lists[i] === id)
-    if (listed.length) rows.push({ id, name: arcadeListName(id), items: listed, notInstalled: 0, ...(arcadeListHidden(hidden, id) ? { startsHidden: true } : {}) })
-  }
-  rows.push({ id: 'all', name: 'All games', items, notInstalled: 0, hint: 'Y to favourite' })
-  return { layout, recentsLayout: recents, rows }
+  return ARCADE_LISTS.map(({ id, name }) => ({ id, name, games: byList.get(id) ?? [], startsHidden: arcadeListHidden(hidden, id) }))
 }
 
 export function fillArcadeArt(config: Config, onUpdate: () => void): void {

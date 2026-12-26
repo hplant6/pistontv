@@ -1,7 +1,6 @@
 import { join } from 'node:path'
-import type { LibraryTab } from '../../shared/types'
-import { recentsLayout, type Config } from '../config'
-import { emulatedTab, fillEmulatedArt, withNames, type EmulatedGame } from './emulated'
+import type { Config } from '../config'
+import { fillEmulatedArt, withNames, type EmulatedGame } from './emulated'
 import { scanWii, type WiiGame } from './wii'
 import { romRoot } from './emudeck'
 import { dumpName } from './discs'
@@ -22,10 +21,6 @@ function asEmulated(game: WiiGame): EmulatedGame {
 
 export async function wiiGames(config: Config): Promise<EmulatedGame[]> {
   return withNames(config, (await loadWiiGames(config)).map(asEmulated))
-}
-
-export async function loadWiiTab(config: Config): Promise<LibraryTab> {
-  return emulatedTab(await wiiGames(config), config.wiiLayout ?? 'rows', recentsLayout(config, 'wii'))
 }
 
 export function fillWiiArt(config: Config, onUpdate: () => void): void {

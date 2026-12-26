@@ -1,8 +1,7 @@
 import { join } from 'node:path'
-import type { LibraryTab } from '../../shared/types'
-import { recentsLayout, type Config } from '../config'
+import type { Config } from '../config'
 import { dumpName } from './discs'
-import { emulatedTab, fillEmulatedArt, withNames, type EmulatedGame } from './emulated'
+import { fillEmulatedArt, withNames, type EmulatedGame } from './emulated'
 import { romRoot } from './emudeck'
 import { gameBoyCoreFile, RETROARCH } from './emulators'
 import { scanGameBoy, type GameBoyGame, type GameBoyModel } from './gameboy'
@@ -36,14 +35,6 @@ export async function gbGames(config: Config): Promise<EmulatedGame[]> {
 
 export async function gbcGames(config: Config): Promise<EmulatedGame[]> {
   return withNames(config, (await loadGbcGames(config)).map((game) => asEmulated('gbc', game)))
-}
-
-export async function loadGbTab(config: Config): Promise<LibraryTab> {
-  return emulatedTab(await gbGames(config), config.gbLayout ?? 'rows', recentsLayout(config, 'gb'))
-}
-
-export async function loadGbcTab(config: Config): Promise<LibraryTab> {
-  return emulatedTab(await gbcGames(config), config.gbcLayout ?? 'rows', recentsLayout(config, 'gbc'))
 }
 
 export function fillGbArt(config: Config, onUpdate: () => void): void {

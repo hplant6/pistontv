@@ -5,17 +5,17 @@ import { ClockCorner } from './ClockCorner'
 import { PowerMenu } from './PowerMenu'
 import { barCursorComing, focus, keepCursorInBar, takeBarCursor } from '../input/focus'
 import { MUSIC_BAR_EVENT } from '../input/songs'
-import { MORE_LABEL, TAB_LIST } from '../../../shared/tabs'
+import type { CustomTabId } from '../../../shared/types'
+import { MORE_LABEL, tabLabel, type ListedTab } from '../../../shared/tabs'
 import { NowPlayingRow, useNowPlayingOpen } from './NowPlayingRow'
 import { THEME_CHANGED_EVENT } from '../theme'
 
-export type Screen = 'home' | 'steam' | 'apps' | 'media' | 'music' | 'switch' | 'ps2' | 'psx' | 'psp' | 'psvita' | 'ps3' | 'ps4' | 'xbox' | 'xbox360' | 'gamecube' | 'wii' | 'wiiu' | 'dreamcast' | 'saturn' | 'saturnjp' | 'n64' | 'nes' | 'famicom' | 'fds' | 'snes' | 'sfc' | 'sg-1000' | 'mastersystem' | 'genesis' | 'megadrive' | 'megadrivejp' | 'sega32x' | 'segacd' | 'tg16' | 'pcengine' | 'atari2600' | 'atari7800' | 'pico8' | 'wasm4' | 'ngage' | 'cdimono1' | 'colecovision' | 'intellivision' | 'odyssey2' | 'gameandwatch' | 'pokemini' | 'megaduck' | 'supervision' | 'msx1' | 'msx2' | 'msxturbor' | 'x68000' | 'fmtowns' | 'pc88' | 'pc98' | 'apple2' | 'zxspectrum' | 'apple2gs' | 'macintosh' | 'atarist' | 'arduboy' | 'gamecom' | 'vic20' | 'atari5200' | 'pv1000' | 'supergrafx' | 'supracan' | 'channelf' | 'arcadia' | 'laseractive' | 'scv' | 'tic80' | 'cdtv' | 'archimedes' | 'atarijaguarcd' | 'gamate' | 'gmaster' | 'laserdisc' | 'vpinball' | 'type-x' | 'pet' | 'trs-80' | 'bbcmicro' | 'astrocde' | 'atom' | 'palm' | 'amstradcpc' | 'flash' | 'symbian' | 'crvision' | 'vsmile' | 'ti99' | 'vmu' | 'atarixe' | 'zx81' | 'moto' | 'dragon32' | 'pocketstation' | 'adam' | 'plus4' | 'oric' | 'x1' | 'atari800' | 'virtualboy' | 'ngpc' | 'ngp' | 'wonderswancolor' | 'gx4000' | 'switch2' | 'jaguar' | 'gb' | 'gbc' | 'nds' | 'n3ds' | 'gba' | 'gamegear' | 'lynx' | 'neogeo' | 'neogeocd' | 'pcfx' | '3do' | 'amigacd32' | 'vectrex' | 'amiga' | 'c64' | 'dos' | 'arcade' | 'more' | 'settings' | 'blanks' | 'vizlab'
+/** What can be on screen: every tab, More, Settings, and two pages only a dev build has. */
+export type Screen = ListedTab | CustomTabId | 'more' | 'settings' | 'blanks' | 'vizlab'
 
 /** Opens a screen by name (detail: the Screen): the Apps tab's Music tile opens the Music tab. App listens. */
 export const OPEN_SCREEN_EVENT = 'steamtv:open-screen'
 
-/** The bar's tabs, in order (Settings and power sit either side of them). */
-export const TABS = TAB_LIST as { id: Screen; label: string }[]
 
 
 /** Whether the last bar had its second row open, for the next screen's bar to start from. */
@@ -30,7 +30,7 @@ export function NavBar({ active, onNavigate }: { active: Screen; onNavigate: (sc
   // sit in the bar or More, as arranged in Settings → Tabs. More's tab comes last, once
   // anything's in it, and is the one lit while you're on one of its tabs.
   const arrangement = useTabArrangement()
-  const label = (id: Screen): { id: Screen; label: string } => TABS.find((t) => t.id === id) ?? { id, label: id }
+  const label = (id: Screen): { id: Screen; label: string } => ({ id, label: tabLabel(id) })
   const bar = ['home' as const, ...arrangement.bar].map(label)
   if (arrangement.more.length) bar.push({ id: 'more', label: MORE_LABEL })
   const lit: Screen = inMore(active) ? 'more' : active

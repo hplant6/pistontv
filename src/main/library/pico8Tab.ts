@@ -1,8 +1,7 @@
 import { dirname, join } from 'node:path'
-import type { LibraryTab } from '../../shared/types'
-import { recentsLayout, type Config } from '../config'
+import type { Config } from '../config'
 import { scanPico8, type Pico8Game } from './pico8'
-import { emulatedTab, fillEmulatedArt, withNames, type EmulatedGame } from './emulated'
+import { fillEmulatedArt, withNames, type EmulatedGame } from './emulated'
 import { romRoot } from './emudeck'
 import { pico8Path, RETRO8_CORE, RETROARCH } from './emulators'
 
@@ -20,10 +19,6 @@ function asEmulated(game: Pico8Game): EmulatedGame {
 
 export async function pico8Games(config: Config): Promise<EmulatedGame[]> {
   return withNames(config, (await loadPico8Games(config)).map(asEmulated))
-}
-
-export async function loadPico8Tab(config: Config): Promise<LibraryTab> {
-  return emulatedTab(await pico8Games(config), config.pico8Layout ?? 'rows', recentsLayout(config, 'pico8'))
 }
 
 // No SteamGridDB: these small games share their names with other ones there, and would get the wrong art.

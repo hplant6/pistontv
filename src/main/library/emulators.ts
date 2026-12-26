@@ -1,7 +1,7 @@
 import { existsSync, readdirSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
-import type { LayoutTab } from '../../shared/types'
+import type { ConsoleTab } from '../../shared/types'
 import type { Config } from '../config'
 import { romRoot } from './emudeck'
 
@@ -245,7 +245,7 @@ function canRun(command: string[]): boolean {
 }
 
 /** Whether the emulator a console tab launches is installed (Steam's tab: whether Steam is). */
-export function emulatorInstalled(config: Config, tab: Exclude<LayoutTab, 'steam' | 'media' | 'music'>): boolean {
+export function emulatorInstalled(config: Config, tab: ConsoleTab): boolean {
   switch (tab) {
     case 'switch':
       return existsSync(ryujinxPath(config))
@@ -452,6 +452,21 @@ export function emulatorInstalled(config: Config, tab: Exclude<LayoutTab, 'steam
     case 'neogeocd':
       return canRun(config.retroarch ?? RETROARCH) && existsSync(config.neocdCore ?? NEOCD_CORE)
     case 'neogeo':
+      return canRun(config.retroarch ?? RETROARCH) && (['fbneo', 'mame'] as const).some((core) => existsSync(arcadeCoreFile(config, core)))
+    case 'model2':
+      return model2Installed(config)
+    case 'model3':
+      return supermodelInstalled(config)
+    case 'atomiswave':
+    case 'naomi':
+    case 'naomi2':
+      return canRun(config.retroarch ?? RETROARCH) && (['flycast', 'mame'] as const).some((core) => existsSync(arcadeCoreFile(config, core)))
+    case 'stv':
+      return canRun(config.retroarch ?? RETROARCH) && existsSync(arcadeCoreFile(config, 'mame'))
+    case 'cps1':
+    case 'cps2':
+    case 'cps3':
+    case 'mame':
       return canRun(config.retroarch ?? RETROARCH) && (['fbneo', 'mame'] as const).some((core) => existsSync(arcadeCoreFile(config, core)))
     case 'arcade':
       return (

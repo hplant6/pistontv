@@ -1,8 +1,7 @@
 import { join } from 'node:path'
-import type { LibraryTab } from '../../shared/types'
-import { recentsLayout, type Config } from '../config'
+import type { Config } from '../config'
 import { dumpName } from './discs'
-import { emulatedTab, fillEmulatedArt, withNames, type EmulatedGame } from './emulated'
+import { fillEmulatedArt, withNames, type EmulatedGame } from './emulated'
 import { romRoot } from './emudeck'
 import { MUPEN64_CORE, RETROARCH } from './emulators'
 import { scanN64, type N64Game } from './n64'
@@ -21,10 +20,6 @@ function asEmulated(game: N64Game): EmulatedGame {
 
 export async function n64Games(config: Config): Promise<EmulatedGame[]> {
   return withNames(config, (await loadN64Games(config)).map(asEmulated))
-}
-
-export async function loadN64Tab(config: Config): Promise<LibraryTab> {
-  return emulatedTab(await n64Games(config), config.n64Layout ?? 'rows', recentsLayout(config, 'n64'))
 }
 
 export function fillN64Art(config: Config, onUpdate: () => void): void {

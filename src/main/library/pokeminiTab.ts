@@ -1,9 +1,8 @@
 import { join } from 'node:path'
-import type { LibraryTab } from '../../shared/types'
-import { recentsLayout, type Config } from '../config'
+import type { Config } from '../config'
 import { scanPokeMini, type PokeMiniGame } from './pokemini'
 import { dumpName } from './discs'
-import { emulatedTab, fillEmulatedArt, withNames, type EmulatedGame } from './emulated'
+import { fillEmulatedArt, withNames, type EmulatedGame } from './emulated'
 import { romRoot } from './emudeck'
 import { POKEMINI_CORE, RETROARCH } from './emulators'
 
@@ -21,10 +20,6 @@ function asEmulated(game: PokeMiniGame): EmulatedGame {
 
 export async function pokeminiGames(config: Config): Promise<EmulatedGame[]> {
   return withNames(config, (await loadPokeMiniGames(config)).map(asEmulated))
-}
-
-export async function loadPokeMiniTab(config: Config): Promise<LibraryTab> {
-  return emulatedTab(await pokeminiGames(config), config.pokeminiLayout ?? 'rows', recentsLayout(config, 'pokemini'))
 }
 
 export function fillPokeMiniArt(config: Config, onUpdate: () => void): void {

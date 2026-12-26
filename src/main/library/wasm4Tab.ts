@@ -1,8 +1,7 @@
 import { join } from 'node:path'
-import type { LibraryTab } from '../../shared/types'
-import { recentsLayout, type Config } from '../config'
+import type { Config } from '../config'
 import { scanWasm4, type Wasm4Game } from './wasm4'
-import { emulatedTab, fillEmulatedArt, withNames, type EmulatedGame } from './emulated'
+import { fillEmulatedArt, withNames, type EmulatedGame } from './emulated'
 import { romRoot } from './emudeck'
 import { RETROARCH, WASM4_CORE } from './emulators'
 
@@ -20,10 +19,6 @@ function asEmulated(game: Wasm4Game): EmulatedGame {
 
 export async function wasm4Games(config: Config): Promise<EmulatedGame[]> {
   return withNames(config, (await loadWasm4Games(config)).map(asEmulated))
-}
-
-export async function loadWasm4Tab(config: Config): Promise<LibraryTab> {
-  return emulatedTab(await wasm4Games(config), config.wasm4Layout ?? 'rows', recentsLayout(config, 'wasm4'))
 }
 
 // No SteamGridDB: these small games share their names with other ones there, and would get the wrong art.

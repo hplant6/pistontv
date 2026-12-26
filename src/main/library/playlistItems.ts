@@ -5,7 +5,8 @@ import type { Config } from '../config'
 import { readFavorites, readHistory, readPlaytime } from '../history'
 import { placesOf } from '../playlists'
 import { emulatedItem } from './emulated'
-import { emulatedGames, steamRoot } from './recents'
+import { steamRoot } from './recents'
+import { allGames } from './systems'
 import { activeUserDir, steamGames } from './steam'
 import { shortcutId, shortcutItem, shortcutTabGames, steamId, steamItem } from './steamTab'
 
@@ -33,7 +34,7 @@ export async function playlistRows(config: Config, playlists: GamePlaylist[]): P
   }
   if ([...wanted].some((id) => !fromSteam(id) && !id.startsWith('media:'))) {
     const [history, playtime] = await Promise.all([readHistory(), readPlaytime()])
-    for (const game of await emulatedGames(config)) {
+    for (const game of await allGames(config)) {
       if (wanted.has(game.id)) cards.set(game.id, emulatedItem(game, history[game.id], favorites.includes(game.id), playtime[game.id]))
     }
   }

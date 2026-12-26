@@ -1,8 +1,7 @@
 import { join } from 'node:path'
-import type { LibraryTab } from '../../shared/types'
-import { recentsLayout, type Config } from '../config'
+import type { Config } from '../config'
 import { discContent, dumpName } from './discs'
-import { emulatedTab, fillEmulatedArt, withNames, type EmulatedGame } from './emulated'
+import { fillEmulatedArt, withNames, type EmulatedGame } from './emulated'
 import { romRoot } from './emudeck'
 import { KRONOS_CORE, RETROARCH } from './emulators'
 import { scanSaturn, type SaturnGame } from './saturn'
@@ -21,10 +20,6 @@ function asEmulated(game: SaturnGame): EmulatedGame {
 
 export async function saturnGames(config: Config): Promise<EmulatedGame[]> {
   return withNames(config, (await loadSaturnGames(config)).map(asEmulated))
-}
-
-export async function loadSaturnTab(config: Config): Promise<LibraryTab> {
-  return emulatedTab(await saturnGames(config), config.saturnLayout ?? 'rows', recentsLayout(config, 'saturn'))
 }
 
 export function fillSaturnArt(config: Config, onUpdate: () => void): void {

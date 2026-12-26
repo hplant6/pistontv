@@ -1,4 +1,5 @@
-import type { HideableTab, LayoutTab, PlaylistPlace, TabArrangement } from './types'
+import { isBoardTab } from './arcade'
+import type { AnyTab, ConsoleTab, CustomTab, CustomTabId, HideableTab, LayoutTab, PlaylistPlace, TabArrangement } from './types'
 
 // The top bar's tabs, their labels and default order, and how many the bar holds. Past
 // Home and nine more, the rest go in the More screen, opened by the bar's More tab (last,
@@ -7,24 +8,35 @@ import type { HideableTab, LayoutTab, PlaylistPlace, TabArrangement } from './ty
 // `more` in code and config; for a while it was a second row under the bar, which now shows
 // the music.)
 
-export const TAB_LIST: { id: 'home' | HideableTab; label: string }[] = [
+/** A tab as listed: `empty` is said when it has no games, or else worked out from the console's full name and its folder. */
+interface TabInfo {
+  id: string
+  label: string
+  fullName?: string
+  /** Its folder under roms/, where that isn't the tab's id. */
+  folder?: string
+  empty?: string
+}
+
+/** Every tab. The tab types (types.ts) are made from this list: a new tab starts as a line here. */
+const TABS = [
   { id: 'home', label: 'Home' },
-  { id: 'steam', label: 'Steam' },
+  { id: 'steam', label: 'Steam', empty: 'No Steam games installed.' },
   { id: 'apps', label: 'Apps' },
   // Video (its id stays media: saved tab layouts and playlists use it).
   { id: 'media', label: 'Video' },
   { id: 'music', label: 'Music' },
-  { id: 'switch2', label: 'Switch 2' },
+  { id: 'switch2', label: 'Switch 2', empty: 'No Switch 2 games found. pistonTV looks in roms/switch2, beside your EmuDeck roms/switch folder.' },
   { id: 'switch', label: 'Switch' },
-  { id: 'ps3', label: 'PS3' },
-  { id: 'ps4', label: 'PS4' },
+  { id: 'ps3', label: 'PS3', empty: "No PS3 games found. They're read from RPCS3's game folders." },
+  { id: 'ps4', label: 'PS4', empty: 'No PS4 games found. pistonTV looks in your EmuDeck roms/ps4 folder for game folders (each with eboot.bin and sce_sys inside).' },
   { id: 'xbox', label: 'Xbox' },
-  { id: 'xbox360', label: 'Xbox 360' },
+  { id: 'xbox360', label: 'Xbox 360', empty: 'No Xbox 360 games found. pistonTV looks in your EmuDeck roms/xbox360/roms folder.' },
   { id: 'ps2', label: 'PS2' },
   { id: 'psx', label: 'PSX' },
   { id: 'psp', label: 'PSP' },
-  { id: 'psvita', label: 'PS Vita' },
-  { id: 'gamecube', label: 'GameCube' },
+  { id: 'psvita', label: 'PS Vita', empty: 'No PS Vita games found. pistonTV lists the games installed in Vita3K: install them there in Desktop Mode (File → Install .pkg or .zip).' },
+  { id: 'gamecube', label: 'GameCube', folder: 'gc' },
   { id: 'wii', label: 'Wii' },
   { id: 'wiiu', label: 'Wii U' },
   { id: 'dreamcast', label: 'Dreamcast' },
@@ -44,8 +56,8 @@ export const TAB_LIST: { id: 'home' | HideableTab; label: string }[] = [
   { id: 'megadrivejp', label: 'Mega Drive (Japan)' },
   { id: 'sega32x', label: '32X' },
   { id: 'segacd', label: 'Sega CD' },
-  { id: 'tg16', label: 'TurboGrafx-16' },
-  { id: 'pcengine', label: 'PC Engine' },
+  { id: 'tg16', label: 'TurboGrafx-16', empty: 'No TurboGrafx-16 games found. pistonTV looks in your EmuDeck roms/tg16 (HuCards) and roms/tg-cd (CDs) folders.' },
+  { id: 'pcengine', label: 'PC Engine', empty: 'No PC Engine games found. pistonTV looks in your EmuDeck roms/pcengine (HuCards) and roms/pcenginecd (CDs) folders.' },
   { id: 'supergrafx', label: 'SuperGrafx' },
   { id: 'pcfx', label: 'PC-FX' },
   { id: '3do', label: '3DO' },
@@ -95,13 +107,13 @@ export const TAB_LIST: { id: 'home' | HideableTab; label: string }[] = [
   { id: 'colecovision', label: 'ColecoVision' },
   { id: 'intellivision', label: 'Intellivision' },
   { id: 'odyssey2', label: 'Odyssey 2' },
-  { id: 'gameandwatch', label: 'Game & Watch' },
+  { id: 'gameandwatch', label: 'Game & Watch', empty: 'No Game & Watch games found. pistonTV looks in your EmuDeck roms/gameandwatch and roms/lcdgames folders.' },
   { id: 'pokemini', label: 'Pokémon Mini' },
   { id: 'megaduck', label: 'Mega Duck' },
   { id: 'supervision', label: 'Watara Supervision' },
   { id: 'arduboy', label: 'Arduboy' },
   { id: 'gamecom', label: 'Game.com' },
-  { id: 'msx1', label: 'MSX' },
+  { id: 'msx1', label: 'MSX', empty: 'No MSX games found. pistonTV looks in your EmuDeck roms/msx1 or roms/msx folder.' },
   { id: 'msx2', label: 'MSX2' },
   { id: 'msxturbor', label: 'MSX turbo R' },
   { id: 'x68000', label: 'X68000' },
@@ -116,32 +128,72 @@ export const TAB_LIST: { id: 'home' | HideableTab; label: string }[] = [
   { id: 'x1', label: 'Sharp X1' },
   { id: 'atari800', label: 'Atari 800' },
   { id: 'atarixe', label: 'Atari XEGS' },
-  { id: 'gx4000', label: 'GX4000' },
+  { id: 'gx4000', label: 'GX4000', fullName: 'Amstrad GX4000' },
   { id: 'cdimono1', label: 'CD-i' },
   { id: 'ngage', label: 'N-Gage' },
   { id: 'pico8', label: 'PICO-8' },
   { id: 'wasm4', label: 'WASM-4' },
   { id: 'atari7800', label: 'Atari 7800' },
-  { id: 'jaguar', label: 'Jaguar' },
+  { id: 'jaguar', label: 'Jaguar', fullName: 'Atari Jaguar', folder: 'atarijaguar' },
   { id: 'gb', label: 'Game Boy' },
   { id: 'gbc', label: 'Game Boy Color' },
   { id: 'gba', label: 'Game Boy Advance' },
-  { id: 'nds', label: 'DS' },
-  { id: 'n3ds', label: '3DS' },
+  { id: 'nds', label: 'DS', fullName: 'Nintendo DS' },
+  { id: 'n3ds', label: '3DS', empty: 'No Nintendo 3DS games found. pistonTV looks in your EmuDeck roms/n3ds folder for decrypted .3ds, .cci, .cxi and .3dsx files.' },
   { id: 'gamegear', label: 'Game Gear' },
-  { id: 'lynx', label: 'Lynx' },
+  { id: 'lynx', label: 'Lynx', fullName: 'Atari Lynx', folder: 'atarilynx' },
   { id: 'ngpc', label: 'Neo Geo Pocket Color' },
   { id: 'ngp', label: 'Neo Geo Pocket' },
-  { id: 'wonderswancolor', label: 'WonderSwan Color' },
+  { id: 'wonderswancolor', label: 'WonderSwan Color', empty: 'No WonderSwan Color games found. pistonTV looks in your EmuDeck roms/wonderswancolor and roms/wonderswan folders.' },
   { id: 'neogeo', label: 'Neo Geo' },
   { id: 'neogeocd', label: 'Neo Geo CD' },
-  { id: 'arcade', label: 'Arcade' }
-]
+  { id: 'arcade', label: 'Arcade', empty: "No arcade games to show. pistonTV looks in your EmuDeck roms folders (model2, model3, atomiswave, naomi, naomi2, stv, cps and arcade), and shows the systems switched on in the tab's Customize." },
+  // Arcade's boards, each on its own: off until switched on (arrangeTabs), so they come last.
+  { id: 'model2', label: 'Model 2' },
+  { id: 'model3', label: 'Model 3' },
+  { id: 'atomiswave', label: 'Atomiswave' },
+  { id: 'naomi', label: 'NAOMI', empty: 'No NAOMI games found. pistonTV looks in your EmuDeck roms/naomi and roms/naomigd folders.' },
+  { id: 'naomi2', label: 'NAOMI 2' },
+  { id: 'stv', label: 'ST-V' },
+  { id: 'cps1', label: 'CPS1', empty: "No CPS1 games found. pistonTV looks in your EmuDeck roms/cps1, roms/cps and MAME folders for Capcom's CPS1 sets." },
+  { id: 'cps2', label: 'CPS2', empty: "No CPS2 games found. pistonTV looks in your EmuDeck roms/cps2, roms/cps and MAME folders for Capcom's CPS2 sets." },
+  { id: 'cps3', label: 'CPS3', empty: "No CPS3 games found. pistonTV looks in your EmuDeck roms/cps3, roms/cps and MAME folders for Capcom's CPS3 sets." },
+  { id: 'mame', label: 'MAME', empty: 'No MAME games found. pistonTV looks in your EmuDeck roms/arcade, roms/mame and roms/fbneo folders.' }
+] as const satisfies TabInfo[]
+
+/** The ids in TABS. */
+export type ListedTab = (typeof TABS)[number]['id']
+
+export const TAB_LIST: { id: ListedTab; label: string }[] = TABS
+
+export const isCustomTab = (id: string): id is CustomTabId => id.startsWith('custom:')
+
+/** The tabs of games: Steam's, the consoles' and yours, all shown by the one Library screen. */
+export type GameTab = 'steam' | ConsoleTab | CustomTabId
+export const isGameTab = (id: string): id is GameTab => id !== 'media' && isPlaylistTab(id)
+
+// The tabs you made, by whose names the page labels them: kept up to date by the page's availableTabs.ts.
+let customTabs: CustomTab[] = []
+export function setCustomTabs(tabs: CustomTab[]): void {
+  customTabs = tabs
+}
+export const customTab = (id: string): CustomTab | undefined => customTabs.find((tab) => tab.id === id)
+
+export const tabLabel = (id: string): string => TAB_LIST.find((tab) => tab.id === id)?.label ?? customTab(id)?.name ?? id
+
+/** What a games tab says when it has none: where pistonTV looks for them. */
+export function tabEmptyNote(id: string): string {
+  const tab: TabInfo | undefined = TABS.find((t) => t.id === id)
+  if (!tab) return 'None of this tab’s systems have games now. Its Settings → Tabs → Edit chooses others.'
+  return tab.empty ?? `No ${tab.fullName ?? tab.label} games found. pistonTV looks in your EmuDeck roms/${tab.folder ?? tab.id} folder.`
+}
 
 /** Names the bar holds, Home and More included. */
 export const BAR_TABS = 11
 /** Tabs Settings can put in the bar: all but Home and More. */
 export const BAR_ROOM = BAR_TABS - 2
+/** Longest name a tab you make can have: a longer one pushes a full bar into the gear and power button. */
+export const TAB_NAME_MAX = 16
 /** The bar's tab for the More screen. */
 export const MORE_LABEL = 'More'
 
@@ -150,16 +202,18 @@ export const MORE_LABEL = 'More'
  * saved arrangement, in its order (a tab it doesn't mention yet joins the bar if there's
  * room, else More); without one, in bar order, filling the bar first. The bar never takes
  * more than it holds; what doesn't fit moves to the front of More, which holds any number.
+ * Arcade's boards stay off until they're put somewhere, or Arcade is split (`split`).
  */
-export function arrangeTabs(available: Iterable<HideableTab>, hidden: Iterable<HideableTab>, saved?: TabArrangement): TabArrangement {
+export function arrangeTabs(available: Iterable<HideableTab>, hidden: Iterable<HideableTab>, saved?: TabArrangement, split = false): TabArrangement {
   const has = new Set(available)
   const off = new Set(hidden)
   const shows = (tab: HideableTab): boolean => has.has(tab) && !off.has(tab)
   const bar = (saved?.bar ?? []).filter(shows)
   const more = (saved?.more ?? []).filter(shows)
   const room = BAR_ROOM
-  for (const { id } of TAB_LIST) {
-    if (id === 'home' || !shows(id) || bar.includes(id) || more.includes(id)) continue
+  const inOrder = [...TAB_LIST.map((tab) => tab.id), ...[...has].filter(isCustomTab)]
+  for (const id of inOrder) {
+    if (id === 'home' || !shows(id) || bar.includes(id) || more.includes(id) || (isBoardTab(id) && !split)) continue
     // Without a saved arrangement, More only starts once the bar is full.
     if (bar.length < room && (saved || more.length === 0)) bar.push(id)
     else more.push(id)
@@ -171,16 +225,20 @@ export function arrangeTabs(available: Iterable<HideableTab>, hidden: Iterable<H
 /** The tabs a game playlist can show on besides Home: every tab with games or films (not Apps or Music). */
 export const PLAYLIST_TABS = TAB_LIST.flatMap(({ id }) => (id === 'home' || id === 'apps' || id === 'music' ? [] : [id as LayoutTab]))
 
+/** Whether playlists can show on it: PLAYLIST_TABS, and the tabs you made. */
+export const isPlaylistTab = (id: string): id is AnyTab => (PLAYLIST_TABS as string[]).includes(id) || isCustomTab(id)
+
 /**
  * Where a playlist made on `screen` shows to begin with: the left bar of the tab it was made
  * on (a console's, Arcade's or Steam's), or Home when made from Home, Apps or Settings.
  */
 export function newPlaylistPlace(screen: string): PlaylistPlace {
-  return (PLAYLIST_TABS as string[]).includes(screen) ? (screen as LayoutTab) : 'home'
+  return isPlaylistTab(screen) ? screen : 'home'
 }
 
 /**
- * The tab a game is listed on, for its own tab's playlists: by its id's prefix (snes:…,
+ * A game's own tab, for its tab's playlists (it can be on others too: an arcade board's, a combined
+ * one: tabs.ofGame): by its id's prefix (snes:…,
  * steam:…). Non-Steam games are on Steam's; Neo Geo sets, kept as arcade:neogeo/…, on Neo
  * Geo's; TurboGrafx-CD games (tgcd:…) on the TurboGrafx-16's, PC Engine CDs on the PC Engine's, the msx folder's on the MSX1's, the daphne folder's on LaserDisc Arcade, WonderSwan games on the Color's. Null for anything that isn't a game on a tab (an app, a streaming service).
  */
@@ -190,20 +248,19 @@ export function gameTab(id: string): LayoutTab | null {
   return (PLAYLIST_TABS as string[]).includes(tab) ? (tab as LayoutTab) : null
 }
 
-/** Whether a playlist showing on `places` can take a game on `tab`: one on Home takes any game, one on a tab only its own. */
-export function playlistTakes(places: PlaylistPlace[], tab: LayoutTab | null): boolean {
-  return places.includes('home') || (tab !== null && places.includes(tab))
+/** Whether a playlist showing on `places` can take a game on `tabs`: one on Home takes any game, one on a tab only the games that tab has. */
+export function playlistTakes(places: PlaylistPlace[], tabs: AnyTab[]): boolean {
+  return places.includes('home') || tabs.some((tab) => places.includes(tab))
 }
 
 /** e.g. "Home, Switch", in the bar's order. */
 export function playlistPlacesLabel(places: PlaylistPlace[]): string {
   if (!places.length) return 'Not shown'
-  return TAB_LIST.filter(({ id }) => (places as string[]).includes(id))
-    .map(({ label }) => label)
-    .join(', ')
+  const listed = TAB_LIST.filter(({ id }) => (places as string[]).includes(id)).map(({ label }) => label)
+  return [...listed, ...places.filter(isCustomTab).map(tabLabel)].join(', ')
 }
 
 /** Tabs with a left bar (their lists: All games, Recents, Favorites, playlists...): every tab with games, Media and Music. */
-export function hasSideBar(tab: string): tab is LayoutTab {
-  return tab === 'music' || (PLAYLIST_TABS as string[]).includes(tab)
+export function hasSideBar(tab: string): tab is AnyTab {
+  return tab === 'music' || isPlaylistTab(tab)
 }

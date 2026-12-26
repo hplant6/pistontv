@@ -1,12 +1,12 @@
 import { join } from 'node:path'
-import { REGIONAL_TABS, type LibraryTab, type RegionalTab } from '../../shared/types'
-import { recentsLayout, type Config } from '../config'
+import type { ConsoleTab } from '../../shared/types'
+import type { Config } from '../config'
 import { atari800Command, x1Command, XE_TITLES } from './atari800'
 import { atomCommand, atomGames } from './atom'
 import { hypseusCommand, laserdiscGames, tableTitle, typexCommand, typexGames, vpinballCommand } from './arcadeMachines'
 import { a5200Command, adamCommand, arcadiaCommand, archimedesCommand, arduboyCommand, astrocadeCommand, bbcMicroCommand, cdtvCommand, channelfCommand, crvisionCommand, dragon32Command, gamateCommand, gamecomCommand, gmasterCommand, jaguarCdCommand, laserActiveCommand, motoCommand, oricCommand, petCommand, pocketstationCommand, pv1000Command, scvCommand, sgxCommand, supracanCommand, ti99Command, tic80Command, trs80Command, vmuCommand, vsmileCommand, xplus4Command, xvicCommand, zx81Command } from './cartridges'
 import { discContent, dumpName, scanDiscImages, type DiscGame } from './discs'
-import { emulatedTab, fillEmulatedArt, withNames, type EmulatedGame } from './emulated'
+import { fillEmulatedArt, withNames, type EmulatedGame } from './emulated'
 import { romRoot } from './emudeck'
 import { geartownsCommand } from './fmtowns'
 import { genesisPlusGxCommand } from './genesisTab'
@@ -41,7 +41,7 @@ interface Opened {
 type Open = (config: Config, game: DiscGame) => Promise<Opened>
 
 interface Region {
-  tab: RegionalTab
+  tab: ConsoleTab
   /** The emulator, for the log. */
   emulator: string
   images: RegExp
@@ -161,6 +161,8 @@ const REGIONS = {
 } satisfies Record<string, Region>
 
 export type RegionalPlatform = keyof typeof REGIONS
+/** The tabs these folders are on. */
+export type RegionalTab = (typeof REGIONS)[RegionalPlatform]['tab']
 export const REGIONAL_PLATFORMS = Object.keys(REGIONS) as RegionalPlatform[]
 
 /** The regional console a game's id is of (megadrivejp:…), if it's one. */
@@ -188,17 +190,15 @@ export async function regionalGames(config: Config, tab: RegionalTab): Promise<E
   return withNames(config, (await Promise.all(lists)).flat().sort((a, b) => a.title.localeCompare(b.title)))
 }
 
-/** Each tab's loader, for the lists of every console's. */
-export const REGIONAL_LOADERS = REGIONAL_TABS.map((tab) => (config: Config) => regionalGames(config, tab))
-
-export async function loadRegionalTab(config: Config, tab: RegionalTab): Promise<LibraryTab> {
-  return emulatedTab(await regionalGames(config, tab), config[`${tab}Layout`] ?? 'rows', recentsLayout(config, tab))
-}
-
-export const REGIONAL_ART_FILLERS = REGIONAL_TABS.map((tab) => (config: Config, onUpdate: () => void): void => {
+const fillRegionalArt = (tab: RegionalTab) => (config: Config, onUpdate: () => void): void => {
   // TIC-80's are fans' own games and many a pinball table's a film's: SteamGridDB would take them for others of the name.
   fillEmulatedArt(tab, tab === 'tic80' || tab === 'vpinball' ? undefined : config.steamGridDbKey, () => regionalGames(config, tab), onUpdate)
-})
+}
+
+/** Each tab's games and art, for systems.ts. */
+export const REGIONAL_SYSTEMS = Object.fromEntries(
+  REGIONAL_PLATFORMS.map((folder) => REGIONS[folder].tab).map((tab) => [tab, { games: (config: Config) => regionalGames(config, tab), fillArt: fillRegionalArt(tab) }])
+) as Record<RegionalTab, { games: (config: Config) => Promise<EmulatedGame[]>; fillArt: (config: Config, onUpdate: () => void) => void }>
 
 /** What opens a game: its twin console's emulator. */
 export async function regionalCommand(config: Config, platform: RegionalPlatform, game: DiscGame): Promise<Opened & { emulator: string }> {

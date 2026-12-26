@@ -8,7 +8,8 @@ import type { EmulatedGame } from './library/emulated'
 import { defaultMedia, gameMedia, gameText } from './library/esde'
 import { steamTrailer, wantSteamTrailer } from './library/steamTrailers'
 import { libretroSnap } from './library/libretroSnaps'
-import { emulatedGames, hasSteam, steamRoot } from './library/recents'
+import { hasSteam, steamRoot } from './library/recents'
+import { allGames } from './library/systems'
 import { activeUserDir, steamGameHero, steamGames } from './library/steam'
 
 // The Spotlight layout's big picture, logo and description for the game the cursor's on, asked
@@ -139,7 +140,7 @@ let games: { at: number; byId: Promise<Map<string, EmulatedGame>> } | null = nul
 
 function gameById(config: Config, id: string): Promise<EmulatedGame | undefined> {
   if (!games || Date.now() - games.at > GAMES_TTL) {
-    const byId = emulatedGames(config).then((all) => new Map(all.map((game) => [game.id, game])))
+    const byId = allGames(config).then((all) => new Map(all.map((game) => [game.id, game])))
     byId.catch(() => (games = null))
     games = { at: Date.now(), byId }
   }

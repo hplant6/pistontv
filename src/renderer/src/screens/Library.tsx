@@ -1,16 +1,19 @@
 import { useEffect, useRef, useState } from 'react'
 import { LIBRARY_SORTS, sortItems, type LibrarySort } from '../../../shared/librarySort'
 import { listOrder, resolveSections, type TabSection } from '../../../shared/tabSections'
-import { hasSideBar, TAB_LIST } from '../../../shared/tabs'
+import { customTab, hasSideBar, isCustomTab, tabLabel } from '../../../shared/tabs'
 import type { CollectionRow, LibraryTab, PlaylistRow, RecentItem } from '../../../shared/types'
 import { CardRow } from '../components/CardRow'
 import { CollectionGrid, PosterGrid } from '../components/CollectionGrid'
 import { NavBar, type Screen } from '../components/NavBar'
-import { LOGOS, SideBar, sideListId, type SideList } from '../components/SideBar'
+import { SideBar, sideListId, type SideList } from '../components/SideBar'
 import { ListView, useGameSelected } from './ListView'
 import { isList, useTabLayout } from '../theme'
 import { LibraryToolbar, type ToolbarMenu } from '../components/LibraryToolbar'
 import { TabCustomize } from '../components/TabCustomize'
+import { ArcadeExtrasPage, CombinedTabDialog, CustomTabPage } from '../components/CombinedTabs'
+import { useTabArrangement } from '../availableTabs'
+import { rowLogo, tabLogo, tabModel } from '../tabLook'
 import { toast } from '../components/Toast'
 import { FAVORITE_EVENT, focusContentDefault } from '../input/focus'
 import { play } from '../input/sounds'
@@ -72,6 +75,9 @@ export function Library({ screen, load, empty, onFavorite, logos, onNavigate }: 
   /** The tab's sections as saved (undefined: never changed, so from its old layout). */
   const [savedSections, setSavedSections] = useState<TabSection[] | undefined>(last?.sections)
   const [customizing, setCustomizing] = useState(false)
+  /** A tab you made: its window (name, logo, systems), from Customize. Its name and systems follow as they change. */
+  const [editing, setEditing] = useState(false)
+  useTabArrangement()
   /** The bar's cursor on a list: the page scrolls to its section. */
   const [jump, setJump] = useState<{ id: string; n: number } | undefined>(undefined)
 
@@ -203,7 +209,7 @@ export function Library({ screen, load, empty, onFavorite, logos, onNavigate }: 
     // The bar lists the sections shown, each group together: the library (what the tab brings in
     // under a heading of its own: From Steam, Systems), then the playlists made here, under Playlists.
     const barLists: SideList[] = pinFirst(listOrder(shownSections).map((section) => lists.find((list) => list.id === section.id)!))
-    const brought = screen === 'steam' ? 'From Steam' : screen === 'arcade' ? 'Systems' : null
+    const brought = screen === 'steam' ? 'From Steam' : screen === 'arcade' || isCustomTab(screen) ? 'Systems' : null
     const firstBrought = barLists.findIndex((list) => list.id.startsWith('row:') && !pinned.has(list.id))
     if (brought && firstBrought >= 0) barLists[firstBrought] = { ...barLists[firstBrought], section: brought }
     const firstPlaylist = barLists.findIndex((list) => list.id.startsWith('playlist:'))
@@ -213,7 +219,7 @@ export function Library({ screen, load, empty, onFavorite, logos, onNavigate }: 
       if (list?.items.length) barLists.push({ ...list, section: 'Steam library' })
     }
     const current = barLists.find((list) => list.id === selected) ?? barLists[0]
-    const label = TAB_LIST.find((t) => t.id === screen)?.label ?? screen
+    const label = tabLabel(screen)
     const select = (id: string): void => {
       if (id === selected) return
       setSelected(id)
@@ -268,7 +274,25 @@ export function Library({ screen, load, empty, onFavorite, logos, onNavigate }: 
           ...option,
           onToggle: () => void window.steamtv.game.setSteamSwitch(option.id, !option.on).then(() => load().then(setTab))
         }))}
+        pages={
+          screen === 'arcade'
+            ? [{ id: 'systems', name: 'Systems', content: <ArcadeExtrasPage /> }]
+            : isCustomTab(screen)
+              ? [{ id: 'systems', name: 'Systems', content: <CustomTabPage id={screen} onEdit={() => { setCustomizing(false); setEditing(true) }} /> }]
+              : undefined
+        }
         onClose={() => setCustomizing(false)}
+      />
+    )
+    const own = customTab(screen)
+    const editor = editing && own && (
+      <CombinedTabDialog
+        tab={own}
+        onClose={(deleted) => {
+          setEditing(false)
+          if (deleted) onNavigate('home')
+          else requestAnimationFrame(focusContentDefault)
+        }}
       />
     )
     // List view (Settings → Theme → Game tabs): the selected list as one list, no bar or sections.
@@ -278,13 +302,14 @@ export function Library({ screen, load, empty, onFavorite, logos, onNavigate }: 
           <NavBar active={screen} onNavigate={onNavigate} />
           <ListView
             placeKey={`${screen}:${current?.id ?? 'all'}`}
-            tab={screen}
+            // A combined tab's scene follows the system whose list is chosen: the arcade cabinet on CPS2's.
+            tab={isCustomTab(screen) && current?.id.startsWith('row:') ? tabModel(current.id.slice('row:'.length)) : tabModel(screen)}
             viewTab={screen}
             grid={layout === 'grid'}
             useSelected={useGameSelected}
             coverOf={(game) => game.box ?? game.cover}
             items={current?.items ?? []}
-            logo={LOGOS[screen === 'arcade' && current?.id.startsWith('row:') ? `arcade-${current.id.slice('row:'.length)}` : screen] ?? LOGOS[screen]}
+            logo={rowLogo(screen, current?.id) ?? tabLogo(screen)}
             consoleName={label}
             empty={current?.empty ?? 'No games here.'}
             lists={barLists.map((l) => ({ id: l.id, name: l.name, count: l.items.length, section: l.section }))}
@@ -294,6 +319,7 @@ export function Library({ screen, load, empty, onFavorite, logos, onNavigate }: 
             onCustomize={() => setCustomizing(true)}
           />
           {customize}
+          {editor}
         </div>
       )
     return (
@@ -302,7 +328,8 @@ export function Library({ screen, load, empty, onFavorite, logos, onNavigate }: 
         <SideBar
           tab={screen}
           // Arcade's logo follows its systems: CPS2's on CPS2's list.
-          logo={screen === 'arcade' && current?.id.startsWith('row:') ? `arcade-${current.id.slice('row:'.length)}` : undefined}
+          logo={rowLogo(screen, current?.id) ?? tabLogo(screen)}
+          model={tabModel(screen)}
           title={label}
           lists={barLists}
           selected={current?.id ?? ''}
@@ -363,6 +390,7 @@ export function Library({ screen, load, empty, onFavorite, logos, onNavigate }: 
           </SideGrid>
         </div>
         {customize}
+        {editor}
       </div>
     )
   }

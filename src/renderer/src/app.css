@@ -3047,6 +3047,26 @@ button {
   min-height: 0;
 }
 
+/* A combined tab (Settings → Tabs → New tab): Create stays in sight under the systems. */
+.combined-tab-panel .settings-help {
+  margin: 0;
+}
+
+.combined-tab-panel .settings-heading {
+  margin-top: 20px;
+}
+
+.combined-tab-actions .dialog-button {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.combined-tab-actions {
+  display: flex;
+  justify-content: center;
+}
+
 /* Game options (Start on a console game): the cover beside the name, playtime and settings. */
 .game-panel {
   --game-height: 723px;

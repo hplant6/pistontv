@@ -1,5 +1,5 @@
 import QRCode from 'qrcode'
-import { TAB_LIST } from '../../../shared/tabs'
+import { tabLabel } from '../../../shared/tabs'
 import { playQueue } from '../music/player'
 import { reloadPlaylists } from '../music/playlists'
 import { Fragment, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
@@ -559,7 +559,7 @@ function Conversation({ onClose, question }: { onClose: () => void; question: st
     if (!d || d.saved) return
     try {
       const { name, kind, playlist } = await window.steamtv.claude.saveDraft(id, keptOf(d), how.places)
-      const where = kind === 'music' ? 'on the Music tab' : how.places?.length && how.places[0] !== 'home' ? `on the ${TAB_LIST.find((t) => t.id === how.places![0])?.label ?? ''} tab` : 'to Home'
+      const where = kind === 'music' ? 'on the Music tab' : how.places?.length && how.places[0] !== 'home' ? `on the ${tabLabel(how.places[0])} tab` : 'to Home'
       setDrafts((all) => ({ ...all, [id]: { ...all[id], saved: name, where } }))
       if (reviewingRef.current === id) closeReview()
       // Background music: it plays behind pistonTV from now on (setBackground says so, with its own sound).

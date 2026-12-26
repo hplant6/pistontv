@@ -1,4 +1,6 @@
 import type { SubtitleStyle } from './subtitleStyle'
+import type { ArcadeExtra } from './arcade'
+import type { ListedTab } from './tabs'
 import type { ThemeId, ThemeOptions } from './theme'
 import type { BackdropQuality, PanelEffects, PerformanceTier } from './performance'
 import type { SectionStyle } from './tabSections'
@@ -247,7 +249,7 @@ export interface HomeData {
 }
 
 /** Where a game playlist shows: as a row on Home, or in a tab's left bar (a console's, Steam's, Arcade's). */
-export type PlaylistPlace = 'home' | LayoutTab
+export type PlaylistPlace = 'home' | AnyTab
 
 /** A game playlist as stored: games from any console or Steam, by id, in the order added. */
 export interface GamePlaylist {
@@ -682,19 +684,38 @@ export interface SpotlightDetails {
   rating?: number
 }
 
-/** Library tabs with their own layout setting. */
-/** The consoles with another name elsewhere, each a tab beside its Western twin's (main/library/regionalTab.ts). */
-export const REGIONAL_TABS = ['megadrive', 'megadrivejp', 'pcengine', 'saturnjp', 'sfc', 'sg-1000', 'msx1', 'msx2', 'msxturbor', 'x68000', 'fmtowns', 'pc88', 'pc98', 'apple2', 'zxspectrum', 'apple2gs', 'macintosh', 'atarist', 'arduboy', 'gamecom', 'vic20', 'atari5200', 'pv1000', 'supergrafx', 'supracan', 'channelf', 'arcadia', 'laseractive', 'scv', 'tic80', 'cdtv', 'archimedes', 'atarijaguarcd', 'gamate', 'gmaster', 'laserdisc', 'vpinball', 'type-x', 'pet', 'trs-80', 'bbcmicro', 'astrocde', 'atom', 'palm', 'amstradcpc', 'flash', 'symbian', 'crvision', 'vsmile', 'ti99', 'vmu', 'atarixe', 'zx81', 'moto', 'dragon32', 'pocketstation', 'adam', 'plus4', 'oric', 'x1', 'atari800'] as const
-export type RegionalTab = (typeof REGIONAL_TABS)[number]
-
-export type LayoutTab = 'steam' | 'media' | 'music' | 'switch' | 'ps2' | 'psx' | 'psp' | 'psvita' | 'ps3' | 'ps4' | 'xbox' | 'xbox360' | 'gamecube' | 'wii' | 'wiiu' | 'dreamcast' | 'saturn' | 'saturnjp' | 'n64' | 'nes' | 'famicom' | 'fds' | 'snes' | 'sfc' | 'sg-1000' | 'mastersystem' | 'genesis' | 'megadrive' | 'megadrivejp' | 'sega32x' | 'segacd' | 'tg16' | 'pcengine' | 'atari2600' | 'atari7800' | 'pico8' | 'wasm4' | 'ngage' | 'cdimono1' | 'colecovision' | 'intellivision' | 'odyssey2' | 'gameandwatch' | 'pokemini' | 'megaduck' | 'supervision' | 'msx1' | 'msx2' | 'msxturbor' | 'x68000' | 'fmtowns' | 'pc88' | 'pc98' | 'apple2' | 'zxspectrum' | 'apple2gs' | 'macintosh' | 'atarist' | 'arduboy' | 'gamecom' | 'vic20' | 'atari5200' | 'pv1000' | 'supergrafx' | 'supracan' | 'channelf' | 'arcadia' | 'laseractive' | 'scv' | 'tic80' | 'cdtv' | 'archimedes' | 'atarijaguarcd' | 'gamate' | 'gmaster' | 'laserdisc' | 'vpinball' | 'type-x' | 'pet' | 'trs-80' | 'bbcmicro' | 'astrocde' | 'atom' | 'palm' | 'amstradcpc' | 'flash' | 'symbian' | 'crvision' | 'vsmile' | 'ti99' | 'vmu' | 'atarixe' | 'zx81' | 'moto' | 'dragon32' | 'pocketstation' | 'adam' | 'plus4' | 'oric' | 'x1' | 'atari800' | 'virtualboy' | 'ngpc' | 'ngp' | 'wonderswancolor' | 'gx4000' | 'switch2' | 'jaguar' | 'gb' | 'gbc' | 'nds' | 'n3ds' | 'gba' | 'gamegear' | 'lynx' | 'neogeo' | 'neogeocd' | 'pcfx' | '3do' | 'amigacd32' | 'vectrex' | 'amiga' | 'c64' | 'dos' | 'arcade'
+/** The tabs with lists of things in them: every one in tabs.ts's list but Home and Apps. */
+export type LayoutTab = Exclude<ListedTab, 'home' | 'apps'>
+/** The consoles' tabs, Arcade's with them (main/library/systems.ts has each one's games). */
+export type ConsoleTab = Exclude<LayoutTab, 'steam' | 'media' | 'music'>
+/** A tab you made, gathering several systems. */
+export type CustomTabId = `custom:${string}`
+export interface CustomTab {
+  id: CustomTabId
+  name: string
+  /** The systems it gathers, in the order chosen: consoles, Arcade, or its boards. */
+  systems: ConsoleTab[]
+  /** The system whose logo it wears; without one, its name. */
+  logo?: ConsoleTab
+  /** Its systems' own tabs are switched off while it has them. */
+  hideOwn?: boolean
+}
+/** Any tab with lists of things in them, yours included. */
+export type AnyTab = LayoutTab | CustomTabId
 /** Tabs that can be switched off in Settings (Home always shows). */
-export type HideableTab = LayoutTab | 'apps'
+export type HideableTab = AnyTab | 'apps'
 /** Where the tabs go, in order: the top bar (after Home) and the More screen. */
 export type TabArrangement = { bar: HideableTab[]; more: HideableTab[] }
+/** The tabs that show, and the ones you made (their names and systems). */
+export type TabsShown = TabArrangement & { custom: CustomTab[] }
+/** A system a combined tab can gather, and how many games it has. */
+export interface TabSystem {
+  tab: ConsoleTab
+  games: number
+}
 
 /** Screens with a recently played row, which can be laid out apart from the rest. */
-export type RecentsTab = 'home' | 'steam' | 'switch' | 'ps2' | 'psx' | 'psp' | 'psvita' | 'ps3' | 'ps4' | 'xbox' | 'xbox360' | 'gamecube' | 'wii' | 'wiiu' | 'dreamcast' | 'saturn' | 'saturnjp' | 'n64' | 'nes' | 'famicom' | 'fds' | 'snes' | 'sfc' | 'sg-1000' | 'mastersystem' | 'genesis' | 'megadrive' | 'megadrivejp' | 'sega32x' | 'segacd' | 'tg16' | 'pcengine' | 'atari2600' | 'atari7800' | 'pico8' | 'wasm4' | 'ngage' | 'cdimono1' | 'colecovision' | 'intellivision' | 'odyssey2' | 'gameandwatch' | 'pokemini' | 'megaduck' | 'supervision' | 'msx1' | 'msx2' | 'msxturbor' | 'x68000' | 'fmtowns' | 'pc88' | 'pc98' | 'apple2' | 'zxspectrum' | 'apple2gs' | 'macintosh' | 'atarist' | 'arduboy' | 'gamecom' | 'vic20' | 'atari5200' | 'pv1000' | 'supergrafx' | 'supracan' | 'channelf' | 'arcadia' | 'laseractive' | 'scv' | 'tic80' | 'cdtv' | 'archimedes' | 'atarijaguarcd' | 'gamate' | 'gmaster' | 'laserdisc' | 'vpinball' | 'type-x' | 'pet' | 'trs-80' | 'bbcmicro' | 'astrocde' | 'atom' | 'palm' | 'amstradcpc' | 'flash' | 'symbian' | 'crvision' | 'vsmile' | 'ti99' | 'vmu' | 'atarixe' | 'zx81' | 'moto' | 'dragon32' | 'pocketstation' | 'adam' | 'plus4' | 'oric' | 'x1' | 'atari800' | 'virtualboy' | 'ngpc' | 'ngp' | 'wonderswancolor' | 'gx4000' | 'switch2' | 'jaguar' | 'gb' | 'gbc' | 'nds' | 'n3ds' | 'gba' | 'gamegear' | 'lynx' | 'neogeo' | 'neogeocd' | 'pcfx' | '3do' | 'amigacd32' | 'vectrex' | 'amiga' | 'c64' | 'dos' | 'arcade'
+export type RecentsTab = 'home' | 'steam' | ConsoleTab
 
 /** A library tab (Steam, Switch): sections of games and how to lay them out. */
 /** Select on a console game: the game options window. */
@@ -880,129 +901,6 @@ export interface CustomBackdrop {
 }
 
 export interface Settings {
-  steamLayout: SteamLayout
-  switchLayout: SteamLayout
-  ps3Layout: SteamLayout
-  xbox360Layout: SteamLayout
-  ps2Layout: SteamLayout
-  xboxLayout: SteamLayout
-  gamecubeLayout: SteamLayout
-  wiiLayout: SteamLayout
-  dreamcastLayout: SteamLayout
-  n64Layout: SteamLayout
-  saturnLayout: SteamLayout
-  nesLayout: SteamLayout
-  famicomLayout: SteamLayout
-  fdsLayout: SteamLayout
-  snesLayout: SteamLayout
-  genesisLayout: SteamLayout
-  sega32xLayout: SteamLayout
-  gbLayout: SteamLayout
-  gbcLayout: SteamLayout
-  gbaLayout: SteamLayout
-  lynxLayout: SteamLayout
-  ndsLayout: SteamLayout
-  atari7800Layout: SteamLayout
-  pico8Layout: SteamLayout
-  wasm4Layout: SteamLayout
-  ngageLayout: SteamLayout
-  cdimono1Layout: SteamLayout
-  colecovisionLayout: SteamLayout
-  intellivisionLayout: SteamLayout
-  odyssey2Layout: SteamLayout
-  gameandwatchLayout: SteamLayout
-  pokeminiLayout: SteamLayout
-  megaduckLayout: SteamLayout
-  supervisionLayout: SteamLayout
-  atari2600Layout: SteamLayout
-  virtualboyLayout: SteamLayout
-  ngpcLayout: SteamLayout
-  ngpLayout: SteamLayout
-  wonderswancolorLayout: SteamLayout
-  gx4000Layout: SteamLayout
-  switch2Layout: SteamLayout
-  n3dsLayout: SteamLayout
-  gamegearLayout: SteamLayout
-  segacdLayout: SteamLayout
-  neogeocdLayout: SteamLayout
-  pcfxLayout: SteamLayout
-  '3doLayout': SteamLayout
-  amigacd32Layout: SteamLayout
-  vectrexLayout: SteamLayout
-  amigaLayout: SteamLayout
-  c64Layout: SteamLayout
-  dosLayout: SteamLayout
-  megadriveLayout: SteamLayout
-  megadrivejpLayout: SteamLayout
-  pcengineLayout: SteamLayout
-  saturnjpLayout: SteamLayout
-  sfcLayout: SteamLayout
-  'sg-1000Layout': SteamLayout
-  msx1Layout: SteamLayout
-  msx2Layout: SteamLayout
-  msxturborLayout: SteamLayout
-  x68000Layout: SteamLayout
-  fmtownsLayout: SteamLayout
-  pc88Layout: SteamLayout
-  pc98Layout: SteamLayout
-  apple2Layout: SteamLayout
-  zxspectrumLayout: SteamLayout
-  apple2gsLayout: SteamLayout
-  macintoshLayout: SteamLayout
-  ataristLayout: SteamLayout
-  arduboyLayout: SteamLayout
-  gamecomLayout: SteamLayout
-  vic20Layout: SteamLayout
-  atari5200Layout: SteamLayout
-  pv1000Layout: SteamLayout
-  supergrafxLayout: SteamLayout
-  supracanLayout: SteamLayout
-  channelfLayout: SteamLayout
-  arcadiaLayout: SteamLayout
-  laseractiveLayout: SteamLayout
-  scvLayout: SteamLayout
-  tic80Layout: SteamLayout
-  cdtvLayout: SteamLayout
-  archimedesLayout: SteamLayout
-  atarijaguarcdLayout: SteamLayout
-  gamateLayout: SteamLayout
-  gmasterLayout: SteamLayout
-  laserdiscLayout: SteamLayout
-  vpinballLayout: SteamLayout
-  'type-xLayout': SteamLayout
-  petLayout: SteamLayout
-  'trs-80Layout': SteamLayout
-  bbcmicroLayout: SteamLayout
-  astrocdeLayout: SteamLayout
-  atomLayout: SteamLayout
-  palmLayout: SteamLayout
-  amstradcpcLayout: SteamLayout
-  flashLayout: SteamLayout
-  symbianLayout: SteamLayout
-  crvisionLayout: SteamLayout
-  vsmileLayout: SteamLayout
-  ti99Layout: SteamLayout
-  vmuLayout: SteamLayout
-  atarixeLayout: SteamLayout
-  zx81Layout: SteamLayout
-  motoLayout: SteamLayout
-  dragon32Layout: SteamLayout
-  pocketstationLayout: SteamLayout
-  adamLayout: SteamLayout
-  plus4Layout: SteamLayout
-  oricLayout: SteamLayout
-  x1Layout: SteamLayout
-  atari800Layout: SteamLayout
-  tg16Layout: SteamLayout
-  mastersystemLayout: SteamLayout
-  jaguarLayout: SteamLayout
-  ps4Layout: SteamLayout
-  psvitaLayout: SteamLayout
-  neogeoLayout: SteamLayout
-  psxLayout: SteamLayout
-  pspLayout: SteamLayout
-  wiiuLayout: SteamLayout
-  arcadeLayout: SteamLayout
   /** Each screen's Recents layout (by default, its tab's layout; Rows on Home). */
   recentsLayouts: Record<RecentsTab, SteamLayout>
   favoritesLayout: SteamLayout
@@ -1420,7 +1318,7 @@ export interface SteamTvApi {
     /** Every playlist, its games as cards, for Settings. */
     list(): Promise<PlaylistRow[]>
     /** The playlists set to show on `tab`, their games as cards, for its left bar. */
-    forTab(tab: LayoutTab): Promise<PlaylistRow[]>
+    forTab(tab: AnyTab): Promise<PlaylistRow[]>
     /** Every playlist, and whether this game is in it, for its game menu. */
     forGame(id: string): Promise<PlaylistChoice[]>
     /** A new playlist showing on `showOn`, with this game in it if one is given; resolves with its id. */
@@ -1481,135 +1379,11 @@ export interface SteamTvApi {
     dismissRepair(key: string): Promise<void>
   }
   /** The tabs that show, in the bar (after Home) and under More: those with something to show and not switched off. */
-  getAvailableTabs(): Promise<TabArrangement>
-  /** The Steam tab: its collections (Customize shows or hides each), and how to lay them out. */
-  getSteamTab(): Promise<LibraryTab>
-  /** The Switch tab: Ryujinx games found on the ROM drive. */
-  getSwitchTab(): Promise<LibraryTab>
+  getAvailableTabs(): Promise<TabsShown>
+  /** A games tab's lists: Steam's, a console's, or a combined tab's. */
+  getTab(tab: 'steam' | ConsoleTab | CustomTabId): Promise<LibraryTab>
   /** Voice search with Claude Code, when it's set up: which of `library` (one line each) was meant by what was heard; null without it. */
   smartSearch(heard: string, library: string[], context?: SearchContext): Promise<SmartPicks | null>
-  /** The PS3 tab: RPCS3 games, installed and disc. */
-  getPs3Tab(): Promise<LibraryTab>
-  /** The Xbox 360 tab: Xenia disc images. */
-  getXbox360Tab(): Promise<LibraryTab>
-  /** The Xbox tab: xemu disc images. */
-  getXboxTab(): Promise<LibraryTab>
-  /** The PS2 tab: PCSX2 disc images. */
-  getPs2Tab(): Promise<LibraryTab>
-  /** The Wii tab: Dolphin disc images. */
-  getWiiTab(): Promise<LibraryTab>
-  /** The GameCube tab: Dolphin disc images. */
-  getGameCubeTab(): Promise<LibraryTab>
-  /** The Dreamcast tab: Flycast disc images. */
-  getDreamcastTab(): Promise<LibraryTab>
-  /** The N64 tab: cartridge dumps for Mupen64Plus-Next. */
-  getN64Tab(): Promise<LibraryTab>
-  /** The Saturn tab: disc images for Kronos. */
-  getSaturnTab(): Promise<LibraryTab>
-  /** The NES tab: games for Mesen. */
-  getNesTab(): Promise<LibraryTab>
-  /** The Famicom tab: cartridges, for Mesen. */
-  getFamicomTab(): Promise<LibraryTab>
-  /** The Famicom Disk System tab: games for Mesen. */
-  getFdsTab(): Promise<LibraryTab>
-  /** A regional console's tab: Mega Drive, PC Engine, Super Famicom... */
-  getRegionalTab(tab: RegionalTab): Promise<LibraryTab>
-  /** The SNES tab: games for Snes9x. */
-  getSnesTab(): Promise<LibraryTab>
-  /** The Genesis tab: games for Genesis Plus GX. */
-  getGenesisTab(): Promise<LibraryTab>
-  /** The 32X tab: games for PicoDrive. */
-  getSega32xTab(): Promise<LibraryTab>
-  /** The Game Boy tab: games for Gambatte. */
-  getGbTab(): Promise<LibraryTab>
-  /** The Game Boy Color tab: games for Gambatte. */
-  getGbcTab(): Promise<LibraryTab>
-  /** The Game Boy Advance tab: games for mGBA. */
-  getGbaTab(): Promise<LibraryTab>
-  /** The Atari Lynx tab: games for Handy. */
-  getLynxTab(): Promise<LibraryTab>
-  /** The Nintendo DS tab: games for melonDS. */
-  getNdsTab(): Promise<LibraryTab>
-  /** The Atari 7800 tab: games for ProSystem. */
-  getAtari7800Tab(): Promise<LibraryTab>
-  /** The PICO-8 tab: cartridges for PICO-8 itself, or Retro8. */
-  getPico8Tab(): Promise<LibraryTab>
-  /** The WASM-4 tab: cartridges for RetroArch's WASM-4 core. */
-  getWasm4Tab(): Promise<LibraryTab>
-  /** The N-Gage tab: games for EKA2L1. */
-  getNgageTab(): Promise<LibraryTab>
-  /** The CD-i tab: games for SAME CDi. */
-  getCdITab(): Promise<LibraryTab>
-  /** The ColecoVision tab: games for Gearcoleco. */
-  getColecoVisionTab(): Promise<LibraryTab>
-  /** The Intellivision tab: games for FreeIntv. */
-  getIntellivisionTab(): Promise<LibraryTab>
-  /** The Odyssey 2 tab: games for O2EM. */
-  getOdyssey2Tab(): Promise<LibraryTab>
-  /** The Game & Watch tab: games for GW. */
-  getGameAndWatchTab(): Promise<LibraryTab>
-  /** The Pokémon Mini tab: games for PokeMini. */
-  getPokeMiniTab(): Promise<LibraryTab>
-  /** The Mega Duck tab: games for SameDuck. */
-  getMegaDuckTab(): Promise<LibraryTab>
-  /** The Watara Supervision tab: games for Potator. */
-  getSupervisionTab(): Promise<LibraryTab>
-  /** The Atari 2600 tab: games for Stella. */
-  getAtari2600Tab(): Promise<LibraryTab>
-  /** The Virtual Boy tab: games for Beetle VB. */
-  getVirtualBoyTab(): Promise<LibraryTab>
-  /** The Neo Geo Pocket Color tab: games for Beetle NeoPop. */
-  getNgpcTab(): Promise<LibraryTab>
-  /** The Neo Geo Pocket tab: games for Beetle NeoPop. */
-  getNgpTab(): Promise<LibraryTab>
-  /** The WonderSwan Color tab: its games and the first WonderSwan's, for Beetle Cygne. */
-  getWonderSwanTab(): Promise<LibraryTab>
-  /** The Amstrad GX4000 tab: cartridges for Caprice32. */
-  getGx4000Tab(): Promise<LibraryTab>
-  /** The Switch 2 tab: games for whichever emulator is there. */
-  getSwitch2Tab(): Promise<LibraryTab>
-  /** The Nintendo 3DS tab: games for Azahar. */
-  getN3dsTab(): Promise<LibraryTab>
-  /** The Game Gear tab: games for Genesis Plus GX. */
-  getGameGearTab(): Promise<LibraryTab>
-  /** The Sega CD tab: games for Genesis Plus GX. */
-  getSegaCdTab(): Promise<LibraryTab>
-  /** The Neo Geo CD tab: games for NeoCD. */
-  getNeoGeoCdTab(): Promise<LibraryTab>
-  /** The PC-FX tab: games for Beetle PC-FX. */
-  getPcfxTab(): Promise<LibraryTab>
-  /** The 3DO tab: games for Opera. */
-  getThreeDoTab(): Promise<LibraryTab>
-  /** The Amiga CD32 tab: games for PUAE. */
-  getAmigaCd32Tab(): Promise<LibraryTab>
-  /** The Vectrex tab: games for vecx. */
-  getVectrexTab(): Promise<LibraryTab>
-  /** The Amiga tab: games for PUAE. */
-  getAmigaTab(): Promise<LibraryTab>
-  /** The Commodore 64 tab: games for VICE. */
-  getC64Tab(): Promise<LibraryTab>
-  /** The DOS tab: games for DOSBox Pure. */
-  getDosTab(): Promise<LibraryTab>
-  /** The TurboGrafx-16 tab: HuCards and CDs for Beetle PCE. */
-  getTg16Tab(): Promise<LibraryTab>
-  /** The Master System tab: games for Genesis Plus GX. */
-  getMasterSystemTab(): Promise<LibraryTab>
-  /** The Atari Jaguar tab: games for BigPEmu (or Virtual Jaguar). */
-  getJaguarTab(): Promise<LibraryTab>
-  /** The PS4 tab: games for ShadPS4. */
-  getPs4Tab(): Promise<LibraryTab>
-  /** The PS Vita tab: games installed in Vita3K. */
-  getVitaTab(): Promise<LibraryTab>
-  /** The Neo Geo tab: the Neo Geo's arcade sets (from roms/neogeo), out of the Arcade tab. */
-  getNeoGeoTab(): Promise<LibraryTab>
-  /** The Wii U tab: title folders for Cemu. */
-  getWiiUTab(): Promise<LibraryTab>
-  /** The PSX tab: PlayStation discs for DuckStation. */
-  getPsxTab(): Promise<LibraryTab>
-  /** The PSP tab: UMD images for PPSSPP. */
-  getPspTab(): Promise<LibraryTab>
-  /** The Arcade tab: ROM sets from the Atomiswave, NAOMI, CPS and arcade folders. */
-  getArcadeTab(): Promise<LibraryTab>
   /** Adds or removes a Switch game from Favorites; resolves with whether it's now a favourite. */
   toggleFavorite(id: string): Promise<boolean>
   /** Takes a game out of Recently played until it's next played. */
@@ -1816,8 +1590,6 @@ export interface SteamTvApi {
   captureForReport(): Promise<void>
   /** A remote's Menu held: open Settings. */
   onMenuHeld(callback: () => void): () => void
-  /** Rows or grid for a library tab. */
-  setTabLayout(tab: LayoutTab, layout: SteamLayout): Promise<void>
   setRecentsLayout(tab: RecentsTab, layout: SteamLayout): Promise<void>
   setFavoritesLayout(layout: SteamLayout): Promise<void>
   setBraveSearchKey(key: string): Promise<void>
@@ -1934,9 +1706,24 @@ export interface SteamTvApi {
   }
   /** Settings → Tabs: the tabs with something to show, where each sits (bar, More or off), in order. */
   tabs: {
-    get(): Promise<TabArrangement & { off: HideableTab[] }>
+    get(): Promise<TabsShown & { off: HideableTab[]; arcade: { split: boolean; boards: boolean } }>
     /** Saves where the tabs go and which are off. */
     set(arrangement: TabArrangement, off: HideableTab[]): Promise<void>
+    /** The systems with games, for a combined tab to gather. */
+    systems(): Promise<TabSystem[]>
+    /** Makes a combined tab (no id yet) or changes one; resolves with its id. */
+    saveCustom(tab: Omit<CustomTab, 'id'> & { id?: CustomTabId }): Promise<CustomTabId>
+    /** Deletes a combined tab: its games stay where they are. */
+    deleteCustom(id: CustomTabId): Promise<void>
+    /** Arcade's boards as tabs of their own, or not. */
+    splitArcade(on: boolean): Promise<void>
+    /** What Arcade gathers besides its boards. */
+    arcadeExtras: {
+      get(): Promise<ArcadeExtra[]>
+      set(extras: ArcadeExtra[]): Promise<void>
+    }
+    /** Every tab a game's on: its own first, then its arcade board's, then any that gather it. */
+    ofGame(id: string): Promise<AnyTab[]>
   }
   /** The intro video as pistonTV opens. */
   intro: {

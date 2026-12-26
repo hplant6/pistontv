@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import type { ClaudeDraft, LayoutTab, MusicTags, PlaylistPlace, RecentItem } from '../../../shared/types'
-import { gameTab, TAB_LIST } from '../../../shared/tabs'
+import { gameTab, tabLabel } from '../../../shared/tabs'
 import { playerState, toggle } from '../music/player'
 
 // A playlist Claude made, as a draft (Henry 2026-12-19): a card in the conversation to play it at
@@ -40,7 +40,7 @@ export function draftTabs(s: DraftState): { id: LayoutTab; label: string }[] {
   return [...counts]
     .sort((a, b) => b[1] - a[1])
     .slice(0, 2)
-    .map(([id]) => ({ id, label: TAB_LIST.find((t) => t.id === id)?.label ?? id }))
+    .map(([id]) => ({ id, label: tabLabel(id) }))
 }
 
 export const draftLength = (d: ClaudeDraft): number => (d.kind === 'music' ? (d.songs?.length ?? 0) : (d.items?.length ?? 0))

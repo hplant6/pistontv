@@ -1,9 +1,8 @@
 import { basename, extname, join } from 'node:path'
-import type { LibraryTab } from '../../shared/types'
-import { recentsLayout, type Config } from '../config'
+import type { Config } from '../config'
 import { scanNgage, type NgageGame } from './ngage'
 import { dumpName } from './discs'
-import { emulatedTab, fillEmulatedArt, withNames, type EmulatedGame } from './emulated'
+import { fillEmulatedArt, withNames, type EmulatedGame } from './emulated'
 import { romRoot } from './emudeck'
 import { eka2l1Path } from './emulators'
 
@@ -21,10 +20,6 @@ function asEmulated(game: NgageGame): EmulatedGame {
 
 export async function ngageGames(config: Config): Promise<EmulatedGame[]> {
   return withNames(config, (await loadNgageGames(config)).map(asEmulated))
-}
-
-export async function loadNgageTab(config: Config): Promise<LibraryTab> {
-  return emulatedTab(await ngageGames(config), config.ngageLayout ?? 'rows', recentsLayout(config, 'ngage'))
 }
 
 export function fillNgageArt(config: Config, onUpdate: () => void): void {

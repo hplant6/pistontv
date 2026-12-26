@@ -88,7 +88,7 @@ import { loadPs4Games, shadps4Command } from './ps4Tab'
 import { vitaPrefPath } from './vita'
 import { loadVitaGames, vita3kCommand } from './vitaTab'
 import { gameBoyCommand, gbcGames, gbGames, loadGbGames } from './gameboyTab'
-import { arcadeCommand, arcadeCoreChoices, arcadeGames, arcadeTitle, loadArcadeTab, loadNeoGeoTab } from './arcade'
+import { arcadeCommand, arcadeCoreChoices, arcadeGames, arcadeTitle } from './arcade'
 import type { Config } from '../config'
 import { dumpName } from './discs'
 import { libretroAvailable, libretroCover, libretroCovers, thumbnailName } from './libretroThumbnails'
@@ -103,6 +103,7 @@ import { deviceKind, parseDevices } from '../bluetooth'
 import { parseNetworks, terseFields } from '../wifi'
 import { controllersIn, hasKey, remoteKeyboards } from '../remoteKeys'
 import { childObject, childString, dumpBinaryVdf, parseBinaryVdf, parseTextVdf, type VdfObject } from './vdf'
+import { loadConsoleTab } from './systems'
 
 // Builds binary VDF the way Steam writes shortcuts.vdf.
 type Bin = { [key: string]: string | number | Bin }
@@ -493,10 +494,10 @@ describe('game playlists', () => {
     expect(gameTab('gbc:Pokemon - Crystal Version (USA).gbc')).toBe('gbc')
     expect(gameTab('gba:Metroid Fusion (USA).gba')).toBe('gba')
     expect(gameTab('service:netflix')).toBeNull()
-    expect(playlistTakes(['home'], 'snes')).toBe(true)
-    expect(playlistTakes(['snes'], 'snes')).toBe(true)
-    expect(playlistTakes(['switch'], 'snes')).toBe(false)
-    expect(playlistTakes(['switch'], null)).toBe(false)
+    expect(playlistTakes(['home'], ['snes'])).toBe(true)
+    expect(playlistTakes(['snes'], ['snes'])).toBe(true)
+    expect(playlistTakes(['switch'], ['snes'])).toBe(false)
+    expect(playlistTakes(['switch'], [])).toBe(false)
     expect(newPlaylistPlace('home')).toBe('home')
     expect(newPlaylistPlace('apps')).toBe('home')
     expect(newPlaylistPlace('settings')).toBe('home')
@@ -2293,7 +2294,7 @@ describe('arcade', () => {
       expect(model2).toMatchObject({ command: proton, args: ['run', join(root, 'model2', 'emulator_multicpu.exe'), 'daytona'], cwd: join(root, 'model2') })
       expect(model2.env?.STEAM_COMPAT_DATA_PATH).toMatch(/steamtv\/proton\/model2$/)
 
-      const tab = await loadArcadeTab(config)
+      const tab = await loadConsoleTab(config, 'arcade')
       expect(tab.rows.map((row) => [row.id, row.items.length])).toEqual([
         ['model2', 2],
         ['model3', 1],
@@ -2323,7 +2324,7 @@ describe('arcade', () => {
         'arcade:mame/ikari': undefined,
         'arcade:mame/720': undefined
       })
-      const all = (await loadArcadeTab({} as Config)).rows.find((row) => row.id === 'all')!
+      const all = (await loadConsoleTab({} as Config, 'arcade')).rows.find((row) => row.id === 'all')!
       expect(all.items.find((item) => item.id === 'arcade:arcade/svc')?.cabinet).toBe('mvs')
     } finally {
       delete process.env.STEAMTV_ARCADE_ROMS
@@ -2375,7 +2376,7 @@ describe('arcade', () => {
 
       // Every system with games is a row; ones switched off back in Settings start hidden (Customize
       // shows them). Neo Geo sets are on their own tab, not here.
-      const tab = await loadArcadeTab({ arcadeRowsHidden: ['cps'] } as Config)
+      const tab = await loadConsoleTab({ arcadeRowsHidden: ['cps'] } as Config, 'arcade')
       expect(tab.rows.map((row) => [row.id, !!row.startsHidden])).toEqual([
         ['naomi', false],
         ['stv', false],
@@ -2386,7 +2387,7 @@ describe('arcade', () => {
       ])
       // Capcom's sets split by board, whatever folder: Street Fighter II on CPS1, Alpha 3 on CPS2.
       expect([byId['arcade:cps/sf2ua'].board, byId['arcade:cps2/sfa3'].board, byId['arcade:arcade/720'].board]).toEqual([1, 2, undefined])
-      const split = await loadArcadeTab({ arcadeRowsHidden: ['cps2'] } as Config)
+      const split = await loadConsoleTab({ arcadeRowsHidden: ['cps2'] } as Config, 'arcade')
       expect(split.rows.map((row) => [row.id, row.items.length, !!row.startsHidden])).toEqual([
         ['naomi', 1, false],
         ['stv', 1, false],
@@ -2395,7 +2396,7 @@ describe('arcade', () => {
         ['arcade', 3, false],
         ['all', 7, false]
       ])
-      const neoGeo = await loadNeoGeoTab({} as Config)
+      const neoGeo = await loadConsoleTab({} as Config, 'neogeo')
       expect(neoGeo.rows.map((row) => row.id)).toEqual(['all'])
       expect(neoGeo.rows[0].items.map((item) => item.id)).toEqual(['arcade:neogeo/mslug'])
     } finally {

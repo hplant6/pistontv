@@ -1,8 +1,7 @@
 import { join } from 'node:path'
-import type { LibraryTab } from '../../shared/types'
-import { recentsLayout, type Config } from '../config'
+import type { Config } from '../config'
 import { discContent, dumpName } from './discs'
-import { emulatedTab, fillEmulatedArt, withNames, type EmulatedGame } from './emulated'
+import { fillEmulatedArt, withNames, type EmulatedGame } from './emulated'
 import { romRoot } from './emudeck'
 import { NEOCD_CORE, RETROARCH } from './emulators'
 import { scanNeoGeoCd, type NeoGeoCdGame } from './neogeocd'
@@ -21,10 +20,6 @@ function asEmulated(game: NeoGeoCdGame): EmulatedGame {
 
 export async function neoGeoCdGames(config: Config): Promise<EmulatedGame[]> {
   return withNames(config, (await loadNeoGeoCdGames(config)).map(asEmulated))
-}
-
-export async function loadNeoGeoCdTab(config: Config): Promise<LibraryTab> {
-  return emulatedTab(await neoGeoCdGames(config), config.neogeocdLayout ?? 'rows', recentsLayout(config, 'neogeocd'))
 }
 
 export function fillNeoGeoCdArt(config: Config, onUpdate: () => void): void {

@@ -1,9 +1,8 @@
 import { join } from 'node:path'
-import type { LibraryTab } from '../../shared/types'
-import { recentsLayout, type Config } from '../config'
+import type { Config } from '../config'
 import { scanAtari7800, type Atari7800Game } from './atari7800'
 import { dumpName } from './discs'
-import { emulatedTab, fillEmulatedArt, withNames, type EmulatedGame } from './emulated'
+import { fillEmulatedArt, withNames, type EmulatedGame } from './emulated'
 import { romRoot } from './emudeck'
 import { PROSYSTEM_CORE, RETROARCH } from './emulators'
 
@@ -21,10 +20,6 @@ function asEmulated(game: Atari7800Game): EmulatedGame {
 
 export async function atari7800Games(config: Config): Promise<EmulatedGame[]> {
   return withNames(config, (await loadAtari7800Games(config)).map(asEmulated))
-}
-
-export async function loadAtari7800Tab(config: Config): Promise<LibraryTab> {
-  return emulatedTab(await atari7800Games(config), config.atari7800Layout ?? 'rows', recentsLayout(config, 'atari7800'))
 }
 
 export function fillAtari7800Art(config: Config, onUpdate: () => void): void {

@@ -1,8 +1,7 @@
 import { join } from 'node:path'
-import type { LibraryTab } from '../../shared/types'
-import { recentsLayout, type Config } from '../config'
+import type { Config } from '../config'
 import { discContent, dumpName } from './discs'
-import { emulatedTab, fillEmulatedArt, withNames, type EmulatedGame } from './emulated'
+import { fillEmulatedArt, withNames, type EmulatedGame } from './emulated'
 import { romRoot } from './emudeck'
 import { pceCoreFile, RETROARCH } from './emulators'
 import { scanTg16, scanTgCd, type Tg16Game } from './tg16'
@@ -38,10 +37,6 @@ function asEmulated(game: Tg16Game): EmulatedGame {
 
 export async function tg16Games(config: Config): Promise<EmulatedGame[]> {
   return withNames(config, (await loadTg16Games(config)).map(asEmulated))
-}
-
-export async function loadTg16Tab(config: Config): Promise<LibraryTab> {
-  return emulatedTab(await tg16Games(config), config.tg16Layout ?? 'rows', recentsLayout(config, 'tg16'))
 }
 
 export function fillTg16Art(config: Config, onUpdate: () => void): void {

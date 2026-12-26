@@ -1,7 +1,6 @@
 import { join } from 'node:path'
-import type { LibraryTab } from '../../shared/types'
-import { recentsLayout, type Config } from '../config'
-import { emulatedTab, fillEmulatedArt, withNames, type EmulatedGame } from './emulated'
+import type { Config } from '../config'
+import { fillEmulatedArt, withNames, type EmulatedGame } from './emulated'
 import { scanGameCube, type GameCubeGame } from './gamecube'
 import { romRoot } from './emudeck'
 import { dumpName } from './discs'
@@ -21,10 +20,6 @@ function asEmulated(game: GameCubeGame): EmulatedGame {
 
 export async function gamecubeGames(config: Config): Promise<EmulatedGame[]> {
   return withNames(config, (await loadGameCubeGames(config)).map(asEmulated))
-}
-
-export async function loadGameCubeTab(config: Config): Promise<LibraryTab> {
-  return emulatedTab(await gamecubeGames(config), config.gamecubeLayout ?? 'rows', recentsLayout(config, 'gamecube'))
 }
 
 export function fillGameCubeArt(config: Config, onUpdate: () => void): void {

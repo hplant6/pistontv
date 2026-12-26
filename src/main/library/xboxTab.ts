@@ -1,7 +1,6 @@
 import { join } from 'node:path'
-import type { LibraryTab } from '../../shared/types'
-import { recentsLayout, type Config } from '../config'
-import { emulatedTab, fillEmulatedArt, withNames, type EmulatedGame } from './emulated'
+import type { Config } from '../config'
+import { fillEmulatedArt, withNames, type EmulatedGame } from './emulated'
 import { scanXbox, type XboxGame } from './xbox'
 import { romRoot } from './emudeck'
 import { dumpName } from './discs'
@@ -21,10 +20,6 @@ function asEmulated(game: XboxGame): EmulatedGame {
 
 export async function xboxGames(config: Config): Promise<EmulatedGame[]> {
   return withNames(config, (await loadXboxGames(config)).map(asEmulated))
-}
-
-export async function loadXboxTab(config: Config): Promise<LibraryTab> {
-  return emulatedTab(await xboxGames(config), config.xboxLayout ?? 'rows', recentsLayout(config, 'xbox'))
 }
 
 export function fillXboxArt(config: Config, onUpdate: () => void): void {

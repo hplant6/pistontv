@@ -5,72 +5,14 @@ import type { RecentItem } from '../../shared/types'
 import type { Config } from '../config'
 import { artUrl } from './art'
 import { isoDate } from './dates'
-import { arcadeGames } from './arcade'
-import { dreamcastGames } from './dreamcastTab'
-import { n64Games } from './n64Tab'
-import { saturnGames } from './saturnTab'
-import { nesGames } from './nesTab'
-import { REGIONAL_LOADERS } from './regionalTab'
-import { famicomGames, fdsGames } from './famicomTab'
-import { snesGames } from './snesTab'
-import { genesisGames } from './genesisTab'
-import { sega32xGames } from './sega32xTab'
-import { gbcGames, gbGames } from './gameboyTab'
-import { gbaGames } from './gbaTab'
-import { lynxGames } from './lynxTab'
-import { ndsGames } from './ndsTab'
-import { atari7800Games } from './atari7800Tab'
-import { pico8Games } from './pico8Tab'
-import { wasm4Games } from './wasm4Tab'
-import { ngageGames } from './ngageTab'
-import { cdIGames } from './cdimono1Tab'
-import { colecoVisionGames } from './colecovisionTab'
-import { intellivisionGames } from './intellivisionTab'
-import { odyssey2Games } from './odyssey2Tab'
-import { gameandwatchGames } from './gameandwatchTab'
-import { pokeminiGames } from './pokeminiTab'
-import { megaduckGames } from './megaduckTab'
-import { supervisionGames } from './supervisionTab'
-import { atari2600Games } from './atari2600Tab'
-import { virtualBoyGames } from './virtualboyTab'
-import { ngpcGames } from './ngpcTab'
-import { ngpGames } from './ngpTab'
-import { wonderSwanGames } from './wonderswanTab'
-import { gx4000Games } from './gx4000Tab'
-import { switch2Games } from './switch2Tab'
-import { n3dsGames } from './n3dsTab'
-import { gameGearGames } from './gamegearTab'
-import { segaCdGames } from './segacdTab'
-import { neoGeoCdGames } from './neogeocdTab'
-import { pcfxGames } from './pcfxTab'
-import { threeDoGames } from './threedoTab'
-import { amigaCd32Games } from './amigacd32Tab'
-import { vectrexGames } from './vectrexTab'
-import { amigaGames } from './amigaTab'
-import { c64Games } from './c64Tab'
-import { dosGames } from './dosTab'
-import { tg16Games } from './tg16Tab'
-import { masterSystemGames } from './mastersystemTab'
-import { jaguarGames } from './jaguarTab'
-import { ps4Games } from './ps4Tab'
-import { vitaGames } from './vitaTab'
-import { wiiUGames } from './wiiuTab'
-import { psxGames } from './psxTab'
-import { pspGames } from './pspTab'
 import { emulatedItem, playedEmulated, type EmulatedGame } from './emulated'
-import { gamecubeGames } from './gamecubeTab'
-import { ps2Games } from './ps2Tab'
-import { xboxGames } from './xboxTab'
-import { wiiGames } from './wiiTab'
 import { activeUserDir, installedSteamGames, playedShortcuts, playedSteamGames, type Played } from './steam'
 import { cachedArt, GAME_ART } from './steamgriddb'
 import { shortcutArtKey } from './steamTab'
-import { ps3Games } from './ps3Tab'
-import { switchGames } from './switchTab'
 import home from '../../../fixtures/home.json'
 import { customAppFor, customApps } from '../customApps'
 import { minutes, readHistory, readPlaytime, readRemovedRecents, stillRecent } from '../history'
-import { xbox360Games } from './xbox360Tab'
+import { allGames } from './systems'
 
 const DEFAULT_RECENT_DAYS = 30
 const DEFAULT_RECENT_LIMIT = 12
@@ -169,72 +111,6 @@ async function playedApps(config: Config): Promise<Played[]> {
   })
 }
 
-/** Every console game pistonTV finds, all consoles and arcade. */
-export async function emulatedGames(config: Config): Promise<EmulatedGame[]> {
-  return [
-    ...(await switchGames(config)),
-    ...(await ps3Games(config)),
-    ...(await xbox360Games(config)),
-    ...(await ps2Games(config)),
-    ...(await xboxGames(config)),
-    ...(await gamecubeGames(config)),
-    ...(await wiiGames(config)),
-    ...(await dreamcastGames(config)),
-    ...(await n64Games(config)),
-    ...(await saturnGames(config)),
-    ...(await nesGames(config)),
-    ...(await famicomGames(config)),
-    ...(await fdsGames(config)),
-    ...(await Promise.all(REGIONAL_LOADERS.map((load) => load(config)))).flat(),
-    ...(await snesGames(config)),
-    ...(await genesisGames(config)),
-    ...(await sega32xGames(config)),
-    ...(await gbGames(config)),
-    ...(await gbcGames(config)),
-    ...(await gbaGames(config)),
-    ...(await lynxGames(config)),
-    ...(await ndsGames(config)),
-    ...(await atari7800Games(config)),
-    ...(await pico8Games(config)),
-    ...(await wasm4Games(config)),
-    ...(await ngageGames(config)),
-    ...(await cdIGames(config)),
-    ...(await colecoVisionGames(config)),
-    ...(await intellivisionGames(config)),
-    ...(await odyssey2Games(config)),
-    ...(await gameandwatchGames(config)),
-    ...(await pokeminiGames(config)),
-    ...(await megaduckGames(config)),
-    ...(await supervisionGames(config)),
-    ...(await atari2600Games(config)),
-    ...(await virtualBoyGames(config)),
-    ...(await ngpcGames(config)),
-    ...(await ngpGames(config)),
-    ...(await wonderSwanGames(config)),
-    ...(await gx4000Games(config)),
-    ...(await switch2Games(config)),
-    ...(await n3dsGames(config)),
-    ...(await gameGearGames(config)),
-    ...(await segaCdGames(config)),
-    ...(await neoGeoCdGames(config)),
-    ...(await pcfxGames(config)),
-    ...(await threeDoGames(config)),
-    ...(await amigaCd32Games(config)),
-    ...(await vectrexGames(config)),
-    ...(await amigaGames(config)),
-    ...(await c64Games(config)),
-    ...(await dosGames(config)),
-    ...(await tg16Games(config)),
-    ...(await masterSystemGames(config)),
-    ...(await jaguarGames(config)),
-    ...(await ps4Games(config)),
-    ...(await vitaGames(config)),
-    ...(await wiiUGames(config)),
-    ...(await psxGames(config)),
-    ...(await pspGames(config)),
-    ...(await arcadeGames(config))
-  ]
-}
 
 export async function loadRecents(config: Config, now = Date.now()): Promise<RecentItem[]> {
   const root = steamRoot(config)
@@ -247,7 +123,7 @@ export async function loadRecents(config: Config, now = Date.now()): Promise<Rec
         })
       : [],
     userDir ? playedShortcuts(userDir).then(async (s) => [...s, ...(await playedApps(config))]) : playedApps(config),
-    playedEmulated(await emulatedGames(config))
+    playedEmulated(await allGames(config))
   ])
   const days = config.recentDays ?? DEFAULT_RECENT_DAYS
   const limit = config.recentLimit ?? DEFAULT_RECENT_LIMIT
@@ -332,7 +208,7 @@ export async function loadYourGames(config: Config): Promise<RecentItem[]> {
           return []
         })
       : [],
-    emulatedGames(config).catch(() => [] as EmulatedGame[])
+    allGames(config).catch(() => [] as EmulatedGame[])
   ])
   const steamItems = steam.map((played) => {
     const item = toRecentItem(played)
