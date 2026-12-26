@@ -10,7 +10,7 @@ import { studioLit } from './studioRoom'
 // 2026-12-23), the HD ones on a flat screen. Private models,
 // each exported with its screen mapped edge to edge.
 
-export type TvKind = 'flat' | 'crt70' | 'crt80' | 'crt90' | 'crt00' | 'cabinet' | 'astrocity' | 'naomicab' | 'atomiscab' | 'upright' | 'laserdisccab' | 'vewlix' | 'racecab' | 'guncab' | 'bikecab' | 'pinball' | 'mvs' | 'gameboy' | 'gameboycolor' | 'gba' | 'nds' | 'n3ds' | 'gamegear' | 'lynx' | 'ngpc' | 'rgrotate' | 'pocketmicro' | 'pokemini' | 'megaduck' | 'supervision' | 'arduboy' | 'gamecom' | 'gamate' | 'gmaster' | 'ngp' | 'wonderswan' | 'wonderswanmono' | 'palm' | 'nokia3650' | 'vmu' | 'pocketstation' | 'macbook' | 'ngage' | 'psp' | 'psvita' | 'switch' | 'switch2' | 'steamdeck' | 'vectrex' | 'amiga' | 'dos' | 'x68000' | 'fmtowns' | 'pc88' | 'pc98' | 'apple2' | 'apple2gs' | 'macintosh' | 'pet' | 'trs80' | 'atarist' | 'x1'
+export type TvKind = 'flat' | 'crt70' | 'crt80' | 'crt90' | 'crt00' | 'cabinet' | 'astrocity' | 'naomicab' | 'atomiscab' | 'upright' | 'laserdisccab' | 'vewlix' | 'racecab' | 'guncab' | 'bikecab' | 'fourcab' | 'pinball' | 'mvs' | 'gameboy' | 'gameboycolor' | 'gba' | 'nds' | 'n3ds' | 'gamegear' | 'lynx' | 'ngpc' | 'rgrotate' | 'pocketmicro' | 'pokemini' | 'megaduck' | 'supervision' | 'arduboy' | 'gamecom' | 'gamate' | 'gmaster' | 'ngp' | 'wonderswan' | 'wonderswanmono' | 'palm' | 'nokia3650' | 'vmu' | 'pocketstation' | 'macbook' | 'ngage' | 'psp' | 'psvita' | 'switch' | 'switch2' | 'steamdeck' | 'vectrex' | 'amiga' | 'dos' | 'x68000' | 'fmtowns' | 'pc88' | 'pc98' | 'apple2' | 'apple2gs' | 'macintosh' | 'pet' | 'trs80' | 'atarist' | 'x1'
 
 interface Spec {
   url: string
@@ -280,6 +280,21 @@ const SPECS: Record<TvKind, Spec> = {
     reflect: { 'BK inside': 0.12 },
     tone: 0.9,
     marquee: { x: 0, y: 0.114, z: 0.79, w: 1.096, h: 0.128, tilt: 0, material: 'BK marquee' }
+  },
+  fourcab: {
+    // The arcade's games for four at once, on the wide upright Konami made for them (Turtles, The Simpsons, X-Men): from
+    // photos, a color for each player, the artwork our own; its ARCADE sign stays lit for a game with no logo (Henry 2026-12-26).
+    url: 'private/fourcab.vtm',
+    width: 0.92,
+    bottom: 0,
+    screen: { x: 0, y: 1.149, w: 0.496, h: 0.372, z: -0.011 },
+    picture: 'surface',
+    screenMaterial: 'FC Screen',
+    // As the upright's.
+    shine: 0.02,
+    reflect: { 'FC inside': 0.12, 'FC bezel': 0.12 },
+    tone: 0.9,
+    marquee: { x: 0, y: 1.652, z: 0, w: 0.676, h: 0.182, tilt: 0, material: 'FC marquee', own: true }
   },
   pinball: {
     // A pinball machine with a monitor in it (Henry 2026-12-25): the body of 1999's Revenge From Mars, artwork our own,
@@ -918,6 +933,8 @@ const ERA: Record<string, TvKind> = {
   shooting: 'guncab',
   // And motorcycle games.
   riding: 'bikecab',
+  // And games for four at once.
+  party: 'fourcab',
   // The early 2000s, 4:3 (Henry 2026-12-23).
   ps2: 'crt00', gamecube: 'crt00', xbox: 'crt00',
   // Flat screens; the Wii too, its clips mostly widescreen (Henry 2026-12-23).
