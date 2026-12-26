@@ -14,6 +14,7 @@ groups of `- ` points. Collect changes under `## Unreleased` until then.
 - **And NEC's**: the PC Engine, TurboGrafx-16, TurboDuo and PC-FX have their pads plugged in.
 - **Sony's and Microsoft's**: the PlayStation, PS2 and Xbox have their pads plugged in, and the PS3, PS4 and Xbox 360 their wireless ones in front. The white Xbox 360 no longer glares in the screensaver.
 - **Atari's**: the 2600 and XE Game System have their joysticks, the 7800 its Pro-Line, and the Jaguar and Jaguar CD their keypad controller, all plugged in.
+- **SNK's**: the Neo Geo has its big arcade stick, and the Neo Geo CD its pad with the four coloured buttons, plugged in.
 - **The album you're playing is on the record player** in the Music tab: its cover is the record's label, turning at 33⅓ while the song plays and winding down when you pause. The record player is a new one too, a gloss black Rega Planar 3.
 - The Video tab has a new pile of tapes: eight brands of blank tape from a 1980s that never was, and a few home recordings.
 - **TIC-80** tab: games in roms/tic80 open in RetroArch's TIC-80, no BIOS needed. It has a turning red and gold AYANEO Pocket Micro, and in the 3D game view each game's clip plays on its screen.

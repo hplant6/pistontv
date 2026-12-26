@@ -254,7 +254,8 @@ const PRODUCT_LIST: Partial<Record<string, Product>> = {
   },
   neogeo: {
     // The Neo Geo AES, built in Blender from reference photos, as the 3DO (2026-12-22).
-    model: 'private/neogeo.vtm'
+    model: 'private/neogeo.vtm',
+    spin: WITH_PAD
   },
   pcfx: {
     // The PC-FX tower, standing on its end. Built in Blender from reference photos, as the 3DO (2026-12-22).
@@ -348,7 +349,8 @@ const PRODUCT_LIST: Partial<Record<string, Product>> = {
   },
   neogeocd: {
     // The top-loading Neo Geo CD, built in Blender from reference photos, as the 3DO (2026-12-23).
-    model: 'private/neogeocd.vtm'
+    model: 'private/neogeocd.vtm',
+    spin: WITH_PAD
   },
   n64: {
     model: 'private/n64.vtm',
