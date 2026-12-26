@@ -5,6 +5,8 @@ import type { SpotlightDetails } from '../shared/types'
 import type { Config } from './config'
 import { artUrl } from './library/art'
 import type { EmulatedGame } from './library/emulated'
+import { isCdImage } from './library/cdImage'
+import { tapeOrDisk } from './library/tapeOrDisk'
 import { defaultMedia, gameMedia, gameText } from './library/esde'
 import { steamTrailer, wantSteamTrailer } from './library/steamTrailers'
 import { libretroSnap } from './library/libretroSnaps'
@@ -147,13 +149,39 @@ function gameById(config: Config, id: string): Promise<EmulatedGame | undefined>
   return games.byId.then((map) => map.get(id))
 }
 
+/** How long a game's details wait for a screenshot that may have to be downloaded. */
+const SNAP_WAIT_MS = 300
+let onLate: (id: string) => void = () => {}
+const late = new Set<string>()
+/** Told when a game's screenshot came in after its details had gone out without it: they can be asked for again. */
+export function onLateSnap(sink: (id: string) => void): void {
+  onLate = sink
+}
+
+/** The libretro screenshot if it's here (or comes quickly); else nothing now, and word once it's in: the logo, the clip and the disc don't wait for it. */
+async function soonSnap(game: EmulatedGame): Promise<string | null> {
+  const asked = libretroSnap(game).catch(() => null)
+  const snap = await Promise.race([asked, new Promise<undefined>((resolve) => setTimeout(resolve, SNAP_WAIT_MS))])
+  if (snap !== undefined) return snap
+  // Once a game: never round and round.
+  if (!late.has(game.id)) {
+    late.add(game.id)
+    void asked.then((path) => path && onLate(game.id))
+  }
+  return null
+}
+
+/** Home computers whose games came on tape, or on tape and disk. */
+const TAPE_SYSTEMS = new Set(['zxspectrum', 'zx81', 'oric', 'atom', 'pet', 'dragon32', 'moto', 'c64', 'plus4', 'amstradcpc', 'bbcmicro', 'atari800', 'trs-80', 'x1', 'pc88', 'msx1', 'msx2', 'msxturbor', 'atarixe', 'vic20', 'ti99', 'adam'])
+
 // What ES-DE scraped goes first: its description, its logo (marquee), and its screenshot ahead of the
 // libretro one (which may mean a download). Its fanart comes with the card already (RecentItem.hero).
 async function consoleDetails(config: Config, id: string): Promise<SpotlightDetails> {
   const game = await gameById(config, id).catch(() => undefined)
   if (!game) return {}
-  const [media, about] = await Promise.all([gameMedia(game, ['marquees', 'screenshots', 'titlescreens', 'videos']).catch(() => ({}) as Awaited<ReturnType<typeof gameMedia>>), gameText(game).catch(() => undefined)])
-  const snap = media.screenshots ?? (await libretroSnap(game))
+  const [media, about] = await Promise.all([gameMedia(game, ['marquees', 'screenshots', 'titlescreens', 'videos', 'physicalmedia']).catch(() => ({}) as Awaited<ReturnType<typeof gameMedia>>), gameText(game).catch(() => undefined)])
+  const cameOn = !game.path ? undefined : game.platform === 'ps2' ? ((await isCdImage(game.path)) ? 'cd' : undefined) : TAPE_SYSTEMS.has(game.platform) ? await tapeOrDisk(game.path) : undefined
+  const snap = media.screenshots ?? (await soonSnap(game))
   // None scraped: the console's own commercial (the Alpha theme's default media).
   const video = media.videos ?? defaultMedia(game, 'videos')
   // Every picture of it in play, for Game art: Screenshot's slideshow on the scene's screen: its title screen first.
@@ -165,6 +193,8 @@ async function consoleDetails(config: Config, id: string): Promise<SpotlightDeta
     video: video && artUrl(video),
     ...(video && !media.videos ? { videoIsDefault: true } : {}),
     screenshots,
+    medium: media.physicalmedia && artUrl(media.physicalmedia),
+    ...(cameOn ? { cameOn } : {}),
     description: about?.description,
     developer: about?.developer ?? about?.publisher,
     players: about?.players,

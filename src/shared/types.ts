@@ -678,6 +678,10 @@ export interface SpotlightDetails {
   videoIsDefault?: boolean
   /** All its pictures in play (title screen, screenshot), for Game art: Screenshot's slideshow. */
   screenshots?: string[]
+  /** A picture of its own disc, floppy or cartridge (ES-DE's physicalmedia), for Game art: Physical media. */
+  medium?: string
+  /** What its file says it came on, where a system had more than one: a PlayStation 2 game's CD (a blue one, not a DVD), a home computer's tape or disk. */
+  cameOn?: 'cd' | 'tape' | 'disk'
   /** From ES-DE's gamelist, for a console game: who made it, how many can play, its rating (0–1). */
   developer?: string
   players?: string

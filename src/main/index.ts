@@ -45,7 +45,7 @@ import { discardDraft, saveDraft } from './claudeTools'
 import { setJapaneseVoice, setSayingListener, setSpeechListeners, setVoice, speak } from './speech'
 import { ownVoices } from './ownVoices'
 import { claudeLook, isRobot, voiceName, type ClaudeLook } from '../shared/claudeVoices'
-import { spotlightDetails } from './spotlight'
+import { onLateSnap, spotlightDetails } from './spotlight'
 import { onSteamTrailer, STEAM_TRAILERS, stopSteamTrailers } from './library/steamTrailers'
 import { defaultMediaRoot, hasEsdeData, mediaDir as esdeMediaDir } from './library/esde'
 import { SECTION_STYLES, type SectionStyle, type TabSection } from '../shared/tabSections'
@@ -290,6 +290,7 @@ registerTerminal(toWindow, logInput)
 // The background artwork downloads, for the indicator in the corner.
 onArtProgress((progress) => win && !win.isDestroyed() && win.webContents.send('art:progress', progress))
 // A Steam game's trailer arrived: its details change (the list view's board picks it up).
+onLateSnap((id) => win && !win.isDestroyed() && win.webContents.send('spotlight:changed', id))
 onSteamTrailer((appid) => win && !win.isDestroyed() && win.webContents.send('spotlight:changed', `steam:${appid}`))
 ipcMain.handle('art:progress', () => artProgress())
 // The Claude app's Japanese is said by the translator's voice too, once it's downloaded.

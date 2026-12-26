@@ -7,7 +7,7 @@ import { initialOf, letterJump } from './listJump'
 import { type Direction, focus, JUMP_EVENT, OWN_DIRECTION_EVENT, SIDE_BAR_EVENT, TRAP_SIDE_BAR_EVENT, useTrapClose } from '../input/focus'
 import { play } from '../input/sounds'
 import { openGame } from '../launch'
-import { type BoardMedia, BoxStage, preloadCovers } from '../components/BoxStage'
+import { type BoardMedia, BoxStage, type Inside, preloadCovers } from '../components/BoxStage'
 import { hasBlankSleeves } from '../components/keepCase'
 import { flipTabView, hasGrid, type TabLayout, useCoverStickers, useListArt } from '../theme'
 import { useDetailsState } from '../components/Spotlight'
@@ -76,6 +76,8 @@ export interface ListSelected {
   marquee?: string
   /** The TV scene without its console (Game art: Screenshot). */
   noConsole?: boolean
+  /** Its disc or floppy, beside its box or alone (Game art: Physical media, Media only). */
+  inside?: Inside
   /** The attributes Y, X and Start act on (as on its card). */
   attrs: Record<string, string>
   /** A: what its card does (the title stands in for its card: windows open from it). */
@@ -473,7 +475,7 @@ export function ListView<T extends Entry>({ placeKey, tab, items, logo, consoleN
       {/* The box and the video board, floating in 3D (BoxStage): put away while a panel's out. */}
       <div className="list-art">
         {art ? art(item, !!panel) : (
-          <BoxStage cover={selected.cover} blankCase={selected.blankCase} title={item?.title} platform={selected.caseKind} year={selected.year} marquee={selected.marquee} noConsole={selected.noConsole} stickers={stickers} media={selected.media} soloBoard={selected.soloBoard} tvScene={selected.tvScene}
+          <BoxStage cover={selected.cover} blankCase={selected.blankCase} title={item?.title} platform={selected.caseKind} year={selected.year} marquee={selected.marquee} noConsole={selected.noConsole} stickers={stickers} media={selected.media} soloBoard={selected.soloBoard} tvScene={selected.tvScene} inside={selected.inside}
             hidden={!!panel}
             compact={grid}
             onScene={setInScene}
@@ -640,15 +642,18 @@ export function useGameSelected(item: RecentItem | null, tab?: string): ListSele
   // game's pictures in play; none, the console's commercial plays there instead.
   const shots = d.screenshots?.length ? d.screenshots : d.screenshot ? [d.screenshot] : []
   const shotMedia = useBoardMedia(ready && art === 'screenshot', shots[0], shots.length ? undefined : d.video, shots.length > 0, shots)
+  const inside: Inside | undefined = item && (art === 'physical' || art === 'media') ? { layout: art === 'physical' ? 'beside' : 'alone', picture: d.medium, cameOn: d.cameOn, ready } : undefined
+  const boxed = art === 'both' || art === 'poster' || !!inside
   return {
     facts: item ? shelfFactsOf(item, undefined, d) : [],
-    cover: art === 'both' || art === 'poster' ? (item?.box ?? item?.cover) : undefined,
-    blankCase: !!item && (art === 'both' || art === 'poster'),
+    inside,
+    cover: boxed ? (item?.box ?? item?.cover) : undefined,
+    blankCase: !!item && boxed,
     caseKind: item?.cabinet ?? item?.platform ?? '',
     // A game without a clip: its screenshot on the TV (Game art: Box art and video), rather than a dark screen.
     // Video (Henry 2026-12-17): the clip on the TV or handheld alone, as Screenshot, not floating on its own board;
     // a game without one shows its picture there rather than a dark screen.
-    media: art === 'poster' ? null : art === 'screenshot' ? shotMedia : media?.video || art === 'both' || art === 'video' ? media : null,
+    media: art === 'poster' || inside ? null : art === 'screenshot' ? shotMedia : media?.video || art === 'both' || art === 'video' ? media : null,
     soloBoard: false,
     tvScene: art === 'both' || art === 'video',
     year: item?.year,

@@ -187,7 +187,7 @@ export async function gameText(game: Lookup & { platform: string }): Promise<Gam
 // ── Pictures and videos: downloaded_media/<system>/<kind>/<the game's file name>.<png|jpg|mp4> ──
 
 /** The kinds pistonTV uses, by ES-DE's folder names. */
-export type MediaKind = 'covers' | 'fanart' | 'marquees' | 'screenshots' | 'titlescreens' | 'videos'
+export type MediaKind = 'covers' | 'fanart' | 'marquees' | 'screenshots' | 'titlescreens' | 'videos' | 'physicalmedia'
 
 const MEDIA_EXT = /\.(png|jpe?g|webp|gif|mp4|mkv|webm)$/i
 
@@ -233,13 +233,17 @@ export type GameMedia = Partial<Record<MediaKind, string>>
 export async function gameMedia(game: Lookup & { platform: string }, kinds: MediaKind[] = ['covers', 'fanart', 'marquees', 'screenshots']): Promise<GameMedia> {
   const root = await mediaDir()
   const media: GameMedia = {}
-  for (const system of systemsFor(game)) {
-    for (const kind of kinds) {
-      if (media[kind]) continue
-      const found = (await mediaFinder(join(root, system, kind)))(game)
-      if (found) media[kind] = found.path
-    }
-  }
+  // Every kind at once: the first time, each is a folder to read, slow on a network drive.
+  await Promise.all(
+    kinds.map(async (kind) => {
+      for (const system of systemsFor(game)) {
+        const found = (await mediaFinder(join(root, system, kind)))(game)
+        if (!found) continue
+        media[kind] = found.path
+        return
+      }
+    })
+  )
   return media
 }
 

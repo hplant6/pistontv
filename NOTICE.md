@@ -70,6 +70,7 @@ either version 3 of the License, or (at your option) any later version. See
 | Inter (Slate's Glass type) | `src/renderer/src/assets/fonts/` | Rasmus Andersson (The Inter Project Authors) | SIL Open Font License 1.1 (`Inter-OFL.txt`) |
 | Readex Pro (Slate's Tonal type) | `src/renderer/src/assets/fonts/` | The Readex Pro Project Authors (Thomas Jockin, Nadine Chahine and others) | SIL Open Font License 1.1 (`ReadexPro-OFL.txt`) |
 | Google Sans Flex (one of Slate's fonts) | `src/renderer/src/assets/fonts/`, unmodified | Google LLC (The Google Sans Flex Authors) | SIL Open Font License 1.1 (`GoogleSansFlex-OFL.txt`); "Google", "Google Sans" and "Google Sans Flex" are trademarks of Google LLC (`GoogleSansFlex-TRADEMARKS.md`); no affiliation with or endorsement by Google is implied |
+| Permanent Marker (titles on discs and floppies) | `src/renderer/src/assets/fonts/` | Font Diner, Inc. | Apache License 2.0 (`PermanentMarker-LICENSE.txt`) |
 | React, three.js, hls.js, qrcode and other npm dependencies | `package.json` | their authors | MIT / Apache-2.0 / ISC (see each package) |
 
 All the built-in music above (Chris Zabriskie's and the Retro playlist's) is loudness-matched to -16 LUFS (EBU R128) when re-encoded; nothing else about the recordings is changed.

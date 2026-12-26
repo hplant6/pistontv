@@ -8,7 +8,11 @@ groups of `- ` points. Collect changes under `## Unreleased` until then.
 
 ## Unreleased
 
+### Fixed
+- A game with no scraped screenshot shows its logo, facts and video at once, rather than waiting while one is looked for online.
+
 ### Added
+- **Two new looks for a game's art**: Physical media shows its box with the disc, floppy, tape, cartridge or card that came in it, and Media only that by itself, turning over now and then to show its other side. Each is its real size and colour: black PlayStation discs, blue PS2 CDs, the GameCube's small ones, the PSP's UMD, 3.5-, 5.25- and 3-inch floppies, Famicom disks and LaserDiscs. They're printed with the pictures ES-DE has scraped (its physical media), or a title written on in marker pen. Settings → Theme → Game art, or a tab's Filters. Nintendo's and Sega's cartridges are here, from the NES and Genesis to the Game Boy Advance and Game Gear, in the shape and colour of each game's own (a gold Zelda, a black Killer Instinct, Electronic Arts' with the yellow tab). Home computers have their cassettes, with the reels and tape behind the window: the Spectrum, ZX81, Oric, Atom, PET, Dragon 32 and Thomson, and any Commodore 64, Amstrad or BBC game whose picture or file says it came on tape. The cards are here as well, with their gold contacts: HuCards for the PC Engine, TurboGrafx-16 and SuperGrafx, and the DS, 3DS, Switch (red for the Switch 2), PS Vita, N-Gage and Palm. Then Atari's (the 2600, 5200, 7800, XE, Lynx and Jaguar), the Neo Geo and Neo Geo Pocket, MSX with its tapes and floppies, the see-through WonderSwan, ColecoVision, Intellivision and GX4000. And the small ones: Vectrex, Odyssey 2, Supervision, Game Master, Gamate, Mega Duck, Game.com, Pokémon mini, Super A’Can, V.Smile, Super Cassette Vision, PV-1000, CreatiVision, Channel F, Arcadia, Astrocade, Adam and Atari 800.
 - **Sega's consoles have their controllers**: the Genesis and both Mega Drives, Sega CD, 32X, Master System, SG-1000, both Saturns, Dreamcast and LaserActive each turn with their own pad plugged in.
 - **Nintendo's too**: the NES, Super Nintendo, Super Famicom, Nintendo 64 and GameCube have their pads plugged in, the Wii its Remote and the Wii U its GamePad.
 - **And NEC's**: the PC Engine, TurboGrafx-16, TurboDuo and PC-FX have their pads plugged in.

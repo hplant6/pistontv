@@ -5,6 +5,13 @@
   src: url('./assets/fonts/TiltWarp.ttf') format('truetype');
 }
 
+/* Permanent Marker (Apache License 2.0): a title written on a disc or floppy with no picture of its own (gameMedia.ts). */
+@font-face {
+  font-family: 'Permanent Marker';
+  font-weight: 400;
+  src: url('./assets/fonts/PermanentMarker.ttf') format('truetype');
+}
+
 /* Slate's fonts (Settings → Theme → Font; slate.css), all SIL Open Font License, all variable 100-900.
    Google Sans Flex is Google's own file, unmodified: its trademark terms allow the name only so. */
 @font-face {

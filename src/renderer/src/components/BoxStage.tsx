@@ -5,6 +5,8 @@ import { pacer } from '../background/pace'
 import { currentGlow, watchGlow } from './backdropGlow'
 import { addWindows, isGlossy, studioLit, studioRoom } from './studioRoom'
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
+import { makeGameMedia, mediumSize } from './gameMedia'
+import { type CameOn, hasMedium, mediumFor } from './gameMedium'
 import { blankSleeve, CLAMSHELL_YAW, isClamshell, keepCaseFor, loadKeepCase, makeKeepCase, spinePrintFor, type KeepCase } from './keepCase'
 import { withStickers } from './stickers'
 import { arrival, ARRIVE_ABOVE, ARRIVE_BACK } from '../background/product/arrival'
@@ -122,6 +124,18 @@ interface Box {
   yaw?: number
   /** Where it stands alone (the TV scene moves it from here). */
   home?: THREE.Vector3
+  /** Units to a real mm (a keep case's, a cardboard box's), and how far its front stands out. */
+  perMm?: number
+  front?: number
+  /** Game art: Physical media: where the game's disc or floppy goes beside its case, and it, once it's in (gameMedia.ts). */
+  slot?: { x: number; width: number; bottom: number; z: number; perMm: number }
+  slotAsked?: boolean
+  inside?: { object: THREE.Object3D; y: number; since: number }
+  /** What it shows (show's id), and for whom. */
+  id?: string
+  game?: { platform: string; title: string; cover?: string }
+  /** Media only: turns over now and then, to show its other side. */
+  turns?: boolean
   /** A new system's first case: kept out until it's known whether it stands before a TV (or this time's up). */
   hold?: number
 }
@@ -190,6 +204,8 @@ function makeKeepBox(made: ReturnType<typeof makeKeepCase>, centre = false): Box
     since: performance.now(),
     width: made.width,
     height: made.height,
+    perMm: made.front?.perMm,
+    front: made.front?.z,
     centre
   }
 }
@@ -288,8 +304,65 @@ interface Props {
   stickers?: boolean
   /** The TV scene even with no clip (yet): the screenshot or a dark screen, never the case alone (Henry 2026-12-13). */
   tvScene?: boolean
+  /** What came in the box (gameMedia.ts): beside its case, or alone in its place. */
+  inside?: Inside
   /** Cover grid: the case alone a little smaller, standing where it did, its top clear of the logo over it (Henry 2026-12-17). */
   compact?: boolean
+}
+
+export interface Inside {
+  layout: 'beside' | 'alone'
+  /** The game's own disc's or floppy's picture (ES-DE's physicalmedia). */
+  picture?: string
+  /** Whether the picture's known yet (its details are in). */
+  ready: boolean
+  /** What its file says it came on. */
+  cameOn?: CameOn
+}
+
+/** Beside its case: how much of the case the disc or floppy covers (a share of the narrower one), and how wide the two can be. */
+const INSIDE_OVERLAP = 0.4
+const INSIDE_WIDTH = 0.98
+const INSIDE_WIDTH_COMPACT = 0.9
+/** Alone: the middle of the space beside the list. */
+const ALONE_X = 0.05
+/** Coming out from the case's side (ms). */
+const INSIDE_MS = 420
+/** Alone: how long it shows its front, its back, and takes to turn (ms). */
+const TURN = { front: 6000, back: 3500, turn: 1500 }
+/** How far round it is, `t` ms after it came in: still, half a turn, still, the other half. */
+function turnedOver(t: number): number {
+  const soft = (x: number): number => x * x * x * (x * (6 * x - 15) + 10)
+  const at = t % (TURN.front + TURN.back + 2 * TURN.turn)
+  if (at < TURN.front) return 0
+  if (at < TURN.front + TURN.turn) return Math.PI * soft((at - TURN.front) / TURN.turn)
+  const back = at - TURN.front - TURN.turn
+  return back < TURN.back ? Math.PI : Math.PI * (1 + soft((back - TURN.back) / TURN.turn))
+}
+
+/** Makes room beside a case for what came in it: the two as large as fit, the disc or floppy in front at its foot, at its real size against the case. */
+function layBeside(box: Box, platform: string, compact: boolean): void {
+  const own = mediumFor(platform, null)
+  if (!own) return
+  const size = mediumSize(own.medium.model)
+  // Never larger than its box, whatever that was taken to measure (a LaserDisc's cover isn't always its jacket).
+  const perMm = Math.min(box.perMm ?? box.height / 190, (0.95 * Math.max(box.width, box.height)) / Math.max(...size))
+  const w = size[0] * perMm
+  const total = box.width + w - INSIDE_OVERLAP * Math.min(w, box.width)
+  const s = Math.min(1, (compact ? INSIDE_WIDTH_COMPACT : INSIDE_WIDTH) / total)
+  const x = ((box.width - total) / 2) * s
+  for (const name of ['box', 'shadow']) {
+    const part = box.group.getObjectByName(name)!
+    part.position.x = x
+    if (name === 'box') part.scale.multiplyScalar(s)
+  }
+  // Clear of the case's near edge as it's turned, and of its own far one.
+  const z = ((box.width / 2) * Math.sin(Math.abs(box.yaw ?? YAW)) + (box.front ?? box.width * 0.08)) * s + 0.02
+  box.group.getObjectByName('shadow')!.position.y = (-box.height * s) / 2 - 0.1
+  box.slot = { x: ((total - w) / 2) * s, width: w * s, bottom: (-box.height * s) / 2, z, perMm: perMm * s }
+  box.width = total * s
+  box.height *= s
+  box.centre = true
 }
 
 /** How far the canvas runs past the frame the scene is laid out in (CSS .list-box), so shadows aren't cut off. */
@@ -612,13 +685,17 @@ interface Live {
   tv: TvKind | null
   hidden: boolean
   compact?: boolean
+  /** What came in the box, where its system has one. */
+  inside: Inside | null
 }
 
-function liveOf({ platform, year, media = null, hidden = false, soloBoard = false, onScene, marquee, noConsole = false, stickers = true, tvScene = false, compact = false }: Props): Live {
+function liveOf({ platform, year, media = null, hidden = false, soloBoard = false, onScene, marquee, noConsole = false, stickers = true, tvScene = false, compact = false, inside }: Props): Live {
   // The TV scene whether or not the game has a clip (yet), its screenshot or a dark screen instead, where the art asks for it
   // (tvScene) and always for the arcade cabinets: the old case-and-board scene never shows between games (Henry 2026-12-13).
-  const era = soloBoard ? null : tvFor(platform, year)
-  return { stickers, noConsole, marquee, onScene, solo: soloBoard, platform, year, tv: era && (media || tvScene || NO_CASE.has(era)) ? era : null, hidden, compact }
+  const shownInside = inside && hasMedium(platform) ? inside : null
+  // (A LaserDisc's disc too, asked for: not its cabinet.)
+  const era = soloBoard || shownInside ? null : tvFor(platform, year)
+  return { stickers, noConsole, marquee, onScene, solo: soloBoard, platform, year, tv: era && (media || tvScene || NO_CASE.has(era)) ? era : null, hidden, compact, inside: shownInside }
 }
 
 interface Stage {
@@ -709,7 +786,7 @@ function BoxCanvas(props: Props) {
   }, [hidden])
   useEffect(() => {
     stage.current!.show(cover, platform, title, blankCase)
-  }, [cover, platform, title, blankCase, stickers])
+  }, [cover, platform, title, blankCase, stickers, props.inside?.layout, props.inside?.picture, props.inside?.ready, props.inside?.cameOn])
   useEffect(() => {
     stage.current!.showMedia(media)
   }, [media])
@@ -722,7 +799,7 @@ function BoxCanvas(props: Props) {
 }
 
 function makeStage(): Stage {
-  let live: Live = { stickers: true, noConsole: false, solo: false, platform: '', tv: null, hidden: false }
+  let live: Live = { stickers: true, noConsole: false, solo: false, platform: '', tv: null, hidden: false, inside: null }
   const canvas = document.createElement('canvas')
   canvas.className = 'list-box'
   canvas.setAttribute('aria-hidden', 'true')
@@ -984,10 +1061,39 @@ function makeStage(): Stage {
       .catch((err) => console.warn(`scene console ${platform}:`, err))
   }
 
+  /** Game art: Physical media: the shown case's disc or floppy, put beside it once its picture's known. */
+  const putInside = (): void => {
+    const box = boxes[0]
+    const inside = live.inside
+    if (!box?.slot || !box.game || box.slotAsked || box.id !== wanted || inside?.layout !== 'beside' || !inside.ready) return
+    box.slotAsked = true
+    const { platform, title, cover } = box.game
+    const slot = box.slot
+    void Promise.all([inside.picture ? loadCover(inside.picture) : null, cover ? loadCover(cover) : null]).then(async ([picture, front]) => {
+      const made = await makeGameMedia(platform, title, picture?.image ?? null, front?.image ?? null, inside.cameOn, () => slot.perMm, studioTexture)
+      if (!made) return
+      await prepare(made.object)
+      if (boxes[0] !== box) {
+        for (const spent of [...made.materials, ...made.textures]) spent.dispose()
+        return
+      }
+      box.materials.push(...made.materials)
+      box.textures.push(...made.textures)
+      // Wider than the room left (a floppy where a tape's usual): over the case, rather than off the edge.
+      slot.x -= Math.max(0, made.width - slot.width) / 2
+      box.inside = { object: made.object, y: slot.bottom + made.height / 2, since: performance.now() }
+      made.object.visible = false
+      box.group.add(made.object)
+      dirty = true
+    })
+  }
+
   let shownConsole: string | null = null
   const show: Stage['show'] = (url, console, title, blank) => {
-    const id = `${url ?? ''}|${console}|${title}|${blank}|${live.stickers}`
-    if (id === wanted) return
+    const inside = live.inside
+    // Alone: the disc waits for its picture (the last one stays till then). Beside: the case comes at once, the disc once its picture's known.
+    const id = `${url ?? ''}|${console}|${title}|${blank}|${live.stickers}|${inside?.layout ?? ''}|${inside?.layout === 'alone' ? `${inside.ready}|${inside.picture ?? ''}|${inside.cameOn ?? ''}` : ''}`
+    if (id === wanted) return putInside()
     wanted = id
     // One board at a time (fading ones overlapped and showed through each other when moving
     // fast): the shown one stays until the new cover's ready, then they swap at once, as Alpha's
@@ -998,18 +1104,22 @@ function makeStage(): Stage {
         dispose(box)
       }
       if (next) {
+        next.id = id
+        next.game = { platform: console, title, cover: url }
+        if (live.inside?.layout === 'beside') layBeside(next, console, !!live.compact)
         // Its system has a TV and a clip may be coming: wait for it, so the case doesn't show in the poster
         // layout and then move (Henry).
-        if (fresh && tvFor(console) && !live.solo) {
+        if (fresh && tvFor(console) && !live.solo && !live.inside) {
           next.hold = performance.now() + 1500
           next.group.visible = false
         }
         // A tape and a record stand lower (Henry 2026-12-14), clear of the logo top right, nearer the floor.
         const lower = console === 'music' || keepCaseFor(console)?.model === 'vhs' ? LOWERED : 0
-        next.group.position.set(BOX_RIGHT - next.width / 2, (next.centre ? SCREEN_MIDDLE : BOX_TOP - next.height / 2) - lower, 0)
+        next.group.position.set(next.turns ? ALONE_X : BOX_RIGHT - next.width / 2, (next.centre ? SCREEN_MIDDLE : BOX_TOP - next.height / 2) - lower, 0)
         next.home = next.group.position.clone()
         boxes.push(next)
         scene.add(next.group)
+        putInside()
       }
       dirty = true
     }
@@ -1023,9 +1133,22 @@ function makeStage(): Stage {
     const fresh = console !== shownConsole
     if (fresh) swap(null)
     shownConsole = console
+    if (inside?.layout === 'alone' && hasMedium(console)) {
+      if (!inside.ready) return
+      void Promise.all([inside.picture ? loadCover(inside.picture) : null, url ? loadCover(url) : null]).then(async ([picture, cover]) => {
+        // Nearer one another than they really are: a GameCube's a little smaller than a DVD, a LaserDisc no bigger than the space.
+        const made = await makeGameMedia(console, title, picture?.image ?? null, cover?.image ?? null, inside.cameOn, ([w, h]) => Math.min(0.96, 0.86 * (Math.max(w, h) / 120) ** 0.35) / Math.max(w, h), studioTexture)
+        if (!made) return wanted === id ? swap(cover ? makeBox(cover, console) : null) : undefined
+        const box = { ...makeKeepBox(made, true), turns: true }
+        await prepare(box.group)
+        if (wanted !== id) return dispose(box)
+        swap(box)
+      })
+      return
+    }
     const turned = <T extends object>(box: T): T & { yaw?: number } => (isClamshell(console) ? { ...box, yaw: CLAMSHELL_YAW } : isCardboard(console) ? { ...box, yaw: CARD_YAW } : box)
-    // Every blank case with Henry's stickers on (stickers.ts), once they're on.
-    const stuck = (made: KeepCase, then: (made: KeepCase) => void, noBoxes = true): void => {
+    // Every blank case with Henry's stickers on (stickers.ts), once they're on (no "box only" on one with its disc beside it).
+    const stuck = (made: KeepCase, then: (made: KeepCase) => void, noBoxes = inside?.layout !== 'beside'): void => {
       void withStickers(made, title, noBoxes).then((m) => (wanted === id ? then(m) : undefined))
     }
     // A game's own cover gets them too, a badge and its price, never a no-box sticker (Henry 2026-12-13).
@@ -1351,7 +1474,8 @@ function makeStage(): Stage {
       const bob = moving ? Math.sin(now / 1300) * 0.018 * (1 - ease) : 0
       const sway = moving ? Math.sin(now / 2600) * 0.025 * (1 - ease) : 0
       mesh.position.y = bob
-      mesh.rotation.set(TILT, (box.yaw ?? YAW) + (TV_CASE.yaw + (TV_CASE_YAW[tv?.kind ?? 'flat'] ?? 0)) * ease + sway, 0)
+      const over = box.turns && moving ? turnedOver(now - box.since) : 0
+      mesh.rotation.set(TILT, over + (box.yaw ?? YAW) + (TV_CASE.yaw + (TV_CASE_YAW[tv?.kind ?? 'flat'] ?? 0)) * ease + sway, 0)
       // In the TV scene: smaller, in front of the TV to the right, its bottom on the floor.
       if (box.home) {
         // As tall as a tall case, no wider than one (a wide box, an SNES's, smaller).
@@ -1373,6 +1497,16 @@ function makeStage(): Stage {
         )
       }
       shadow.scale.set(1 - bob * 4, 1, 1)
+      if (box.inside && box.slot) {
+        // Out from behind the case's edge as it comes in; then floating a little out of step with it.
+        const t = moving ? Math.min(1, Math.max(0, (now - box.inside.since) / INSIDE_MS)) : 1
+        const out = 1 - (1 - t) ** 3
+        const { object, y } = box.inside
+        object.visible = true
+        object.scale.setScalar(0.82 + 0.18 * out)
+        object.position.set(box.slot.x - 0.12 * (1 - out), y + (moving ? Math.sin(now / 1300 - 0.7) * 0.014 : 0), box.slot.z)
+        object.rotation.set(TILT, YAW * 0.7 + (moving ? Math.sin(now / 2600 - 0.7) * 0.05 : 0), 0)
+      }
       if (!box.group.userData.casts) {
         mesh.traverse((o) => (o.castShadow = true))
         box.group.userData.casts = true
