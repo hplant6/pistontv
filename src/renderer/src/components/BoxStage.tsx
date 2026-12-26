@@ -409,7 +409,7 @@ const TV: Record<TvKind, { width: number; x: number; z: number; yaw: number }> =
   // Wider than it looks: its control panel stands well out before its screen.
   vewlix: { width: 0.47, x: -0.118, z: 0.08, yaw: -0.34 },
   // Its seat before it: further back, and turned to show the screen past it.
-  racecab: { width: 0.43, x: -0.118, z: -0.02, yaw: -0.36 },
+  racecab: { width: 0.505, x: -0.118, z: -0.02, yaw: -0.36 },
   // Its picture's deep under its head: turned less than its length asks for, to keep the picture in view.
   pinball: { width: 0.345, x: -0.118, z: 0.02, yaw: -0.2 },
   mvs: { width: 0.36, x: -0.118, z: 0.12, yaw: -0.3 },

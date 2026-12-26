@@ -234,19 +234,20 @@ const SPECS: Record<TvKind, Spec> = {
     marquee: { x: 0, y: 1.624, z: 0, w: 0.628, h: 0.196, tilt: 0, material: 'UP marquee' }
   },
   racecab: {
-    // The arcade's driving games on a sit-down cabinet of our own design, of a 1990s racer's proportions, its seat before
-    // its screen, built in Blender (2026-12-24).
+    // The arcade's driving games on a sit-down racer: one seat of Sega's 1994 Daytona USA twin, traced from the side
+    // view and sizes in Sega's manuals and from photos, its name and artwork our own (Henry 2026-12-26). The coin tower
+    // on its left puts the screen right of its middle.
     url: 'private/racecab.vtm',
-    width: 0.82,
+    width: 0.936,
     bottom: 0,
-    screen: { x: 0, y: 1.194, w: 0.552, h: 0.414, z: -0.27 },
+    screen: { x: 0.038, y: 1.256, w: 0.552, h: 0.414, z: -0.303 },
     picture: 'surface',
     screenMaterial: 'RC Screen',
     // As the upright's.
     shine: 0.02,
-    reflect: { 'RC dash': 0.12, 'RC bezel': 0.12, 'RC bezel wall': 0.12 },
+    reflect: { 'RC bezel': 0.12, 'RC bezel wall': 0.12 },
     tone: 0.9,
-    marquee: { x: 0, y: 1.77, z: 0, w: 0.79, h: 0.222, tilt: 0, material: 'RC marquee' }
+    marquee: { x: 0.038, y: 1.727, z: 0, w: 0.842, h: 0.258, tilt: 0, material: 'RC marquee' }
   },
   pinball: {
     // A pinball machine with a monitor in it (Henry 2026-12-25): the body of 1999's Revenge From Mars, artwork our own,
