@@ -10,7 +10,7 @@ import { studioLit } from './studioRoom'
 // 2026-12-23), the HD ones on a flat screen. Private models,
 // each exported with its screen mapped edge to edge.
 
-export type TvKind = 'flat' | 'crt70' | 'crt80' | 'crt90' | 'crt00' | 'cabinet' | 'astrocity' | 'naomicab' | 'atomiscab' | 'upright' | 'laserdisccab' | 'vewlix' | 'racecab' | 'pinball' | 'mvs' | 'gameboy' | 'gameboycolor' | 'gba' | 'nds' | 'n3ds' | 'gamegear' | 'lynx' | 'ngpc' | 'rgrotate' | 'pocketmicro' | 'pokemini' | 'megaduck' | 'supervision' | 'arduboy' | 'gamecom' | 'gamate' | 'gmaster' | 'ngp' | 'wonderswan' | 'wonderswanmono' | 'palm' | 'nokia3650' | 'vmu' | 'pocketstation' | 'macbook' | 'ngage' | 'psp' | 'psvita' | 'switch' | 'switch2' | 'steamdeck' | 'vectrex' | 'amiga' | 'dos' | 'x68000' | 'fmtowns' | 'pc88' | 'pc98' | 'apple2' | 'apple2gs' | 'macintosh' | 'pet' | 'trs80' | 'atarist' | 'x1'
+export type TvKind = 'flat' | 'crt70' | 'crt80' | 'crt90' | 'crt00' | 'cabinet' | 'astrocity' | 'naomicab' | 'atomiscab' | 'upright' | 'laserdisccab' | 'vewlix' | 'racecab' | 'guncab' | 'pinball' | 'mvs' | 'gameboy' | 'gameboycolor' | 'gba' | 'nds' | 'n3ds' | 'gamegear' | 'lynx' | 'ngpc' | 'rgrotate' | 'pocketmicro' | 'pokemini' | 'megaduck' | 'supervision' | 'arduboy' | 'gamecom' | 'gamate' | 'gmaster' | 'ngp' | 'wonderswan' | 'wonderswanmono' | 'palm' | 'nokia3650' | 'vmu' | 'pocketstation' | 'macbook' | 'ngage' | 'psp' | 'psvita' | 'switch' | 'switch2' | 'steamdeck' | 'vectrex' | 'amiga' | 'dos' | 'x68000' | 'fmtowns' | 'pc88' | 'pc98' | 'apple2' | 'apple2gs' | 'macintosh' | 'pet' | 'trs80' | 'atarist' | 'x1'
 
 interface Spec {
   url: string
@@ -248,6 +248,22 @@ const SPECS: Record<TvKind, Spec> = {
     reflect: { 'RC bezel': 0.12, 'RC bezel wall': 0.12 },
     tone: 0.9,
     marquee: { x: 0.038, y: 1.727, z: 0, w: 0.842, h: 0.258, tilt: 0, material: 'RC marquee' }
+  },
+  guncab: {
+    // The arcade's light gun games on a twin with a screen, a gun and a pedal each: the shape and sizes of Namco's 1997
+    // Time Crisis II, from its manual's drawings and photos, its name and artwork our own (Henry 2026-12-26). The clip
+    // plays on both screens (one material, each with its own UVs 0..1).
+    url: 'private/guncab.vtm',
+    width: 1.507,
+    bottom: 0,
+    screen: { x: 0, y: 1.245, w: 0.536, h: 0.402, z: -0.22 },
+    picture: 'surface',
+    screenMaterial: 'GC Screen',
+    // As the upright's.
+    shine: 0.02,
+    reflect: { 'GC bezel wall': 0.12 },
+    tone: 0.9,
+    marquee: { x: 0, y: 1.935, z: 0, w: 1.432, h: 0.292, tilt: 0, material: 'GC marquee' }
   },
   pinball: {
     // A pinball machine with a monitor in it (Henry 2026-12-25): the body of 1999's Revenge From Mars, artwork our own,
@@ -882,6 +898,8 @@ const ERA: Record<string, TvKind> = {
   mvs: 'mvs',
   // Driving games, of every board (RecentItem.cabinet).
   racing: 'racecab',
+  // Light gun games, likewise.
+  shooting: 'guncab',
   // The early 2000s, 4:3 (Henry 2026-12-23).
   ps2: 'crt00', gamecube: 'crt00', xbox: 'crt00',
   // Flat screens; the Wii too, its clips mostly widescreen (Henry 2026-12-23).
