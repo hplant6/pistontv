@@ -4,7 +4,7 @@ import { listOrder, resolveSections, type TabSection } from '../../../shared/tab
 import { LibraryToolbar, type ToolbarMenu } from '../components/LibraryToolbar'
 import { MUSIC_EVENT, openMusicAt } from '../components/MusicApp'
 import { openNowPlaying } from '../music/nowPlaying'
-import { playerState, playNext, subscribe } from '../music/player'
+import { linedUp, playerState, playNext, subscribe } from '../music/player'
 import { TabCustomize } from '../components/TabCustomize'
 import { useDrag } from '../input/drag'
 import { useScrollTilt } from '../scrollTilt'
@@ -1051,10 +1051,50 @@ function AlbumPage({ album, onPlay, onBack }: { album: MusicAlbum; onPlay: (at: 
   )
 }
 
-/** Play next (Henry 2026-12-19): lined up after what's playing, and said so. */
-function lineUp(songs: MusicTags[], name: string): void {
-  const lined = playNext(songs)
-  toast(lined ? `Playing next: ${name}` : `${name} is playing now`)
+/** Play next (Henry 2026-12-19): a song after the one playing, an album or playlist (`together`) after the album that's on; and said so. */
+function lineUp(songs: MusicTags[], name: string, together: boolean, already: boolean): void {
+  if (already) return toast(`${name} is already lined up`)
+  if (!playNext(songs, together)) return toast(`${name} is playing now`)
+  const { queue, order, at } = playerState()
+  const mine = new Set(songs.map((s) => s.path))
+  const first = order.findIndex((i, position) => position > at && mine.has(queue[i].path))
+  // What it waits for: the rest of the album that's on, or another lined up before it.
+  const before = first > at + 1 ? queue[order[first - 1]] : undefined
+  toast(before ? `Playing next, after ${together ? (before.album ?? before.title) : before.title}: ${name}` : `Playing next: ${name}`)
+}
+
+/** What Play next has lined up, kept up to date (not with every second of the song). */
+function useLinedUp(): ReturnType<typeof linedUp> {
+  const [lined, setLined] = useState(linedUp)
+  useEffect(() => {
+    let { order, at } = playerState()
+    setLined(linedUp())
+    return subscribe((state) => {
+      if (state.order === order && state.at === at) return
+      ;({ order, at } = state)
+      setLined(linedUp())
+    })
+  }, [])
+  return lined
+}
+
+/** A Play next button: gold with a tick while what it's for is lined up (Henry 2026-12-26), so it's seen to have worked. */
+function PlayNextButton({ lined, label, className, onFocus, onPress }: { lined: boolean; label?: string; className?: string; onFocus?: (event: React.FocusEvent<HTMLElement>) => void; onPress: () => void }) {
+  return (
+    <button
+      className={`files-action display play-next${lined ? ' lined' : ''}${className ? ` ${className}` : ''}`}
+      tabIndex={-1}
+      data-focusable=""
+      data-select-sound="move"
+      aria-label={label && (lined ? `${label}: lined up` : label)}
+      onFocus={onFocus}
+      onClick={onPress}
+    >
+      {/* Both words in one place, so it's no wider once pressed. */}
+      <span aria-hidden={lined}>Play next</span>
+      <span aria-hidden={!lined}>✓ Up next</span>
+    </button>
+  )
 }
 
 /** A 2×2 of the first four different covers among songs (one cover alone fills it). */
@@ -1133,6 +1173,8 @@ function SongsPage({
   }, [])
   const discs = new Set(songs?.map((s) => s.disc ?? 1)).size > 1
   const playing = useSomethingPlaying()
+  const lined = useLinedUp()
+  const allLined = !!songs?.length && songs.every((s) => lined.all.has(s.path))
   return (
     <div className="media-show music-page" ref={root} data-focus-trap="">
       {backdrop && <img className="media-show-backdrop music-page-backdrop" src={backdrop} alt="" />}
@@ -1147,9 +1189,7 @@ function SongsPage({
               Play all
             </button>
             {playing && !!songs?.length && (
-              <button className="files-action display" tabIndex={-1} data-focusable="" data-select-sound="move" onClick={() => lineUp(songs, songs.length === 1 ? songs[0].title : `${title} (${songs.length} songs)`)}>
-                Play next
-              </button>
+              <PlayNextButton lined={allLined} onPress={() => lineUp(songs, songs.length === 1 ? songs[0].title : `${title} (${songs.length} songs)`, true, allLined)} />
             )}
             <button className="files-action display" tabIndex={-1} data-focusable="" data-select-sound="move" onClick={(e) => onPlay(0, true, e.currentTarget)}>
               Shuffle
@@ -1210,21 +1250,17 @@ function SongsPage({
             </button>
             {/* While something plays: right from the song, Play next (shown on the song the cursor's on). */}
             {playing && !grabbed && (
-              <button
-                className="files-action display music-play-next"
-                tabIndex={-1}
-                data-focusable=""
-                data-select-sound="move"
-                aria-label={`Play ${s.title} next`}
+              <PlayNextButton
+                className="music-play-next"
+                lined={lined.songs.has(s.path)}
+                label={`Play ${s.title} next`}
                 onFocus={(event) => {
                   const box = list.current
                   const row = event.currentTarget.parentElement
                   if (box && row) box.scrollTop = row.offsetTop - (box.clientHeight - row.offsetHeight) / 2
                 }}
-                onClick={() => lineUp([s], s.title)}
-              >
-                Play next
-              </button>
+                onPress={() => lineUp([s], s.title, false, lined.songs.has(s.path))}
+              />
             )}
           </div>
         ))}
