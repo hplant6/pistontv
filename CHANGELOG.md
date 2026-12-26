@@ -9,6 +9,9 @@ groups of `- ` points. Collect changes under `## Unreleased` until then.
 ## Unreleased
 
 ### Added
+- **Sega's consoles have their controllers**: the Genesis and both Mega Drives, Sega CD, 32X, Master System, SG-1000, both Saturns, Dreamcast and LaserActive each turn with their own pad plugged in.
+- **Nintendo's too**: the NES, Super Nintendo, Super Famicom, Nintendo 64 and GameCube have their pads plugged in, the Wii its Remote and the Wii U its GamePad.
+- **And NEC's**: the PC Engine, TurboGrafx-16, TurboDuo and PC-FX have their pads plugged in.
 - **The album you're playing is on the record player** in the Music tab: its cover is the record's label, turning at 33⅓ while the song plays and winding down when you pause. The record player is a new one too, a gloss black Rega Planar 3.
 - The Video tab has a new pile of tapes: eight brands of blank tape from a 1980s that never was, and a few home recordings.
 - **TIC-80** tab: games in roms/tic80 open in RetroArch's TIC-80, no BIOS needed. It has a turning red and gold AYANEO Pocket Micro, and in the 3D game view each game's clip plays on its screen.

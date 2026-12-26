@@ -519,7 +519,8 @@ const SCENE_CONSOLES: Record<string, { product: string; cm: number; yaw?: number
   megadrivejp: { product: 'megadrivejp', cm: 34 },
   tg16: { product: 'tg16', cm: 35.6 },
   // A tiny 14 cm, the smallest console there is: larger than to scale, still the smallest here.
-  pcengine: { product: 'pcengine', cm: 24 },
+  // The width is with its pad, out to the left.
+  pcengine: { product: 'pcengine', cm: 29, dz: -0.05 },
   // Twice the PC Engine across, with its pad before it.
   supergrafx: { product: 'supergrafx', cm: 30 },
   // A TurboGrafx-CD game: the TurboDuo, which played them itself. Deep, so a little under its 36 cm: clear of the case.
@@ -536,7 +537,8 @@ const SCENE_CONSOLES: Record<string, { product: string; cm: number; yaw?: number
   neogeocd: { product: 'neogeocd', cm: 26.4 },
   // A tower, narrow across its front: smaller than to scale and turned to show its vented side, so it
   // doesn't hide the screen (to scale it stood nearly as tall as the PVM).
-  pcfx: { product: 'pcfx', cm: 11.5, yaw: 0.2, dx: -0.02 },
+  // The width is with its pad.
+  pcfx: { product: 'pcfx', cm: 14.8, yaw: 0.2, dx: -0.02 },
   '3do': { product: '3do', cm: 31 },
   amigacd32: { product: 'amigacd32', cm: 31 },
   sega32x: { product: 'sega32x', cm: 27 },
@@ -547,7 +549,8 @@ const SCENE_CONSOLES: Record<string, { product: string; cm: number; yaw?: number
   saturnjp: { product: 'saturnjp', cm: 29 },
   psx: { product: 'psx', cm: 32 },
   n64: { product: 'n64', cm: 31 },
-  dreamcast: { product: 'dreamcast', cm: 28 },
+  // Its pad before it: back a little, clear of the screen's bottom edge.
+  dreamcast: { product: 'dreamcast', cm: 28, dz: -0.08 },
   neogeo: { product: 'neogeo', cm: 32.5 },
   // Before the flat screen. The small cubes (GameCube, Wii, the Steam Machine) a little smaller than the rest.
   ps2: { product: 'ps2', cm: 30 },
@@ -557,9 +560,11 @@ const SCENE_CONSOLES: Record<string, { product: string; cm: number; yaw?: number
   xbox360: { product: 'xbox360', cm: 30 },
   gamecube: { product: 'gamecube', cm: 22 },
   // Standing in its stand (the width is its clear foot's), turned to show its side.
-  wii: { product: 'wii', cm: 14.5, yaw: -0.62 },
+  // With its remote.
+  wii: { product: 'wii', cm: 19.5, yaw: -0.62 },
   // Deep: set back, or its front ran off the bottom of the stage (Henry: it looked sunk into the floor).
-  wiiu: { product: 'wiiu', cm: 22, dz: -0.1 },
+  // With its GamePad before it, wider than it is.
+  wiiu: { product: 'wiiu', cm: 29, dz: -0.12 },
   // The Steam Machine on a desktop, the Deck on a Deck (PRODUCTS.steam picks).
   // The Machine's front is its model's +x: turned a quarter to face out. A 15 cm cube; a little larger.
   steam: { product: 'steam', cm: 17, yaw: -Math.PI / 2 }
