@@ -138,6 +138,7 @@ const PRODUCT_LIST: Partial<Record<string, Product>> = {
   ps3: {
     // The original with the chrome trim (CECHA01), not the Slim. Built in Blender from reference photos, as the 3DO (2026-12-22).
     model: 'private/ps3.vtm',
+    spin: WITH_PAD,
     zoom: 0.88
   },
   psvita: {
@@ -146,7 +147,8 @@ const PRODUCT_LIST: Partial<Record<string, Product>> = {
   },
   ps4: {
     // The launch PS4 (CUH-1000), built in Blender from public-domain photos, as the 3DO (2026-12-22).
-    model: 'private/ps4.vtm'
+    model: 'private/ps4.vtm',
+    spin: WITH_PAD
   },
   switch: {
     // The first Switch with its blue and red Joy-Cons on, built in Blender from public-domain photos, as the 3DO
@@ -214,7 +216,8 @@ const PRODUCT_LIST: Partial<Record<string, Product>> = {
   // glb's Empty.005 the same way as the 32X (glb-addon.mjs), darkened from Tripo's grey to black.
   jaguar: {
     // Built in Blender from reference photos, as the 3DO (2026-12-22).
-    model: 'private/jaguar.vtm'
+    model: 'private/jaguar.vtm',
+    spin: WITH_PAD
   },
   mastersystem: {
     // Built in Blender from public-domain photos, as the 3DO (2026-12-22).
@@ -354,13 +357,17 @@ const PRODUCT_LIST: Partial<Record<string, Product>> = {
   xbox: {
     // Built in Blender from reference photos, as the 3DO (2026-12-22), like the N64 above and the NES.
     model: 'private/xbox.vtm',
+    spin: WITH_PAD,
     zoom: 0.85
   },
   xbox360: {
     // The white Pro with its hard drive. Built in Blender from reference photos, as the 3DO (2026-12-22).
     model: 'private/xbox360.vtm',
+    spin: WITH_PAD,
     zoom: 0.82,
-    elevation: 15
+    elevation: 15,
+    // White plastic: the white lights at full strength wash it out.
+    white: 0.45
   },
   gamecube: {
     // The indigo one. Built in Blender from reference photos, as the 3DO (2026-12-22).
@@ -523,7 +530,8 @@ const PRODUCT_LIST: Partial<Record<string, Product>> = {
   },
   atarixe: {
     // The Atari XE Video Game System (1987), its keyboard plugged in. Built in Blender, measured from photos (2026-12-24).
-    model: 'private/xegs.vtm'
+    model: 'private/xegs.vtm',
+    spin: WITH_PAD
   },
   zx81: {
     // The Sinclair ZX81 (1981). Built in Blender, measured from photos (2026-12-24).
@@ -596,7 +604,8 @@ const PRODUCT_LIST: Partial<Record<string, Product>> = {
   },
   atarijaguarcd: {
     // Atari's Jaguar with its CD drive on top (1995). Built in Blender, measured from photos (2026-12-24).
-    model: 'private/atarijaguarcd.vtm'
+    model: 'private/atarijaguarcd.vtm',
+    spin: WITH_PAD
   },
   supergrafx: {
     // The PC Engine SuperGrafx (1989) with its PI-PD6 pad plugged in. Built in Blender, measured from photos (2026-12-24).
@@ -604,11 +613,13 @@ const PRODUCT_LIST: Partial<Record<string, Product>> = {
   },
   atari7800: {
     // Built in Blender from reference photos, as the 3DO (2026-12-22).
-    model: 'private/atari7800.vtm'
+    model: 'private/atari7800.vtm',
+    spin: WITH_PAD
   },
   atari2600: {
     // Built in Blender from public-domain photos, as the 3DO (2026-12-22): the woodgrain four-switch model.
-    model: 'private/atari2600.vtm'
+    model: 'private/atari2600.vtm',
+    spin: WITH_PAD
   },
   virtualboy: {
     // Built in Blender from public-domain photos, as the 3DO (2026-12-22), on its stand.
@@ -685,6 +696,7 @@ const PRODUCT_LIST: Partial<Record<string, Product>> = {
   ps2: {
     // The first, thick one (SCPH-30001). Built in Blender from reference photos, as the 3DO (2026-12-22).
     model: 'private/ps2.vtm',
+    spin: WITH_PAD,
     zoom: 0.95,
     // Black plastic: a little more light, for the fins.
     exposure: 1.35
@@ -692,6 +704,7 @@ const PRODUCT_LIST: Partial<Record<string, Product>> = {
   psx: {
     // The first, full-size one. Built in Blender from reference photos, as the 3DO (2026-12-22).
     model: 'private/psx.vtm',
+    spin: WITH_PAD,
     zoom: 0.93,
     white: 0.35,
     exposure: 1.05

@@ -465,7 +465,7 @@ const SCENE_CONSOLES: Record<string, { product: string; cm: number; yaw?: number
   gx4000: { product: 'gx4000', cm: 30.2 },
   // The widest of all at 42 cm: under that, clear of the game's case.
   cdimono1: { product: 'cdimono1', cm: 36.5, dx: -0.01 },
-  atari2600: { product: 'atari2600', cm: 33 },
+  atari2600: { product: 'atari2600', cm: 36 },
   // The biggest of its time, with its controller before it: under its 38 cm.
   atari5200: { product: 'atari5200', cm: 32 },
   pv1000: { product: 'pv1000', cm: 30.4 },
@@ -500,7 +500,7 @@ const SCENE_CONSOLES: Record<string, { product: string; cm: number; yaw?: number
   oric: { product: 'oric', cm: 32 },
   // 39 cm across, its two hand grips before it.
   astrocde: { product: 'astrocde', cm: 31.5 },
-  atarijaguarcd: { product: 'atarijaguarcd', cm: 24 },
+  atarijaguarcd: { product: 'atarijaguarcd', cm: 26 },
   // Wider than the consoles: a little under its 40 cm and to the left, clear of the game's box.
   c64: { product: 'c64', cm: 34.5, dx: -0.02 },
   vic20: { product: 'vic20', cm: 34.5, dx: -0.02 },
@@ -513,7 +513,7 @@ const SCENE_CONSOLES: Record<string, { product: string; cm: number; yaw?: number
   // 40 cm across: the same.
   atari800: { product: 'atari800', cm: 34, dx: -0.02 },
   // With its keyboard before it.
-  atarixe: { product: 'atarixe', cm: 33 },
+  atarixe: { product: 'atarixe', cm: 37, dx: -0.04 },
   genesis: { product: 'genesis', cm: 34 },
   megadrive: { product: 'megadrive', cm: 34 },
   megadrivejp: { product: 'megadrivejp', cm: 34 },
@@ -542,7 +542,7 @@ const SCENE_CONSOLES: Record<string, { product: string; cm: number; yaw?: number
   '3do': { product: '3do', cm: 31 },
   amigacd32: { product: 'amigacd32', cm: 31 },
   sega32x: { product: 'sega32x', cm: 27 },
-  jaguar: { product: 'jaguar', cm: 25 },
+  jaguar: { product: 'jaguar', cm: 27 },
   // On its stand it's taller than it's wide (22 by 34 cm): smaller, clear of the screen.
   virtualboy: { product: 'virtualboy', cm: 17 },
   saturn: { product: 'saturn', cm: 29 },
