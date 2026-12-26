@@ -418,7 +418,7 @@ const TV: Record<TvKind, { width: number; x: number; z: number; yaw: number }> =
   // 46 cm across with its cord, 37 tall, 51 deep.
   pet: { width: 0.82, x: -0.2, z: -0.25, yaw: 0.06 },
   // The keyboard before its monitor: 48 cm across with its cord, 30 tall, 53 deep.
-  trs80: { width: 0.86, x: -0.2, z: -0.25, yaw: 0.06 },
+  trs80: { width: 0.741, x: -0.259, z: -0.25, yaw: 0.06 },
   // 57 cm across with its mouse, 32 tall, 69 deep.
   atarist: { width: 0.83, x: -0.2, z: -0.25, yaw: 0.06 },
   // The TV on its computer, the keyboard before them: 39 cm across, 43 tall, 59 deep.
@@ -501,7 +501,7 @@ const SCENE_CONSOLES: Record<string, { product: string; cm: number; yaw?: number
   oric: { product: 'oric', cm: 32 },
   // 39 cm across, its two hand grips before it.
   astrocde: { product: 'astrocde', cm: 31.5 },
-  atarijaguarcd: { product: 'atarijaguarcd', cm: 26 },
+  atarijaguarcd: { product: 'atarijaguarcd', cm: 38, dx: -0.06 },
   // Wider than the consoles: a little under its 40 cm and to the left, clear of the game's box.
   c64: { product: 'c64', cm: 34.5, dx: -0.02 },
   vic20: { product: 'vic20', cm: 34.5, dx: -0.02 },
@@ -543,7 +543,8 @@ const SCENE_CONSOLES: Record<string, { product: string; cm: number; yaw?: number
   '3do': { product: '3do', cm: 31 },
   amigacd32: { product: 'amigacd32', cm: 37.7 },
   sega32x: { product: 'sega32x', cm: 27 },
-  jaguar: { product: 'jaguar', cm: 27 },
+  // Both Jaguars: the big pad beside them (Henry), so under size, or the game's case hid it.
+  jaguar: { product: 'jaguar', cm: 38, dx: -0.06 },
   // On its stand it's taller than it's wide (22 by 34 cm): smaller, clear of the screen.
   virtualboy: { product: 'virtualboy', cm: 17 },
   saturn: { product: 'saturn', cm: 29 },
@@ -551,24 +552,30 @@ const SCENE_CONSOLES: Record<string, { product: string; cm: number; yaw?: number
   psx: { product: 'psx', cm: 32 },
   n64: { product: 'n64', cm: 31 },
   // Its pad before it: back a little, clear of the screen's bottom edge.
-  dreamcast: { product: 'dreamcast', cm: 28, dz: -0.08 },
-  neogeo: { product: 'neogeo', cm: 32.5 },
+  // Its pad beside it (Henry), so the pair a little under size.
+  dreamcast: { product: 'dreamcast', cm: 40, dz: -0.08, dx: -0.075 },
+  // Its stick beside it (Henry): the pair a little under size, or the game's case hid the console.
+  neogeo: { product: 'neogeo', cm: 44.5, dx: -0.035 },
   // Before the flat screen. The small cubes (GameCube, Wii, the Steam Machine) a little smaller than the rest.
   ps2: { product: 'ps2', cm: 30 },
   ps3: { product: 'ps3', cm: 30 },
-  ps4: { product: 'ps4', cm: 28 },
+  // Its pad beside it, so the pair a little under size.
+  ps4: { product: 'ps4', cm: 43, dx: -0.07 },
   xbox: { product: 'xbox', cm: 32 },
-  xbox360: { product: 'xbox360', cm: 30 },
-  gamecube: { product: 'gamecube', cm: 22 },
+  // Its pad beside it, so the pair a little under size.
+  xbox360: { product: 'xbox360', cm: 43, dx: -0.07 },
+  // Its pad beside it (Henry), so the pair a little under size.
+  gamecube: { product: 'gamecube', cm: 38, dx: -0.075 },
   // Standing in its stand (the width is its clear foot's), turned to show its side.
   // With its remote.
   wii: { product: 'wii', cm: 19.5, yaw: -0.62 },
   // Deep: set back, or its front ran off the bottom of the stage (Henry: it looked sunk into the floor).
   // With its GamePad before it, wider than it is.
-  wiiu: { product: 'wiiu', cm: 29, dz: -0.12 },
+  // Its GamePad beside it (Henry), so the pair a little under size.
+  wiiu: { product: 'wiiu', cm: 39, dz: -0.08, dx: -0.13 },
   // The Steam Machine on a desktop, the Deck on a Deck (PRODUCTS.steam picks).
-  // The Machine's front is its model's +x: turned a quarter to face out. A 15 cm cube; a little larger. `cm` counts the controller before it.
-  steam: { product: 'steam', cm: 33.8, yaw: -Math.PI / 2 }
+  // The Machine's front is its model's +x: turned a quarter to face out. A 15 cm cube; a little larger. `cm` is across its depth, the controller beside it (Henry).
+  steam: { product: 'steam', cm: 20.6, yaw: -Math.PI / 2, dx: -0.04 }
 }
 /** Where a TV's console stands (on the floor: its left end, so a wide one reaches towards the TV, never off the
  *  stage), its turn, and the TV's own width in cm, for scale. */

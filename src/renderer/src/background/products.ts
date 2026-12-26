@@ -107,12 +107,10 @@ export const STEAM_MACHINE: Product = {
 
 const PRODUCT_LIST: Partial<Record<string, Product>> = {
   apps: {
-    // The Sony PVM the 90s consoles play on (Henry, 2026-12-13: the website's retro CRT had vaporTV's logo on it),
-    // pistonTV's logo on its screen (private/screen-apps-pistontv.jpg, from its full-colour logo). Its curved
-    // glass is mapped for a picture, so the image fills it.
+    // The Sony PVM the 90s consoles play on (Henry, 2026-12-13: the website's retro CRT had vaporTV's logo on it), its
+    // screen dark as the other TVs' (Henry, 2026-12-26: it had pistonTV's logo).
     model: 'private/tv-crt90.vtm',
-    bloom: false,
-    screen: { image: 'private/screen-apps-pistontv.jpg', material: 'CRT Screen', modelUv: true }
+    bloom: false
   },
   // The Video tab's bar turns a pile of VHS tapes.
   media: {
