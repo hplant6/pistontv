@@ -395,7 +395,8 @@ const TV: Record<TvKind, { width: number; x: number; z: number; yaw: number }> =
   // 30 cm across, its game's case 19 cm tall: about 1.6 times the case's height.
   steamdeck: { width: 0.98, x: 0.02, z: 0.1, yaw: -0.05 },
   // The console with its own tube: 26 cm across and 38 tall, turned a little to show its side.
-  vectrex: { width: 0.72, x: -0.1, z: -0.4, yaw: -0.2 },
+  // Measured with its controller before it, so nearer than it would stand alone.
+  vectrex: { width: 0.746, x: -0.112, z: -0.24, yaw: -0.2 },
   // The computer with its monitor on top, keyboard and mouse: 48 cm across, 42 tall, 56 deep; nearly straight on.
   amiga: { width: 0.93, x: -0.185, z: -0.25, yaw: 0.06 },
   // The tower beside its monitor, keyboard and mouse before them: 59 cm across, 37 tall.
@@ -458,11 +459,11 @@ const SCENE_CONSOLES: Record<string, { product: string; cm: number; yaw?: number
   // 38 cm across: under that, clear of the game's case.
   intellivision: { product: 'intellivision', cm: 35.8 },
   // Nearly as deep as it's wide: smaller, or its back hides the screen.
-  odyssey2: { product: 'odyssey2', cm: 31.5 },
+  odyssey2: { product: 'odyssey2', cm: 33.2 },
   // Not a console on the TV, but its clips film the whole thing, so they play on the TV behind it and its own screens
   // keep their picture (Henry 2026-12-23). 11.5 cm across, shown larger so it reads.
   gameandwatch: { product: 'gameandwatch', cm: 18 },
-  gx4000: { product: 'gx4000', cm: 30.2 },
+  gx4000: { product: 'gx4000', cm: 32.5 },
   // The widest of all at 42 cm: under that, clear of the game's case.
   cdimono1: { product: 'cdimono1', cm: 36.5, dx: -0.01 },
   atari2600: { product: 'atari2600', cm: 36 },
@@ -488,7 +489,7 @@ const SCENE_CONSOLES: Record<string, { product: string; cm: number; yaw?: number
   // 57 cm across, its tape deck and all.
   amstradcpc: { product: 'amstradcpc', cm: 46 },
   crvision: { product: 'crvision', cm: 35 },
-  vsmile: { product: 'vsmile', cm: 27 },
+  vsmile: { product: 'vsmile', cm: 28.6 },
   ti99: { product: 'ti99', cm: 36 },
   // 17 cm across: larger than to scale, still a small one.
   zx81: { product: 'zx81', cm: 24 },
@@ -566,8 +567,8 @@ const SCENE_CONSOLES: Record<string, { product: string; cm: number; yaw?: number
   // With its GamePad before it, wider than it is.
   wiiu: { product: 'wiiu', cm: 29, dz: -0.12 },
   // The Steam Machine on a desktop, the Deck on a Deck (PRODUCTS.steam picks).
-  // The Machine's front is its model's +x: turned a quarter to face out. A 15 cm cube; a little larger.
-  steam: { product: 'steam', cm: 17, yaw: -Math.PI / 2 }
+  // The Machine's front is its model's +x: turned a quarter to face out. A 15 cm cube; a little larger. `cm` counts the controller before it.
+  steam: { product: 'steam', cm: 33.8, yaw: -Math.PI / 2 }
 }
 /** Where a TV's console stands (on the floor: its left end, so a wide one reaches towards the TV, never off the
  *  stage), its turn, and the TV's own width in cm, for scale. */

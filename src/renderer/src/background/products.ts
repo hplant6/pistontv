@@ -91,8 +91,9 @@ export const STEAM_MACHINE: Product = {
   model: 'private/steam-machine.vtm',
   // A cube: framed by its footprint like the low consoles, it stood several times too tall for the screen and ran
   // off its top-left corner. Further off, and looked at less steeply, as the GameCube is.
-  zoom: 0.5,
+  zoom: 0.8,
   elevation: 22,
+  spin: WITH_PAD,
   fix: (material) => {
     // Its black plastics were procedural (noise into colour ramps), which glTF can't carry: it exported them white.
     if (/^(bodyplastic|backplastic|valveplastic)/.test(material.name)) {
@@ -277,7 +278,11 @@ const PRODUCT_LIST: Partial<Record<string, Product>> = {
   },
   vectrex: {
     // Built in Blender from reference photos, as the 3DO (2026-12-22). Its tube shows the list's clip (components/tvSet.ts).
-    model: 'private/vectrex.vtm'
+    model: 'private/vectrex.vtm',
+    spin: WITH_PAD,
+    // Tall, its controller well before it: further off, so both are whole.
+    zoom: 0.63,
+    elevation: 24
   },
   amiga: {
     // The Amiga 1000 with its Commodore 1081 monitor, keyboard and mouse. Built in Blender, measured from photos (2026-12-22).
@@ -428,7 +433,8 @@ const PRODUCT_LIST: Partial<Record<string, Product>> = {
   },
   odyssey2: {
     // Built in Blender from public-domain photos (2026-12-23): Magnavox's, in silver.
-    model: 'private/odyssey2.vtm'
+    model: 'private/odyssey2.vtm',
+    spin: WITH_PAD
   },
   gameandwatch: {
     // Built in Blender from measurements of collectors' photos (2026-12-23): the orange Donkey Kong (DK-52), open, its
@@ -523,7 +529,8 @@ const PRODUCT_LIST: Partial<Record<string, Product>> = {
   },
   vsmile: {
     // VTech's V.Smile (2004), in orange and purple. Built in Blender, measured from photos (2026-12-24).
-    model: 'private/vsmile.vtm'
+    model: 'private/vsmile.vtm',
+    spin: WITH_PAD
   },
   ti99: {
     // The Texas Instruments TI-99/4A (1981), in brushed metal. Built in Blender, measured from photos (2026-12-24).
@@ -654,7 +661,8 @@ const PRODUCT_LIST: Partial<Record<string, Product>> = {
   },
   gx4000: {
     // Built in Blender from public-domain photos, as the 3DO (2026-12-23).
-    model: 'private/gx4000.vtm'
+    model: 'private/gx4000.vtm',
+    spin: WITH_PAD
   },
   switch2: {
     // Built in Blender, measured from photos (2026-12-23), its Joy-Con 2 on, standing up.
