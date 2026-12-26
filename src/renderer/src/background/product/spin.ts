@@ -81,19 +81,40 @@ const MARGIN = 1.1
 const FPS = 30
 
 /**
- * Whether all of a console that turns within `radius` of its middle, `height` tall, shows inside
- * the frame with `margin` to spare: the rims of the cylinder it sweeps, top and bottom.
+ * Whether all of a console shows inside the frame however it's turned, with `margin` to spare: the rims
+ * ([radius, height]) of what it sweeps.
  */
-function fits(camera: THREE.PerspectiveCamera, radius: number, height: number, margin: number): boolean {
+function fits(camera: THREE.PerspectiveCamera, rims: [number, number][], margin: number): boolean {
   const point = new THREE.Vector3()
   for (let i = 0; i < 24; i++) {
     const a = (i / 24) * Math.PI * 2
-    for (const y of [0, height]) {
+    for (const [radius, y] of rims) {
       point.set(Math.cos(a) * radius, y, Math.sin(a) * radius).project(camera)
       if (Math.abs(point.x) * margin > 1 || Math.abs(point.y) * margin > 1) return false
     }
   }
   return true
+}
+
+/**
+ * The widest a console gets from its middle, by height ([radius, height], in bands): one with a controller before it
+ * reaches far out only down at the floor, and its box's corners are mostly empty.
+ */
+function outline(model: THREE.Object3D, height: number, bands = 8): [number, number][] {
+  const widest = new Array<number>(bands).fill(0)
+  const point = new THREE.Vector3()
+  model.updateWorldMatrix(true, true)
+  model.traverse((o) => {
+    const mesh = o as THREE.Mesh
+    const at = mesh.isMesh ? mesh.geometry.getAttribute('position') : null
+    if (!at) return
+    for (let i = 0; i < at.count; i++) {
+      point.fromBufferAttribute(at, i).applyMatrix4(mesh.matrixWorld)
+      const band = Math.min(bands - 1, Math.max(0, Math.floor((point.y / height) * bands)))
+      widest[band] = Math.max(widest[band], Math.hypot(point.x, point.z))
+    }
+  })
+  return widest.flatMap((r, i): [number, number][] => (r ? [[r, (i / bands) * height], [r, ((i + 1) / bands) * height]] : []))
 }
 
 /**
@@ -178,9 +199,11 @@ export function startSpin(
       }
       // That's as seen from far off. Up close, the edge nearest the camera looms larger and lower
       // (it was cut off at the bottom), so back off until every point it can turn through fits.
-      let fit = distance
+      // A snug one starts close, by its own outline rather than its box's.
+      const rims: [number, number][] = product.spin?.snug ? outline(turntable, size.y) : [[across, 0], [across, size.y]]
+      let fit = product.spin?.snug ? distance * 0.6 : distance
       place(fit)
-      for (let tries = 0; tries < 40 && !fits(camera, across, size.y, margin); tries++) place((fit *= 1.04))
+      for (let tries = 0; tries < 40 && !fits(camera, rims, margin); tries++) place((fit *= 1.04))
       placeCamera = (left) => place(fit * (1 + ARRIVE_BACK * left), THREE.MathUtils.degToRad(ARRIVE_ABOVE) * left)
       addRig(scene, Math.max(size.x, size.z) / 0.29, target, product.white ?? 1)
       return compileScene(renderer, scene, camera, () => stopped).then(() => {

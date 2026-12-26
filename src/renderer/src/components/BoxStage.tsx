@@ -395,7 +395,8 @@ const TV: Record<TvKind, { width: number; x: number; z: number; yaw: number }> =
   // 30 cm across, its game's case 19 cm tall: about 1.6 times the case's height.
   steamdeck: { width: 0.98, x: 0.02, z: 0.1, yaw: -0.05 },
   // The console with its own tube: 26 cm across and 38 tall, turned a little to show its side.
-  vectrex: { width: 0.72, x: -0.1, z: -0.4, yaw: -0.2 },
+  // Measured with its controller before it, so nearer than it would stand alone.
+  vectrex: { width: 0.746, x: -0.112, z: -0.24, yaw: -0.2 },
   // The computer with its monitor on top, keyboard and mouse: 48 cm across, 42 tall, 56 deep; nearly straight on.
   amiga: { width: 0.93, x: -0.185, z: -0.25, yaw: 0.06 },
   // The tower beside its monitor, keyboard and mouse before them: 59 cm across, 37 tall.
@@ -417,7 +418,7 @@ const TV: Record<TvKind, { width: number; x: number; z: number; yaw: number }> =
   // 46 cm across with its cord, 37 tall, 51 deep.
   pet: { width: 0.82, x: -0.2, z: -0.25, yaw: 0.06 },
   // The keyboard before its monitor: 48 cm across with its cord, 30 tall, 53 deep.
-  trs80: { width: 0.86, x: -0.2, z: -0.25, yaw: 0.06 },
+  trs80: { width: 0.741, x: -0.259, z: -0.25, yaw: 0.06 },
   // 57 cm across with its mouse, 32 tall, 69 deep.
   atarist: { width: 0.83, x: -0.2, z: -0.25, yaw: 0.06 },
   // The TV on its computer, the keyboard before them: 39 cm across, 43 tall, 59 deep.
@@ -458,14 +459,14 @@ const SCENE_CONSOLES: Record<string, { product: string; cm: number; yaw?: number
   // 38 cm across: under that, clear of the game's case.
   intellivision: { product: 'intellivision', cm: 35.8 },
   // Nearly as deep as it's wide: smaller, or its back hides the screen.
-  odyssey2: { product: 'odyssey2', cm: 31.5 },
+  odyssey2: { product: 'odyssey2', cm: 33.2 },
   // Not a console on the TV, but its clips film the whole thing, so they play on the TV behind it and its own screens
   // keep their picture (Henry 2026-12-23). 11.5 cm across, shown larger so it reads.
   gameandwatch: { product: 'gameandwatch', cm: 18 },
-  gx4000: { product: 'gx4000', cm: 30.2 },
+  gx4000: { product: 'gx4000', cm: 32.5 },
   // The widest of all at 42 cm: under that, clear of the game's case.
   cdimono1: { product: 'cdimono1', cm: 36.5, dx: -0.01 },
-  atari2600: { product: 'atari2600', cm: 33 },
+  atari2600: { product: 'atari2600', cm: 36 },
   // The biggest of its time, with its controller before it: under its 38 cm.
   atari5200: { product: 'atari5200', cm: 32 },
   pv1000: { product: 'pv1000', cm: 30.4 },
@@ -488,7 +489,7 @@ const SCENE_CONSOLES: Record<string, { product: string; cm: number; yaw?: number
   // 57 cm across, its tape deck and all.
   amstradcpc: { product: 'amstradcpc', cm: 46 },
   crvision: { product: 'crvision', cm: 35 },
-  vsmile: { product: 'vsmile', cm: 27 },
+  vsmile: { product: 'vsmile', cm: 28.6 },
   ti99: { product: 'ti99', cm: 36 },
   // 17 cm across: larger than to scale, still a small one.
   zx81: { product: 'zx81', cm: 24 },
@@ -500,7 +501,7 @@ const SCENE_CONSOLES: Record<string, { product: string; cm: number; yaw?: number
   oric: { product: 'oric', cm: 32 },
   // 39 cm across, its two hand grips before it.
   astrocde: { product: 'astrocde', cm: 31.5 },
-  atarijaguarcd: { product: 'atarijaguarcd', cm: 24 },
+  atarijaguarcd: { product: 'atarijaguarcd', cm: 38, dx: -0.06 },
   // Wider than the consoles: a little under its 40 cm and to the left, clear of the game's box.
   c64: { product: 'c64', cm: 34.5, dx: -0.02 },
   vic20: { product: 'vic20', cm: 34.5, dx: -0.02 },
@@ -513,13 +514,14 @@ const SCENE_CONSOLES: Record<string, { product: string; cm: number; yaw?: number
   // 40 cm across: the same.
   atari800: { product: 'atari800', cm: 34, dx: -0.02 },
   // With its keyboard before it.
-  atarixe: { product: 'atarixe', cm: 33 },
+  atarixe: { product: 'atarixe', cm: 37, dx: -0.04 },
   genesis: { product: 'genesis', cm: 34 },
   megadrive: { product: 'megadrive', cm: 34 },
   megadrivejp: { product: 'megadrivejp', cm: 34 },
   tg16: { product: 'tg16', cm: 35.6 },
   // A tiny 14 cm, the smallest console there is: larger than to scale, still the smallest here.
-  pcengine: { product: 'pcengine', cm: 24 },
+  // The width is with its pad, out to the left.
+  pcengine: { product: 'pcengine', cm: 29, dz: -0.05 },
   // Twice the PC Engine across, with its pad before it.
   supergrafx: { product: 'supergrafx', cm: 30 },
   // A TurboGrafx-CD game: the TurboDuo, which played them itself. Deep, so a little under its 36 cm: clear of the case.
@@ -536,33 +538,44 @@ const SCENE_CONSOLES: Record<string, { product: string; cm: number; yaw?: number
   neogeocd: { product: 'neogeocd', cm: 26.4 },
   // A tower, narrow across its front: smaller than to scale and turned to show its vented side, so it
   // doesn't hide the screen (to scale it stood nearly as tall as the PVM).
-  pcfx: { product: 'pcfx', cm: 11.5, yaw: 0.2, dx: -0.02 },
+  // The width is with its pad.
+  pcfx: { product: 'pcfx', cm: 14.8, yaw: 0.2, dx: -0.02 },
   '3do': { product: '3do', cm: 31 },
-  amigacd32: { product: 'amigacd32', cm: 31 },
+  amigacd32: { product: 'amigacd32', cm: 37.7 },
   sega32x: { product: 'sega32x', cm: 27 },
-  jaguar: { product: 'jaguar', cm: 25 },
+  // Both Jaguars: the big pad beside them (Henry), so under size, or the game's case hid it.
+  jaguar: { product: 'jaguar', cm: 38, dx: -0.06 },
   // On its stand it's taller than it's wide (22 by 34 cm): smaller, clear of the screen.
   virtualboy: { product: 'virtualboy', cm: 17 },
   saturn: { product: 'saturn', cm: 29 },
   saturnjp: { product: 'saturnjp', cm: 29 },
   psx: { product: 'psx', cm: 32 },
   n64: { product: 'n64', cm: 31 },
-  dreamcast: { product: 'dreamcast', cm: 28 },
-  neogeo: { product: 'neogeo', cm: 32.5 },
+  // Its pad before it: back a little, clear of the screen's bottom edge.
+  // Its pad beside it (Henry), so the pair a little under size.
+  dreamcast: { product: 'dreamcast', cm: 40, dz: -0.08, dx: -0.075 },
+  // Its stick beside it (Henry): the pair a little under size, or the game's case hid the console.
+  neogeo: { product: 'neogeo', cm: 44.5, dx: -0.035 },
   // Before the flat screen. The small cubes (GameCube, Wii, the Steam Machine) a little smaller than the rest.
   ps2: { product: 'ps2', cm: 30 },
   ps3: { product: 'ps3', cm: 30 },
-  ps4: { product: 'ps4', cm: 28 },
+  // Its pad beside it, so the pair a little under size.
+  ps4: { product: 'ps4', cm: 43, dx: -0.07 },
   xbox: { product: 'xbox', cm: 32 },
-  xbox360: { product: 'xbox360', cm: 30 },
-  gamecube: { product: 'gamecube', cm: 22 },
+  // Its pad beside it, so the pair a little under size.
+  xbox360: { product: 'xbox360', cm: 43, dx: -0.07 },
+  // Its pad beside it (Henry), so the pair a little under size.
+  gamecube: { product: 'gamecube', cm: 38, dx: -0.075 },
   // Standing in its stand (the width is its clear foot's), turned to show its side.
-  wii: { product: 'wii', cm: 14.5, yaw: -0.62 },
+  // With its remote.
+  wii: { product: 'wii', cm: 19.5, yaw: -0.62 },
   // Deep: set back, or its front ran off the bottom of the stage (Henry: it looked sunk into the floor).
-  wiiu: { product: 'wiiu', cm: 22, dz: -0.1 },
+  // With its GamePad before it, wider than it is.
+  // Its GamePad beside it (Henry), so the pair a little under size.
+  wiiu: { product: 'wiiu', cm: 39, dz: -0.08, dx: -0.13 },
   // The Steam Machine on a desktop, the Deck on a Deck (PRODUCTS.steam picks).
-  // The Machine's front is its model's +x: turned a quarter to face out. A 15 cm cube; a little larger.
-  steam: { product: 'steam', cm: 17, yaw: -Math.PI / 2 }
+  // The Machine's front is its model's +x: turned a quarter to face out. A 15 cm cube; a little larger. `cm` is across its depth, the controller beside it (Henry).
+  steam: { product: 'steam', cm: 20.6, yaw: -Math.PI / 2, dx: -0.04 }
 }
 /** Where a TV's console stands (on the floor: its left end, so a wide one reaches towards the TV, never off the
  *  stage), its turn, and the TV's own width in cm, for scale. */

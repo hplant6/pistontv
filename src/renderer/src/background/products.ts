@@ -30,8 +30,9 @@ export interface Product {
    * The left bar's turning view (spin.ts), for a console that comes out small in it (a tall,
    * thin arcade cabinet): the camera this many degrees above it (default 18), the room left
    * round it (default 1.1), and `tall` to draw it over the empty space above and below its slot.
+   * `snug`: as near as its own outline lets it come, not its box's (one with a controller before it).
    */
-  spin?: { elevation?: number; margin?: number; tall?: boolean; face?: number }
+  spin?: { snug?: boolean; elevation?: number; margin?: number; tall?: boolean; face?: number }
   /** A handheld: in the left bar's turning view (spin.ts), stood up this many degrees so its screen faces the camera, not the ceiling. */
   spinTilt?: number
   /** A record player: its record's label shows the album that's playing (product/playingAlbum.ts). */
@@ -62,6 +63,9 @@ export interface Screen {
 // The Steam Machine's LED bar, cycling slowly through the hues (Henry 2026-12-12): set as each frame's drawn, so it
 // runs wherever the model is (the spinner, the TV scene) with no loop of its own.
 const LED_CYCLE_SECONDS = 12
+
+/** A console with its controller before it: longer than it is wide, so shown as near as it fits, in the taller view. */
+const WITH_PAD: Product['spin'] = { snug: true, margin: 1.03, tall: true }
 function cyclingLed(material: MeshStandardMaterial): void {
   material.color.setScalar(0)
   material.emissiveIntensity = 3
@@ -87,8 +91,9 @@ export const STEAM_MACHINE: Product = {
   model: 'private/steam-machine.vtm',
   // A cube: framed by its footprint like the low consoles, it stood several times too tall for the screen and ran
   // off its top-left corner. Further off, and looked at less steeply, as the GameCube is.
-  zoom: 0.5,
+  zoom: 0.8,
   elevation: 22,
+  spin: WITH_PAD,
   fix: (material) => {
     // Its black plastics were procedural (noise into colour ramps), which glTF can't carry: it exported them white.
     if (/^(bodyplastic|backplastic|valveplastic)/.test(material.name)) {
@@ -102,12 +107,10 @@ export const STEAM_MACHINE: Product = {
 
 const PRODUCT_LIST: Partial<Record<string, Product>> = {
   apps: {
-    // The Sony PVM the 90s consoles play on (Henry, 2026-12-13: the website's retro CRT had vaporTV's logo on it),
-    // pistonTV's logo on its screen (private/screen-apps-pistontv.jpg, from its full-colour logo). Its curved
-    // glass is mapped for a picture, so the image fills it.
+    // The Sony PVM the 90s consoles play on (Henry, 2026-12-13: the website's retro CRT had vaporTV's logo on it), its
+    // screen dark as the other TVs' (Henry, 2026-12-26: it had pistonTV's logo).
     model: 'private/tv-crt90.vtm',
-    bloom: false,
-    screen: { image: 'private/screen-apps-pistontv.jpg', material: 'CRT Screen', modelUv: true }
+    bloom: false
   },
   // The Video tab's bar turns a pile of VHS tapes.
   media: {
@@ -134,6 +137,7 @@ const PRODUCT_LIST: Partial<Record<string, Product>> = {
   ps3: {
     // The original with the chrome trim (CECHA01), not the Slim. Built in Blender from reference photos, as the 3DO (2026-12-22).
     model: 'private/ps3.vtm',
+    spin: WITH_PAD,
     zoom: 0.88
   },
   psvita: {
@@ -142,7 +146,8 @@ const PRODUCT_LIST: Partial<Record<string, Product>> = {
   },
   ps4: {
     // The launch PS4 (CUH-1000), built in Blender from public-domain photos, as the 3DO (2026-12-22).
-    model: 'private/ps4.vtm'
+    model: 'private/ps4.vtm',
+    spin: WITH_PAD
   },
   switch: {
     // The first Switch with its blue and red Joy-Cons on, built in Blender from public-domain photos, as the 3DO
@@ -153,14 +158,16 @@ const PRODUCT_LIST: Partial<Record<string, Product>> = {
   wiiu: {
     // The black 32 GB one. Built in Blender from reference photos, as the 3DO (2026-12-22).
     model: 'private/wiiu.vtm',
-    zoom: 0.88,
+    spin: WITH_PAD,
+    zoom: 1.1,
     elevation: 15,
     shiftRight: 0.05
   },
   wii: {
     // In its stand, on the clear foot. Built in Blender from reference photos, as the 3DO (2026-12-22).
     model: 'private/wii.vtm',
-    zoom: 0.88,
+    spin: WITH_PAD,
+    zoom: 0.92,
     elevation: 15,
     shiftRight: 0.05,
     // White plastic, dimmed as the NES's.
@@ -170,7 +177,8 @@ const PRODUCT_LIST: Partial<Record<string, Product>> = {
   snes: {
     // The US model. Built in Blender from reference photos, as the 3DO (2026-12-22).
     model: 'private/snes.vtm',
-    zoom: 0.88,
+    spin: WITH_PAD,
+    zoom: 1,
     shiftRight: -0.02,
     // Grey plastic, lit like the PlayStation.
     white: 0.35,
@@ -178,7 +186,8 @@ const PRODUCT_LIST: Partial<Record<string, Product>> = {
   },
   nes: {
     model: 'private/nes.vtm',
-    zoom: 0.78,
+    spin: WITH_PAD,
+    zoom: 1,
     // Lighter plastic than the SNES's, so a little less exposure.
     white: 0.35,
     exposure: 0.75
@@ -196,9 +205,9 @@ const PRODUCT_LIST: Partial<Record<string, Product>> = {
   },
   // The Genesis (model 1) and its Mega Drive twins, one shell in each region's colors, and the Genesis on a Sega CD
   // (model 1) and under a 32X: built in Blender from reference photos (2026-12-23).
-  genesis: { model: 'private/genesis.vtm' },
-  megadrive: { model: 'private/megadrive.vtm' },
-  megadrivejp: { model: 'private/megadrivejp.vtm' },
+  genesis: { model: 'private/genesis.vtm', spin: WITH_PAD },
+  megadrive: { model: 'private/megadrive.vtm', spin: WITH_PAD },
+  megadrivejp: { model: 'private/megadrivejp.vtm', spin: WITH_PAD },
   // No 32X model: it sat on top of a Genesis anyway.
   // The Genesis with a 32X in its cartridge slot: the 32X (an AI-generated mesh, decimated at export) added to
   // the Genesis glb under its Empty.005, so the Genesis keeps its glb patches. Its framing and fixes too.
@@ -206,29 +215,35 @@ const PRODUCT_LIST: Partial<Record<string, Product>> = {
   // glb's Empty.005 the same way as the 32X (glb-addon.mjs), darkened from Tripo's grey to black.
   jaguar: {
     // Built in Blender from reference photos, as the 3DO (2026-12-22).
-    model: 'private/jaguar.vtm'
+    model: 'private/jaguar.vtm',
+    spin: WITH_PAD
   },
   mastersystem: {
     // Built in Blender from public-domain photos, as the 3DO (2026-12-22).
-    model: 'private/mastersystem.vtm'
+    model: 'private/mastersystem.vtm',
+    spin: WITH_PAD
   },
   tg16: {
     // Built in Blender from reference photos, as the 3DO (2026-12-22).
-    model: 'private/tg16.vtm'
+    model: 'private/tg16.vtm',
+    spin: WITH_PAD
   },
   pcengine: {
     // Built in Blender from reference photos, as the 3DO (2026-12-22). White plastic, dimmed as the NES's.
     model: 'private/pcengine.vtm',
+    spin: WITH_PAD,
+    zoom: 0.88,
     white: 0.35,
     exposure: 0.75
   },
   turboduo: {
     // No tab of its own: beside TurboGrafx-CD games in the TV scene (BoxStage's SCENE_CONSOLES).
     // The NEC TurboDuo, built in Blender from reference photos (2026-12-22), as the 3DO.
-    model: 'private/turboduo.vtm'
+    model: 'private/turboduo.vtm',
+    spin: WITH_PAD
   },
-  segacd: { model: 'private/segacd.vtm' },
-  sega32x: { model: 'private/sega32x.vtm' },
+  segacd: { model: 'private/segacd.vtm', spin: WITH_PAD, zoom: 0.85 },
+  sega32x: { model: 'private/sega32x.vtm', spin: WITH_PAD, zoom: 0.88 },
   arcade: {
     // The Taito Egret 29, built in Blender from reference pictures (2026-12-23), the Taito logo on its CRT (4:3).
     model: 'private/egret29.vtm',
@@ -238,25 +253,34 @@ const PRODUCT_LIST: Partial<Record<string, Product>> = {
   },
   neogeo: {
     // The Neo Geo AES, built in Blender from reference photos, as the 3DO (2026-12-22).
-    model: 'private/neogeo.vtm'
+    model: 'private/neogeo.vtm',
+    spin: WITH_PAD
   },
   pcfx: {
     // The PC-FX tower, standing on its end. Built in Blender from reference photos, as the 3DO (2026-12-22).
     model: 'private/pcfx.vtm',
+    spin: WITH_PAD,
+    zoom: 0.9,
     // White plastic, as the Dreamcast's.
     white: 0.45
   },
   '3do': {
     // The Panasonic FZ-1, built in Blender from reference photos (2026-12-22): its measurements solved from them, its logos traced as geometry.
-    model: 'private/3do.vtm'
+    model: 'private/3do.vtm',
+    spin: WITH_PAD
   },
   amigacd32: {
     // Built in Blender from reference photos, as the 3DO (2026-12-22).
-    model: 'private/amigacd32.vtm'
+    model: 'private/amigacd32.vtm',
+    spin: WITH_PAD
   },
   vectrex: {
     // Built in Blender from reference photos, as the 3DO (2026-12-22). Its tube shows the list's clip (components/tvSet.ts).
-    model: 'private/vectrex.vtm'
+    model: 'private/vectrex.vtm',
+    spin: WITH_PAD,
+    // Tall, its controller well before it: further off, so both are whole.
+    zoom: 0.63,
+    elevation: 24
   },
   amiga: {
     // The Amiga 1000 with its Commodore 1081 monitor, keyboard and mouse. Built in Blender, measured from photos (2026-12-22).
@@ -317,37 +341,46 @@ const PRODUCT_LIST: Partial<Record<string, Product>> = {
   sfc: {
     // Built in Blender from reference photos, as the 3DO (2026-12-22). Light grey plastic, lit like the SNES.
     model: 'private/sfc.vtm',
+    spin: WITH_PAD,
     white: 0.35,
     exposure: 0.85
   },
   'sg-1000': {
     // Built in Blender from reference photos, as the 3DO (2026-12-22). White plastic, dimmed as the NES's.
     model: 'private/sg1000.vtm',
+    spin: WITH_PAD,
     white: 0.35,
     exposure: 0.75
   },
   neogeocd: {
     // The top-loading Neo Geo CD, built in Blender from reference photos, as the 3DO (2026-12-23).
-    model: 'private/neogeocd.vtm'
+    model: 'private/neogeocd.vtm',
+    spin: WITH_PAD
   },
   n64: {
-    model: 'private/n64.vtm'
+    model: 'private/n64.vtm',
+    spin: WITH_PAD
   },
   xbox: {
     // Built in Blender from reference photos, as the 3DO (2026-12-22), like the N64 above and the NES.
     model: 'private/xbox.vtm',
+    spin: WITH_PAD,
     zoom: 0.85
   },
   xbox360: {
     // The white Pro with its hard drive. Built in Blender from reference photos, as the 3DO (2026-12-22).
     model: 'private/xbox360.vtm',
+    spin: WITH_PAD,
     zoom: 0.82,
-    elevation: 15
+    elevation: 15,
+    // White plastic: the white lights at full strength wash it out.
+    white: 0.45
   },
   gamecube: {
     // The indigo one. Built in Blender from reference photos, as the 3DO (2026-12-22).
     model: 'private/gamecube.vtm',
-    zoom: 0.62,
+    spin: WITH_PAD,
+    zoom: 1,
     elevation: 22,
     white: 0.7
   },
@@ -372,8 +405,9 @@ const PRODUCT_LIST: Partial<Record<string, Product>> = {
     model: 'private/ngage.vtm'
   },
   cdimono1: {
-    // Built in Blender from public-domain photos (2026-12-23): the CDI 220 (its extension slot closed).
-    model: 'private/cdimono1.vtm'
+    // Built in Blender from public-domain photos (2026-12-23): the CDI 220 (its extension slot closed, the door over its front sockets open for the pad).
+    model: 'private/cdimono1.vtm',
+    spin: WITH_PAD
   },
   msx1: {
     // Built in Blender from measurements of collectors' photos (2026-12-23): Yamaha's CX5MII/128 music computer.
@@ -397,7 +431,8 @@ const PRODUCT_LIST: Partial<Record<string, Product>> = {
   },
   odyssey2: {
     // Built in Blender from public-domain photos (2026-12-23): Magnavox's, in silver.
-    model: 'private/odyssey2.vtm'
+    model: 'private/odyssey2.vtm',
+    spin: WITH_PAD
   },
   gameandwatch: {
     // Built in Blender from measurements of collectors' photos (2026-12-23): the orange Donkey Kong (DK-52), open, its
@@ -492,7 +527,8 @@ const PRODUCT_LIST: Partial<Record<string, Product>> = {
   },
   vsmile: {
     // VTech's V.Smile (2004), in orange and purple. Built in Blender, measured from photos (2026-12-24).
-    model: 'private/vsmile.vtm'
+    model: 'private/vsmile.vtm',
+    spin: WITH_PAD
   },
   ti99: {
     // The Texas Instruments TI-99/4A (1981), in brushed metal. Built in Blender, measured from photos (2026-12-24).
@@ -504,7 +540,8 @@ const PRODUCT_LIST: Partial<Record<string, Product>> = {
   },
   atarixe: {
     // The Atari XE Video Game System (1987), its keyboard plugged in. Built in Blender, measured from photos (2026-12-24).
-    model: 'private/xegs.vtm'
+    model: 'private/xegs.vtm',
+    spin: WITH_PAD
   },
   zx81: {
     // The Sinclair ZX81 (1981). Built in Blender, measured from photos (2026-12-24).
@@ -560,7 +597,8 @@ const PRODUCT_LIST: Partial<Record<string, Product>> = {
   },
   laseractive: {
     // Pioneer's LaserActive CLD-A100 (1993) with its Mega LD pack in. Built in Blender, measured from photos (2026-12-24).
-    model: 'private/laseractive.vtm'
+    model: 'private/laseractive.vtm',
+    spin: WITH_PAD
   },
   scv: {
     // Epoch's Super Cassette Vision (1984) with its two wired controllers. Built in Blender, measured from photos (2026-12-24).
@@ -576,7 +614,8 @@ const PRODUCT_LIST: Partial<Record<string, Product>> = {
   },
   atarijaguarcd: {
     // Atari's Jaguar with its CD drive on top (1995). Built in Blender, measured from photos (2026-12-24).
-    model: 'private/atarijaguarcd.vtm'
+    model: 'private/atarijaguarcd.vtm',
+    spin: WITH_PAD
   },
   supergrafx: {
     // The PC Engine SuperGrafx (1989) with its PI-PD6 pad plugged in. Built in Blender, measured from photos (2026-12-24).
@@ -584,11 +623,13 @@ const PRODUCT_LIST: Partial<Record<string, Product>> = {
   },
   atari7800: {
     // Built in Blender from reference photos, as the 3DO (2026-12-22).
-    model: 'private/atari7800.vtm'
+    model: 'private/atari7800.vtm',
+    spin: WITH_PAD
   },
   atari2600: {
     // Built in Blender from public-domain photos, as the 3DO (2026-12-22): the woodgrain four-switch model.
-    model: 'private/atari2600.vtm'
+    model: 'private/atari2600.vtm',
+    spin: WITH_PAD
   },
   virtualboy: {
     // Built in Blender from public-domain photos, as the 3DO (2026-12-22), on its stand.
@@ -618,7 +659,8 @@ const PRODUCT_LIST: Partial<Record<string, Product>> = {
   },
   gx4000: {
     // Built in Blender from public-domain photos, as the 3DO (2026-12-23).
-    model: 'private/gx4000.vtm'
+    model: 'private/gx4000.vtm',
+    spin: WITH_PAD
   },
   switch2: {
     // Built in Blender, measured from photos (2026-12-23), its Joy-Con 2 on, standing up.
@@ -651,18 +693,21 @@ const PRODUCT_LIST: Partial<Record<string, Product>> = {
   saturn: {
     // The first US one (MK-80000), black. Built in Blender from reference photos, as the 3DO (2026-12-22).
     model: 'private/saturn.vtm',
-    zoom: 0.85,
+    spin: WITH_PAD,
+    zoom: 1.1,
     exposure: 1.2
   },
   saturnjp: {
     // Japan's grey one (HST-3210), with its blue buttons: the same shell, from photos of its own.
     model: 'private/saturnjp.vtm',
-    zoom: 0.85,
+    spin: WITH_PAD,
+    zoom: 1.1,
     white: 0.45
   },
   ps2: {
     // The first, thick one (SCPH-30001). Built in Blender from reference photos, as the 3DO (2026-12-22).
     model: 'private/ps2.vtm',
+    spin: WITH_PAD,
     zoom: 0.95,
     // Black plastic: a little more light, for the fins.
     exposure: 1.35
@@ -670,6 +715,7 @@ const PRODUCT_LIST: Partial<Record<string, Product>> = {
   psx: {
     // The first, full-size one. Built in Blender from reference photos, as the 3DO (2026-12-22).
     model: 'private/psx.vtm',
+    spin: WITH_PAD,
     zoom: 0.93,
     white: 0.35,
     exposure: 1.05
@@ -677,7 +723,8 @@ const PRODUCT_LIST: Partial<Record<string, Product>> = {
   dreamcast: {
     // Built in Blender from reference photos, as the 3DO (2026-12-22).
     model: 'private/dreamcast.vtm',
-    zoom: 0.72,
+    spin: WITH_PAD,
+    zoom: 1.1,
     // White plastic: the white lights at full strength wash it out.
     white: 0.45
   }
