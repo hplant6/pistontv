@@ -6,6 +6,7 @@ export type CartModel =
   | 'cart-nes' | 'cart-famicom' | 'cart-snesus' | 'cart-sfc' | 'cart-n64' | 'cart-gb' | 'cart-gbc' | 'cart-gba' | 'cart-virtualboy'
   | 'cart-genesis' | 'cart-genesisea' | 'cart-genesisacc' | 'cart-megadrivejp' | 'cart-sega32x' | 'cart-mastersystem' | 'cart-gamegear' | 'cart-sg1000' | 'cart-mycard'
   | 'cart-hucard' | 'cart-nds' | 'cart-n3ds' | 'cart-switch' | 'cart-psvita' | 'cart-mmc'
+  | 'cart-atari2600' | 'cart-atari7800' | 'cart-atari5200' | 'cart-atarixe' | 'cart-lynx' | 'cart-jaguar' | 'cart-neogeo' | 'cart-msx' | 'cart-ngp' | 'cart-wonderswan' | 'cart-colecovision' | 'cart-slab' | 'cart-intellivision' | 'cart-gx4000'
 /** A disc's colours (gameMedia.ts's DISCS). */
 export type DiscKind = 'cd' | 'ps1' | 'ps2cd' | 'dvd' | 'bluray' | 'gdrom' | 'wiiu' | 'umd'
 export interface Medium {
@@ -39,8 +40,9 @@ const DISKS: Record<string, Medium> = { zxspectrum: F3, oric: F3, atom: F525, pe
 export type CameOn = 'cd' | 'tape' | 'disk'
 
 /** The cartridges and cards a system's games came on, its own first, and each one's picture's shape (width / height): the Super NES's was another shape in America, Electronic Arts and Accolade made their own for the Genesis. */
-type Shapes = Partial<Record<CartModel, number>>
+type Shapes = Partial<Record<CartModel, number | number[]>>
 const GENESIS: Shapes = { 'cart-genesis': 1.49, 'cart-genesisea': 1.075, 'cart-genesisacc': 1.096, 'cart-megadrivejp': 1.49 }
+const MSX: Shapes = { 'cart-msx': 1.557 }
 const CARTS: Record<string, Shapes> = {
   nes: { 'cart-nes': 0.887 }, famicom: { 'cart-famicom': 1.536 }, n64: { 'cart-n64': 1.565 }, virtualboy: { 'cart-virtualboy': 1.031 },
   snes: { 'cart-snesus': 1.557, 'cart-sfc': 1.452 }, sfc: { 'cart-sfc': 1.452, 'cart-snesus': 1.557 },
@@ -48,14 +50,30 @@ const CARTS: Record<string, Shapes> = {
   genesis: GENESIS, megadrive: GENESIS, megadrivejp: { 'cart-megadrivejp': 1.49, ...GENESIS }, sega32x: { 'cart-sega32x': 1.506 },
   mastersystem: { 'cart-mastersystem': 1.552 }, gamegear: { 'cart-gamegear': 0.987 }, 'sg-1000': { 'cart-sg1000': 0.867, 'cart-mycard': 0.624 },
   pcengine: { 'cart-hucard': 0.633 }, tg16: { 'cart-hucard': 0.633 }, supergrafx: { 'cart-hucard': 0.633 }, nds: { 'cart-nds': 0.914 }, n3ds: { 'cart-n3ds': 0.997 },
-  switch: { 'cart-switch': 0.668 }, switch2: { 'cart-switch': 0.668 }, psvita: { 'cart-psvita': 0.715 }, ngage: { 'cart-mmc': 0.753 }, palm: { 'cart-mmc': 0.753 }
+  switch: { 'cart-switch': 0.668 }, switch2: { 'cart-switch': 0.668 }, psvita: { 'cart-psvita': 0.715 }, ngage: { 'cart-mmc': 0.753 }, palm: { 'cart-mmc': 0.753 },
+  atari2600: { 'cart-atari2600': 0.822 }, atari5200: { 'cart-atari5200': 1.087 }, atari7800: { 'cart-atari7800': 0.829 }, atarixe: { 'cart-atarixe': 0.808 },
+  lynx: { 'cart-lynx': 0.96 }, jaguar: { 'cart-jaguar': 1.242 }, neogeo: { 'cart-neogeo': 1.385 }, ngp: { 'cart-ngp': 1.119 }, ngpc: { 'cart-ngp': 1.119 },
+  msx1: MSX, msx2: MSX, msxturbor: MSX, wonderswan: { 'cart-wonderswan': 1.67 }, wonderswancolor: { 'cart-wonderswan': 1.67 },
+  // Activision's, Parker's, Atarisoft's and Bit's own shells: their whole face as scanned.
+  colecovision: { 'cart-colecovision': [0.825, 0.837], 'cart-slab': [0.798, 0.807, 0.816, 0.821, 0.853] },
+  intellivision: { 'cart-intellivision': 0.808 }, gx4000: { 'cart-gx4000': 0.97 }
 }
+/** The disks of a computer whose games were mostly cartridges. */
+const CART_DISKS: Record<string, Medium> = { msx1: F35, msx2: F35, msxturbor: F35, atarixe: F525, gx4000: F3 }
 
-function cartFor(shapes: Shapes, picture: PictureShape | null): { medium: Medium; usePicture: boolean } {
-  const all = Object.entries(shapes) as [CartModel, number][]
+function cartFor(platform: string, picture: PictureShape | null, cameOn?: CameOn): { medium: Medium; usePicture: boolean } {
+  const all = Object.entries(CARTS[platform]).flatMap(([model, aspects]) => [aspects].flat().map((aspect): [CartModel, number] => [model as CartModel, aspect]))
   // The Japanese Mega Drive's is as wide and tall as the others', but narrower at its foot.
   const near = picture ? all.filter(([model]) => !(model === 'cart-genesis' && picture.footed) && !(model === 'cart-megadrivejp' && !picture.footed)).map(([model, aspect]) => ({ model, off: Math.abs(picture.aspect - aspect) })).sort((a, b) => a.off - b.off)[0] : undefined
-  return near && near.off <= 0.016 ? { medium: { model: near.model }, usePicture: true } : { medium: { model: all[0][0] }, usePicture: false }
+  if (near && near.off <= 0.016 && !picture?.round) return { medium: { model: near.model }, usePicture: true }
+  // On something else: a Jaguar CD's disc, an MSX or Atari XE game's floppy or tape.
+  if (picture?.round && Math.abs(picture.aspect - 1) <= 0.025) return { medium: CD, usePicture: true }
+  const disk = CART_DISKS[platform]
+  if (disk && picture) {
+    const other = ([[1.608, TAPE], [0.957, F35], [0.995, F525], [0.8, F3]] as [number, Medium][]).find(([aspect]) => Math.abs(picture.aspect - aspect) <= 0.016)
+    if (other) return { medium: other[1], usePicture: true }
+  }
+  return { medium: disk && cameOn === 'tape' ? TAPE : disk && cameOn === 'disk' ? disk : { model: all[0][0] }, usePicture: false }
 }
 
 export const hasMedium = (platform: string): boolean => platform in MEDIA || platform in CARTS
@@ -73,7 +91,7 @@ export interface PictureShape {
  * doesn't: the system's own then, with a label of ours). `cameOn`: what its file says, for a game with no picture that does.
  */
 export function mediumFor(platform: string, picture: PictureShape | null, cameOn?: CameOn): { medium: Medium; usePicture: boolean } | null {
-  if (platform in CARTS) return cartFor(CARTS[platform], picture)
+  if (platform in CARTS) return cartFor(platform, picture, cameOn)
   const own = MEDIA[platform]
   if (!own) return null
   const medium: Medium = platform === 'ps2' && cameOn === 'cd' ? { model: 'cd', disc: 'ps2cd' } : cameOn === 'tape' && !own.disc ? TAPE : cameOn === 'disk' ? (DISKS[platform] ?? own) : own

@@ -165,7 +165,22 @@ const SHELLED: Partial<Record<MediumModel, Shelled>> = {
   'cart-n3ds': { size: [33, 33.1], label: [3.2, 2.8, 28.1, 30.3], shell: [1.8, 15], colour: '#cfd2d6', depth: 3.8 },
   'cart-switch': { size: [21.5, 32.2], label: [1.6, 2.3, 19.9, 28.1], shell: [17, 30.2], colour: '#161617', depth: 3.3 },
   'cart-psvita': { size: [22, 30.7], label: [2.3, 2.5, 19.5, 25.6], shell: [17.5, 28.8], colour: '#15181d', depth: 2.2 },
-  'cart-mmc': { size: [24, 32], label: [1.8, 4.4, 22.4, 28.9], shell: [10, 2], colour: '#2c2c2e', depth: 1.4 }
+  'cart-mmc': { size: [24, 32], label: [1.8, 4.4, 22.4, 28.9], shell: [10, 2], colour: '#2c2c2e', depth: 1.4 },
+  // Atari, SNK, MSX and the others.
+  'cart-atari2600': { size: [81, 98.5], label: [5, 6.3, 75.7, 94], colour: '#1b1b1c', depth: 19 },
+  'cart-atari7800': { size: [81, 97.8], label: [6.1, 6, 75.3, 92.8], shell: [40, 2.9], colour: '#1b1b1c', depth: 19 },
+  'cart-atari5200': { size: [104, 95.5], label: [12.6, 7.8, 91.6, 71.4], colour: '#1b1a1b', depth: 21 },
+  'cart-atarixe': { size: [68, 84.2], label: [4.9, 4.9, 63.3, 61.9], shell: [30, 68], colour: '#b9b6a8', depth: 19 },
+  'cart-lynx': { size: [55, 57.3], label: [0.95, 12.2, 54.05, 49.3], colour: '#2b2b2c', depth: 6 },
+  'cart-jaguar': { size: [106, 85.3], label: [6.5, 22.7, 98, 64.2], colour: '#161617', depth: 20 },
+  'cart-neogeo': { size: [186.0, 134.3], label: [51.21, 0.51, 136.82, 56.44], shell: [127.4, 82.8], colour: '#2a2a2b', depth: 32 },
+  'cart-msx': { size: [109, 69.9], label: [16.1, 0.4, 103.6, 64.2], shell: [60, 67], colour: '#141415', depth: 17 },
+  'cart-ngp': { size: [46, 41.1], label: [4.6, 9.9, 41.7, 30], shell: [23, 32], colour: '#232324', depth: 7 },
+  'cart-wonderswan': { size: [50, 29.9], label: [1.75, 4.15, 48.5, 21.4], colour: '#b9a9bd', depth: 5 },
+  'cart-colecovision': { size: [80, 97.1], label: [8.8, 0.4, 71.4, 74], shell: [40, 85], colour: '#161617', depth: 20 },
+  'cart-slab': { size: [80, 97.1], label: [0.5, 0.5, 79.5, 96.6], shell: [2.6, 60], colour: '#1a1a1b', depth: 20 },
+  'cart-intellivision': { size: [67.0, 82.9], label: [4.41, 66.35, 62.59, 79.5], shell: [32.7, 24.5], colour: '#161617', depth: 17 },
+  'cart-gx4000': { size: [92, 94.8], label: [13.8, 0.4, 77, 54.5], shell: [45, 70], colour: '#c3c2ba', depth: 17 }
 }
 /** A shell another colour on one system than on the rest that share it: the Switch 2's cards are red. */
 const SYSTEM_SHELL: Partial<Record<string, string>> = { switch2: '#b3121f' }

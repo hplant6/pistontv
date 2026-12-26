@@ -55,8 +55,25 @@ describe('the disc or floppy a game came on', () => {
     expect(mediumFor('n3ds', { aspect: 0.997, round: false })).toEqual({ medium: { model: 'cart-n3ds' }, usePicture: true })
   })
 
+  it('is a cartridge, a disk or a tape on a computer that took them all', () => {
+    const shown = (platform: string, aspect: number, round = false): unknown => mediumFor(platform, { aspect, round })
+    expect(shown('msx2', 1.557)).toEqual({ medium: { model: 'cart-msx' }, usePicture: true })
+    expect(shown('msx2', 1.613)).toEqual({ medium: { model: 'cassette' }, usePicture: true })
+    expect(shown('msx2', 0.957)).toEqual({ medium: { model: 'floppy35' }, usePicture: true })
+    expect(shown('atarixe', 0.995)).toEqual({ medium: { model: 'floppy525' }, usePicture: true })
+    expect(shown('gx4000', 0.8)).toEqual({ medium: { model: 'floppy3' }, usePicture: true })
+    expect(shown('jaguar', 1, true)).toEqual({ medium: { model: 'cd', disc: 'cd' }, usePicture: true })
+    expect(mediumFor('msx1', null, 'tape')).toEqual({ medium: { model: 'cassette' }, usePicture: false })
+    expect(mediumFor('msx1', null)).toEqual({ medium: { model: 'cart-msx' }, usePicture: false })
+  })
+
+  it('is the shell its publisher made', () => {
+    expect(mediumFor('colecovision', { aspect: 0.825, round: false })?.medium.model).toBe('cart-colecovision')
+    expect(mediumFor('colecovision', { aspect: 0.853, round: false })).toEqual({ medium: { model: 'cart-slab' }, usePicture: true })
+  })
+
   it('is none for a system whose cartridges aren’t made yet', () => {
-    expect(hasMedium('colecovision')).toBe(false)
-    expect(mediumFor('colecovision', disc)).toBeNull()
+    expect(hasMedium('vectrex')).toBe(false)
+    expect(mediumFor('vectrex', disc)).toBeNull()
   })
 })
