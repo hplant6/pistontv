@@ -180,7 +180,25 @@ const SHELLED: Partial<Record<MediumModel, Shelled>> = {
   'cart-colecovision': { size: [80, 97.1], label: [8.8, 0.4, 71.4, 74], shell: [40, 85], colour: '#161617', depth: 20 },
   'cart-slab': { size: [80, 97.1], label: [0.5, 0.5, 79.5, 96.6], shell: [2.6, 60], colour: '#1a1a1b', depth: 20 },
   'cart-intellivision': { size: [67.0, 82.9], label: [4.41, 66.35, 62.59, 79.5], shell: [32.7, 24.5], colour: '#161617', depth: 17 },
-  'cart-gx4000': { size: [92, 94.8], label: [13.8, 0.4, 77, 54.5], shell: [45, 70], colour: '#c3c2ba', depth: 17 }
+  'cart-gx4000': { size: [92, 94.8], label: [13.8, 0.4, 77, 54.5], shell: [45, 70], colour: '#c3c2ba', depth: 17 },
+  // The small systems.
+  'cart-vectrex': { size: [82, 79.5], label: [3.8, 35.4, 78.2, 75.3], shell: [20, 18], colour: '#262626', depth: 17 },
+  'cart-odyssey2': { size: [88, 136.2], label: [6.1, 38, 81.5, 114.3], shell: [70, 126], colour: '#2b2c2f', depth: 17 },
+  'cart-supervision': { size: [54, 46.5], label: [3, 11.6, 51, 36.3], shell: [8, 39], colour: '#6f6862', depth: 8 },
+  'cart-gamate': { size: [54, 85.5], label: [1.8, 10.6, 52.2, 55], shell: [27, 9.7], colour: '#59626a', depth: 3.4 },
+  'cart-megaduck': { size: [58, 68.2], label: [5.6, 10.6, 52.4, 55.9], shell: [3, 40], colour: '#5d6967', depth: 9 },
+  'cart-gamecom': { size: [44, 42.5], label: [3.1, 6.6, 41.2, 26.2], shell: [10, 34], colour: '#1a1a1a', depth: 6 },
+  'cart-pokemini': { size: [31, 29.8], label: [2.2, 11, 29, 25.4], colour: '#b4c2ce', depth: 6.5 },
+  'cart-supracan': { size: [125, 87.5], label: [11.8, 11.2, 113.2, 48.9], shell: [8, 60], colour: '#5c5853', depth: 20 },
+  'cart-vsmile': { size: [90, 88.5], label: [3.6, 12.1, 86.8, 60.2], colour: '#5a5fb0', depth: 18 },
+  'cart-scv': { size: [90, 85], label: [7.5, 0.4, 82.6, 42.2], colour: '#f5148a', depth: 17 },
+  'cart-pv1000': { size: [90, 57.3], label: [3.3, 0.4, 86.4, 54.5], colour: '#0b4a80', depth: 15 },
+  'cart-crvision': { size: [95, 115.7], label: [9.9, 81.8, 84.1, 112.8], colour: '#2a2a29', depth: 20 },
+  'cart-channelf': { size: [101, 139.3], label: [9.7, 15.8, 90, 109.6], colour: '#eeb60f', depth: 21 },
+  'cart-arcadia': { size: [88, 90.6], label: [5.1, 3.7, 82.7, 85.2], colour: '#262626', depth: 19 },
+  'cart-astrocade': { size: [95.7, 60.9], label: [6.27, 16.83, 88.44, 54.12], colour: '#24262b', depth: 14.9 },
+  'cart-adam': { size: [80.0, 90.6], label: [6.56, 4.96, 71.84, 66.72], colour: '#2c2b28', depth: 20 },
+  'cart-atari800': { size: [68, 83.1], label: [5.3, 4.5, 62.3, 59.1], colour: '#3b3a33', depth: 19 }
 }
 /** A shell another colour on one system than on the rest that share it: the Switch 2's cards are red. */
 const SYSTEM_SHELL: Partial<Record<string, string>> = { switch2: '#b3121f' }

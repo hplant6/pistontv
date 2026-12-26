@@ -171,7 +171,7 @@ async function soonSnap(game: EmulatedGame): Promise<string | null> {
 }
 
 /** Home computers whose games came on tape, or on tape and disk. */
-const TAPE_SYSTEMS = new Set(['zxspectrum', 'zx81', 'oric', 'atom', 'pet', 'dragon32', 'moto', 'c64', 'plus4', 'amstradcpc', 'bbcmicro', 'atari800', 'trs-80', 'x1', 'pc88', 'msx1', 'msx2', 'msxturbor', 'atarixe'])
+const TAPE_SYSTEMS = new Set(['zxspectrum', 'zx81', 'oric', 'atom', 'pet', 'dragon32', 'moto', 'c64', 'plus4', 'amstradcpc', 'bbcmicro', 'atari800', 'trs-80', 'x1', 'pc88', 'msx1', 'msx2', 'msxturbor', 'atarixe', 'vic20', 'ti99', 'adam'])
 
 // What ES-DE scraped goes first: its description, its logo (marquee), and its screenshot ahead of the
 // libretro one (which may mean a download). Its fanart comes with the card already (RecentItem.hero).

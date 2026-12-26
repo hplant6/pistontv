@@ -7,6 +7,7 @@ export type CartModel =
   | 'cart-genesis' | 'cart-genesisea' | 'cart-genesisacc' | 'cart-megadrivejp' | 'cart-sega32x' | 'cart-mastersystem' | 'cart-gamegear' | 'cart-sg1000' | 'cart-mycard'
   | 'cart-hucard' | 'cart-nds' | 'cart-n3ds' | 'cart-switch' | 'cart-psvita' | 'cart-mmc'
   | 'cart-atari2600' | 'cart-atari7800' | 'cart-atari5200' | 'cart-atarixe' | 'cart-lynx' | 'cart-jaguar' | 'cart-neogeo' | 'cart-msx' | 'cart-ngp' | 'cart-wonderswan' | 'cart-colecovision' | 'cart-slab' | 'cart-intellivision' | 'cart-gx4000'
+  | 'cart-vectrex' | 'cart-odyssey2' | 'cart-supervision' | 'cart-gamate' | 'cart-megaduck' | 'cart-gamecom' | 'cart-pokemini' | 'cart-supracan' | 'cart-vsmile' | 'cart-scv' | 'cart-pv1000' | 'cart-crvision' | 'cart-channelf' | 'cart-arcadia' | 'cart-astrocade' | 'cart-adam' | 'cart-atari800'
 /** A disc's colours (gameMedia.ts's DISCS). */
 export type DiscKind = 'cd' | 'ps1' | 'ps2cd' | 'dvd' | 'bluray' | 'gdrom' | 'wiiu' | 'umd'
 export interface Medium {
@@ -23,14 +24,14 @@ const F525: Medium = { model: 'floppy525' }
 const F3: Medium = { model: 'floppy3' }
 const TAPE: Medium = { model: 'cassette' }
 
-/** Each system's, by its games' platform. One that's not here (some cartridge systems, for now) shows its case alone. */
+/** Each system's, by its games' platform. One that's not here (PICO-8, pinball: no medium) shows its case alone. */
 const MEDIA: Record<string, Medium> = {
   psx: { model: 'cd', disc: 'ps1' }, ps2: DVD, ps3: BLU_RAY, ps4: BLU_RAY, psp: { model: 'umd', disc: 'umd' },
   gamecube: { model: 'minidvd', disc: 'dvd' }, wii: DVD, wiiu: { model: 'wiiudisc', disc: 'wiiu' }, xbox: DVD, xbox360: DVD,
   dreamcast: { model: 'cd', disc: 'gdrom' }, saturn: CD, saturnjp: CD, segacd: CD, tgcd: CD, pcenginecd: CD, pcfx: CD, neogeocd: CD,
   '3do': CD, cdimono1: CD, cdtv: CD, amigacd32: CD, fmtowns: CD, atarijaguarcd: CD, laserdisc: LASER, laseractive: LASER,
   amiga: F35, atarist: F35, archimedes: F35, apple2gs: F35, macintosh: F35, dos: F35,
-  c64: F525, apple2: F525, atari800: F525, x68000: F525, pc88: F525, pc98: F525, x1: F525, bbcmicro: F525, 'trs-80': F525,
+  c64: F525, apple2: F525, vic20: F525, ti99: F525, x68000: F525, pc88: F525, pc98: F525, x1: F525, bbcmicro: F525, 'trs-80': F525,
   amstradcpc: F3, fds: { model: 'fdscard' }, plus4: F525, flash: CD,
   zxspectrum: TAPE, zx81: TAPE, oric: TAPE, atom: TAPE, pet: TAPE, dragon32: TAPE, moto: TAPE
 }
@@ -56,18 +57,24 @@ const CARTS: Record<string, Shapes> = {
   msx1: MSX, msx2: MSX, msxturbor: MSX, wonderswan: { 'cart-wonderswan': 1.67 }, wonderswancolor: { 'cart-wonderswan': 1.67 },
   // Activision's, Parker's, Atarisoft's and Bit's own shells: their whole face as scanned.
   colecovision: { 'cart-colecovision': [0.825, 0.837], 'cart-slab': [0.798, 0.807, 0.816, 0.821, 0.853] },
-  intellivision: { 'cart-intellivision': 0.808 }, gx4000: { 'cart-gx4000': 0.97 }
+  intellivision: { 'cart-intellivision': 0.808 }, gx4000: { 'cart-gx4000': 0.97 },
+  // The Game Master's shell is the Supervision's.
+  vectrex: { 'cart-vectrex': 1.031 }, odyssey2: { 'cart-odyssey2': 0.646 }, supervision: { 'cart-supervision': 1.161 }, gmaster: { 'cart-supervision': 1.161 },
+  gamate: { 'cart-gamate': 0.632 }, megaduck: { 'cart-megaduck': 0.85 }, gamecom: { 'cart-gamecom': 1.035 }, pokemini: { 'cart-pokemini': 1.04 }, supracan: { 'cart-supracan': 1.429 },
+  vsmile: { 'cart-vsmile': 1.016 }, scv: { 'cart-scv': 1.059 }, pv1000: { 'cart-pv1000': 1.57 }, crvision: { 'cart-crvision': 0.82 }, channelf: { 'cart-channelf': 0.726 },
+  arcadia: { 'cart-arcadia': 0.971 }, astrocde: { 'cart-astrocade': 1.57 }, adam: { 'cart-adam': 0.883 }, atari800: { 'cart-atari800': 0.819, 'cart-atarixe': 0.808 }
 }
 /** The disks of a computer whose games were mostly cartridges. */
-const CART_DISKS: Record<string, Medium> = { msx1: F35, msx2: F35, msxturbor: F35, atarixe: F525, gx4000: F3 }
+const CART_DISKS: Record<string, Medium> = { msx1: F35, msx2: F35, msxturbor: F35, atarixe: F525, atari800: F525, adam: F525, gx4000: F3 }
 
 function cartFor(platform: string, picture: PictureShape | null, cameOn?: CameOn): { medium: Medium; usePicture: boolean } {
   const all = Object.entries(CARTS[platform]).flatMap(([model, aspects]) => [aspects].flat().map((aspect): [CartModel, number] => [model as CartModel, aspect]))
   // The Japanese Mega Drive's is as wide and tall as the others', but narrower at its foot.
   const near = picture ? all.filter(([model]) => !(model === 'cart-genesis' && picture.footed) && !(model === 'cart-megadrivejp' && !picture.footed)).map(([model, aspect]) => ({ model, off: Math.abs(picture.aspect - aspect) })).sort((a, b) => a.off - b.off)[0] : undefined
-  if (near && near.off <= 0.016 && !picture?.round) return { medium: { model: near.model }, usePicture: true }
-  // On something else: a Jaguar CD's disc, an MSX or Atari XE game's floppy or tape.
+  // A disc: a Jaguar CD's. As wide as it's tall, too: a Super A'Can cartridge's corners are clear as well.
   if (picture?.round && Math.abs(picture.aspect - 1) <= 0.025) return { medium: CD, usePicture: true }
+  if (near && near.off <= 0.016) return { medium: { model: near.model }, usePicture: true }
+  // On something else: an MSX or Atari XE game's floppy or tape.
   const disk = CART_DISKS[platform]
   if (disk && picture) {
     const other = ([[1.608, TAPE], [0.957, F35], [0.995, F525], [0.8, F3]] as [number, Medium][]).find(([aspect]) => Math.abs(picture.aspect - aspect) <= 0.016)

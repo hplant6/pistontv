@@ -67,13 +67,28 @@ describe('the disc or floppy a game came on', () => {
     expect(mediumFor('msx1', null)).toEqual({ medium: { model: 'cart-msx' }, usePicture: false })
   })
 
+  it('is a cartridge though its corners are clear, unless it’s as wide as it’s tall', () => {
+    expect(mediumFor('supracan', { aspect: 1.429, round: true })).toEqual({ medium: { model: 'cart-supracan' }, usePicture: true })
+    expect(mediumFor('jaguar', { aspect: 1.242, round: true })?.usePicture).toBe(true)
+  })
+
   it('is the shell its publisher made', () => {
     expect(mediumFor('colecovision', { aspect: 0.825, round: false })?.medium.model).toBe('cart-colecovision')
     expect(mediumFor('colecovision', { aspect: 0.853, round: false })).toEqual({ medium: { model: 'cart-slab' }, usePicture: true })
   })
 
-  it('is none for a system whose cartridges aren’t made yet', () => {
-    expect(hasMedium('vectrex')).toBe(false)
-    expect(mediumFor('vectrex', disc)).toBeNull()
+  it('is an Atari 800 cartridge, unless its file is a disk or a tape', () => {
+    expect(mediumFor('atari800', null)?.medium.model).toBe('cart-atari800')
+    expect(mediumFor('atari800', null, 'disk')?.medium.model).toBe('floppy525')
+    expect(mediumFor('atari800', null, 'tape')?.medium.model).toBe('cassette')
+  })
+
+  it('is the Supervision’s shell for the Game Master too', () => {
+    expect(mediumFor('gmaster', { aspect: 1.161, round: false })).toEqual({ medium: { model: 'cart-supervision' }, usePicture: true })
+  })
+
+  it('is none for a system that had none', () => {
+    expect(hasMedium('pico8')).toBe(false)
+    expect(mediumFor('pico8', disc)).toBeNull()
   })
 })

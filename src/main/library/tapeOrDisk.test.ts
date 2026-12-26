@@ -27,6 +27,7 @@ it('tells a tape from a disk by a game’s file, or the one in its zip', async (
   }
   expect(await tapeOrDisk('/roms/zxspectrum/Jetpac.tzx')).toBe('tape')
   expect(await tapeOrDisk('/roms/c64/Thrust.D64')).toBe('disk')
+  expect(await tapeOrDisk('/roms/adam/Dragon.ddp')).toBe('tape')
   expect(await tapeOrDisk('/roms/c64/Thrust.prg')).toBeUndefined()
   expect(await tapeOrDisk(await zipped('Thrust (Europe).tap'))).toBe('tape')
   expect(await tapeOrDisk(await zipped('Thrust (Europe).d64'))).toBe('disk')
