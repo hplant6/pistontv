@@ -40,7 +40,7 @@ groups of `- ` points. Collect changes under `## Unreleased` until then.
 - **Bally Astrocade** tab: games in roms/astrocde open in RetroArch's MAME, which needs the console's own ROM, MAME's astrocde.zip, in the same folder. It has a turning console of its own with its two hand grips.
 - **Acorn Atom** tab: disks and tapes in roms/atom open in RetroArch's MAME, and pistonTV types the command that starts them. A game that comes as several files is listed once. It needs the computer's own ROMs, MAME's atom.zip and atom_discpack.zip, in the same folder. It has a turning Atom of its own.
 - **Palm** tab: programs and memory cards in roms/palm open in RetroArch's Mu, which needs the m515's ROM in RetroArch's system folder. Pocket PC games, which many Palm collections hold, are left out. Its games play on a Palm V of its own.
-- Driving games in the Arcade tab play on a sit-down racing cabinet, with a seat, a wheel and pedals, whatever board they're for.
+- Driving games in the Arcade tab play on a sit-down racing cabinet, whatever board they're for. It has the shape of the best-loved one of 1994, with its bucket seat, dials, four view buttons, gear lever and pedals, and its sign lights up with each game's logo.
 - WonderSwan games in roms/wonderswan play on the first WonderSwan, in see-through black, not the Color.
 - **Amstrad CPC** tab: disks and tapes in roms/amstradcpc open in RetroArch's Caprice32. It has a turning CPC 464 of its own, tape deck and all.
 - **Flash** tab: .swf games in roms/flash open in Ruffle, full-screen, with a controller's buttons as the keys most of them use. They play on a white MacBook of 2006.
