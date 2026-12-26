@@ -6,7 +6,7 @@ import { currentGlow, watchGlow } from './backdropGlow'
 import { addWindows, isGlossy, studioLit, studioRoom } from './studioRoom'
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
 import { makeGameMedia, mediumSize } from './gameMedia'
-import { hasMedium, mediumFor } from './gameMedium'
+import { type CameOn, hasMedium, mediumFor } from './gameMedium'
 import { blankSleeve, CLAMSHELL_YAW, isClamshell, keepCaseFor, loadKeepCase, makeKeepCase, spinePrintFor, type KeepCase } from './keepCase'
 import { withStickers } from './stickers'
 import { arrival, ARRIVE_ABOVE, ARRIVE_BACK } from '../background/product/arrival'
@@ -128,7 +128,7 @@ interface Box {
   perMm?: number
   front?: number
   /** Game art: Physical media: where the game's disc or floppy goes beside its case, and it, once it's in (gameMedia.ts). */
-  slot?: { x: number; bottom: number; z: number; perMm: number }
+  slot?: { x: number; width: number; bottom: number; z: number; perMm: number }
   slotAsked?: boolean
   inside?: { object: THREE.Object3D; y: number; since: number }
   /** What it shows (show's id), and for whom. */
@@ -316,8 +316,8 @@ export interface Inside {
   picture?: string
   /** Whether the picture's known yet (its details are in). */
   ready: boolean
-  /** A PlayStation 2 game on a CD. */
-  cd?: boolean
+  /** What its file says it came on. */
+  cameOn?: CameOn
 }
 
 /** Beside its case: how much of the case the disc or floppy covers (a share of the narrower one), and how wide the two can be. */
@@ -359,7 +359,7 @@ function layBeside(box: Box, platform: string, compact: boolean): void {
   // Clear of the case's near edge as it's turned, and of its own far one.
   const z = ((box.width / 2) * Math.sin(Math.abs(box.yaw ?? YAW)) + (box.front ?? box.width * 0.08)) * s + 0.02
   box.group.getObjectByName('shadow')!.position.y = (-box.height * s) / 2 - 0.1
-  box.slot = { x: ((total - w) / 2) * s, bottom: (-box.height * s) / 2, z, perMm: perMm * s }
+  box.slot = { x: ((total - w) / 2) * s, width: w * s, bottom: (-box.height * s) / 2, z, perMm: perMm * s }
   box.width = total * s
   box.height *= s
   box.centre = true
@@ -786,7 +786,7 @@ function BoxCanvas(props: Props) {
   }, [hidden])
   useEffect(() => {
     stage.current!.show(cover, platform, title, blankCase)
-  }, [cover, platform, title, blankCase, stickers, props.inside?.layout, props.inside?.picture, props.inside?.ready, props.inside?.cd])
+  }, [cover, platform, title, blankCase, stickers, props.inside?.layout, props.inside?.picture, props.inside?.ready, props.inside?.cameOn])
   useEffect(() => {
     stage.current!.showMedia(media)
   }, [media])
@@ -1070,7 +1070,7 @@ function makeStage(): Stage {
     const { platform, title, cover } = box.game
     const slot = box.slot
     void Promise.all([inside.picture ? loadCover(inside.picture) : null, cover ? loadCover(cover) : null]).then(async ([picture, front]) => {
-      const made = await makeGameMedia(platform, title, picture?.image ?? null, front?.image ?? null, !!inside.cd, () => slot.perMm, studioTexture)
+      const made = await makeGameMedia(platform, title, picture?.image ?? null, front?.image ?? null, inside.cameOn, () => slot.perMm, studioTexture)
       if (!made) return
       await prepare(made.object)
       if (boxes[0] !== box) {
@@ -1079,6 +1079,8 @@ function makeStage(): Stage {
       }
       box.materials.push(...made.materials)
       box.textures.push(...made.textures)
+      // Wider than the room left (a floppy where a tape's usual): over the case, rather than off the edge.
+      slot.x -= Math.max(0, made.width - slot.width) / 2
       box.inside = { object: made.object, y: slot.bottom + made.height / 2, since: performance.now() }
       made.object.visible = false
       box.group.add(made.object)
@@ -1090,7 +1092,7 @@ function makeStage(): Stage {
   const show: Stage['show'] = (url, console, title, blank) => {
     const inside = live.inside
     // Alone: the disc waits for its picture (the last one stays till then). Beside: the case comes at once, the disc once its picture's known.
-    const id = `${url ?? ''}|${console}|${title}|${blank}|${live.stickers}|${inside?.layout ?? ''}|${inside?.layout === 'alone' ? `${inside.ready}|${inside.picture ?? ''}|${inside.cd ?? ''}` : ''}`
+    const id = `${url ?? ''}|${console}|${title}|${blank}|${live.stickers}|${inside?.layout ?? ''}|${inside?.layout === 'alone' ? `${inside.ready}|${inside.picture ?? ''}|${inside.cameOn ?? ''}` : ''}`
     if (id === wanted) return putInside()
     wanted = id
     // One board at a time (fading ones overlapped and showed through each other when moving
@@ -1135,7 +1137,7 @@ function makeStage(): Stage {
       if (!inside.ready) return
       void Promise.all([inside.picture ? loadCover(inside.picture) : null, url ? loadCover(url) : null]).then(async ([picture, cover]) => {
         // Nearer one another than they really are: a GameCube's a little smaller than a DVD, a LaserDisc no bigger than the space.
-        const made = await makeGameMedia(console, title, picture?.image ?? null, cover?.image ?? null, !!inside.cd, ([w, h]) => Math.min(0.96, 0.86 * Math.sqrt(Math.max(w, h) / 120)) / Math.max(w, h), studioTexture)
+        const made = await makeGameMedia(console, title, picture?.image ?? null, cover?.image ?? null, inside.cameOn, ([w, h]) => Math.min(0.96, 0.86 * Math.sqrt(Math.max(w, h) / 120)) / Math.max(w, h), studioTexture)
         if (!made) return wanted === id ? swap(cover ? makeBox(cover, console) : null) : undefined
         const box = { ...makeKeepBox(made, true), turns: true }
         await prepare(box.group)

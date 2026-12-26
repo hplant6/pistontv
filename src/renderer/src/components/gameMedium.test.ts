@@ -7,7 +7,7 @@ describe('the disc or floppy a game came on', () => {
   it('is its system’s own, in its colours, with no picture', () => {
     expect(mediumFor('psx', null)).toEqual({ medium: { model: 'cd', disc: 'ps1' }, usePicture: false })
     expect(mediumFor('gamecube', disc)).toEqual({ medium: { model: 'minidvd', disc: 'dvd' }, usePicture: true })
-    expect(mediumFor('ps2', disc, true)?.medium).toEqual({ model: 'cd', disc: 'ps2cd' })
+    expect(mediumFor('ps2', disc, 'cd')?.medium).toEqual({ model: 'cd', disc: 'ps2cd' })
   })
 
   it('is what its picture shows, where that is another', () => {
@@ -17,9 +17,20 @@ describe('the disc or floppy a game came on', () => {
     expect(mediumFor('c64', { aspect: 597 / 600, round: false })).toEqual({ medium: { model: 'floppy525' }, usePicture: true })
   })
 
-  it('never prints a cassette or a download card on a disc or floppy', () => {
-    expect(mediumFor('c64', { aspect: 600 / 392, round: false })?.usePicture).toBe(false)
+  it('never prints a download card on a disc, or a cartridge on a floppy', () => {
+    expect(mediumFor('c64', { aspect: 1.2, round: false })?.usePicture).toBe(false)
     expect(mediumFor('wiiu', { aspect: 682 / 979, round: false })).toEqual({ medium: { model: 'wiiudisc', disc: 'wiiu' }, usePicture: false })
+  })
+
+  it('is a tape or a disk, as its picture shows or its file says', () => {
+    const tape = { aspect: 592 / 367, round: false }
+    expect(mediumFor('zxspectrum', null)?.medium.model).toBe('cassette')
+    expect(mediumFor('zxspectrum', null, 'disk')?.medium.model).toBe('floppy3')
+    expect(mediumFor('c64', null)?.medium.model).toBe('floppy525')
+    expect(mediumFor('c64', null, 'tape')).toEqual({ medium: { model: 'cassette' }, usePicture: false })
+    // The picture first: a tape's, though the file's a disk.
+    expect(mediumFor('c64', tape, 'disk')).toEqual({ medium: { model: 'cassette' }, usePicture: true })
+    expect(mediumFor('c64', { aspect: 597 / 600, round: false }, 'tape')).toEqual({ medium: { model: 'floppy525' }, usePicture: true })
   })
 
   it('is the cartridge its picture shows', () => {

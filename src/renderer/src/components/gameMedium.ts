@@ -1,7 +1,7 @@
-// Which disc, floppy or cartridge a game came on (Henry 2026-12-26, Game art: Physical media and Media only): its system's own,
+// Which disc, floppy, tape or cartridge a game came on (Henry 2026-12-26, Game art: Physical media and Media only): its system's own,
 // unless its picture (ES-DE's physicalmedia) shows another: a DOS game's a CD or a floppy. The rest: gameMedia.ts.
 
-export type MediumModel = 'cd' | 'dvd' | 'minidvd' | 'wiiudisc' | 'laserdisc' | 'umd' | 'floppy35' | 'floppy525' | 'floppy3' | 'fdscard' | CartModel
+export type MediumModel = 'cd' | 'dvd' | 'minidvd' | 'wiiudisc' | 'laserdisc' | 'umd' | 'floppy35' | 'floppy525' | 'floppy3' | 'fdscard' | 'cassette' | CartModel
 export type CartModel =
   | 'cart-nes' | 'cart-famicom' | 'cart-snesus' | 'cart-sfc' | 'cart-n64' | 'cart-gb' | 'cart-gbc' | 'cart-gba' | 'cart-virtualboy'
   | 'cart-genesis' | 'cart-genesisea' | 'cart-genesisacc' | 'cart-megadrivejp' | 'cart-sega32x' | 'cart-mastersystem' | 'cart-gamegear' | 'cart-sg1000' | 'cart-mycard'
@@ -18,6 +18,8 @@ const BLU_RAY: Medium = { model: 'dvd', disc: 'bluray' }
 const LASER: Medium = { model: 'laserdisc', disc: 'cd' }
 const F35: Medium = { model: 'floppy35' }
 const F525: Medium = { model: 'floppy525' }
+const F3: Medium = { model: 'floppy3' }
+const TAPE: Medium = { model: 'cassette' }
 
 /** Each system's, by its games' platform. One that's not here (some cartridge systems, for now) shows its case alone. */
 const MEDIA: Record<string, Medium> = {
@@ -27,8 +29,13 @@ const MEDIA: Record<string, Medium> = {
   '3do': CD, cdimono1: CD, cdtv: CD, amigacd32: CD, fmtowns: CD, atarijaguarcd: CD, laserdisc: LASER, laseractive: LASER,
   amiga: F35, atarist: F35, archimedes: F35, apple2gs: F35, macintosh: F35, dos: F35,
   c64: F525, apple2: F525, atari800: F525, x68000: F525, pc88: F525, pc98: F525, x1: F525, bbcmicro: F525, 'trs-80': F525,
-  amstradcpc: { model: 'floppy3' }, fds: { model: 'fdscard' }, plus4: F525, flash: CD
+  amstradcpc: F3, fds: { model: 'fdscard' }, plus4: F525, flash: CD,
+  zxspectrum: TAPE, zx81: TAPE, oric: TAPE, atom: TAPE, pet: TAPE, dragon32: TAPE, moto: TAPE
 }
+/** A tape computer's disks, for a game that's on one. */
+const DISKS: Record<string, Medium> = { zxspectrum: F3, oric: F3, atom: F525, pet: F525, dragon32: F525, moto: F35 }
+/** What a game's file says it came on (tapeOrDisk.ts, cdImage.ts). */
+export type CameOn = 'cd' | 'tape' | 'disk'
 
 /** The cartridges a system's games came on, its own first, and each one's picture's shape (width / height): the Super NES's was another shape in America, Electronic Arts and Accolade made their own for the Genesis. */
 type Shapes = Partial<Record<CartModel, number>>
@@ -60,19 +67,20 @@ export interface PictureShape {
 
 /**
  * The medium for a game, and whether its picture shows that one (a cassette's, a cartridge's or a download card's
- * doesn't: the system's own then, with a label of ours). `cd`: a PlayStation 2 game on a CD, a blue one.
+ * doesn't: the system's own then, with a label of ours). `cameOn`: what its file says, for a game with no picture that does.
  */
-export function mediumFor(platform: string, picture: PictureShape | null, cd = false): { medium: Medium; usePicture: boolean } | null {
+export function mediumFor(platform: string, picture: PictureShape | null, cameOn?: CameOn): { medium: Medium; usePicture: boolean } | null {
   if (platform in CARTS) return cartFor(CARTS[platform], picture)
   const own = MEDIA[platform]
   if (!own) return null
-  const medium: Medium = platform === 'ps2' && cd ? { model: 'cd', disc: 'ps2cd' } : own
+  const medium: Medium = platform === 'ps2' && cameOn === 'cd' ? { model: 'cd', disc: 'ps2cd' } : cameOn === 'tape' && !own.disc ? TAPE : cameOn === 'disk' ? (DISKS[platform] ?? own) : own
   if (!picture) return { medium, usePicture: false }
   const near = (a: number, by = 0.025): boolean => Math.abs(picture.aspect - a) <= by
   if (medium.model === 'umd') return { medium, usePicture: near(1.005) }
   if (medium.model === 'fdscard') return { medium, usePicture: near(0.848) }
   if (picture.round && near(1)) return { medium: medium.disc ? medium : CD, usePicture: medium.model !== 'laserdisc' }
   if (medium.disc) return near(0.957, 0.015) ? { medium: F35, usePicture: true } : { medium, usePicture: near(1) && medium.model !== 'laserdisc' }
+  if (near(1.608, 0.02)) return { medium: TAPE, usePicture: true }
   if (medium.model === 'floppy3' && near(0.8)) return { medium, usePicture: true }
   if (near(0.957, 0.015)) return { medium: F35, usePicture: true }
   if (near(0.995, 0.015)) return { medium: F525, usePicture: true }

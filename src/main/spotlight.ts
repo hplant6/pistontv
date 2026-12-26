@@ -6,6 +6,7 @@ import type { Config } from './config'
 import { artUrl } from './library/art'
 import type { EmulatedGame } from './library/emulated'
 import { isCdImage } from './library/cdImage'
+import { tapeOrDisk } from './library/tapeOrDisk'
 import { defaultMedia, gameMedia, gameText } from './library/esde'
 import { steamTrailer, wantSteamTrailer } from './library/steamTrailers'
 import { libretroSnap } from './library/libretroSnaps'
@@ -169,12 +170,16 @@ async function soonSnap(game: EmulatedGame): Promise<string | null> {
   return null
 }
 
+/** Home computers whose games came on tape, or on tape and disk. */
+const TAPE_SYSTEMS = new Set(['zxspectrum', 'zx81', 'oric', 'atom', 'pet', 'dragon32', 'moto', 'c64', 'plus4', 'amstradcpc', 'bbcmicro', 'atari800', 'trs-80', 'x1', 'pc88'])
+
 // What ES-DE scraped goes first: its description, its logo (marquee), and its screenshot ahead of the
 // libretro one (which may mean a download). Its fanart comes with the card already (RecentItem.hero).
 async function consoleDetails(config: Config, id: string): Promise<SpotlightDetails> {
   const game = await gameById(config, id).catch(() => undefined)
   if (!game) return {}
   const [media, about] = await Promise.all([gameMedia(game, ['marquees', 'screenshots', 'titlescreens', 'videos', 'physicalmedia']).catch(() => ({}) as Awaited<ReturnType<typeof gameMedia>>), gameText(game).catch(() => undefined)])
+  const cameOn = !game.path ? undefined : game.platform === 'ps2' ? ((await isCdImage(game.path)) ? 'cd' : undefined) : TAPE_SYSTEMS.has(game.platform) ? await tapeOrDisk(game.path) : undefined
   const snap = media.screenshots ?? (await soonSnap(game))
   // None scraped: the console's own commercial (the Alpha theme's default media).
   const video = media.videos ?? defaultMedia(game, 'videos')
@@ -188,7 +193,7 @@ async function consoleDetails(config: Config, id: string): Promise<SpotlightDeta
     ...(video && !media.videos ? { videoIsDefault: true } : {}),
     screenshots,
     medium: media.physicalmedia && artUrl(media.physicalmedia),
-    ...(game.platform === 'ps2' && game.path && (await isCdImage(game.path)) ? { cd: true } : {}),
+    ...(cameOn ? { cameOn } : {}),
     description: about?.description,
     developer: about?.developer ?? about?.publisher,
     players: about?.players,

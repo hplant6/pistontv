@@ -642,7 +642,7 @@ export function useGameSelected(item: RecentItem | null, tab?: string): ListSele
   // game's pictures in play; none, the console's commercial plays there instead.
   const shots = d.screenshots?.length ? d.screenshots : d.screenshot ? [d.screenshot] : []
   const shotMedia = useBoardMedia(ready && art === 'screenshot', shots[0], shots.length ? undefined : d.video, shots.length > 0, shots)
-  const inside: Inside | undefined = item && (art === 'physical' || art === 'media') ? { layout: art === 'physical' ? 'beside' : 'alone', picture: d.medium, cd: d.cd, ready } : undefined
+  const inside: Inside | undefined = item && (art === 'physical' || art === 'media') ? { layout: art === 'physical' ? 'beside' : 'alone', picture: d.medium, cameOn: d.cameOn, ready } : undefined
   const boxed = art === 'both' || art === 'poster' || !!inside
   return {
     facts: item ? shelfFactsOf(item, undefined, d) : [],

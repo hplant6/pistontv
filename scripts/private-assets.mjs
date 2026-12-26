@@ -142,6 +142,7 @@ const ASSETS = [
   { from: 'models/media/floppy525.glb', to: 'media-floppy525.vtm', name: '5.25-inch floppy model', keepAttributes: true },
   { from: 'models/media/floppy3.glb', to: 'media-floppy3.vtm', name: '3-inch floppy model', keepAttributes: true },
   { from: 'models/media/fdscard.glb', to: 'media-fdscard.vtm', name: 'Famicom disk model', keepAttributes: true },
+  { from: 'models/media/cassette.glb', to: 'media-cassette.vtm', name: 'Cassette model', keepAttributes: true },
   { from: 'models/media/cart-nes.glb', to: 'media-cart-nes.vtm', name: 'NES cartridge model', keepAttributes: true },
   { from: 'models/media/cart-famicom.glb', to: 'media-cart-famicom.vtm', name: 'Famicom cartridge model', keepAttributes: true },
   { from: 'models/media/cart-snesus.glb', to: 'media-cart-snesus.vtm', name: 'Super NES (America) cartridge model', keepAttributes: true },

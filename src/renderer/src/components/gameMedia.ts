@@ -3,7 +3,7 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js'
 import { loadModel } from '../background/product/scene'
 import { loadCardboardLogo, seeded } from './cardboardBox'
-import { type DiscKind, type Medium, type MediumModel, mediumFor, type PictureShape } from './gameMedium'
+import { type CameOn, type DiscKind, type Medium, type MediumModel, mediumFor, type PictureShape } from './gameMedium'
 import { keepCaseFor, unpacked } from './keepCase'
 import { shadeAll } from './studioRoom'
 
@@ -138,6 +138,8 @@ const SHELLED: Partial<Record<MediumModel, Shelled>> = {
   floppy525: { size: [133.35, 133.35], label: [2.7, 2.4, 126, 37.1], colour: [0.011, 0.011, 0.012] },
   floppy3: { size: [80, 100], label: [4.7, 66.8, 76, 99.75], colour: [0.012, 0.012, 0.013] },
   fdscard: { size: [76, 90], label: [11.5, 56.6, 65, 78.7], colour: [0.8, 0.33, 0.012] },
+  // The scans stop 1.6 mm short of its foot.
+  cassette: { size: [100.4, 63.8], label: [5.6, 5, 94.8, 45.4], inPicture: [0.0558, 0.0804, 0.9442, 0.7299], shell: [10, 53], colour: '#19191b', depth: 12 },
   // The cartridges: ~/pistontv-models/media/carts.json.
   'cart-nes': { size: [120, 135.4], label: [48, 0.22, 104.5, 93], shell: [90, 115], colour: '#7d7c7b', depth: 16.8 },
   'cart-famicom': { size: [108, 70.3], label: [8, 7.5, 99.5, 52.5], shell: [50, 57], colour: '#1c5fa0', depth: 17 },
@@ -253,6 +255,21 @@ function paintLabel(ctx: CanvasRenderingContext2D, w: number, h: number, title: 
   penTitle(ctx, title, '#efece2', w / 2, strip + (h - strip) / 2, w * 0.88, Math.min(h * (w > h * 4 ? 0.55 : 0.3), w * 0.15), 3, (h - strip) * 0.92)
 }
 
+/** A tape's label of ours: the title over the reels' window, the system under it, the side's letter in the corner. */
+function paintTape(ctx: CanvasRenderingContext2D, w: number, h: number, title: string, platform: string, logo: HTMLImageElement | null): void {
+  ctx.fillStyle = '#efece2'
+  ctx.fillRect(0, 0, w, h)
+  ctx.fillStyle = '#b3392f'
+  ctx.fillRect(0, h * 0.345, w, h * 0.018)
+  ctx.fillRect(0, h * 0.78, w, h * 0.018)
+  ctx.fillStyle = '#23262d'
+  ctx.fillRect(w * 0.885, h * 0.05, w * 0.075, h * 0.17)
+  ctx.fillStyle = '#efece2'
+  writeTitle(ctx, 'A', w * 0.9225, h * 0.14, w * 0.07, h * 0.14, 1, fonts().body)
+  penTitle(ctx, title, '#efece2', w * 0.46, h * 0.18, w * 0.78, h * 0.2, 2, h * 0.3)
+  drawLogo(ctx, logo, platform.toUpperCase(), '#23262d', w / 2, h * 0.895, w * 0.4, h * 0.13)
+}
+
 export interface GameMedia {
   /** Centred on the origin, front facing +z. */
   object: THREE.Group
@@ -275,9 +292,9 @@ export function mediumSize(model: MediumModel): [number, number] {
  * A game's disc, floppy or cartridge: `picture` its own (all of it, front on), or null; `perMm` units to each mm, from its size (mm).
  * Null: none for this system, or the models aren't in this build.
  */
-export async function makeGameMedia(platform: string, title: string, picture: HTMLImageElement | null, cover: HTMLImageElement | null, cd: boolean, scale: (size: [number, number]) => number, studio: () => THREE.Texture | null): Promise<GameMedia | null> {
+export async function makeGameMedia(platform: string, title: string, picture: HTMLImageElement | null, cover: HTMLImageElement | null, cameOn: CameOn | undefined, scale: (size: [number, number]) => number, studio: () => THREE.Texture | null): Promise<GameMedia | null> {
   const shape = picture && shapeOf(picture)
-  const found = mediumFor(platform, shape, cd)
+  const found = mediumFor(platform, shape, cameOn)
   if (!found) return null
   const { medium, usePicture }: { medium: Medium; usePicture: boolean } = found
   const own = usePicture && picture && shape ? { image: picture, ...shape } : null
@@ -313,7 +330,8 @@ export async function makeGameMedia(platform: string, title: string, picture: HT
       ctx.fillRect(0, 0, canvas.width, canvas.height)
       const [u0, v0, u1, v1] = floppy.inPicture ?? [x0 / floppy.size[0], y0 / floppy.size[1], x1 / floppy.size[0], y1 / floppy.size[1]]
       ctx.drawImage(own.image, own.x + u0 * own.w, own.y + v0 * own.h, (u1 - u0) * own.w, (v1 - v0) * own.h, 0, 0, canvas.width, canvas.height)
-    } else paintLabel(ctx, canvas.width, canvas.height, title, platform, logo)
+    } else if (medium.model === 'cassette') paintTape(ctx, canvas.width, canvas.height, title, platform, logo)
+    else paintLabel(ctx, canvas.width, canvas.height, title, platform, logo)
   } else {
     const S = (canvas.width = canvas.height = 1024)
     // The plain disc under it: a picture's hole is cut larger than the real one.
@@ -369,7 +387,7 @@ export async function makeGameMedia(platform: string, title: string, picture: HT
   }
   const make: Record<string, () => THREE.Material> = {
     Face: printed, Label: printed, Front: printed, Cap: printed,
-    Hub: () => (disc && medium.model !== 'umd' ? printed() : lit(medium.model === 'floppy3' ? [0.66, 0.62, 0.48] : medium.model === 'fdscard' ? [0.62, 0.55, 0.45] : [0.6, 0.6, 0.62], medium.model === 'floppy35' || medium.model === 'umd' ? 0.3 : 0.45, medium.model === 'floppy35' || medium.model === 'umd' ? 1 : 0)),
+    Hub: () => (disc && medium.model !== 'umd' ? printed() : lit(medium.model === 'floppy3' ? [0.66, 0.62, 0.48] : medium.model === 'fdscard' ? [0.62, 0.55, 0.45] : medium.model === 'cassette' ? [0.8, 0.8, 0.78] : [0.6, 0.6, 0.62], medium.model === 'floppy35' || medium.model === 'umd' ? 0.3 : 0.45, medium.model === 'floppy35' || medium.model === 'umd' ? 1 : 0)),
     Shell: () => lit(shell, cart ? 0.55 : 0.42),
     // The Virtual Boy's black foot, and Electronic Arts' yellow tab.
     Shell2: () => lit([0.01, 0.01, 0.011], 0.5),
@@ -381,7 +399,8 @@ export async function makeGameMedia(platform: string, title: string, picture: HT
     Tag: () => lit([0.85, 0.85, 0.85], 0.5),
     CapSide: () => lit(shell, 0.42),
     Shutter: () => lit([0.6, 0.61, 0.63], 0.4, 0.55, { envMapIntensity: 1.6 }),
-    Media: () => lit([0.035, 0.022, 0.016], 0.28),
+    Media: () => lit(medium.model === 'cassette' ? [0.075, 0.036, 0.02] : [0.035, 0.022, 0.016], 0.28),
+    Felt: () => lit([0.6, 0.5, 0.36], 0.9),
     Eyelet: () => lit([0.02, 0.02, 0.022], 0.2),
     Tab: () => lit([0.8, 0.8, 0.78], 0.45),
     Window: () => (cart ? lit([0.7, 0.68, 0.76], 0.18, 0, { transparent: true, opacity: 0.26, depthWrite: false }) : lit([1, 1, 1], 0.06, 0, { transparent: true, opacity: 0.1, depthWrite: false })),

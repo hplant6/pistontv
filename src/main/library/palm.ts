@@ -13,7 +13,7 @@ const PROGRAM = /\.(prc|pqa|pdb)$/i
 const CARD = /\.(img|bin)$/i
 
 /** The names of the files in a zip, read off its end; undefined when it can't be read. */
-async function zipNames(path: string): Promise<string[] | undefined> {
+export async function zipNames(path: string): Promise<string[] | undefined> {
   const file = await openFile(path).catch(() => undefined)
   if (!file) return undefined
   try {
