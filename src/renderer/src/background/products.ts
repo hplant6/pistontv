@@ -267,11 +267,13 @@ const PRODUCT_LIST: Partial<Record<string, Product>> = {
   },
   '3do': {
     // The Panasonic FZ-1, built in Blender from reference photos (2026-12-22): its measurements solved from them, its logos traced as geometry.
-    model: 'private/3do.vtm'
+    model: 'private/3do.vtm',
+    spin: WITH_PAD
   },
   amigacd32: {
     // Built in Blender from reference photos, as the 3DO (2026-12-22).
-    model: 'private/amigacd32.vtm'
+    model: 'private/amigacd32.vtm',
+    spin: WITH_PAD
   },
   vectrex: {
     // Built in Blender from reference photos, as the 3DO (2026-12-22). Its tube shows the list's clip (components/tvSet.ts).
@@ -400,8 +402,9 @@ const PRODUCT_LIST: Partial<Record<string, Product>> = {
     model: 'private/ngage.vtm'
   },
   cdimono1: {
-    // Built in Blender from public-domain photos (2026-12-23): the CDI 220 (its extension slot closed).
-    model: 'private/cdimono1.vtm'
+    // Built in Blender from public-domain photos (2026-12-23): the CDI 220 (its extension slot closed, the door over its front sockets open for the pad).
+    model: 'private/cdimono1.vtm',
+    spin: WITH_PAD
   },
   msx1: {
     // Built in Blender from measurements of collectors' photos (2026-12-23): Yamaha's CX5MII/128 music computer.

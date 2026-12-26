@@ -540,7 +540,7 @@ const SCENE_CONSOLES: Record<string, { product: string; cm: number; yaw?: number
   // The width is with its pad.
   pcfx: { product: 'pcfx', cm: 14.8, yaw: 0.2, dx: -0.02 },
   '3do': { product: '3do', cm: 31 },
-  amigacd32: { product: 'amigacd32', cm: 31 },
+  amigacd32: { product: 'amigacd32', cm: 37.7 },
   sega32x: { product: 'sega32x', cm: 27 },
   jaguar: { product: 'jaguar', cm: 27 },
   // On its stand it's taller than it's wide (22 by 34 cm): smaller, clear of the screen.
