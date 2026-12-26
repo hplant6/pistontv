@@ -8134,8 +8134,45 @@ button {
   transition: opacity var(--dur-focus) var(--ease-focus);
 }
 
-.music-song-line:focus-within .music-play-next {
+.music-song-line:focus-within .music-play-next,
+.music-play-next.lined {
   opacity: 1;
+}
+
+/* Play next, pressed: solid gold with a tick for as long as it's lined up (gold words alone are the cursor's). */
+.files-action.play-next {
+  display: grid;
+  place-items: center;
+}
+
+.files-action.play-next > span {
+  grid-area: 1 / 1;
+}
+
+.files-action.play-next > [aria-hidden='true'] {
+  visibility: hidden;
+}
+
+.files-action.play-next.lined {
+  color: #140e17;
+  background: var(--color-accent);
+  animation: play-next-lined 420ms var(--ease-focus);
+}
+
+.files-action.play-next.lined:focus {
+  box-shadow: 0 0 0 4px var(--color-text);
+}
+
+@keyframes play-next-lined {
+  40% {
+    transform: scale(1.12);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .files-action.play-next.lined {
+    animation: none;
+  }
 }
 
 /* A drop-down besides Sort (Music's Genre): its name cut short with "…" when long, gold while one's chosen. */

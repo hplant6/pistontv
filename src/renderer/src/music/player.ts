@@ -76,7 +76,7 @@ let state: PlayerState = {
 }
 const listeners = new Set<(s: PlayerState) => void>()
 /**
- * Play next's songs line up after the one playing in the order they were picked: this is the play-order position just
+ * Play next's single songs line up after the one playing in the order they were picked: this is the play-order position just
  * past the last of them (-1, or at or before `at`: none lined up, the next goes straight after the one playing).
  */
 let lineEnd = -1
@@ -337,6 +337,7 @@ function clear(): void {
   audio.removeAttribute('src')
   audio.load()
   lineEnd = -1
+  pickOf.clear()
   set({ queue: [], order: [], at: -1, playing: false, loading: false, time: 0, duration: 0, station: null, background: false })
 }
 
@@ -389,6 +390,7 @@ function toBackground(): void {
   trail(`music: background music (${list.songs.length} songs${list.shuffle ? ', shuffled' : ''}${back >= 0 ? ', carrying on' : ''})`)
   const order = list.shuffle ? shuffled(list.songs.length, first) : list.songs.map((_, i) => i)
   lineEnd = -1
+  pickOf.clear()
   state = { ...state, queue: list.songs, order, station: null, background: true, shuffle: list.shuffle, repeat: 'all' }
   fade = 0
   mix()
@@ -433,6 +435,7 @@ export function playQueue(songs: MusicTags[], start = 0, station: PlayerState['s
   failures = 0
   switchAway(() => {
     lineEnd = -1
+    pickOf.clear()
     state = { ...state, queue: songs, order, station, background: false, repeat }
     startAt = fromSeconds
     void load(state.shuffle ? 0 : start)
@@ -462,21 +465,63 @@ export function dropSong(path: string): void {
 }
 
 /**
- * Play next: `songs` go after the one playing (and after any lined up before them, so several play in the order they
- * were picked). Nothing playing: they play now. One already in the queue moves up rather than going in twice; the one
- * playing is left where it is. Over background music, the song on carries on, these follow, and then background music
- * picks up with its next song. Returns how many were lined up.
+ * Which songs belong together, by path: an album or playlist lined up is one pick, and a song lined up joins what it cut
+ * into (so the album it's in the middle of is still one). A song that's not here belongs with its album.
  */
-export function playNext(songs: MusicTags[]): number {
+const pickOf = new Map<string, string>()
+let picks = 0
+const LINED = 'lined:'
+function belongs(song: MusicTags | undefined): string {
+  if (!song) return ''
+  return pickOf.get(song.path) ?? (song.album ? `album:${song.album.trim().toLowerCase()}` : `song:${song.path}`)
+}
+const songAt = (position: number): MusicTags | undefined => state.queue[state.order[position]]
+
+/** The play-order position just past what's on now: the songs lined up one by one, then the rest of its album (or pick). */
+function endOfCurrent(): number {
+  const on = belongs(songAt(state.at))
+  let end = Math.max(state.at + 1, lineEnd)
+  while (end < state.order.length && belongs(songAt(end)) === on) end++
+  return end
+}
+
+/** What Play next has lined up and is still to come: songs picked one by one, and everything (albums and playlists too). */
+export function linedUp(): { songs: Set<string>; all: Set<string> } {
+  const songs = new Set<string>()
+  const all = new Set<string>()
+  if (state.at < 0) return { songs, all }
+  const on = belongs(songAt(state.at))
+  for (let p = state.at + 1; p < state.order.length; p++) {
+    const song = songAt(p)!
+    const pick = belongs(song)
+    if (p < lineEnd) songs.add(song.path)
+    // (the rest of the pick that's playing isn't next: it's on)
+    if (p < lineEnd || (pick.startsWith(LINED) && pick !== on)) all.add(song.path)
+  }
+  return { songs, all }
+}
+
+/**
+ * Play next. A song goes straight after the one playing; an album or playlist (`together`) once the album that's on has
+ * finished (Henry 2026-12-26), not into the middle of it. Several play in the order they were picked. Nothing playing:
+ * they play now. One already in the queue moves rather than going in twice; the one playing, and an album that's on, are
+ * left where they are. Over background music, what's on carries on, these follow, and then background music picks up
+ * with its next song. Returns how many were lined up.
+ */
+export function playNext(songs: MusicTags[], together = false): number {
   const now = current()
+  const on = belongs(now ?? undefined)
+  const ahead = new Set(together ? state.order.slice(state.at).map((i) => state.queue[i]).filter((s) => belongs(s) === on).map((s) => s.path) : [])
+  // All of what's on, or the rest of it: it's playing already.
+  if (together && now && songs.some((s) => s.path === now.path) && songs.every((s) => ahead.has(s.path) || belongs(s) === on)) return 0
   const seen = new Set<string>()
-  const add = songs.filter((s) => s.path !== now?.path && !seen.has(s.path) && seen.add(s.path))
+  const add = songs.filter((s) => s.path !== now?.path && !ahead.has(s.path) && !seen.has(s.path) && seen.add(s.path))
   if (!add.length) return 0
   if (state.at < 0 || !now) {
     playQueue(add)
     return add.length
   }
-  if (state.background) fromBackground()
+  if (state.background) fromBackground(together ? endOfCurrent() : state.at + 1)
   // Copies already in the queue come out (not the one playing); positions before the lined-up end move up.
   const paths = new Set(add.map((s) => s.path))
   const playingIndex = state.order[state.at]
@@ -498,28 +543,35 @@ export function playNext(songs: MusicTags[]): number {
       order.push(newIndex[i])
     } else if (position < lineEnd) line--
   })
-  const into = line > at + 1 ? line : at + 1
-  order.splice(into, 0, ...add.map((_, k) => queue.length + k))
-  queue.push(...add)
-  lineEnd = into + add.length
-  trail(`music: ${add.length} lined up to play next`)
-  set({ queue, order, at })
+  lineEnd = line
+  // One song on repeat would never get to them.
+  state = { ...state, queue, order, at, repeat: state.repeat === 'one' ? 'off' : state.repeat }
+  let into = Math.max(at + 1, lineEnd)
+  if (together) {
+    into = endOfCurrent()
+    while (into < order.length && belongs(songAt(into)).startsWith(LINED)) into++
+  }
+  const pick = together ? `${LINED}${++picks}` : on
+  for (const s of add) pickOf.set(s.path, pick)
+  if (!together) lineEnd = into + add.length
+  set({ order: [...order.slice(0, into), ...add.map((_, k) => queue.length + k), ...order.slice(into)], queue: [...queue, ...add] })
+  trail(`music: ${add.length} lined up to play ${together ? 'after what’s on' : 'next'}`)
   return add.length
 }
 
 /**
- * Background music becomes something picked (for Play next): just the song on, carrying on where it is, with
- * background music to come back at its next song once what's been lined up has played.
+ * Background music becomes something picked (for Play next): the song on, carrying on where it is (and what follows it up
+ * to `end`, the rest of its album), with background music to come back after that once what's been lined up has played.
  */
-function fromBackground(): void {
-  const now = current()!
-  const following = state.order.length > 1 ? state.queue[state.order[(state.at + 1) % state.order.length]] : now
+function fromBackground(end: number): void {
+  const queue = state.order.slice(state.at, end).map((i) => state.queue[i])
+  const following = songAt(end % state.order.length) ?? queue[0]
   backgroundAt = { path: following.path, time: 0 }
   holdAmbience(true)
   lineEnd = -1
   // Played once, then background music: repeat stays off for it, and your own repeat is kept for next time.
   lentFromBackground = true
-  state = { ...state, queue: [now], order: [0], at: 0, station: null, background: false, repeat: 'off' }
+  state = { ...state, queue, order: queue.map((_, i) => i), at: 0, station: null, background: false, repeat: 'off' }
 }
 
 /** Songs' tags read after they were queued (a request through Claude queues names first): the queue keeps its order. */
@@ -582,11 +634,17 @@ export const skipSeconds = SKIP_S
 export function toggleShuffle(): void {
   const playingIndex = state.at >= 0 ? state.order[state.at] : -1
   const shuffle = !state.shuffle
-  // Songs lined up with Play next stay next, in their order; the rest is shuffled or put back in order.
-  const lined = lineEnd > state.at + 1 ? state.order.slice(state.at + 1, lineEnd) : []
-  const rest = (shuffle ? shuffled(state.queue.length, playingIndex) : state.queue.map((_, i) => i)).filter((i) => !lined.includes(i))
+  // What Play next lined up stays next, in its order; the rest is shuffled or put back in order.
+  const coming = state.order.slice(state.at + 1)
+  const lined = lineEnd > state.at + 1 ? coming.slice(0, lineEnd - state.at - 1) : []
+  const albums = coming.slice(lined.length).filter((i) => belongs(state.queue[i]).startsWith(LINED))
+  const others = coming.slice(lined.length).filter((i) => !albums.includes(i))
+  const rest = (shuffle ? shuffled(state.queue.length, playingIndex) : state.queue.map((_, i) => i)).filter((i) => !lined.includes(i) && !albums.includes(i))
   const at = playingIndex < 0 ? -1 : rest.indexOf(playingIndex)
-  const order = at < 0 ? rest : [...rest.slice(0, at + 1), ...lined, ...rest.slice(at + 1)]
+  // An album on now is finished first, then the ones lined up; anything else gives way to them.
+  const finish = others.length > 0 && others.every((i) => belongs(state.queue[i]) === belongs(state.queue[playingIndex]))
+  const after = rest.slice(at + 1)
+  const order = at < 0 ? rest : [...rest.slice(0, at + 1), ...lined, ...(finish ? [...after, ...albums] : [...albums, ...after])]
   lineEnd = lined.length ? at + 1 + lined.length : -1
   set({ shuffle, order, at })
 }

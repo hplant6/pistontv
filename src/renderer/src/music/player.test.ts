@@ -264,6 +264,118 @@ describe('the one music player', () => {
       expect(element.currentTime).toBe(0)
     })
 
+    const album = (name: string, count: number): MusicTags[] => Array.from({ length: count }, (_, i) => ({ ...song(`${name}${i + 1}`), album: name }))
+
+    it('an album waits for the one that’s on to finish, and albums play in the order they were picked', async () => {
+      const { player } = await freshPlayer()
+      player.playQueue(album('a', 3))
+      await settle()
+      expect(player.playNext(album('x', 2), true)).toBe(2)
+      player.playNext(album('y', 2), true)
+      expect(upNext(player)).toEqual(['a2', 'a3', 'x1', 'x2', 'y1', 'y2'])
+      const heard: string[] = []
+      for (let i = 0; i < 6; i++) {
+        element.end()
+        await settle()
+        heard.push(player.current()!.title)
+      }
+      expect(heard).toEqual(['a2', 'a3', 'x1', 'x2', 'y1', 'y2'])
+    })
+
+    it('a song still goes straight after the one playing, and the album it’s in stays one album', async () => {
+      const { player } = await freshPlayer()
+      player.playQueue(album('a', 3))
+      await settle()
+      player.playNext(album('x', 3), true)
+      player.playNext([song('s')])
+      expect(upNext(player)).toEqual(['s', 'a2', 'a3', 'x1', 'x2', 'x3'])
+      // In the middle of x: a song cuts in, and y still waits for all of x.
+      player.playAt(4)
+      await settle()
+      expect(player.current()?.title).toBe('x1')
+      player.playNext([song('t')])
+      player.next()
+      await settle()
+      expect(player.current()?.title).toBe('t')
+      player.playNext(album('y', 1), true)
+      expect(upNext(player)).toEqual(['x2', 'x3', 'y1'])
+    })
+
+    it('an album goes straight after the song on in a mixed list', async () => {
+      const { player } = await freshPlayer()
+      player.playQueue([{ ...song('p1'), album: 'one' }, { ...song('p2'), album: 'two' }, song('p3')])
+      await settle()
+      player.playNext(album('x', 2), true)
+      expect(upNext(player)).toEqual(['x1', 'x2', 'p2', 'p3'])
+    })
+
+    it('leaves the album that’s on alone', async () => {
+      const { player } = await freshPlayer()
+      player.playQueue(album('a', 3), 1)
+      await settle()
+      expect(player.playNext(album('a', 3), true)).toBe(0)
+      expect(upNext(player)).toEqual(['a3'])
+      player.playNext(album('x', 2), true)
+      player.playAt(3)
+      await settle()
+      expect(player.current()?.title).toBe('x1')
+      expect(player.playNext(album('x', 2), true)).toBe(0)
+      expect(upNext(player)).toEqual(['x2'])
+    })
+
+    it('plays over one song on repeat', async () => {
+      const { player } = await freshPlayer()
+      player.playQueue(album('a', 1))
+      await settle()
+      player.cycleRepeat()
+      player.cycleRepeat()
+      expect(player.playerState().repeat).toBe('one')
+      player.playNext(album('x', 1), true)
+      element.end()
+      await settle()
+      expect(player.current()?.title).toBe('x1')
+    })
+
+    it('an album over background music follows the song on, then background music goes on', async () => {
+      const { player } = await freshPlayer()
+      player.playNext(album('x', 2), true)
+      expect(upNext(player)).toEqual(['x1', 'x2'])
+      for (let i = 0; i < 3; i++) {
+        element.end()
+        await settle()
+      }
+      expect(player.playerState().background).toBe(true)
+      expect(player.current()?.title).toBe('bg2')
+    })
+
+    it('says what’s lined up, until it plays or is taken out', async () => {
+      const { player } = await freshPlayer()
+      player.playQueue(album('a', 2))
+      await settle()
+      player.playNext(album('x', 2), true)
+      player.playNext([song('s')])
+      expect([...player.linedUp().songs]).toEqual(['/music/s.flac'])
+      expect([...player.linedUp().all]).toEqual(['/music/s.flac', '/music/x1.flac', '/music/x2.flac'])
+      player.dropSong('/music/s.flac')
+      expect(player.linedUp().songs.size).toBe(0)
+      player.playAt(2)
+      await settle()
+      expect(player.current()?.title).toBe('x1')
+      expect(player.linedUp().all.size).toBe(0)
+    })
+
+    it('shuffle finishes the album that’s on before the ones lined up', async () => {
+      const { player } = await freshPlayer()
+      player.playQueue(album('a', 4))
+      await settle()
+      player.playNext(album('x', 2), true)
+      player.toggleShuffle()
+      expect(upNext(player).slice(0, 3).sort()).toEqual(['a2', 'a3', 'a4'])
+      expect(upNext(player).slice(3)).toEqual(['x1', 'x2'])
+      player.toggleShuffle()
+      expect(upNext(player)).toEqual(['a2', 'a3', 'a4', 'x1', 'x2'])
+    })
+
     it('keeps lined-up songs next when shuffle is turned on or off', async () => {
       const { player } = await freshPlayer()
       player.playQueue([song('a1'), song('a2'), song('a3'), song('a4')])

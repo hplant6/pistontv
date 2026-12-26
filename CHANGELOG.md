@@ -9,6 +9,7 @@ groups of `- ` points. Collect changes under `## Unreleased` until then.
 ## Unreleased
 
 ### Fixed
+- **Play next on an album plays all of it once the album you're on has finished**, rather than cutting in after the current song. A single song still plays straight after the one that's on. Both Play next buttons turn gold with a tick while what you picked is lined up, and one song on repeat no longer keeps it from ever playing.
 - A game with no scraped screenshot shows its logo, facts and video at once, rather than waiting while one is looked for online.
 
 ### Added
