@@ -7,7 +7,7 @@ import { type DiscKind, type Medium, type MediumModel, mediumFor, type PictureSh
 import { keepCaseFor, unpacked } from './keepCase'
 import { shadeAll } from './studioRoom'
 
-// What's inside the box (Henry 2026-12-26): a game's disc or floppy, at its real size (models: ~/pistontv-models/media,
+// What's inside the box (Henry 2026-12-26): a game's disc, floppy or cartridge, at its real size (models: ~/pistontv-models/media,
 // private/media-*.vtm), printed with its own picture (ES-DE's physicalmedia) or, where there's none, a label of ours; each
 // system's discs their own colour underneath (PlayStation's black, the PS2's CDs blue).
 
@@ -103,7 +103,7 @@ function rainbow(material: THREE.Material, look: { rainbow: number; pitch: numbe
   material.customProgramCacheKey = () => key
 }
 
-/** A picture's shape: where it isn't clear, and whether its corners are. */
+/** A picture's shape: where it isn't clear, whether its corners are, and whether its foot's narrower. */
 function shapeOf(image: HTMLImageElement): PictureShape & { x: number; y: number; w: number; h: number } {
   const N = 200
   const c = document.createElement('canvas')
@@ -117,17 +117,46 @@ function shapeOf(image: HTMLImageElement): PictureShape & { x: number; y: number
   if (x1 <= x0) [x0, y0, x1, y1] = [0, 0, N, N]
   const inset = 6
   const round = [[x0 + inset, y0 + inset], [x1 - 1 - inset, y0 + inset], [x0 + inset, y1 - 1 - inset], [x1 - 1 - inset, y1 - 1 - inset]].every(([x, y]) => !solid(x, y))
+  const at = (x: number, y: number): boolean => solid(Math.floor(x0 + (x1 - x0) * x), Math.floor(y0 + (y1 - y0) * y))
+  const footed = !at(0.03, 0.96) && !at(0.97, 0.96) && at(0.5, 0.96)
   const [sx, sy] = [image.naturalWidth / N, image.naturalHeight / N]
   const [w, h] = [(x1 - x0) * sx, (y1 - y0) * sy]
-  return { x: x0 * sx, y: y0 * sy, w, h, aspect: w / h, round }
+  return { x: x0 * sx, y: y0 * sy, w, h, aspect: w / h, round, footed }
 }
 
-/** A floppy's size and where its label is on it (mm, from its top left), and a bare bit of its shell. */
-const FLOPPIES: Partial<Record<MediumModel, { size: [number, number]; label: [number, number, number, number]; shell?: [number, number]; colour: Rgb }>> = {
+/** A floppy's or cartridge's size and where its label is on it (mm, from its top left), a bare bit of its shell, and the shell's colour where no picture shows it. `inPicture`: where the label is in a picture (shares of it), if that's not quite the same. */
+interface Shelled {
+  size: [number, number]
+  label: [number, number, number, number]
+  inPicture?: [number, number, number, number]
+  shell?: [number, number]
+  colour: Rgb | string
+  depth?: number
+}
+const SHELLED: Partial<Record<MediumModel, Shelled>> = {
   floppy35: { size: [90, 94], label: [10.2, 40.2, 80.4, 92.2], shell: [5, 45], colour: [0.012, 0.012, 0.014] },
   floppy525: { size: [133.35, 133.35], label: [2.7, 2.4, 126, 37.1], colour: [0.011, 0.011, 0.012] },
   floppy3: { size: [80, 100], label: [4.7, 66.8, 76, 99.75], colour: [0.012, 0.012, 0.013] },
-  fdscard: { size: [76, 90], label: [11.5, 56.6, 65, 78.7], colour: [0.8, 0.33, 0.012] }
+  fdscard: { size: [76, 90], label: [11.5, 56.6, 65, 78.7], colour: [0.8, 0.33, 0.012] },
+  // The cartridges: ~/pistontv-models/media/carts.json.
+  'cart-nes': { size: [120, 135.4], label: [48, 0.22, 104.5, 93], shell: [90, 115], colour: '#7d7c7b', depth: 16.8 },
+  'cart-famicom': { size: [108, 70.3], label: [8, 7.5, 99.5, 52.5], shell: [50, 57], colour: '#1c5fa0', depth: 17 },
+  'cart-snesus': { size: [136, 87.3], label: [27.7, 0.32, 108.6, 36.5], shell: [40, 44], colour: '#a9a5ab', depth: 20 },
+  'cart-sfc': { size: [128, 88.1], label: [9, 4.5, 119.5, 42.1], shell: [60, 47], colour: '#a9a5ab', depth: 20 },
+  'cart-n64': { size: [116, 74.1], label: [32.5, 7.2, 83.7, 66.5], shell: [29, 40], colour: '#97959a', depth: 18.5 },
+  'cart-gb': { size: [57, 65], label: [7.4, 19.1, 49.8, 56.4], shell: [4, 40], colour: '#a9a5ab', depth: 7.6 },
+  'cart-gbc': { size: [57, 66.5], label: [8, 23.1, 50.5, 61.5], colour: '#c8c4d0', depth: 7.6 },
+  'cart-gba': { size: [57.5, 33.7], label: [8, 7.7, 50.2, 29.6], shell: [4.6, 20], colour: '#3c3c3e', depth: 7 },
+  'cart-virtualboy': { size: [70, 67.9], label: [9.7, 6, 60.3, 45.9], shell: [20, 50], colour: '#a9a5ab', depth: 11 },
+  'cart-genesis': { size: [108, 72.4], label: [17, 0.42, 91.5, 62.4], shell: [50, 66], colour: '#141416', depth: 17 },
+  'cart-genesisea': { size: [108, 100.5], label: [20.7, 0.4, 99, 83.6], shell: [60, 92], colour: '#141416', depth: 18 },
+  'cart-megadrivejp': { size: [110, 71.6], label: [14, 0.4, 97.3, 62.3], inPicture: [0.127, 0.005, 0.871, 0.836], shell: [50, 67], colour: '#141416', depth: 17 },
+  'cart-sega32x': { size: [110, 73.1], label: [18.5, 9, 91.5, 52.2], shell: [40, 64], colour: '#141416', depth: 18 },
+  'cart-mastersystem': { size: [108, 69.6], label: [2.5, 0.4, 105.7, 16], shell: [54, 45], colour: '#141416', depth: 16.5 },
+  'cart-gamegear': { size: [67, 67.9], label: [6.3, 12.6, 60.8, 52.3], shell: [10, 60], colour: '#1c1c1e', depth: 10 },
+  'cart-sg1000': { size: [78, 90], label: [7.2, 0.4, 71, 52.8], shell: [40, 70], colour: '#141416', depth: 17 },
+  'cart-genesisacc': { size: [108, 98.4], label: [14.7, 0.4, 93, 76], shell: [50, 88], colour: '#141416', depth: 18 },
+  'cart-mycard': { size: [54, 86], label: [0.25, 0.25, 53.75, 85.75], colour: '#e8e8e8', depth: 2 }
 }
 /** Disc sizes, mm: the radius, and its clear middle's. */
 const RADIUS: Partial<Record<MediumModel, [number, number]>> = { cd: [59.7, 19], dvd: [59.7, 11.4], minidvd: [39.7, 18.4], wiiudisc: [59.7, 11.4], laserdisc: [49, 0], umd: [29.8, 14.2] }
@@ -221,7 +250,7 @@ function paintLabel(ctx: CanvasRenderingContext2D, w: number, h: number, title: 
   ctx.fillStyle = '#23262d'
   ctx.fillRect(0, 0, w, strip)
   drawLogo(ctx, logo, platform.toUpperCase(), '#ffffff', w / 2, strip / 2, w * 0.7, strip * 0.6)
-  penTitle(ctx, title, '#efece2', w / 2, strip + (h - strip) / 2, w * 0.88, Math.min(h * 0.3, w * 0.15), 3)
+  penTitle(ctx, title, '#efece2', w / 2, strip + (h - strip) / 2, w * 0.88, Math.min(h * (w > h * 4 ? 0.55 : 0.3), w * 0.15), 3, (h - strip) * 0.92)
 }
 
 export interface GameMedia {
@@ -239,11 +268,11 @@ export interface GameMedia {
 export function mediumSize(model: MediumModel): [number, number] {
   if (model === 'umd') return [64, 65]
   if (model === 'laserdisc') return [300, 300]
-  return FLOPPIES[model]?.size ?? (model === 'minidvd' ? [80, 80] : [120, 120])
+  return SHELLED[model]?.size ?? (model === 'minidvd' ? [80, 80] : [120, 120])
 }
 
 /**
- * A game's disc or floppy: `picture` its own (all of it, front on), or null; `perMm` units to each mm, from its size (mm).
+ * A game's disc, floppy or cartridge: `picture` its own (all of it, front on), or null; `perMm` units to each mm, from its size (mm).
  * Null: none for this system, or the models aren't in this build.
  */
 export async function makeGameMedia(platform: string, title: string, picture: HTMLImageElement | null, cover: HTMLImageElement | null, cd: boolean, scale: (size: [number, number]) => number, studio: () => THREE.Texture | null): Promise<GameMedia | null> {
@@ -256,14 +285,16 @@ export async function makeGameMedia(platform: string, title: string, picture: HT
   if (!parts) return null
   const size = mediumSize(medium.model)
   const perMm = scale(size)
-  const floppy = FLOPPIES[medium.model]
+  const floppy = SHELLED[medium.model]
+  const cart = medium.model.startsWith('cart-')
   const disc = medium.disc ? DISCS[medium.disc] : null
   const [radius, middle] = RADIUS[medium.model] ?? [0, 0]
 
   // Its print.
   const canvas = document.createElement('canvas')
   const ctx = canvas.getContext('2d', { willReadFrequently: true })!
-  let shell = new THREE.Color(...(floppy?.colour ?? [0.84, 0.84, 0.85]))
+  const bare = floppy?.colour ?? [0.84, 0.84, 0.85]
+  let shell = typeof bare === 'string' ? new THREE.Color(bare) : new THREE.Color(...bare)
   if (floppy) {
     const [x0, y0, x1, y1] = floppy.label
     canvas.width = 768
@@ -272,13 +303,16 @@ export async function makeGameMedia(platform: string, title: string, picture: HT
       const [kx, ky] = [own.w / floppy.size[0], own.h / floppy.size[1]]
       if (floppy.shell) {
         // Its shell's own colour, where the picture shows it.
-        ctx.drawImage(own.image, own.x + floppy.shell[0] * kx - 2, own.y + floppy.shell[1] * ky - 2, 5, 5, 0, 0, 1, 1)
-        const [r, g, b, a] = ctx.getImageData(0, 0, 1, 1).data
-        if (a > 200) shell = new THREE.Color().setRGB(r / 255, g / 255, b / 255, THREE.SRGBColorSpace)
+        const d = Math.max(5, Math.round(3 * kx))
+        ctx.drawImage(own.image, own.x + floppy.shell[0] * kx - d / 2, own.y + floppy.shell[1] * ky - d / 2, d, d, 0, 0, 8, 8)
+        const data = ctx.getImageData(0, 0, 8, 8).data
+        const mean = (c: number): number => data.reduce((sum, v, i) => (i % 4 === c ? sum + v : sum), 0) / 64
+        if (mean(3) > 200) shell = new THREE.Color().setRGB(mean(0) / 255, mean(1) / 255, mean(2) / 255, THREE.SRGBColorSpace)
       }
       ctx.fillStyle = `#${shell.getHexString()}`
       ctx.fillRect(0, 0, canvas.width, canvas.height)
-      ctx.drawImage(own.image, own.x + x0 * kx, own.y + y0 * ky, (x1 - x0) * kx, (y1 - y0) * ky, 0, 0, canvas.width, canvas.height)
+      const [u0, v0, u1, v1] = floppy.inPicture ?? [x0 / floppy.size[0], y0 / floppy.size[1], x1 / floppy.size[0], y1 / floppy.size[1]]
+      ctx.drawImage(own.image, own.x + u0 * own.w, own.y + v0 * own.h, (u1 - u0) * own.w, (v1 - v0) * own.h, 0, 0, canvas.width, canvas.height)
     } else paintLabel(ctx, canvas.width, canvas.height, title, platform, logo)
   } else {
     const S = (canvas.width = canvas.height = 1024)
@@ -336,13 +370,21 @@ export async function makeGameMedia(platform: string, title: string, picture: HT
   const make: Record<string, () => THREE.Material> = {
     Face: printed, Label: printed, Front: printed, Cap: printed,
     Hub: () => (disc && medium.model !== 'umd' ? printed() : lit(medium.model === 'floppy3' ? [0.66, 0.62, 0.48] : medium.model === 'fdscard' ? [0.62, 0.55, 0.45] : [0.6, 0.6, 0.62], medium.model === 'floppy35' || medium.model === 'umd' ? 0.3 : 0.45, medium.model === 'floppy35' || medium.model === 'umd' ? 1 : 0)),
-    Shell: () => lit(shell, 0.42),
+    Shell: () => lit(shell, cart ? 0.55 : 0.42),
+    // The Virtual Boy's black foot, and Electronic Arts' yellow tab.
+    Shell2: () => lit([0.01, 0.01, 0.011], 0.5),
+    Tab2: () => lit([0.72, 0.5, 0.03], 0.45),
+    Board: () => lit([0.02, 0.13, 0.06], 0.5),
+    Pins: () => lit([0.8, 0.55, 0.2], 0.35, 0.9),
+    Steel: () => lit([0.45, 0.45, 0.46], 0.4, 0.8),
+    Chip: () => lit([0.012, 0.012, 0.013], 0.5),
+    Tag: () => lit([0.85, 0.85, 0.85], 0.5),
     CapSide: () => lit(shell, 0.42),
     Shutter: () => lit([0.6, 0.61, 0.63], 0.4, 0.55, { envMapIntensity: 1.6 }),
     Media: () => lit([0.035, 0.022, 0.016], 0.28),
     Eyelet: () => lit([0.02, 0.02, 0.022], 0.2),
     Tab: () => lit([0.8, 0.8, 0.78], 0.45),
-    Window: () => lit([1, 1, 1], 0.06, 0, { transparent: true, opacity: 0.1, depthWrite: false }),
+    Window: () => (cart ? lit([0.7, 0.68, 0.76], 0.18, 0, { transparent: true, opacity: 0.26, depthWrite: false }) : lit([1, 1, 1], 0.06, 0, { transparent: true, opacity: 0.1, depthWrite: false })),
     Back: () => lit([0.8, 0.78, 0.7], 0.6),
     Clear: () => lit(disc!.clear, 0.12),
     Under: () => lit(disc!.under, 0.15, 0.6),
@@ -370,7 +412,7 @@ export async function makeGameMedia(platform: string, title: string, picture: HT
   object.scale.setScalar(perMm)
   const holder = new THREE.Group()
   holder.add(object)
-  return { object: holder, materials, textures: [print], width: size[0] * perMm, height: size[1] * perMm, depth: 5 * perMm }
+  return { object: holder, materials, textures: [print], width: size[0] * perMm, height: size[1] * perMm, depth: (floppy?.depth ?? 5) * perMm }
 }
 
 /** Its models fetched ahead, so its first game's doesn't wait. */
