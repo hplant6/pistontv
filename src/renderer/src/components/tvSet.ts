@@ -10,7 +10,7 @@ import { studioLit } from './studioRoom'
 // 2026-12-23), the HD ones on a flat screen. Private models,
 // each exported with its screen mapped edge to edge.
 
-export type TvKind = 'flat' | 'crt70' | 'crt80' | 'crt90' | 'crt00' | 'cabinet' | 'astrocity' | 'naomicab' | 'atomiscab' | 'upright' | 'laserdisccab' | 'vewlix' | 'racecab' | 'guncab' | 'pinball' | 'mvs' | 'gameboy' | 'gameboycolor' | 'gba' | 'nds' | 'n3ds' | 'gamegear' | 'lynx' | 'ngpc' | 'rgrotate' | 'pocketmicro' | 'pokemini' | 'megaduck' | 'supervision' | 'arduboy' | 'gamecom' | 'gamate' | 'gmaster' | 'ngp' | 'wonderswan' | 'wonderswanmono' | 'palm' | 'nokia3650' | 'vmu' | 'pocketstation' | 'macbook' | 'ngage' | 'psp' | 'psvita' | 'switch' | 'switch2' | 'steamdeck' | 'vectrex' | 'amiga' | 'dos' | 'x68000' | 'fmtowns' | 'pc88' | 'pc98' | 'apple2' | 'apple2gs' | 'macintosh' | 'pet' | 'trs80' | 'atarist' | 'x1'
+export type TvKind = 'flat' | 'crt70' | 'crt80' | 'crt90' | 'crt00' | 'cabinet' | 'astrocity' | 'naomicab' | 'atomiscab' | 'upright' | 'laserdisccab' | 'vewlix' | 'racecab' | 'guncab' | 'bikecab' | 'pinball' | 'mvs' | 'gameboy' | 'gameboycolor' | 'gba' | 'nds' | 'n3ds' | 'gamegear' | 'lynx' | 'ngpc' | 'rgrotate' | 'pocketmicro' | 'pokemini' | 'megaduck' | 'supervision' | 'arduboy' | 'gamecom' | 'gamate' | 'gmaster' | 'ngp' | 'wonderswan' | 'wonderswanmono' | 'palm' | 'nokia3650' | 'vmu' | 'pocketstation' | 'macbook' | 'ngage' | 'psp' | 'psvita' | 'switch' | 'switch2' | 'steamdeck' | 'vectrex' | 'amiga' | 'dos' | 'x68000' | 'fmtowns' | 'pc88' | 'pc98' | 'apple2' | 'apple2gs' | 'macintosh' | 'pet' | 'trs80' | 'atarist' | 'x1'
 
 interface Spec {
   url: string
@@ -264,6 +264,22 @@ const SPECS: Record<TvKind, Spec> = {
     reflect: { 'GC bezel wall': 0.12 },
     tone: 0.9,
     marquee: { x: 0, y: 1.935, z: 0, w: 1.432, h: 0.292, tilt: 0, material: 'GC marquee' }
+  },
+  bikecab: {
+    // The arcade's motorcycle games on a bike to sit on and lean: the shape and sizes of Sega's 1985 Hang-On ride-on, traced
+    // from its flyer, its name and livery our own (Henry 2026-12-26). It has no sign over it: the game's logo is on the
+    // base's back plate, where Sega put its own.
+    url: 'private/bikecab.vtm',
+    width: 1.61,
+    bottom: 0,
+    screen: { x: 0, y: 1.13, w: 0.388, h: 0.291, z: -0.543 },
+    picture: 'surface',
+    screenMaterial: 'BK Screen',
+    // As the upright's.
+    shine: 0.02,
+    reflect: { 'BK inside': 0.12 },
+    tone: 0.9,
+    marquee: { x: 0, y: 0.114, z: 0.79, w: 1.096, h: 0.128, tilt: 0, material: 'BK marquee' }
   },
   pinball: {
     // A pinball machine with a monitor in it (Henry 2026-12-25): the body of 1999's Revenge From Mars, artwork our own,
@@ -900,6 +916,8 @@ const ERA: Record<string, TvKind> = {
   racing: 'racecab',
   // Light gun games, likewise.
   shooting: 'guncab',
+  // And motorcycle games.
+  riding: 'bikecab',
   // The early 2000s, 4:3 (Henry 2026-12-23).
   ps2: 'crt00', gamecube: 'crt00', xbox: 'crt00',
   // Flat screens; the Wii too, its clips mostly widescreen (Henry 2026-12-23).
