@@ -5,7 +5,7 @@ import { basename, dirname, join, resolve } from 'node:path'
 import type { MusicAlbum, MusicIndexStatus, MusicTags } from '../shared/types'
 import { GROOVE_FROM_S, GROOVE_LISTEN_S, GROOVE_RATE, grooveOf } from '../shared/musicGroove'
 import { builtInSongs } from './music'
-import { excludedPlaces, fold, indexOf, libraryPlaces, placeParents, readTags } from './musicLibrary'
+import { excludedPlaces, fold, indexOf, libraryPlaces, placeGlance, placeParents, readTags } from './musicLibrary'
 
 // The music library as a library, not folders: every song's tags, read once and kept on disk,
 // so the Music tab can show Albums, Artists and Genres across every place at once, Claude can
@@ -20,8 +20,10 @@ const VERSION = 1
 const SAVE_EVERY = 250
 /** Songs read at once: a share is slow to open a file. */
 const READ_AT_ONCE = 4
-/** Opening Music rescans when the last scan is older than this. */
+/** Opening Music rescans when the last scan is older than this, or sooner when a place's folders have changed. */
 const RESCAN_MS = 30 * 60_000
+/** A scan walks the places afresh, but shares a walk that began this recently (opening Music starts one for search). */
+const WALK_FRESH_MS = 2_000
 
 /** A song in the index: its tags, and the file's size and time to tell when it changes. */
 export interface IndexedSong extends MusicTags {
@@ -43,6 +45,11 @@ let changes = 0
 let loaded: Promise<void> | null = null
 let scanning: Promise<void> | null = null
 let lastScan = 0
+/** How each place looked (placeGlance) when the last scan began on it. */
+const glances = new Map<string, string>()
+/** Asked to scan during a scan: another follows, as the one running may have passed what's new. */
+let scanAgain = false
+let glancing = false
 let status: MusicIndexStatus = { scanning: false, read: 0, toRead: 0, songs: 0 }
 let onStatus: (s: MusicIndexStatus) => void = () => {}
 
@@ -85,8 +92,9 @@ async function save(): Promise<void> {
   await rename(temp, INDEX_FILE)
 }
 
-/** Scans every place: new and changed songs' tags read, gone ones forgotten. One at a time; asking again joins the one running. */
+/** Scans every place: new and changed songs' tags read, gone ones forgotten. One at a time; asking during one runs another after it. */
 export function scanMusic(): Promise<void> {
+  if (scanning) scanAgain = true
   scanning ??= (async () => {
     await load()
     report({ scanning: true, read: 0, toRead: 0 })
@@ -101,7 +109,10 @@ export function scanMusic(): Promise<void> {
       const placeRoots = placeParents()
       for (const place of await libraryPlaces()) {
         const root = resolve(place.path)
-        const names = await indexOf(root)
+        // Before the walk: anything that lands during it shows as a change next time.
+        const glance = await placeGlance(root)
+        if (glance !== null) glances.set(root, glance)
+        const names = await indexOf(root, WALK_FRESH_MS)
         // A place that lists nothing (a share that's down) keeps what it had.
         if (!names.length) continue
         reachable.push(root)
@@ -154,14 +165,38 @@ export function scanMusic(): Promise<void> {
       lastScan = Date.now()
       report({ scanning: false })
       scanning = null
+      if (scanAgain) {
+        scanAgain = false
+        void scanMusic().catch(() => {})
+      }
     }
   })()
   return scanning
 }
 
-/** Opening Music: a scan if the last one is old (the first after pistonTV starts, always). */
-export function freshenMusic(): void {
-  if (!scanning && Date.now() - lastScan > RESCAN_MS) void scanMusic().catch(() => {})
+/** Whether a place's folders have changed since the last scan (one that can't be read now hasn't). */
+async function placesChanged(): Promise<boolean> {
+  for (const place of await libraryPlaces()) {
+    const root = resolve(place.path)
+    const glance = await placeGlance(root)
+    if (glance !== null && glance !== glances.get(root)) return true
+  }
+  return false
+}
+
+/** Opening Music: a scan if the last one is old (the first after pistonTV starts, always) or music was added since. */
+export async function freshenMusic(): Promise<void> {
+  if (scanning || glancing) return
+  glancing = true
+  try {
+    if (Date.now() - lastScan > RESCAN_MS || (await placesChanged())) {
+      if (!scanning) await scanMusic()
+    }
+  } catch {
+    // Looked at again next time Music opens.
+  } finally {
+    glancing = false
+  }
 }
 
 /** A genre tag that lists several ("Uplifting, Hopeful, Cinematic"; "Rock/Pop"): the first. */

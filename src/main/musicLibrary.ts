@@ -334,14 +334,34 @@ async function walk(root: string): Promise<Indexed[]> {
   return out
 }
 
-/** A place's names, walked again when they're older than INDEX_MS. */
-export function indexOf(root: string): Promise<Indexed[]> {
+/** A place's names, walked again when they're older than `maxAge` (a scan for new music wants them fresh). */
+export function indexOf(root: string, maxAge = INDEX_MS): Promise<Indexed[]> {
   let index = indexes.get(root)
-  if (!index || Date.now() - index.at > INDEX_MS) {
+  if (!index || Date.now() - index.at > maxAge) {
     index = { at: Date.now(), names: walk(root) }
     indexes.set(root, index)
   }
   return index.names
+}
+
+/**
+ * A quick look at a place, to tell whether music was added or went without walking it all (a big share takes
+ * 20 s): its folders with when each last changed, and the songs right in it. A new album changes it, right in the
+ * place or in an artist's folder; so does a song added to an album. Null: it couldn't be read, or it lists nothing.
+ */
+export async function placeGlance(root: string): Promise<string | null> {
+  const entries = await readdir(root, { withFileTypes: true }).catch(() => [])
+  const seen = await Promise.all(
+    entries.map(async (e) => {
+      if (SYSTEM_FOLDERS.test(e.name) || e.isSymbolicLink()) return null
+      if (AUDIO.test(e.name)) return e.name
+      if (!e.isDirectory() || NOT_MUSIC.test(e.name)) return null
+      const info = await stat(join(root, e.name)).catch(() => null)
+      return `${e.name}/${info?.mtimeMs ?? ''}`
+    })
+  )
+  const names = seen.filter((n) => n !== null)
+  return names.length ? names.sort().join('\n') : null
 }
 
 /** Starts walking every place (opening the app does), so the first search doesn't wait for a share. */

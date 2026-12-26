@@ -204,7 +204,7 @@ let translatorOpen = false
 setMusicIndexListener((status) => toWindow('music:index', status))
 // Shares signed in to from pistonTV mounted again first, so the scan finds them.
 void mountShares(logInput).catch(() => {})
-setTimeout(() => freshenMusic(), 60_000)
+setTimeout(() => void freshenMusic(), 60_000)
 /** The Music tab or the Music screen is up (counted: the screen opens over the tab): a remote's Menu searches music (through Claude) instead. */
 let musicOpens = 0
 ipcMain.on('music:open', (_event, open: boolean) => {
@@ -1173,7 +1173,7 @@ ipcMain.handle('files:open', (_event, path: string) => openFile(path))
 ipcMain.handle('music:places', () => {
   // Opening the app: start walking the places' names now, for search and Claude, and read new songs' tags into the index.
   void warmMusicIndex().catch(() => {})
-  freshenMusic()
+  void freshenMusic()
   return musicPlaces()
 })
 ipcMain.handle('music:albums', () => libraryAlbums())
