@@ -108,7 +108,7 @@ PSX, PSP, Xbox 360, Wii U, N64, NES, Famicom, Famicom Disk System, SNES, Saturn 
 **Sound and screensaver**
 - Background **music** with **ambience** under it (rain, crickets, ocean waves, birdsong), each with its own volume. Two playlists come with it, **Ambient** (Chris Zabriskie) and **Retro** (chiptunes from OpenGameArt), all volume-matched; make your own, preview any song, and add music from a USB drive. Your songs are listed apart from the included ones, with their artist and length
 - **Now playing** in Settings → Music, with back and next; **L3** skips to the next song from anywhere
-- A **screensaver**: a slideshow of your game art, Steam screenshots and photos; the backdrop with a big clock; **your consoles**, one after another; or a clock with the weather. The clock moves around (kind to OLED TVs) or stays put in a corner or the middle
+- A **screensaver**: a slideshow of your game art, Steam screenshots and photos; the backdrop with a big clock; **your consoles**, one after another; the **Console Museum**, over 100 machines from 1972 on with the story of each; or a clock with the weather. The clock moves around (kind to OLED TVs) or stays put in a corner or the middle
 
 **Around the room**
 - **Select + Start** (held) closes whatever is running and comes back to pistonTV

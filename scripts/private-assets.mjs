@@ -266,10 +266,10 @@ const ASSETS = [
   { from: 'models/adam.glb', to: 'adam.vtm', name: 'Coleco Adam model', keepAttributes: true },
   { from: 'models/plus4.glb', to: 'plus4.vtm', name: 'Commodore Plus/4 model', keepAttributes: true },
   { from: 'models/oricatmos.glb', to: 'oricatmos.vtm', name: 'Oric Atmos model', keepAttributes: true },
-  // `shelf`: no tab shows them (nothing plays the Odyssey's games; the System II's are the Channel F's), so they're kept in
-  // the repo for the website's catalog (pistontv.org/models), not put in the app.
-  { from: 'models/odyssey.glb', to: 'odyssey.vtm', name: 'Magnavox Odyssey model', keepAttributes: true, shelf: true },
-  { from: 'models/channelf2.glb', to: 'channelf2.vtm', name: 'Channel F System II model', keepAttributes: true, shelf: true },
+  // No tab shows these two (nothing plays the Odyssey's games; the System II's are the Channel F's): they're in the Console Museum
+  // screensaver (background/museum/exhibits.ts).
+  { from: 'models/odyssey.glb', to: 'odyssey.vtm', name: 'Magnavox Odyssey model', keepAttributes: true },
+  { from: 'models/channelf2.glb', to: 'channelf2.vtm', name: 'Channel F System II model', keepAttributes: true },
   { from: 'models/wonderswan.glb', to: 'wonderswan.vtm', name: 'WonderSwan model', keepAttributes: true },
   { from: 'models/racecab.glb', to: 'racecab.vtm', name: 'Racing arcade cabinet model', keepAttributes: true, textureSize: 2048 },
   { from: 'models/vic20.glb', to: 'vic20.vtm', name: 'VIC-20 model', keepAttributes: true },

@@ -78,7 +78,7 @@ function cyclingLed(material: MeshStandardMaterial): void {
  * Henry's Steam Machine (steammachine.blend), its faceplate woodgrain (his wood.png, laid across at export) for
  * pistonTV's own. For Steam on a desktop, the Steam Deck on a Deck.
  */
-const STEAM_DECK: Product = {
+export const STEAM_DECK: Product = {
   model: 'private/steamdeck.vtm',
   // A Steam Deck (the LCD one), built in Blender from photos, as the 3DO, standing up: long and thin, so it looks
   // small at the others' distance.

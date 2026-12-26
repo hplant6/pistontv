@@ -203,6 +203,7 @@ const SCREENSAVER_STYLES: { id: ScreensaverStyle; name: string; detail: string }
   { id: 'backdrop', name: 'Living backdrop', detail: 'The backdrop with a big clock' },
   { id: 'consoles', name: 'Consoles', detail: 'Each of your consoles in turn, 5 seconds apiece' },
   { id: 'studio', name: 'Console Studio', detail: 'Your consoles one at a time in the amber studio, the camera coming down onto each' },
+  { id: 'museum', name: 'Console Museum', detail: 'Over 100 consoles, handhelds and computers on bright colors, with the story of each' },
   { id: 'clock', name: 'Clock & weather', detail: 'On black' }
 ]
 
@@ -838,7 +839,7 @@ export function Settings({ onNavigate }: { onNavigate: (screen: Screen) => void 
           </div>
         </div>
 
-        {settings && settings.screensaverStyle !== 'slideshow' && (
+        {settings && settings.screensaverStyle !== 'slideshow' && settings.screensaverStyle !== 'museum' && (
           <div className="settings-group">
             <h3 className="settings-heading display">Clock position</h3>
             <div className="setting-list" data-focus-memory="settings-screensaver-clock">
