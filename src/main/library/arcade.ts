@@ -175,6 +175,11 @@ const SHOOTING = new Set(
   ].flatMap((sets) => sets.split(' '))
 )
 
+/** Motorcycle games played with handlebars, by set or by parent's: on a ride-on bike, whatever board they're for (Henry 2026-12-26). */
+const RIDING = new Set(
+  'hangon hangonp hangonjr shangon enduror gprider manxtt motoraid harley coolridr wldrider suzuka8h suzuk8h2 cybrcycc 500gp motoxgo motofren radikalb kikstart stuntcyc'.split(' ')
+)
+
 /**
  * Every arcade set there is. The board tabs, Arcade's and the counts ask for them at the same moment: with one
  * config, they share one read of the folders (thousands of files) and MAME's names.
@@ -226,7 +231,7 @@ async function readArcadeGames(config: Config): Promise<ArcadeGame[]> {
           // A set MAME doesn't know in a CPS folder: its parent's board, else the folder's (cps2/), else CPS1's.
           board: board ?? (system.id === 'cps' ? ((Number(dir.slice(3)) || 1) as 1 | 2 | 3) : undefined),
           // In the MAME folders, Capcom's and the Neo Geo's games still play on their own cabinets (Henry 2026-12-23).
-          cabinet: DRIVING.has(set) || (parent && DRIVING.has(parent)) ? 'racing' : SHOOTING.has(set) || (parent && SHOOTING.has(parent)) ? 'shooting' : system.id !== 'arcade' ? undefined : board ? 'cps' : neogeo.has(set) || (parent && neogeo.has(parent)) ? 'mvs' : undefined,
+          cabinet: DRIVING.has(set) || (parent && DRIVING.has(parent)) ? 'racing' : SHOOTING.has(set) || (parent && SHOOTING.has(parent)) ? 'shooting' : RIDING.has(set) || (parent && RIDING.has(parent)) ? 'riding' : system.id !== 'arcade' ? undefined : board ? 'cps' : neogeo.has(set) || (parent && neogeo.has(parent)) ? 'mvs' : undefined,
           year: Number(entry?.[1]) || undefined,
           path: join(root, dir, file),
           // A standalone emulator's sets have no other core to choose.
