@@ -5,6 +5,7 @@ export type MediumModel = 'cd' | 'dvd' | 'minidvd' | 'wiiudisc' | 'laserdisc' | 
 export type CartModel =
   | 'cart-nes' | 'cart-famicom' | 'cart-snesus' | 'cart-sfc' | 'cart-n64' | 'cart-gb' | 'cart-gbc' | 'cart-gba' | 'cart-virtualboy'
   | 'cart-genesis' | 'cart-genesisea' | 'cart-genesisacc' | 'cart-megadrivejp' | 'cart-sega32x' | 'cart-mastersystem' | 'cart-gamegear' | 'cart-sg1000' | 'cart-mycard'
+  | 'cart-hucard' | 'cart-nds' | 'cart-n3ds' | 'cart-switch' | 'cart-psvita' | 'cart-mmc'
 /** A disc's colours (gameMedia.ts's DISCS). */
 export type DiscKind = 'cd' | 'ps1' | 'ps2cd' | 'dvd' | 'bluray' | 'gdrom' | 'wiiu' | 'umd'
 export interface Medium {
@@ -37,7 +38,7 @@ const DISKS: Record<string, Medium> = { zxspectrum: F3, oric: F3, atom: F525, pe
 /** What a game's file says it came on (tapeOrDisk.ts, cdImage.ts). */
 export type CameOn = 'cd' | 'tape' | 'disk'
 
-/** The cartridges a system's games came on, its own first, and each one's picture's shape (width / height): the Super NES's was another shape in America, Electronic Arts and Accolade made their own for the Genesis. */
+/** The cartridges and cards a system's games came on, its own first, and each one's picture's shape (width / height): the Super NES's was another shape in America, Electronic Arts and Accolade made their own for the Genesis. */
 type Shapes = Partial<Record<CartModel, number>>
 const GENESIS: Shapes = { 'cart-genesis': 1.49, 'cart-genesisea': 1.075, 'cart-genesisacc': 1.096, 'cart-megadrivejp': 1.49 }
 const CARTS: Record<string, Shapes> = {
@@ -45,7 +46,9 @@ const CARTS: Record<string, Shapes> = {
   snes: { 'cart-snesus': 1.557, 'cart-sfc': 1.452 }, sfc: { 'cart-sfc': 1.452, 'cart-snesus': 1.557 },
   gb: { 'cart-gb': 0.877, 'cart-gbc': 0.857 }, gbc: { 'cart-gbc': 0.857, 'cart-gb': 0.877 }, gba: { 'cart-gba': 1.704 },
   genesis: GENESIS, megadrive: GENESIS, megadrivejp: { 'cart-megadrivejp': 1.49, ...GENESIS }, sega32x: { 'cart-sega32x': 1.506 },
-  mastersystem: { 'cart-mastersystem': 1.552 }, gamegear: { 'cart-gamegear': 0.987 }, 'sg-1000': { 'cart-sg1000': 0.867, 'cart-mycard': 0.624 }
+  mastersystem: { 'cart-mastersystem': 1.552 }, gamegear: { 'cart-gamegear': 0.987 }, 'sg-1000': { 'cart-sg1000': 0.867, 'cart-mycard': 0.624 },
+  pcengine: { 'cart-hucard': 0.633 }, tg16: { 'cart-hucard': 0.633 }, supergrafx: { 'cart-hucard': 0.633 }, nds: { 'cart-nds': 0.914 }, n3ds: { 'cart-n3ds': 0.997 },
+  switch: { 'cart-switch': 0.668 }, switch2: { 'cart-switch': 0.668 }, psvita: { 'cart-psvita': 0.715 }, ngage: { 'cart-mmc': 0.753 }, palm: { 'cart-mmc': 0.753 }
 }
 
 function cartFor(shapes: Shapes, picture: PictureShape | null): { medium: Medium; usePicture: boolean } {

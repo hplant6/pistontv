@@ -161,6 +161,12 @@ const ASSETS = [
   { from: 'models/media/cart-gamegear.glb', to: 'media-cart-gamegear.vtm', name: 'Game Gear cartridge model', keepAttributes: true },
   { from: 'models/media/cart-sg1000.glb', to: 'media-cart-sg1000.vtm', name: 'SG-1000 cartridge model', keepAttributes: true },
   { from: 'models/media/cart-mycard.glb', to: 'media-cart-mycard.vtm', name: 'Sega My Card model', keepAttributes: true },
+  { from: 'models/media/cart-hucard.glb', to: 'media-cart-hucard.vtm', name: 'HuCard model', keepAttributes: true },
+  { from: 'models/media/cart-nds.glb', to: 'media-cart-nds.vtm', name: 'DS card model', keepAttributes: true },
+  { from: 'models/media/cart-n3ds.glb', to: 'media-cart-n3ds.vtm', name: '3DS card model', keepAttributes: true },
+  { from: 'models/media/cart-switch.glb', to: 'media-cart-switch.vtm', name: 'Switch card model', keepAttributes: true },
+  { from: 'models/media/cart-psvita.glb', to: 'media-cart-psvita.vtm', name: 'PS Vita card model', keepAttributes: true },
+  { from: 'models/media/cart-mmc.glb', to: 'media-cart-mmc.vtm', name: 'MultiMediaCard model', keepAttributes: true },
   // The 2000s' systems' TV, a Sony BRAVIA XR A80L (tvflat_build/SOURCES.md).
   { from: 'models/cases/tv-flat.glb', to: 'tv-flat.vtm', name: 'Flat-screen TV model', keepAttributes: true },
   // The 70s' systems' TV, a Zenith 12-inch portable (tvzen_build/SOURCES.md).

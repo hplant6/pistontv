@@ -47,6 +47,14 @@ describe('the disc or floppy a game came on', () => {
     expect(cart('sg-1000', 0.624)).toEqual({ medium: { model: 'cart-mycard' }, usePicture: true })
   })
 
+  it('is the card its system took', () => {
+    expect(mediumFor('pcengine', { aspect: 0.633, round: false })).toEqual({ medium: { model: 'cart-hucard' }, usePicture: true })
+    expect(mediumFor('pcenginecd', disc)?.medium.model).toBe('cd')
+    expect(mediumFor('switch2', null)).toEqual({ medium: { model: 'cart-switch' }, usePicture: false })
+    // A 3DS card's as wide as it's tall, but no disc.
+    expect(mediumFor('n3ds', { aspect: 0.997, round: false })).toEqual({ medium: { model: 'cart-n3ds' }, usePicture: true })
+  })
+
   it('is none for a system whose cartridges aren’t made yet', () => {
     expect(hasMedium('colecovision')).toBe(false)
     expect(mediumFor('colecovision', disc)).toBeNull()

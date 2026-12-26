@@ -1137,7 +1137,7 @@ function makeStage(): Stage {
       if (!inside.ready) return
       void Promise.all([inside.picture ? loadCover(inside.picture) : null, url ? loadCover(url) : null]).then(async ([picture, cover]) => {
         // Nearer one another than they really are: a GameCube's a little smaller than a DVD, a LaserDisc no bigger than the space.
-        const made = await makeGameMedia(console, title, picture?.image ?? null, cover?.image ?? null, inside.cameOn, ([w, h]) => Math.min(0.96, 0.86 * Math.sqrt(Math.max(w, h) / 120)) / Math.max(w, h), studioTexture)
+        const made = await makeGameMedia(console, title, picture?.image ?? null, cover?.image ?? null, inside.cameOn, ([w, h]) => Math.min(0.96, 0.86 * (Math.max(w, h) / 120) ** 0.35) / Math.max(w, h), studioTexture)
         if (!made) return wanted === id ? swap(cover ? makeBox(cover, console) : null) : undefined
         const box = { ...makeKeepBox(made, true), turns: true }
         await prepare(box.group)

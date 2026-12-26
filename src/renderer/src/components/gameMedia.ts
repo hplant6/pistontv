@@ -158,8 +158,17 @@ const SHELLED: Partial<Record<MediumModel, Shelled>> = {
   'cart-gamegear': { size: [67, 67.9], label: [6.3, 12.6, 60.8, 52.3], shell: [10, 60], colour: '#1c1c1e', depth: 10 },
   'cart-sg1000': { size: [78, 90], label: [7.2, 0.4, 71, 52.8], shell: [40, 70], colour: '#141416', depth: 17 },
   'cart-genesisacc': { size: [108, 98.4], label: [14.7, 0.4, 93, 76], shell: [50, 88], colour: '#141416', depth: 18 },
-  'cart-mycard': { size: [54, 86], label: [0.25, 0.25, 53.75, 85.75], colour: '#e8e8e8', depth: 2 }
+  'cart-mycard': { size: [54, 86], label: [0.25, 0.25, 53.75, 85.75], colour: '#e8e8e8', depth: 2 },
+  // The cards.
+  'cart-hucard': { size: [53.5, 84.5], label: [0.22, 0.22, 53.28, 84.28], colour: '#f1f1f1', depth: 2.3 },
+  'cart-nds': { size: [33, 36], label: [3, 1.6, 30, 31.6], shell: [1.5, 20], colour: '#2b2b2d', depth: 3.8 },
+  'cart-n3ds': { size: [33, 33.1], label: [3.2, 2.8, 28.1, 30.3], shell: [1.8, 15], colour: '#cfd2d6', depth: 3.8 },
+  'cart-switch': { size: [21.5, 32.2], label: [1.6, 2.3, 19.9, 28.1], shell: [17, 30.2], colour: '#161617', depth: 3.3 },
+  'cart-psvita': { size: [22, 30.7], label: [2.3, 2.5, 19.5, 25.6], shell: [17.5, 28.8], colour: '#15181d', depth: 2.2 },
+  'cart-mmc': { size: [24, 32], label: [1.8, 4.4, 22.4, 28.9], shell: [10, 2], colour: '#2c2c2e', depth: 1.4 }
 }
+/** A shell another colour on one system than on the rest that share it: the Switch 2's cards are red. */
+const SYSTEM_SHELL: Partial<Record<string, string>> = { switch2: '#b3121f' }
 /** Disc sizes, mm: the radius, and its clear middle's. */
 const RADIUS: Partial<Record<MediumModel, [number, number]>> = { cd: [59.7, 19], dvd: [59.7, 11.4], minidvd: [39.7, 18.4], wiiudisc: [59.7, 11.4], laserdisc: [49, 0], umd: [29.8, 14.2] }
 
@@ -270,6 +279,31 @@ function paintTape(ctx: CanvasRenderingContext2D, w: number, h: number, title: s
   drawLogo(ctx, logo, platform.toUpperCase(), '#23262d', w / 2, h * 0.895, w * 0.4, h * 0.13)
 }
 
+/** A HuCard's whole face of ours: its contacts along the top, then the label on the white card. */
+function paintHuCard(ctx: CanvasRenderingContext2D, w: number, h: number, title: string, platform: string, logo: HTMLImageElement | null): void {
+  const mm = w / 53.06
+  ctx.fillStyle = '#f1f1f1'
+  ctx.fillRect(0, 0, w, h)
+  ctx.fillStyle = '#121213'
+  ctx.beginPath()
+  ctx.roundRect(1.3 * mm, 1.8 * mm, 50.4 * mm, 24.8 * mm, [0, 0, 2 * mm, 2 * mm])
+  ctx.fill()
+  ctx.fillStyle = '#b8954a'
+  for (let i = 0; i < 38; i++) ctx.fillRect((2.8 + i * 1.265) * mm, 2.4 * mm, 0.75 * mm, 3.5 * mm)
+  ctx.save()
+  ctx.translate(2 * mm, 29.5 * mm)
+  paintLabel(ctx, w - 4 * mm, 48.5 * mm, title, platform, logo)
+  ctx.restore()
+  ctx.strokeStyle = '#d2d2d2'
+  ctx.lineWidth = 0.2 * mm
+  for (let i = 0; i < 4; i++) {
+    ctx.beginPath()
+    ctx.moveTo(19 * mm, (80.2 + i * 1.05) * mm)
+    ctx.lineTo(34 * mm, (80.2 + i * 1.05) * mm)
+    ctx.stroke()
+  }
+}
+
 export interface GameMedia {
   /** Centred on the origin, front facing +z. */
   object: THREE.Group
@@ -310,7 +344,7 @@ export async function makeGameMedia(platform: string, title: string, picture: HT
   // Its print.
   const canvas = document.createElement('canvas')
   const ctx = canvas.getContext('2d', { willReadFrequently: true })!
-  const bare = floppy?.colour ?? [0.84, 0.84, 0.85]
+  const bare: Rgb | string = SYSTEM_SHELL[platform] ?? floppy?.colour ?? [0.84, 0.84, 0.85]
   let shell = typeof bare === 'string' ? new THREE.Color(bare) : new THREE.Color(...bare)
   if (floppy) {
     const [x0, y0, x1, y1] = floppy.label
@@ -330,7 +364,8 @@ export async function makeGameMedia(platform: string, title: string, picture: HT
       ctx.fillRect(0, 0, canvas.width, canvas.height)
       const [u0, v0, u1, v1] = floppy.inPicture ?? [x0 / floppy.size[0], y0 / floppy.size[1], x1 / floppy.size[0], y1 / floppy.size[1]]
       ctx.drawImage(own.image, own.x + u0 * own.w, own.y + v0 * own.h, (u1 - u0) * own.w, (v1 - v0) * own.h, 0, 0, canvas.width, canvas.height)
-    } else if (medium.model === 'cassette') paintTape(ctx, canvas.width, canvas.height, title, platform, logo)
+    } else if (medium.model === 'cart-hucard') paintHuCard(ctx, canvas.width, canvas.height, title, platform, logo)
+    else if (medium.model === 'cassette') paintTape(ctx, canvas.width, canvas.height, title, platform, logo)
     else paintLabel(ctx, canvas.width, canvas.height, title, platform, logo)
   } else {
     const S = (canvas.width = canvas.height = 1024)
@@ -393,7 +428,7 @@ export async function makeGameMedia(platform: string, title: string, picture: HT
     Shell2: () => lit([0.01, 0.01, 0.011], 0.5),
     Tab2: () => lit([0.72, 0.5, 0.03], 0.45),
     Board: () => lit([0.02, 0.13, 0.06], 0.5),
-    Pins: () => lit([0.8, 0.55, 0.2], 0.35, 0.9),
+    Pins: () => lit([0.86, 0.6, 0.22], 0.35, 0.45, { envMapIntensity: 1.4 }),
     Steel: () => lit([0.45, 0.45, 0.46], 0.4, 0.8),
     Chip: () => lit([0.012, 0.012, 0.013], 0.5),
     Tag: () => lit([0.85, 0.85, 0.85], 0.5),
