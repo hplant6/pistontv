@@ -2044,6 +2044,100 @@ button {
   opacity: 0.85;
 }
 
+/* Console Museum: the website's models page, full screen. Everything on it is black (the clock and logo too). */
+.museum {
+  --museum-ink: #140e17;
+  position: absolute;
+  inset: 0;
+  color: var(--museum-ink);
+  background: #ee7f1a;
+  transition: background-color 1.6s ease;
+}
+
+.museum-model {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 1.1s ease;
+}
+
+.museum-model.in {
+  opacity: 1;
+  transition-duration: 1.8s;
+}
+
+.museum-margin {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 940px;
+  mask-image: linear-gradient(to right, #000 78%, transparent);
+  transition: background-color 1.6s ease;
+}
+
+.museum-words {
+  position: absolute;
+  width: 610px;
+  opacity: 0;
+  transition: opacity 1s ease;
+}
+
+.museum-words.in {
+  opacity: 1;
+  transition: opacity 1.4s ease 0.4s;
+}
+
+.museum-name {
+  margin: 0 0 22px;
+  font-family: var(--font-display);
+  font-weight: 700;
+  line-height: 0.95;
+  text-wrap: balance;
+}
+
+.museum-name span {
+  white-space: nowrap;
+}
+
+.museum-made {
+  margin: 0 0 14px;
+  font-family: var(--font-body);
+  font-size: 30px;
+  font-weight: 700;
+}
+
+.museum-story {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 28px;
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+
+.museum .screensaver-clock {
+  left: 96px;
+  top: 64px;
+  bottom: auto;
+  color: var(--museum-ink);
+  text-shadow: none;
+}
+
+.museum .screensaver-time {
+  font-size: 44px;
+}
+
+.museum .screensaver-time .meridiem {
+  font-size: 24px;
+}
+
+.museum .screensaver-date {
+  margin-top: 4px;
+  font-size: 22px;
+}
+
+.museum .screensaver-logo {
+  filter: brightness(0);
+}
+
 /* ── Modals ─────────────────────────────────────────── */
 
 /* Every modal: lifted over a dimmed screen. It rises in as the screen dims,

@@ -249,7 +249,7 @@ const kept = new Map<string, Kept>()
  * the next console with that kind of material draws at once. There are a few dozen kinds in all,
  * so what stays is small.
  */
-function disposeModel(model: THREE.Object3D): void {
+export function disposeModel(model: THREE.Object3D): void {
   model.traverse((o) => {
     const m = o as THREE.Mesh
     if (!m.isMesh) return

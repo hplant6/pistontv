@@ -4,6 +4,7 @@ import { idleMs, keptAwake, onScreensaver, onScreensaverStep, screensaverUp, set
 import { useNow } from './useNow'
 import { PistonLogo } from './PistonLogo'
 import { ConsoleShow } from './ConsoleShow'
+import { MuseumShow } from './MuseumShow'
 
 /** Settings fires this after changing the delay, or to preview the screensaver (detail: 'preview'). */
 export const SCREENSAVER_EVENT = 'steamtv:screensaver'
@@ -134,6 +135,14 @@ export function Screensaver() {
         <ConsoleShow studio />
         <DriftingClock spot={clockSpot} />
         <ScreensaverLogo />
+      </div>
+    )
+  }
+  if (style === 'museum') {
+    return (
+      <div className="screensaver">
+        {/* No models in this build, or no WebGL: the clock alone. */}
+        <MuseumShow clock={<ScreensaverClock className="screensaver-clock" />} logo={<ScreensaverLogo />} otherwise={<><DriftingClock spot={clockSpot} /><ScreensaverLogo /></>} />
       </div>
     )
   }
