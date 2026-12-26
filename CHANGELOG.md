@@ -17,7 +17,7 @@ groups of `- ` points. Collect changes under `## Unreleased` until then.
 - **SNK's**: the Neo Geo has its big arcade stick, and the Neo Geo CD its pad with the four coloured buttons, plugged in.
 - **3DO, CD-i and Amiga CD32**: each has its own pad, plugged in. The CD-i's little front door is open to show its sockets, and the CD32 gained the controller ports on its side.
 - **Odyssey 2, Vectrex, GX4000, V.Smile and Steam Machine**: each has its own controller, plugged in. The Vectrex's has its coiled cable, and the Steam Machine's is the wireless 2026 Steam Controller. Every console now has one.
-- **Ten of those controllers have been rebuilt to be truer to shape**: PlayStation, PS2, PS3, PS4, Xbox, Xbox 360, GameCube, Nintendo 64, Dreamcast and Steam Controller, with the right grips, triggers and undersides, and no more dark specks on the PS3, Xbox 360 and Steam ones.
+- **Ten of those controllers have been rebuilt to be truer to shape**: PlayStation, PS2, PS3, PS4, Xbox, Xbox 360, GameCube, Nintendo 64, Dreamcast and Steam Controller, with the right grips, triggers and undersides. The dark specks some controllers had are gone too.
 - **The album you're playing is on the record player** in the Music tab: its cover is the record's label, turning at 33⅓ while the song plays and winding down when you pause. The record player is a new one too, a gloss black Rega Planar 3.
 - The Video tab has a new pile of tapes: eight brands of blank tape from a 1980s that never was, and a few home recordings.
 - **TIC-80** tab: games in roms/tic80 open in RetroArch's TIC-80, no BIOS needed. It has a turning red and gold AYANEO Pocket Micro, and in the 3D game view each game's clip plays on its screen.
