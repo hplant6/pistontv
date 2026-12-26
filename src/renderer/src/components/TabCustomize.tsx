@@ -171,7 +171,8 @@ function ViewPage({ tab, label }: { tab: string; label: string }) {
           </div>
         )}
         {hasArt &&
-          LIST_ARTS.map((a) => (
+          // (A film's tape is half out of its sleeve already.)
+          LIST_ARTS.filter((a) => tab !== "media" || (a.id !== "physical" && a.id !== "media")).map((a) => (
             <button
               key={a.id}
               className={`setting-row${art === a.id ? " on" : ""}`}

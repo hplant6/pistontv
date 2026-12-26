@@ -131,6 +131,17 @@ const ASSETS = [
   { from: 'models/cases/case-jewel.glb', to: 'case-jewel.vtm', name: 'Jewel case model', keepAttributes: true },
   { from: 'models/cases/case-jewel-long.glb', to: 'case-jewel-long.vtm', name: 'Long jewel case model', keepAttributes: true },
   { from: 'models/cases/case-vhs.glb', to: 'case-vhs.vtm', name: 'VHS tape model', keepAttributes: true },
+  // What came in the boxes (~/pistontv-models/media/SOURCES.md; Game art: Physical media).
+  { from: 'models/media/cd.glb', to: 'media-cd.vtm', name: 'CD model', keepAttributes: true },
+  { from: 'models/media/dvd.glb', to: 'media-dvd.vtm', name: 'DVD model', keepAttributes: true },
+  { from: 'models/media/minidvd.glb', to: 'media-minidvd.vtm', name: 'GameCube disc model', keepAttributes: true },
+  { from: 'models/media/wiiudisc.glb', to: 'media-wiiudisc.vtm', name: 'Wii U disc model', keepAttributes: true },
+  { from: 'models/media/laserdisc.glb', to: 'media-laserdisc.vtm', name: 'LaserDisc model', keepAttributes: true },
+  { from: 'models/media/umd.glb', to: 'media-umd.vtm', name: 'UMD model', keepAttributes: true },
+  { from: 'models/media/floppy35.glb', to: 'media-floppy35.vtm', name: '3.5-inch floppy model', keepAttributes: true },
+  { from: 'models/media/floppy525.glb', to: 'media-floppy525.vtm', name: '5.25-inch floppy model', keepAttributes: true },
+  { from: 'models/media/floppy3.glb', to: 'media-floppy3.vtm', name: '3-inch floppy model', keepAttributes: true },
+  { from: 'models/media/fdscard.glb', to: 'media-fdscard.vtm', name: 'Famicom disk model', keepAttributes: true },
   // The 2000s' systems' TV, a Sony BRAVIA XR A80L (tvflat_build/SOURCES.md).
   { from: 'models/cases/tv-flat.glb', to: 'tv-flat.vtm', name: 'Flat-screen TV model', keepAttributes: true },
   // The 70s' systems' TV, a Zenith 12-inch portable (tvzen_build/SOURCES.md).

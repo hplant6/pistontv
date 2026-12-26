@@ -89,6 +89,8 @@ export const LIST_ARTS: { id: ListArt; name: string; detail: string }[] = [
   { id: 'both', name: 'Video and poster art', detail: 'The game’s box, with its gameplay video in front' },
   { id: 'video', name: 'Video', detail: 'Its gameplay video (from ES-DE), on the TV' },
   { id: 'poster', name: 'Poster art', detail: 'The game’s box on its own' },
+  { id: 'physical', name: 'Physical media', detail: 'The game’s box with its disc or floppy beside it (cartridge systems: the box, for now)' },
+  { id: 'media', name: 'Media only', detail: 'Just the disc or floppy, turning over now and then' },
   { id: 'screenshot', name: 'Screenshot', detail: 'A still of the game in play, larger' }
 ]
 

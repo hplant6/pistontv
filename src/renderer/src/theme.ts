@@ -75,9 +75,9 @@ export const hasGrid = (tab: string): boolean => !NO_GRID.has(tab)
 /** List or Cover grid: the list view either way. */
 export const isList = (layout: TabLayout): boolean => layout !== 'sections'
 
-/** What list view shows on its right (Settings → Theme → Game art): the box and the video board, one of them, or the board with a still screenshot. */
-export type ListArt = 'both' | 'video' | 'poster' | 'screenshot'
-const LIST_ARTS: ListArt[] = ['both', 'video', 'poster', 'screenshot']
+/** What list view shows on its right (Settings → Theme → Game art): the box and the video board, one of them, the board with a still screenshot, the box with the disc or floppy that came in it, or that alone. */
+export type ListArt = 'both' | 'video' | 'poster' | 'physical' | 'media' | 'screenshot'
+const LIST_ARTS: ListArt[] = ['both', 'video', 'poster', 'physical', 'media', 'screenshot']
 
 /** tabViews: a tab's own layout, where it's been set apart from the default (tabLayout), by its screen id. */
 type State = { id: ThemeId; slate: ThemeOptions; pistonShelf?: boolean; shelfPicture?: ShelfPicture; tabLayout?: TabLayout; tabViews?: Record<string, TabLayout>; listArt?: ListArt; tabArts?: Record<string, ListArt>; coverStickers?: boolean; tabStickers?: Record<string, boolean> }
