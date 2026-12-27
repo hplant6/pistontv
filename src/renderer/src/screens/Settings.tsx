@@ -25,6 +25,7 @@ import { TvSettings } from '../components/TvSettings'
 import { WifiSettings } from '../components/Wifi'
 import { GooglePhotosSettings } from '../components/GooglePhotos'
 import { CLOCK_SPOTS, SCREENSAVER_DELAYS, SCREENSAVER_STYLES } from '../../../shared/screensaverChoices'
+import { SetupsSettings } from '../components/SetupsSettings'
 import { SETTINGS_CHANGED_EVENT } from '../settingsChanged'
 import { SCREENSAVER_EVENT } from '../components/Screensaver'
 import { SLEEP_SETTING_EVENT } from '../components/SleepPrompt'
@@ -158,11 +159,12 @@ const FAVORITES_LAYOUTS: { id: SteamLayout; name: string; detail: string }[] = [
 /** The included playlists, in the order Settings lists them before yours. */
 const INCLUDED_ORDER = ['retro', 'zabriskie']
 
-type Category = 'general' | 'theme' | 'tabs' | 'consoles' | 'home' | 'backdrop' | 'sounds' | 'performance' | 'screensaver' | 'controller' | 'tv' | 'wifi' | 'bluetooth' | 'artwork' | 'help'
+type Category = 'general' | 'theme' | 'setups' | 'tabs' | 'consoles' | 'home' | 'backdrop' | 'sounds' | 'performance' | 'screensaver' | 'controller' | 'tv' | 'wifi' | 'bluetooth' | 'artwork' | 'help'
 
 const CATEGORIES: { id: Category; name: string }[] = [
   { id: 'general', name: 'General' },
   { id: 'theme', name: 'Theme' },
+  { id: 'setups', name: 'Setups' },
   { id: 'tabs', name: 'Tabs' },
   { id: 'consoles', name: 'Consoles' },
   { id: 'home', name: 'Home' },
@@ -594,6 +596,7 @@ export function Settings({ onNavigate }: { onNavigate: (screen: Screen) => void 
   const panes: Record<Category, ReactNode> = {
     general: <GeneralSettings />,
     theme: <ThemeSettings />,
+    setups: <SetupsSettings />,
     tabs: <TabsSettings />,
     consoles: <ConsolesSettings />,
     home: (

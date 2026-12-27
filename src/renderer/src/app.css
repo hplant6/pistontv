@@ -3012,6 +3012,12 @@ button {
   z-index: 1;
 }
 
+/* Settings → Setups: a name, then its three buttons side by side. */
+.setups .customize-row {
+  grid-template-columns: minmax(0, 1fr) auto auto auto;
+  margin-bottom: 10px;
+}
+
 /* Settings → Home's playlists: Customize's rows (below), in the pane; its style drop-down hangs from the group. */
 .settings-pane .home-playlists {
   position: relative;

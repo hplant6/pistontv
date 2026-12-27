@@ -1,5 +1,6 @@
 import type { Here } from '../../shared/types'
 import { currentScreen, screensBefore } from './currentScreen'
+import { connectedFamily } from '../../shared/controllers'
 import { playerState } from './music/player'
 
 // Where someone is, for the assistant's "this tab" and "more like this one" (Henry 2026-12-27). Claude is usually
@@ -32,6 +33,7 @@ export function here(): Here {
   return {
     screen: currentScreen(),
     before: screensBefore(),
+    controller: connectedFamily([...navigator.getGamepads()].filter((p) => p !== null)),
     ...(last && { item: { id: last.id, title: last.title, screen: last.screen, seconds: Math.round((Date.now() - last.at) / 1000) } }),
     ...(song && { song: { title: song.title, artist: song.artist, playing: player.playing } })
   }

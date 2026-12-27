@@ -84,6 +84,15 @@ const api: SteamTvApi = {
     get: () => ipcRenderer.invoke('clock:get'),
     set: (corners) => ipcRenderer.invoke('clock:set', corners)
   },
+  setups: {
+    list: () => ipcRenderer.invoke('setups:list'),
+    save: (name) => ipcRenderer.invoke('setups:save', name),
+    use: (id) => ipcRenderer.invoke('setups:use', id),
+    update: (id) => ipcRenderer.invoke('setups:update', id),
+    rename: (id, name) => ipcRenderer.invoke('setups:rename', id, name),
+    remove: (id) => ipcRenderer.invoke('setups:remove', id),
+    heard: (text) => ipcRenderer.invoke('setups:heard', text)
+  },
   theme: {
     get: () => ipcRenderer.invoke('theme:get'),
     set: (id) => ipcRenderer.invoke('theme:set', id),
@@ -444,6 +453,7 @@ const api: SteamTvApi = {
     saveDraft: (id, keep, places) => ipcRenderer.invoke('claude:saveDraft', id, keep, places),
     discardDraft: (id) => ipcRenderer.invoke('claude:discardDraft', id),
     applyChange: (id) => ipcRenderer.invoke('claude:applyChange', id),
+    keepChange: (id) => ipcRenderer.invoke('claude:keepChange', id),
     undoChange: (id) => ipcRenderer.invoke('claude:undoChange', id),
     reset: () => ipcRenderer.send('claude:reset'),
     answer: (id, allow) => ipcRenderer.send('claude:answer', id, allow),

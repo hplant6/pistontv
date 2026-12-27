@@ -185,6 +185,30 @@ export async function addToPlaylist(id: string, paths: string[]): Promise<number
   return added
 }
 
+/** One of your own as it's kept, or null; and put back so (how a change by asking is made and undone). */
+export async function keptPlaylist(id: string): Promise<unknown> {
+  return structuredClone((await load()).find((p) => p.id === id) ?? null)
+}
+export async function putPlaylist(id: string, value: unknown): Promise<void> {
+  const list = await load()
+  const at = list.findIndex((p) => p.id === id)
+  if (!value) return
+  if (at < 0) list.push(value as Saved)
+  else list[at] = value as Saved
+  await save()
+}
+/** One of your own with these songs in and out, or renamed: as it would be kept. */
+export async function editedPlaylist(id: string, edit: { add?: string[]; remove?: string[]; name?: string; home?: boolean }): Promise<unknown> {
+  const p = structuredClone(find(await load(), id))
+  const out = new Set(edit.remove ?? [])
+  p.songs = p.songs.filter((s) => !out.has(s.path))
+  for (const path of edit.add ?? []) if (!p.songs.some((s) => s.path === path)) p.songs.push(await record(path))
+  if (edit.name) p.name = edit.name
+  if (edit.home !== undefined) p.home = edit.home
+  p.updated = Date.now()
+  return p
+}
+
 export async function removeFromPlaylist(id: string, path: string): Promise<void> {
   const p = find(await load(), id)
   p.songs = p.songs.filter((s) => s.path !== path)

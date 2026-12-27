@@ -19,7 +19,7 @@ let favorites: MusicFavorites = { songs: [], albums: [] }
 let disliked = new Set<string>()
 let loading: Promise<void> | null = null
 
-function reload(): Promise<void> {
+export function reloadFavorites(): Promise<void> {
   loading = Promise.all([window.steamtv.music.favorites(), window.steamtv.music.disliked()])
     .then(([got, down]) => {
       favorites = got
@@ -36,7 +36,7 @@ export function useMusicFavorites(): MusicFavorites & { liked: Set<string>; albu
   useEffect(() => {
     const changed = (): void => setVersion((v) => v + 1)
     window.addEventListener(MUSIC_FAVORITES_EVENT, changed)
-    if (!loading) void reload()
+    if (!loading) void reloadFavorites()
     return () => window.removeEventListener(MUSIC_FAVORITES_EVENT, changed)
   }, [])
   return { ...favorites, liked: new Set(favorites.songs.map((s) => s.path)), albumIds: new Set(favorites.albums.map((a) => a.id)), disliked }
@@ -50,7 +50,7 @@ export async function toggleLiked(path: string, title: string): Promise<void> {
   const on = await window.steamtv.music.toggleSong(path)
   play(on ? 'favorite' : 'move')
   toast(on ? `Added ${title} to Liked songs` : `Removed ${title} from Liked songs`)
-  await reload()
+  await reloadFavorites()
 }
 
 /**
@@ -62,14 +62,14 @@ export async function toggleDisliked(path: string, title: string): Promise<void>
   play('move')
   if (down) dropSong(path)
   toast(down ? `Thumbs down: ${title} won't play on radio again` : `${title} can play on radio again`)
-  await reload()
+  await reloadFavorites()
 }
 
 export async function toggleFavoriteAlbum(id: string, title: string): Promise<void> {
   const on = await window.steamtv.music.toggleAlbum(id)
   play(on ? 'favorite' : 'move')
   toast(on ? `Added ${title} to Favorites` : `Removed ${title} from Favorites`)
-  await reload()
+  await reloadFavorites()
 }
 
 // The Favorite button on a song or an album, wherever it shows.

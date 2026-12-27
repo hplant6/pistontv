@@ -81,6 +81,10 @@ export interface Config extends TabLayouts {
   /** The app's look (default pistontv; 'mono' and 'graphite' were Slate's first names). */
   theme?: ThemeId | 'mono' | 'graphite'
   /** Each theme's own options (Settings → Theme): Slate's, so far. */
+  /** Named setups (setupChanges.ts), the one in use, and how things were before the first was. */
+  setups?: import('../shared/types').Setup[]
+  setupOn?: string
+  setupBefore?: Record<string, unknown>
   /** How the tabs are laid out, their art and stickers (the page's theme.ts, which checks them): the default, and tabs set apart. */
   views?: { tabLayout?: string; tabViews?: Record<string, string>; listArt?: string; coverStickers?: boolean; [other: string]: unknown }
   themeOptions?: { slate?: Partial<ThemeOptions> }

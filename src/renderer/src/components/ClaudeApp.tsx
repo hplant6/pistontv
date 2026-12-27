@@ -13,7 +13,7 @@ import { claudeLook, type ClaudeLook, type OwnVoice } from '../../../shared/clau
 import { ButtonIcon, useControllerFamily } from './ButtonIcon'
 import { ClaudePicks } from './ClaudePicks'
 import { here } from '../here'
-import { showsBehind, takeChange } from '../settingsChanged'
+import { SETTINGS_CHANGED_EVENT, showsBehind } from '../settingsChanged'
 import { ChangeCard } from './ChangeCard'
 import { DraftCard, DraftReview, nextInReview, type DraftState, type SaveHow } from './ClaudeDraft'
 import { setBackground } from '../music/background'
@@ -204,6 +204,12 @@ function Conversation({ onClose, question }: { onClose: () => void; question: st
   const [login, setLogin] = useState<ClaudeLoginState | null>(null)
   const [qr, setQr] = useState<string | null>(null)
   const [controls, setControls] = useState<Controls>(DEFAULT_CONTROLS)
+  // Its hints follow buttons it's just changed.
+  useEffect(() => {
+    const load = (): void => void window.steamtv.getSettings().then((s) => setControls(s.controls))
+    window.addEventListener(SETTINGS_CHANGED_EVENT, load)
+    return () => window.removeEventListener(SETTINGS_CHANGED_EVENT, load)
+  }, [])
   /** What Claude is doing between words (a tool in use), and a request waiting for Allow or Deny. */
   const [working, setWorking] = useState<string | null>(null)
   /** Whether it's speaking now (the stop button's for that). */
@@ -823,13 +829,10 @@ function Conversation({ onClose, question }: { onClose: () => void; question: st
       } else if (event.type === 'change') {
         const { change } = event
         // It shows at once, and the conversation steps aside a moment to let it be seen.
-        if (change.state !== 'offered') {
-          void takeChange(change)
-          if (showsBehind(change)) {
-            setPeeking(true)
-            clearTimeout(peekTimer.current)
-            peekTimer.current = setTimeout(() => setPeeking(false), PEEK_MS)
-          }
+        if (change.state !== 'offered' && showsBehind(change)) {
+          setPeeking(true)
+          clearTimeout(peekTimer.current)
+          peekTimer.current = setTimeout(() => setPeeking(false), PEEK_MS)
         }
         setMessages((m) => {
           if (m.some((msg) => msg.changes?.some((c) => c.id === change.id)))

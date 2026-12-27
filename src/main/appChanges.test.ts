@@ -13,7 +13,7 @@ vi.mock('./config', () => ({
     config = JSON.parse(JSON.stringify({ ...config, ...changes }))
   }
 }))
-const { applyChange, propose, setChangeListener, undoChange } = await import('./appChanges')
+const { applyChange, endOldTrials, keepChange, onTrial, propose, registerStore, setChangeListener, undoChange } = await import('./appChanges')
 const offer = (patch: object) => propose({ card: { title: 'T', lines: [] }, patch: () => patch as never })
 
 describe('changes', () => {
@@ -42,5 +42,48 @@ describe('changes', () => {
     await undoChange(undefined, true)
     expect(config.tabsHidden).toEqual(['a'])
     await expect(undoChange()).rejects.toThrow('nothing to undo')
+  })
+
+  it('things kept elsewhere go back too, with the settings changed alongside', async () => {
+    const shelf = new Map<string, unknown>([['a', { items: [1] }]])
+    registerStore('shelf', { read: async (id) => shelf.get(id), write: async (id, v) => void (v === null ? shelf.delete(id) : shelf.set(id, v)) })
+    config = { theme: 'slate' }
+    const { id } = propose({ card: { title: 'T', lines: [] }, patch: () => ({ theme: 'pistontv' }) as never, data: async () => ({ 'shelf:a': { items: [1, 2] }, 'shelf:b': true }) })
+    expect((await applyChange(id)).keys).toEqual(['theme', 'shelf:a', 'shelf:b'])
+    expect([...shelf]).toEqual([['a', { items: [1, 2] }], ['b', true]])
+    shelf.set('a', { items: [9] })
+    await expect(undoChange()).rejects.toThrow('changed again')
+    await undoChange(undefined, true)
+    expect([...shelf]).toEqual([['a', { items: [1] }]])
+    expect(config).toEqual({ theme: 'slate' })
+  })
+
+  it('one on trial goes back by itself, unless it’s kept; and as pistonTV starts, if it was closed', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+    const buttons = (n: number) => propose({ card: { title: 'T', lines: [] }, patch: () => ({ controls: { select: n } }) as never, trial: true }).id
+    const settle = async (): Promise<void> => {
+      for (let i = 0; i < 40; i++) await new Promise((r) => setImmediate(r))
+    }
+    config = { controls: { select: 0 } }
+    await applyChange(buttons(5))
+    await expect(applyChange(buttons(6))).rejects.toThrow('waiting to be kept')
+    vi.advanceTimersByTime(21_000)
+    await settle()
+    expect(config).toEqual({ controls: { select: 0 } })
+    expect(onTrial()).toBeNull()
+    await expect(keepChange()).rejects.toThrow('nothing waiting')
+
+    await applyChange(buttons(7))
+    await keepChange()
+    vi.advanceTimersByTime(60_000)
+    await settle()
+    expect(config).toEqual({ controls: { select: 7 } })
+    await endOldTrials()
+    expect(config).toEqual({ controls: { select: 7 } })
+
+    await applyChange(buttons(8))
+    await endOldTrials()
+    expect(config).toEqual({ controls: { select: 7 } })
+    vi.useRealTimers()
   })
 })

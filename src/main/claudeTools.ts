@@ -8,9 +8,14 @@ import type { ClaudeEvent, Here, HideableTab, MusicTags, PlaylistPlace } from '.
 import { isPlaylistTab } from '../shared/tabs'
 import { libraryLine, findInLibrary, libraryOverview, pickCards, readLibrary, type LibraryEntry, type LibraryQuery } from './claudeLibrary'
 import { loadConfig, saveConfig, type Config } from './config'
-import { applyChange, ChangeError, propose, undoable, undoChange, type Proposal } from './appChanges'
+import { applyChange, ChangeError, keepChange, propose, undoable, undoChange, type Proposal } from './appChanges'
 import { describeLooks, proposeLooks, type LookContext, type LookRequest } from './lookChanges'
-import { TAB_LIST } from '../shared/tabs'
+import { playlistPlacesLabel, TAB_LIST } from '../shared/tabs'
+import { describeControls, proposeControls, type ControlRequest } from './controlChanges'
+import { proposeFavorites, proposeList, type Thing } from './listChanges'
+import { musicPlaylists } from './musicPlaylists'
+import { placesOf, readPlaylists } from './playlists'
+import { describeSetups, proposeSetup, saveSetup } from './setupChanges'
 import { describeTabs, proposeTabs, type TabRequest } from './tabChanges'
 import { ASSISTANT_NAMES, assistantKind, localServer } from './assistant'
 import { createPlaylistFrom } from './playlists'
@@ -59,7 +64,15 @@ You can also change how pistonTV looks and sounds: theme, backdrops, the tabs' l
 - Call settings first, every time: it gives each one, how it is now and what it can be. Then change_settings, only with what they asked for. "A bit quieter" is about 15 less than now.
 - Exactly what they asked for ("use the Aurora backdrop", "turn the music down") is done at once. When you're choosing for them ("make it feel like 1985", "something calmer"), offer two or three clearly different looks, each one change_settings with suggestion true and a short evocative title, using a few settings that work together. Then say in a sentence or two how they differ and which you'd pick.
 - You can't set anything to happen later or at a time of day: say so if asked.
-- You can't change other settings (controllers, sign-ins, Wi-Fi, the TV's own volume): say where it is in Settings.
+- You can't change other settings (sign-ins, Wi-Fi, the TV's own volume): say where it is in Settings.
+
+Setups are named: how the tabs, looks and sound are, saved to come back to ("90s night").
+- "Save this as 90s night": save_setup. Asked for one by name, "back to normal" or "how it was before": use_setup (before for the last two), done at once. Not sure of the name: call setups.
+- When they've just applied a look or tabs they seem pleased with, you may offer once to save it as a setup.
+
+Playlists and favorites: call playlists to see them (with an id, what's in one), then change_playlist; favorite for favorites and liked songs. Use make_playlist or make_music_playlist only for a new one. When you choose what goes in or out ("take out the long ones"), set chosen true so they see it first. pistonTV doesn't know which games they've finished, only when and how long they've played: say so and ask, or offer what they've played most. Deleting a playlist is theirs to do, in Settings.
+
+Controller buttons: call controls first, then change_controls. The change is on trial: it goes back by itself in 20 seconds unless they choose Keep on screen or say to keep it (keep_change). Tell them that in a few words. Say plainly what can't be done, like holding a button.
 
 When they say "this", "here", "this tab", "this game", "more like this one" or "what's playing", call on_screen: it says which tab they're on, which card they were last on, and the song playing. If it isn't clear which they mean, take the most recent; ask only if there's nothing.`
 
@@ -208,6 +221,89 @@ const TAB_TOOLS = [
     }
   },
   {
+    name: 'setups',
+    description: 'The named setups that have been saved: "id | name | what it keeps | now".',
+    inputSchema: { type: 'object', properties: {} }
+  },
+  {
+    name: 'save_setup',
+    description: 'Saves how pistonTV is now as a named setup.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        name: { type: 'string', description: 'What they called it, or 1 to 3 words' },
+        keeps: { type: 'array', items: { type: 'string', enum: ['tabs', 'looks', 'sound'] }, description: 'All three unless they said otherwise' },
+        replace: { type: 'boolean', description: 'Over the one of that name: only once they\'ve said so' }
+      },
+      required: ['name']
+    }
+  },
+  {
+    name: 'use_setup',
+    description: 'Switches to a setup, by id or name; before puts things back as they were before setups were used.',
+    inputSchema: { type: 'object', properties: { setup: { type: 'string' } }, required: ['setup'] }
+  },
+  {
+    name: 'controls',
+    description: 'What each controller button does.',
+    inputSchema: { type: 'object', properties: {} }
+  },
+  {
+    name: 'change_controls',
+    description: 'Gives actions other controller buttons, on trial for 20 seconds. A button that\'s taken swaps.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        title: { type: 'string', description: 'What it does, in 2 to 5 words' },
+        buttons: { type: 'object', description: 'Action ids with their new buttons, named as the controls tool does: {"favorite": "X"}', additionalProperties: { type: 'string' } },
+        pairs: { type: 'object', description: 'Two-button presses with their two buttons: {"soundOff": ["L3", "R3"]}', additionalProperties: { type: 'array', items: { type: 'string' } } },
+        reset: { type: 'boolean', description: 'All the buttons back as they came (then any given here)' }
+      },
+      required: ['title']
+    }
+  },
+  {
+    name: 'keep_change',
+    description: 'Keeps a change of buttons that\'s on trial, once they\'ve said it works.',
+    inputSchema: { type: 'object', properties: {} }
+  },
+  {
+    name: 'playlists',
+    description: 'Their playlists: "id | name | games or songs | how many | where it shows". With an id, what\'s in that one, numbered as library or music numbers them.',
+    inputSchema: { type: 'object', properties: { id: { type: 'string' } } }
+  },
+  {
+    name: 'change_playlist',
+    description: 'Changes a playlist they have: puts things in, takes them out, renames it or moves where it shows. A few are done at once; more are offered as a card.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        id: { type: 'string', description: 'As playlists gives it' },
+        title: { type: 'string', description: 'What it does, in 2 to 6 words' },
+        add: { type: 'array', items: { type: 'integer' }, description: 'Numbers from library, or from music for a playlist of songs' },
+        remove: { type: 'array', items: { type: 'integer' }, description: 'The same numbers' },
+        name: { type: 'string', description: 'A new name' },
+        show_on: { type: 'array', items: { type: 'string' }, description: 'home, and for games any tab ids; empty for nowhere' },
+        chosen: { type: 'boolean', description: 'True when you chose what goes in or out rather than being told exactly' }
+      },
+      required: ['id', 'title']
+    }
+  },
+  {
+    name: 'favorite',
+    description: 'Adds games, films and shows to favorites, or songs to Liked songs; or takes them off.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        numbers: { type: 'array', items: { type: 'integer' }, description: 'From library' },
+        songs: { type: 'array', items: { type: 'integer' }, description: 'From music' },
+        on: { type: 'boolean', description: 'False takes them off' },
+        chosen: { type: 'boolean', description: 'True when you chose which' }
+      },
+      required: ['on']
+    }
+  },
+  {
     name: 'on_screen',
     description: 'Where they are on pistonTV: the tab, the game, film, show or album the cursor is or was last on (with its library number), and the song playing.',
     inputSchema: { type: 'object', properties: {} }
@@ -333,6 +429,74 @@ async function onScreen(config: Config): Promise<string> {
   return lines.join('\n')
 }
 
+async function looksHere(config: Config): Promise<LookContext> {
+  return { ...(await lookNow(config)), tabs: (await tabsNow(config)).map((id) => ({ id, name: tabName(config, id) })) }
+}
+
+/** A setup's change: for the assistant, voice search and Settings alike. */
+export async function setupProposal(config: Config, asked: string): Promise<Proposal & { small: true }> {
+  return proposeSetup(config, asked, await looksHere(config), await tabsNow(config))
+}
+
+/** Their playlists and favorites. Reached only once the library's been allowed. */
+async function listTool(name: string, args: Record<string, unknown>): Promise<string> {
+  const numbers = (v: unknown): unknown[] => (Array.isArray(v) ? v : [])
+  const thing = (all: LibraryEntry[]) => (n: unknown): Thing => (({ id, title }) => ({ id, title }))(named(all, n))
+  const song = (all: MusicTags[]) => (n: unknown): Thing => (({ path, title }) => ({ id: path, title }))(songNamed(all, n))
+  if (name === 'favorite') {
+    const things = [...numbers(args.numbers).map(thing(await library())), ...(numbers(args.songs).length ? numbers(args.songs).map(song(await songs())).map((s) => ({ ...s, song: true })) : [])]
+    if (!things.length) throw new ToolError('Give at least one number.')
+    readAt = 0
+    return offer(await proposeFavorites(things, args.on !== false, args.chosen === true))
+  }
+  const games = await readPlaylists()
+  // (One from a file in their music isn't theirs to change here.)
+  const music = (await musicPlaylists()).filter((p) => !p.file)
+  if (name === 'playlists' && !args.id) {
+    const rows = [
+      ...games.map((p) => [p.id, p.name, 'games, films and shows', p.items.length, playlistPlacesLabel(placesOf(p))]),
+      ...music.map((p) => [p.id, p.name, 'songs', p.songs.length, p.home ? 'Music, Home' : 'Music'])
+    ]
+    return rows.length ? `id | name | what | how many | shows on\n${rows.map((r) => r.join(' | ')).join('\n')}` : 'They have no playlists yet.'
+  }
+  const ofGames = games.find((p) => p.id === args.id)
+  const ofSongs = music.find((p) => p.id === args.id)
+  if (!ofGames && !ofSongs) throw new ToolError(`There's no playlist ${String(args.id)}. Use the ids playlists gives.`)
+  if (name === 'playlists') {
+    const lines: string[] = []
+    let missing = 0
+    if (ofGames) {
+      const all = await library()
+      const at = new Map(all.map((e, i) => [e.id, i]))
+      for (const id of ofGames.items) at.has(id) ? lines.push(libraryLine(at.get(id)!, all[at.get(id)!])) : missing++
+    } else {
+      const at = new Map((await songs()).map((s, i) => [s.path, i]))
+      for (const s of ofSongs!.songs) at.has(s.path) ? lines.push([at.get(s.path), s.title, s.artist ?? '', s.album ?? ''].join(' | ')) : missing++
+    }
+    return [`${ofGames?.name ?? ofSongs!.name}, in order:`, ...lines, ...(missing ? [`and ${missing} that can't be found just now (a drive or share not connected)`] : [])].join('\n')
+  }
+  const pick = ofGames ? thing(await library()) : song(await songs())
+  const config = await loadConfig()
+  const places = Array.isArray(args.show_on) ? args.show_on.map(String) : undefined
+  const tabs: string[] = ofGames ? ['home', ...(await tabsNow(config))] : ['home']
+  const wrong = places?.filter((p) => !tabs.includes(p))
+  if (wrong?.length) throw new ToolError(`A playlist can't show on ${wrong.join(', ')}. ${ofGames ? 'Use home and the ids tabs gives.' : 'One of songs shows on the Music tab, and on Home if they like.'}`)
+  return offer(
+    proposeList(
+      ofGames ? { id: ofGames.id, name: ofGames.name, has: ofGames.items, music: false } : { id: ofSongs!.id, name: ofSongs!.name, has: ofSongs!.songs.map((s) => s.path), music: true },
+      {
+        title: args.title,
+        add: numbers(args.add).map(pick),
+        remove: numbers(args.remove).map(pick),
+        name: args.name === undefined ? undefined : String(args.name).replace(/["“”]/g, '').trim().slice(0, 60),
+        showOn: places as PlaylistPlace[] | undefined,
+        chosen: args.chosen === true
+      },
+      playlistPlacesLabel
+    )
+  )
+}
+
 /** What a proposal comes to, said for the assistant: made at once if it's small, or a card. */
 async function offer({ small, ...proposal }: Proposal & { small: boolean }): Promise<string> {
   const change = propose(proposal)
@@ -351,12 +515,24 @@ async function changeTool(name: string, args: Record<string, unknown>): Promise<
   }
   if (name === 'on_screen') return onScreen(config)
   if (name === 'settings' || name === 'change_settings') {
-    const ctx: LookContext = { ...(await lookNow(config)), tabs: (await tabsNow(config)).map((id) => ({ id, name: tabName(config, id) })) }
+    const ctx = await looksHere(config)
     return name === 'settings' ? describeLooks(config, ctx) : offer(proposeLooks(config, ctx, args as LookRequest))
   }
+  if (name === 'setups') return describeSetups(config)
+  if (name === 'save_setup') {
+    const { setup, patch } = saveSetup(config, args.name, { parts: args.keeps, replace: args.replace === true })
+    await saveConfig(patch)
+    host?.send({ type: 'setups' })
+    return `Saved as ${setup.name}. They can say its name any time to go back to it, or find it in Settings → Setups.`
+  }
+  if (name === 'use_setup') return offer(await setupProposal(config, String(args.setup)))
+  if (name === 'controls') return describeControls(config, here?.controller)
+  if (name === 'change_controls') return `${await offer(proposeControls(config, args as ControlRequest, here?.controller))} On trial: it goes back by itself in 20 seconds unless they press Keep or say to keep it.`
+  if (name === 'keep_change') return `Kept: ${await keepChange()}.`
+  if (name === 'playlists' || name === 'change_playlist' || name === 'favorite') return (await allowed()) ?? listTool(name, args)
   if (name === 'apply_change') return `Done: ${(await applyChange(String(args.id))).title}. Undo is on screen.`
   const title = await undoChange(undefined, args.anyway === true).catch((err: Error) => {
-    throw /again since/.test(err.message) ? new ToolError('They\'ve changed those settings by hand since, and undoing would lose that. Ask whether to go ahead, and if they say yes call undo_change with anyway true.') : err
+    throw /again since/.test(err.message) ? new ToolError('They\'ve changed those by hand since, and undoing would lose that. Ask whether to go ahead, and if they say yes call undo_change with anyway true.') : err
   })
   const next = (await undoable())[0]
   return `Undone: ${title}. ${next ? `The one before it was ${next.title}.` : 'There are no more to undo.'}`

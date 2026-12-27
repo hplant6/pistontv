@@ -170,6 +170,11 @@ export function changePlaylistItems(playlist: string, items: string[], add: bool
   })
 }
 
+/** One put back whole, in its place (a change by asking, made or undone). */
+export function putGamePlaylist(playlist: GamePlaylist): Promise<void> {
+  return change((playlists) => ({ next: playlists.some((p) => p.id === playlist.id) ? playlists.map((p) => (p.id === playlist.id ? playlist : p)) : [...playlists, playlist], result: undefined }))
+}
+
 export function remakePlaylist(playlist: string, items: string[], at = Date.now()): Promise<void> {
   return change((playlists) => ({ next: withRemade(playlists, playlist, items, at), result: undefined }))
 }

@@ -41,7 +41,7 @@ import { stopHelpers } from './helpers'
 import { startRemoteKeys } from './remoteKeys'
 import { listen, microphone, setVoiceHints, clearListening, finishListening, stopListening, type ListenOptions } from './voice'
 import { answerPermission, claudeStatus, endClaude, interruptClaude, quietClaude, sendToClaude, setClaudeListeners, setClaudeVoice, swapInDraft, warmAssistant } from './claude'
-import { discardDraft, saveDraft, setHere, setLookContext, setTabLookup } from './claudeTools'
+import { discardDraft, saveDraft, setHere, setLookContext, setupProposal, setTabLookup } from './claudeTools'
 import { setJapaneseVoice, setSayingListener, setSpeechListeners, setVoice, speak } from './speech'
 import { ownVoices } from './ownVoices'
 import { claudeLook, isRobot, voiceName, type ClaudeLook } from '../shared/claudeVoices'
@@ -55,7 +55,8 @@ import { freshenGamePlaylists } from './playlistFresh'
 import { startClaudeLogin, stopClaudeLogin } from './claudeLogin'
 import { findServers, localModels, serverUrl } from './localModel'
 import type { Here } from '../shared/types'
-import { applyChange, ChangeError, setChangeListener, undoChange } from './appChanges'
+import { removeSetup, renameSetup, saveSetup, setupHeard, setupNamed, setupParts, setupRows } from './setupChanges'
+import { applyChange, ChangeError, endOldTrials, keepChange, propose, setChangeListener, undoChange } from './appChanges'
 import { startCodexLogin, stopCodexLogin } from './codexLogin'
 import { ASSISTANT_NAMES, assistantBin, assistantKind, assistantReady } from './assistant'
 import { makeBugReport } from './bugReport'
@@ -283,7 +284,36 @@ const changed = (did: Promise<unknown>): Promise<string | null> =>
   )
 ipcMain.handle('claude:applyChange', (_event, id: string) => changed(applyChange(String(id))))
 ipcMain.handle('claude:undoChange', (_event, id: string) => changed(undoChange(String(id))))
-setChangeListener((change) => toWindow('claude:event', { type: 'change', change }))
+ipcMain.handle('claude:keepChange', (_event, id: string) => changed(keepChange(String(id))))
+setChangeListener((change) => {
+  toWindow('claude:event', { type: 'change', change })
+  if (change.state !== 'offered' && change.keys?.includes('combos')) void loadConfig().then((config) => (closeCombo = resolveCombos(config.combos).closeApp))
+})
+// Buttons changed as pistonTV was closed, and never kept.
+void endOldTrials().catch((err) => logInput(`claude: change: ${err}`))
+// Named setups (setupChanges.ts): Settings → Setups, and one asked for by name in voice search.
+ipcMain.handle('setups:list', async () => {
+  const config = await loadConfig()
+  return { setups: setupRows(config), before: !!config.setupBefore }
+})
+const useSetupNow = async (id: string): Promise<void> => {
+  const { small: _small, ...proposal } = await setupProposal(await loadConfig(), id)
+  await applyChange(propose(proposal).id)
+}
+ipcMain.handle('setups:use', (_event, id: string) => changed(useSetupNow(String(id))))
+ipcMain.handle('setups:save', (_event, name: string) => changed(loadConfig().then((config) => saveConfig(saveSetup(config, name).patch))))
+ipcMain.handle('setups:update', (_event, id: string) =>
+  changed(
+    loadConfig().then((config) => {
+      const had = setupNamed(config, id)
+      if (!had) throw new ChangeError('That setup is gone.')
+      return saveConfig(saveSetup(config, had.name, { replace: true, parts: setupParts(had) }).patch)
+    })
+  )
+)
+ipcMain.handle('setups:rename', (_event, id: string, name: string) => changed(loadConfig().then((config) => saveConfig(renameSetup(config, String(id), name)))))
+ipcMain.handle('setups:remove', (_event, id: string) => saveConfig((config) => removeSetup(config, String(id))))
+ipcMain.handle('setups:heard', async (_event, text: string) => setupHeard(await loadConfig(), String(text)))
 setLookContext(async (config) => ({
   tracks: await musicTracks(config),
   playlists: (await musicPlaylists()).map(({ id, name }) => ({ id, name })),

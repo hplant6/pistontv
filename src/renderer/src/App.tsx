@@ -68,6 +68,7 @@ import { More, pickedFromMore } from './screens/More'
 import { STAGE_W, stageHeight } from './stage'
 import { setCurrentScreen } from './currentScreen'
 import { watchHere } from './here'
+import { SETTINGS_CHANGED_EVENT, takeChange } from './settingsChanged'
 import { DialogPanels } from './components/LivingPanels'
 
 /** A game tab's loader, the same one between renders (Library reads the tab again when it changes). */
@@ -109,6 +110,15 @@ export function App() {
   useWarmScenes()
   // Which card they were last on, for the assistant.
   useEffect(watchHere, [])
+  // What it changed, or a setup did, shown at once, whether or not the conversation's open.
+  useEffect(
+    () =>
+      window.steamtv.claude.onEvent((event) => {
+        if (event.type === 'change' && event.change.state !== 'offered') void takeChange(event.change)
+        else if (event.type === 'setups') window.dispatchEvent(new Event(SETTINGS_CHANGED_EVENT))
+      }),
+    []
+  )
   const fit = useStageFit()
   const [home, setHome] = useState<HomeData | null>(null)
   const [screen, setScreen] = useState<Screen>('home')

@@ -331,6 +331,14 @@ export function proposeLooks(config: Config, ctx: LookContext, request: LookRequ
   }
 }
 
+/** What differs between two configs, a line each (a setup's card). */
+export function lookLines(config: Config, next: Config, ctx: LookContext): string[] {
+  const slate = next.theme === 'slate'
+  return lookSettings(ctx)
+    .filter((s) => (slate || !s.id.startsWith('slate_')) && !(s.id.startsWith('slate_') && s.id !== 'slate_style') && s.read(config) !== s.read(next))
+    .map((s) => `${s.name}: ${shown(s, s.read(config))} → ${shown(s, s.read(next))}`)
+}
+
 /** Every setting for the assistant: "id | name | now | what it can be". The same one for each tab is one line, with those set apart. */
 export function describeLooks(config: Config, ctx: LookContext): string {
   const all = lookSettings(ctx)

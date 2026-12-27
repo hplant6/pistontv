@@ -121,7 +121,7 @@ Or say what you're in the mood for, and pick from two or three looks:
 
 When something on screen changes, the conversation steps aside for a few seconds so you can see it. **Undo** and "put it back" work here too.
 
-It can change the theme, backdrops, how tabs are laid out, the screensaver, background music, ambience and their volumes. It can't change the TV's own volume or your controllers, or do something at a set time.
+It can change the theme, backdrops, how tabs are laid out, the screensaver, background music, ambience and their volumes. It can't change the TV's own volume, or do something at a set time.
 
 ### Say "this"
 
@@ -132,6 +132,28 @@ Claude knows which tab and which game, film or album you were last on, and the s
 - "Hide this tab"
 
 It looks only when you ask something like that.
+
+### Save a setup
+
+Get pistonTV how you like it, then give it a name: "save this as 90s night". It keeps your tabs, theme, backdrops, screensaver and background music.
+
+- **Go back to it**: say "90s night" to Claude, or press the microphone anywhere and say the name.
+- **Go back to normal**: "back to normal" puts things as they were before you switched to a setup.
+- **See them all**: **Settings → Setups** has each one, to switch to, rename, save over or delete. This works without Claude too.
+
+### Change your playlists and favorites
+
+- "Add this game to Co-op Night"
+- "Take the long ones out of Weekend"
+- "Make this a favorite"
+
+A few changes are done at once, with **Undo**. More, or ones Claude chose, come up as a card first. pistonTV doesn't know which games you've finished, only when and how long you've played. Claude can't delete a playlist.
+
+### Move your buttons
+
+"Swap the favorite and playlist buttons" does it straight away, then gives you 20 seconds to try them. Choose **Keep**, or say "keep it". If you don't, they go back by themselves, so a bad choice can't leave you stuck.
+
+Each button does one thing, so moving one swaps the two. Holding a button to do something else isn't possible.
 
 ### When it asks first
 

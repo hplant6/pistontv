@@ -209,6 +209,16 @@ function Search({
   useEffect(() => {
     if (voice?.phase === 'listening') play('move')
     if (voice?.phase !== 'heard') return
+    // A setup's own name ("90s night", "switch to 90s night"): straight to it.
+    const setup = window.steamtv.setups.heard(voice.text).catch(() => null)
+    void setup.then((found) => {
+      if (!found) return
+      asked.current++
+      askClaude.current = false
+      startWhenFound.current = false
+      onClose()
+      void window.steamtv.setups.use(found.id).then((why) => toast(why ?? `Switched to ${found.name}`))
+    })
     const heard = parseQuery(voice.text)
     startWhenFound.current = heard.start
     askClaude.current = true

@@ -1,3 +1,4 @@
+import type { ControllerFamily } from './controllers'
 import type { SubtitleStyle } from './subtitleStyle'
 import type { ArcadeExtra } from './arcade'
 import type { ListedTab } from './tabs'
@@ -619,6 +620,24 @@ export interface ClaudeDraft {
   items?: RecentItem[]
 }
 
+/** A named setup: how the tabs, looks and sound were when it was saved. */
+export interface Setup {
+  id: string
+  name: string
+  /** When it was saved (ms). */
+  made: number
+  /** Config keys with their values then; null for one that wasn't set. */
+  settings: Record<string, unknown>
+}
+
+/** One as Settings lists it. */
+export interface SetupRow {
+  id: string
+  name: string
+  about: string
+  on: boolean
+}
+
 /** Where someone was when they spoke to the assistant, for "this tab" and "more like this one". */
 export interface Here {
   /** The screen they're on, and the ones before it, latest first. */
@@ -626,6 +645,8 @@ export interface Here {
   before: string[]
   /** The card the cursor's on, or was last: on which screen, and how long ago. */
   item?: { id: string; title: string; screen: string; seconds: number }
+  /** The controller in hand, for its buttons' names. */
+  controller?: ControllerFamily
   /** The song playing, or paused. */
   song?: { title: string; artist?: string; playing: boolean }
 }
@@ -639,13 +660,19 @@ export interface AppChange {
   bar?: string[]
   /** What it does, a line each. */
   lines: string[]
-  /** Once it's made or undone: the settings it changed (config keys), for the page to look at again. */
+  /** Once it's made or undone: the settings it changed (config keys, and those of appChanges.ts's stores), for the page to look at again. */
   keys?: string[]
+  /** On trial: put back by itself at this time (ms) unless it's kept. */
+  keepBy?: number
+  /** Put back because no one kept it. */
+  timedOut?: boolean
 }
 
 export type ClaudeEvent =
   /** A change offered, applied or undone: its card, new or as it is now. */
   | { type: 'change'; change: AppChange }
+  /** A setup was saved: Settings lists them again. */
+  | { type: 'setups' }
   /** Suggestions to show with the reply. */
   | { type: 'picks'; picks: ClaudePick[] }
   /** Asked to start something: it opens, and the conversation closes. */
@@ -1552,6 +1579,7 @@ export interface SteamTvApi {
     /** A change's card: do it, or put things back. Resolves with why not, or null. */
     applyChange(id: string): Promise<string | null>
     undoChange(id: string): Promise<string | null>
+    keepChange(id: string): Promise<string | null>
     /** Starts a new conversation. */
     reset(): void
     /** Stops speaking this reply (it's still written; the next is spoken). */
@@ -1764,6 +1792,19 @@ export interface SteamTvApi {
     setSlate(options: ThemeOptions): Promise<void>
     /** How the tabs are laid out, their art and stickers. */
     setViews(views: Record<string, unknown>): Promise<void>
+  }
+  /** Named setups (Settings → Setups, and by asking). Those that change something resolve with why not, or null. */
+  setups: {
+    list(): Promise<{ setups: SetupRow[]; /** How it was before the first one was used, while one is. */ before: boolean }>
+    save(name: string): Promise<string | null>
+    /** Switches to one ('before': back to how it was). */
+    use(id: string): Promise<string | null>
+    /** Saves how things are now over it. */
+    update(id: string): Promise<string | null>
+    rename(id: string, name: string): Promise<string | null>
+    remove(id: string): Promise<void>
+    /** The setup that was asked for by name ("90s night", "switch to 90s night"), or null. */
+    heard(text: string): Promise<{ id: string; name: string } | null>
   }
   /** Settings → Tabs: the tabs with something to show, where each sits (bar, More or off), in order. */
   tabs: {
