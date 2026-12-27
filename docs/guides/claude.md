@@ -9,6 +9,8 @@ Talk to Claude through your TV, and let it make voice search and your music smar
 
 Without Claude Code, pistonTV works as it always has: the **Claude** app says it isn't installed, and voice search and music search go by names alone.
 
+Would you rather use a model on a computer of your own? See [Local AI on pistonTV](local-ai.md).
+
 ## 1. Install Claude Code
 
 1. Switch to Desktop Mode and open **Konsole**.

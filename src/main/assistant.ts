@@ -7,13 +7,14 @@ import type { AssistantKind } from '../shared/types'
 import { claudeSignedIn } from './claudeLogin'
 import { loadConfig } from './config'
 import { ownHelper } from './helpers'
+import { chat, MOST_TEXT, nearest, serverUrl, type LocalServer } from './localModel'
 
 // Which assistant pistonTV's AI features use (Henry 2026-12-21): Claude (Claude Code) or Codex (OpenAI's Codex CLI),
 // picked in the assistant app's settings; unpicked, whichever is installed (Claude when both are). Here: where each
 // one's program is, whether it's signed in, and the quick one-off asks voice search and music make of either.
 // The conversation (claude.ts) and the translator keep a session of their own.
 
-export const ASSISTANT_NAMES: Record<AssistantKind, string> = { claude: 'Claude', codex: 'Codex' }
+export const ASSISTANT_NAMES: Record<AssistantKind, string> = { claude: 'Claude', codex: 'Codex', local: 'Local AI' }
 
 /** The quick asks' models: Claude's smallest; Codex's mini, thinking little (an answer within seconds). */
 const CLAUDE_QUICK_MODEL = 'haiku'
@@ -67,12 +68,20 @@ export async function assistantKind(): Promise<AssistantKind> {
 /** assistantKind, from a config already read. */
 export function assistantOf(config: { assistant?: AssistantKind } | null): AssistantKind {
   const picked = config?.assistant
-  if (picked === 'claude' || picked === 'codex') return picked
+  if (picked === 'claude' || picked === 'codex' || picked === 'local') return picked
   return !claudeBin() && codexBin() ? 'codex' : 'claude'
 }
 
+/** The model at home that's been chosen, and where it is. */
+export async function localServer(): Promise<LocalServer | null> {
+  const picked = (await loadConfig().catch(() => null))?.localModel
+  const url = typeof picked?.url === 'string' ? serverUrl(picked.url) : null
+  return url && typeof picked?.model === 'string' && picked.model ? { url, model: picked.model } : null
+}
+
+/** The program to run; a local model has none (it's asked over the network). */
 export function assistantBin(kind: AssistantKind): string | null {
-  return kind === 'codex' ? codexBin() : claudeBin()
+  return kind === 'local' ? null : kind === 'codex' ? codexBin() : claudeBin()
 }
 
 /** Whether Codex has a sign-in (`codex login status`: 0 when it has; from its own files, no network). */
@@ -89,9 +98,21 @@ export function assistantSignedIn(kind: AssistantKind, bin: string): Promise<boo
   return kind === 'codex' ? codexSignedIn(bin) : claudeSignedIn(bin)
 }
 
+/** Whether the assistant picked is installed (a local model: chosen) and signed in (a local model needs none). */
+export async function assistantState(): Promise<{ assistant: AssistantKind; installed: boolean; signedIn: boolean }> {
+  const assistant = await assistantKind()
+  if (assistant === 'local') {
+    const installed = (await localServer()) !== null
+    return { assistant, installed, signedIn: installed }
+  }
+  const bin = assistantBin(assistant)
+  return { assistant, installed: bin !== null, signedIn: bin !== null && (await assistantSignedIn(assistant, bin)) }
+}
+
 /** Whether the assistant picked is here to ask (installed: signed in or not is found out by asking). */
 export async function assistantReady(): Promise<boolean> {
-  return assistantBin(await assistantKind()) !== null
+  const kind = await assistantKind()
+  return kind === 'local' ? (await localServer()) !== null : assistantBin(kind) !== null
 }
 
 /**
@@ -100,6 +121,7 @@ export async function assistantReady(): Promise<boolean> {
  */
 export async function askOnce(instructionsFile: string, request: string, timeoutMs: number): Promise<string | null> {
   const kind = await assistantKind()
+  if (kind === 'local') return askLocal(instructionsFile, request, timeoutMs)
   const bin = assistantBin(kind)
   if (!bin) return null
   // Codex starts slower than `claude -p` (and its mini still thinks a little): it gets twice as long.
@@ -113,6 +135,39 @@ function askClaude(bin: string, instructionsFile: string, request: string, timeo
     const reply = JSON.parse(out) as { is_error?: boolean; result?: string }
     return reply.is_error || typeof reply.result !== 'string' ? null : reply.result
   })
+}
+
+const TERMS = `A spoken request about someone's own games, films or music arrives from speech recognition, so expect misheard words. Their collection is too long to show you, so first name what to look for in it.
+Reply with JSON only: {"terms": [up to 40 strings]}
+- The exact titles they may mean, most likely first: what they said, what it was probably misheard from, and for a description, a kind or a mood, every well-known title (or for music, artist and album) that fits.
+- Then single words likely to be in the names or their notes: a series, a character, a genre, a console.`
+
+/**
+ * A model at home can't hold a big collection, as Claude and Codex can: for one, the numbers of the lines worth
+ * showing it, once it's said what to look for. Null when they can all be shown (or it isn't a model at home).
+ */
+export async function shortlist(lines: string[], request: string, timeoutMs: number): Promise<number[] | null> {
+  if ((await assistantKind()) !== 'local' || lines.reduce((n, l) => n + l.length + 6, 0) < MOST_TEXT * 0.6) return null
+  const server = await localServer()
+  if (!server) return null
+  const reply = await chat(server, [{ role: 'system', content: TERMS }, { role: 'user', content: request }], { json: true, signal: AbortSignal.timeout(timeoutMs) }).catch(() => null)
+  let terms: string[] = []
+  try {
+    const named = (JSON.parse(reply?.text ?? '') as { terms?: unknown }).terms
+    if (Array.isArray(named)) terms = named.map(String)
+  } catch {
+    // Said nothing useful: what was heard has to do.
+  }
+  return nearest(lines, [request, ...terms])
+}
+
+/** The model at home. A list too long for its room isn't asked about at all: it would only see the end of it. Every quick ask wants JSON back. */
+async function askLocal(instructionsFile: string, request: string, timeoutMs: number): Promise<string | null> {
+  const server = await localServer()
+  const instructions = await readFile(instructionsFile, 'utf8').catch(() => null)
+  if (!server || instructions === null || instructions.length + request.length > MOST_TEXT) return null
+  const messages = [{ role: 'system' as const, content: instructions }, { role: 'user' as const, content: request }]
+  return chat(server, messages, { json: true, signal: AbortSignal.timeout(timeoutMs) }).then((r) => r.text || null, () => null)
 }
 
 /**

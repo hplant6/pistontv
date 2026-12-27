@@ -2,7 +2,7 @@ import { existsSync } from 'node:fs'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { basename, dirname, join } from 'node:path'
-import { askOnce, assistantReady } from './assistant'
+import { askOnce, assistantReady, shortlist } from './assistant'
 import { albumSongs, indexedSong, libraryAlbums } from './musicIndex'
 import { browseMusic, musicAlbums } from './musicLibrary'
 import type { MusicAlbum, MusicAnswer, MusicEntry, MusicTags } from '../shared/types'
@@ -69,10 +69,18 @@ export function albumLine(a: MusicAlbum): string {
 export async function askMusic(heard: string): Promise<MusicAnswer | null> {
   if (!heard.trim() || !(await assistantReady())) return null
   // The index's albums (tags: artist, year, genre) once it has some; until then, the folders' names.
-  const indexed = (await libraryAlbums()).slice(0, MOST_ALBUMS)
-  const folders = indexed.length ? [] : (await musicAlbums()).slice(0, MOST_ALBUMS)
-  const lines = indexed.length ? indexed.map(albumLine) : folders.map((a) => a.where)
+  let indexed = (await libraryAlbums()).slice(0, MOST_ALBUMS)
+  let folders = indexed.length ? [] : (await musicAlbums()).slice(0, MOST_ALBUMS)
+  let lines = indexed.length ? indexed.map(albumLine) : folders.map((a) => a.where)
   if (!lines.length) return null
+  // A model at home sees only the part of a big library that could be meant.
+  const part = await shortlist(lines, heard, TIMEOUT_MS)
+  if (part) {
+    if (indexed.length) indexed = part.map((n) => indexed[n])
+    else folders = part.map((n) => folders[n])
+    lines = part.map((n) => lines[n])
+    if (!lines.length) return null
+  }
   await writePrompt(lines)
   const reply = await ask(heard.trim())
   const answer = reply === null ? null : readAnswer(reply, lines.length)
@@ -281,8 +289,10 @@ async function songsFor(request: string, from: MusicAlbum[]): Promise<{ name: st
 
 /** A playlist from a request ("rainy-day jazz"), through Claude: the albums, then the songs and a name. Null without Claude or if it fails. */
 export async function claudePlaylist(request: string): Promise<{ name: string; songs: MusicTags[] } | null> {
-  const albums = (await libraryAlbums()).slice(0, MOST_ALBUMS)
+  let albums = (await libraryAlbums()).slice(0, MOST_ALBUMS)
   if (!albums.length || !request.trim() || !(await assistantReady())) return null
+  const part = await shortlist(albums.map(albumLine), request, TIMEOUT_MS)
+  if (part?.length) albums = part.map((n) => albums[n])
   await writePrompt(albums.map(albumLine))
   const reply = await ask(`Make a playlist: ${request.trim()}. Action: playlist.`)
   const answer = reply === null ? null : readAnswer(reply, albums.length)

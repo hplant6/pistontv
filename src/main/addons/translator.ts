@@ -18,7 +18,8 @@ import { createInterface } from 'node:readline'
 import { Readable } from 'node:stream'
 import type { TranslatorEvent, TranslatorSettings, TranslatorStatus } from '../../shared/types'
 import { app } from 'electron'
-import { assistantBin, assistantKind, assistantSignedIn, claudeBin, codexBin, toolEnv } from '../assistant'
+import { assistantKind, assistantState, claudeBin, codexBin, localServer, toolEnv } from '../assistant'
+import { chat, fit, localError, type ChatMessage } from '../localModel'
 import { CodexAppServer } from '../codexAppServer'
 import { loadConfig, saveConfig } from '../config'
 import { ownHelper } from '../helpers'
@@ -98,11 +99,10 @@ function voiceInstalled(): boolean {
 }
 
 export async function translatorStatus(): Promise<TranslatorStatus> {
-  const assistant = await assistantKind()
-  const bin = assistantBin(assistant)
+  const { installed, signedIn } = await assistantState()
   return {
-    claudeInstalled: bin !== null,
-    signedIn: bin !== null && (await assistantSignedIn(assistant, bin)),
+    claudeInstalled: installed,
+    signedIn,
     voiceInstalled: voiceInstalled(),
     settings: await translatorSettings(),
     voices: JA_VOICES.map(({ id, name }) => ({ id, name }))
@@ -286,7 +286,13 @@ export async function translate(text: string, from: 'en' | 'ja'): Promise<string
   const s = await translatorSettings()
   const prompt = translatorPrompt(s)
   const heading = from === 'en' ? `${s.you} said, in English. Translate into Japanese:` : `${s.them} said, in Japanese. Translate into English:`
-  if ((await assistantKind()) === 'codex') {
+  const kind = await assistantKind()
+  if (kind === 'local') {
+    if (claude || codex || (local && local[0].content !== prompt)) endTranslation()
+    return translateLocally(prompt, `${heading}\n${text}`)
+  }
+  if (local) endTranslation()
+  if (kind === 'codex') {
     if (claude || (codex && codex.prompt !== prompt)) endTranslation()
     return translateWithCodex(prompt, `${heading}\n${text}`)
   }
@@ -423,8 +429,28 @@ async function translateWithCodex(prompt: string, request: string): Promise<stri
   return answer
 }
 
+/** Translating with a model at home: it keeps nothing itself, so what came before goes with each request. */
+let local: ChatMessage[] | null = null
+let localStop: AbortController | null = null
+async function translateLocally(prompt: string, request: string): Promise<string> {
+  const server = await localServer()
+  if (!server) throw new Error('No local model has been chosen yet')
+  localStop?.abort()
+  const stop = (localStop = new AbortController())
+  const messages: ChatMessage[] = fit([...(local ?? [{ role: 'system', content: prompt }]), { role: 'user', content: request }])
+  const { text } = await chat(server, messages, { signal: stop.signal }).catch((err: Error) => {
+    throw new Error(stop.signal.aborted ? 'Interrupted' : localError(err.message, server))
+  })
+  const said = finalLine(text.trim())
+  local = [...messages, { role: 'assistant', content: said }]
+  return said
+}
+
 /** Forgets the conversation: the next thing said starts a new one. */
 export function endTranslation(): void {
+  localStop?.abort()
+  localStop = null
+  local = null
   codex?.server.close()
   codex = null
   const child = claude

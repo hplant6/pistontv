@@ -8,7 +8,7 @@ import type { ClaudeEvent, MusicTags, PlaylistPlace } from '../shared/types'
 import { isPlaylistTab } from '../shared/tabs'
 import { findInLibrary, libraryOverview, pickCards, readLibrary, type LibraryEntry, type LibraryQuery } from './claudeLibrary'
 import { loadConfig, saveConfig } from './config'
-import { assistantKind } from './assistant'
+import { ASSISTANT_NAMES, assistantKind, localServer } from './assistant'
 import { createPlaylistFrom } from './playlists'
 import { findMusic, musicOverview, type MusicQuery } from './claudeMusicTool'
 import { librarySongs } from './musicIndex'
@@ -46,7 +46,7 @@ export const LIBRARY_PROMPT = `You can see and use the pistonTV library (the use
 - Only call start when they ask to play, start or open something, or say yes to your offer to. Only call make_playlist when they ask for a playlist.
 - If library says they said no, don't look for the same information in files. Suggest in general terms instead.`
 
-const TOOLS = [
+export const TOOLS = [
   {
     name: 'library',
     description:
@@ -188,10 +188,12 @@ async function allowed(): Promise<string | null> {
   const setting = (await loadConfig()).claudeLibrary
   if (setting === true) return null
   if (setting === false) return SAID_NO
-  const codex = (await assistantKind()) === 'codex'
+  const kind = await assistantKind()
+  const local = kind === 'local' ? await localServer() : null
+  const goesTo = local ? `the model on ${new URL(local.url).hostname}` : kind === 'codex' ? 'OpenAI' : 'Anthropic'
   const answer = await host!.ask(
     'Look through your games, films, shows and music, and what you’ve played',
-    `To find and suggest things you have, here and in voice search. What it reads goes to ${codex ? 'OpenAI' : 'Anthropic'} with your question. You can change this in ${codex ? 'Codex' : 'Claude'}’s settings.`
+    `To find and suggest things you have, here and in voice search. What it reads goes to ${goesTo} with your question. You can change this in ${ASSISTANT_NAMES[kind]}’s settings.`
   )
   if (answer === 'dropped') return 'The question was cut short before they answered.'
   // One answer for the Claude app and voice search, asked once; its settings change it.
@@ -380,6 +382,18 @@ export function discardDraft(id: string): void {
   drafts.delete(id)
 }
 
+/** callTool, with what went wrong told to the model rather than thrown. */
+export async function runTool(name: string, args: Record<string, unknown>): Promise<{ text: string; failed: boolean }> {
+  try {
+    const text = await callTool(name, args)
+    host?.log(`claude: tool ${name}: ${text.length} characters`)
+    return { text, failed: false }
+  } catch (err) {
+    host?.log(`claude: tool ${name} failed: ${err}`)
+    return { text: err instanceof ToolError ? err.message : 'That failed inside pistonTV.', failed: true }
+  }
+}
+
 type Rpc = { id?: string | number | null; method?: string; params?: Record<string, unknown> }
 
 /** The answer to one message; null for a notification, which has none. */
@@ -394,15 +408,8 @@ export async function answerRpc(message: Rpc): Promise<Record<string, unknown> |
     case 'tools/list':
       return reply({ result: { tools: TOOLS } })
     case 'tools/call': {
-      const name = String(message.params?.name ?? '')
-      try {
-        const text = await callTool(name, (message.params?.arguments ?? {}) as Record<string, unknown>)
-        host?.log(`claude: tool ${name}: ${text.length} characters`)
-        return reply({ result: { content: [{ type: 'text', text }] } })
-      } catch (err) {
-        host?.log(`claude: tool ${name} failed: ${err}`)
-        return reply({ result: { isError: true, content: [{ type: 'text', text: err instanceof ToolError ? err.message : 'That failed inside pistonTV.' }] } })
-      }
+      const { text, failed } = await runTool(String(message.params?.name ?? ''), (message.params?.arguments ?? {}) as Record<string, unknown>)
+      return reply({ result: { ...(failed && { isError: true }), content: [{ type: 'text', text }] } })
     }
     default:
       return reply({ error: { code: -32601, message: `No method ${message.method}` } })

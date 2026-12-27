@@ -55,10 +55,10 @@ export function AppTile({
   showFavorite?: boolean
   onFocus?: () => void
 }) {
-  // The Claude app as Codex, as soon as it's picked (the list from the main process follows on its next load).
-  const { assistant } = useAssistant()
-  if (app.id === 'claude' && assistant === 'codex' && app.name !== 'Codex') app = { ...app, name: 'Codex', tile: '' }
-  else if (app.id === 'claude' && assistant === 'claude' && app.name === 'Codex') app = { ...app, name: 'Claude', tile: 'fixtures/tiles/claude.png' }
+  // The Claude app as Codex or Local AI, as soon as it's picked (the list from the main process follows on its next load).
+  const { assistant, name: assistantName } = useAssistant()
+  if (app.id === 'claude' && assistant !== 'claude' && app.name !== assistantName) app = { ...app, name: assistantName, tile: '' }
+  else if (app.id === 'claude' && assistant === 'claude' && app.name !== 'Claude') app = { ...app, name: 'Claude', tile: 'fixtures/tiles/claude.png' }
   const needsSetup = app.state ? !app.state.ready : false
   return (
     <button

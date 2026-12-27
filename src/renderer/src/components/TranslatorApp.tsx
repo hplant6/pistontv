@@ -367,7 +367,7 @@ function Translator({ onClose }: { onClose: () => void }) {
   const setupText = !status
     ? note ?? ''
     : !status.claudeInstalled
-      ? `${assistantProgram(assistant)} isn’t installed on this box. The translator uses it to translate.`
+      ? assistant === 'local' ? 'No local model has been chosen yet. Choose one in the Local AI app’s settings, then open this again.' : `${assistantProgram(assistant)} isn’t installed on this box. The translator uses it to translate.`
       : !status.signedIn
         ? `${assistantProgram(assistant)} isn’t signed in on this box. Sign in from the ${assistantName} app first, then open this again.`
         : !status.voiceInstalled

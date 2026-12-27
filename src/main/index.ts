@@ -10,7 +10,7 @@ import home from '../../fixtures/home.json'
 import { EXTRAS } from '../shared/build'
 import { DEFAULT_COMBOS, resolveCombos, resolveControls, resolveKeys, type Combos, type Controls, type KeyBinds } from '../shared/controls'
 import { sunTimes, type SunTimes } from '../shared/sun'
-import type { AnyTab, AppDetails, AssistantKind, ClaudeLoginState, ConsoleTab, CustomTabId, LibraryTab, TabsShown, TabSystem, MediaChoice, MediaPlayback, MediaLibrary, MediaServer, MediaSort, PlaylistChoice, PlaylistPlace, SearchContext, GameOptions, SteamGameDetails, PlaceMatch, Playlist, TemperatureUnit, BackdropStyle, BrowseKind, ConsoleStatus, CustomBackdrop, DriveFolder, InstallOptions, ScreensaverClockSpot, ScreensaverSources, ScreensaverStyle, BackdropTime, ClockCorners, ConsoleBackdropQuality, HomeData, LaunchKind, LayoutTab, VisualizerLook, CoverMotion, VisualizerPower, MusicKind, MusicVolume, PowerAction, RecentsTab, Settings, SteamLayout, TabArrangement, UpdateInfo, UpdateState, HideableTab, VoicePurpose, BugReportInput, TranslatorSettings, TvPatch, ThemeId, ThemeOptions } from '../shared/types'
+import type { AnyTab, AppDetails, AssistantKind, ClaudeLoginState, LocalServerFound, ConsoleTab, CustomTabId, LibraryTab, TabsShown, TabSystem, MediaChoice, MediaPlayback, MediaLibrary, MediaServer, MediaSort, PlaylistChoice, PlaylistPlace, SearchContext, GameOptions, SteamGameDetails, PlaceMatch, Playlist, TemperatureUnit, BackdropStyle, BrowseKind, ConsoleStatus, CustomBackdrop, DriveFolder, InstallOptions, ScreensaverClockSpot, ScreensaverSources, ScreensaverStyle, BackdropTime, ClockCorners, ConsoleBackdropQuality, HomeData, LaunchKind, LayoutTab, VisualizerLook, CoverMotion, VisualizerPower, MusicKind, MusicVolume, PowerAction, RecentsTab, Settings, SteamLayout, TabArrangement, UpdateInfo, UpdateState, HideableTab, VoicePurpose, BugReportInput, TranslatorSettings, TvPatch, ThemeId, ThemeOptions } from '../shared/types'
 import { slateOptions } from '../shared/theme'
 import { clampLevel, LEVEL_FROM_VOLUME } from '../shared/musicLevel'
 import { configPath, loadConfig, recentsLayout, retireConsoleBackdrops, saveConfig, type Config } from './config'
@@ -40,7 +40,7 @@ import { watchSteamFocus } from './steamFocus'
 import { stopHelpers } from './helpers'
 import { startRemoteKeys } from './remoteKeys'
 import { listen, microphone, setVoiceHints, clearListening, finishListening, stopListening, type ListenOptions } from './voice'
-import { answerPermission, claudeStatus, endClaude, interruptClaude, quietClaude, sendToClaude, setClaudeListeners, setClaudeVoice, swapInDraft } from './claude'
+import { answerPermission, claudeStatus, endClaude, interruptClaude, quietClaude, sendToClaude, setClaudeListeners, setClaudeVoice, swapInDraft, warmAssistant } from './claude'
 import { discardDraft, saveDraft } from './claudeTools'
 import { setJapaneseVoice, setSayingListener, setSpeechListeners, setVoice, speak } from './speech'
 import { ownVoices } from './ownVoices'
@@ -53,6 +53,7 @@ import { endTranslation, installVoice, japaneseVoiceInstalled, japaneseWav, quie
 import { smartSearch } from './claudeSearch'
 import { freshenGamePlaylists } from './playlistFresh'
 import { startClaudeLogin, stopClaudeLogin } from './claudeLogin'
+import { findServers, localModels, serverUrl } from './localModel'
 import { startCodexLogin, stopCodexLogin } from './codexLogin'
 import { ASSISTANT_NAMES, assistantBin, assistantKind, assistantReady } from './assistant'
 import { makeBugReport } from './bugReport'
@@ -176,7 +177,9 @@ function logInput(line: string): void {
   inputLogReady.then(() => appendFile(INPUT_LOG, `${new Date().toISOString().slice(11, 23)} ${line}\n`)).catch(() => {})
 }
 ipcMain.on('input:log', (_event, line: string) => logInput(line))
-ipcMain.on('voice:start', (event, purpose: VoicePurpose, options?: ListenOptions) =>
+ipcMain.on('voice:start', (event, purpose: VoicePurpose, options?: ListenOptions) => {
+  // A local model loads while they're talking, so it's ready for what was said.
+  void warmAssistant()
   void listen(
     (state, why) => {
       if (!event.sender.isDestroyed()) event.sender.send('voice', state, why)
@@ -191,7 +194,7 @@ ipcMain.on('voice:start', (event, purpose: VoicePurpose, options?: ListenOptions
       : undefined,
     { language: options?.language, prompt: options?.prompt }
   )
-)
+})
 ipcMain.on('voice:stop', () => stopListening())
 ipcMain.on('voice:finish', () => finishListening())
 ipcMain.on('voice:clear', () => clearListening())
@@ -249,6 +252,7 @@ ipcMain.handle('claude:look', async (_event, changes: Partial<ClaudeLook>) => {
 ipcMain.on('claude:quiet', () => quietClaude())
 ipcMain.on('claude:open', async (_event, open: boolean) => {
   claudeOpen = open
+  if (open) void warmAssistant()
   if (open) setVoice(claudeLook(await loadConfig(), await ownVoices()).voice)
   // Its Japanese voice (VOICEVOX, an extra) starts when it's first needed; it stops when the screen closes.
   if (!open && !translatorOpen) stopJapaneseVoice()
@@ -315,6 +319,8 @@ ipcMain.on('claude:signIn', async () => {
   // The assistant picked: Claude's sign-in (a page of pistonTV's on the phone) or Codex's (a code on OpenAI's page).
   const assistant = await assistantKind()
   const bin = assistantBin(assistant)
+  // A model at home has no sign-in.
+  if (assistant === 'local') return
   if (!bin) return toWindow('claude:login', { phase: 'failed', message: `${assistant === 'codex' ? 'Codex' : 'Claude Code'} isn’t installed on this box` })
   const onState = (state: ClaudeLoginState): void => {
     // Signed in: the next thing said starts a session with the new sign-in.
@@ -334,8 +340,26 @@ ipcMain.handle('claude:assistant', async () => {
   const assistant = await assistantKind()
   return { assistant, name: ASSISTANT_NAMES[assistant] }
 })
+// A model at home: finding the program that runs it, and choosing one of its models.
+ipcMain.handle('claude:localFind', () => findServers())
+ipcMain.handle('claude:localAt', async (_event, address: string): Promise<LocalServerFound | null> => {
+  const url = serverUrl(String(address))
+  if (!url) return null
+  try {
+    return { url, name: new URL(url).hostname, here: /^(localhost|127\.)/.test(new URL(url).hostname), models: await localModels(url) }
+  } catch (err) {
+    logInput(`claude: local: nothing at ${url}: ${err}`)
+    return null
+  }
+})
+ipcMain.handle('claude:localPick', async (_event, address: string, model: string) => {
+  const url = serverUrl(String(address))
+  if (!url || typeof model !== 'string' || !model) return
+  await saveConfig({ localModel: { url, model } })
+  void warmAssistant()
+})
 ipcMain.handle('claude:setAssistant', async (_event, assistant: AssistantKind) => {
-  if (assistant !== 'claude' && assistant !== 'codex') return
+  if (assistant !== 'claude' && assistant !== 'codex' && assistant !== 'local') return
   await saveConfig({ assistant })
   stopClaudeLogin()
   stopCodexLogin()

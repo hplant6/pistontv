@@ -6,10 +6,11 @@ import { basename, join } from 'node:path'
 import { createInterface } from 'node:readline'
 import { app } from 'electron'
 import type { AssistantKind, ClaudeEvent, ClaudeStatus } from '../shared/types'
-import { ASSISTANT_NAMES, assistantBin, assistantKind, assistantSignedIn, claudeBin, codexBin, toolEnv } from './assistant'
+import { ASSISTANT_NAMES, assistantKind, assistantState, claudeBin, codexBin, localServer, toolEnv } from './assistant'
 import { CodexAppServer, type Params } from './codexAppServer'
 import { loadConfig } from './config'
-import { claudeTools, LIBRARY_PROMPT, swapRequest, type Answer } from './claudeTools'
+import { claudeTools, LIBRARY_PROMPT, runTool, swapRequest, TOOLS, type Answer } from './claudeTools'
+import { chat, fit, localError, warmModel, type ChatMessage, type LocalServer } from './localModel'
 import { ownHelper } from './helpers'
 import { japaneseReadsKanji, speak, speechReady, stopSpeaking } from './speech'
 
@@ -78,6 +79,8 @@ type Log = (line: string) => void
 let proc: ChildProcess | null = null
 /** The conversation with Codex instead (Henry 2026-12-21), when that's the assistant picked: its app-server, thread and turn. */
 let codex: { server: CodexAppServer; thread: string; turn: string | null } | null = null
+/** The conversation with a model at home: everything said so far (it keeps nothing itself), and the way to stop the reply under way. */
+let local: { server: LocalServer; messages: ChatMessage[]; stop: AbortController | null } | null = null
 /** Which assistant the conversation is with (set as one starts): its name goes in what's said and shown. */
 let kind: AssistantKind = 'claude'
 /** Codex's requests waiting for an answer on the TV: what to tell it for yes or no. */
@@ -104,16 +107,17 @@ let playlistsChanged: () => void = () => {}
 
 
 export async function claudeStatus(): Promise<Omit<ClaudeStatus, 'speak' | 'mic' | 'library' | 'look' | 'ownVoices'>> {
-  const assistant = await assistantKind()
-  const bin = assistantBin(assistant)
+  const { assistant, installed, signedIn } = await assistantState()
+  const server = await localServer()
   return {
     assistant,
     name: ASSISTANT_NAMES[assistant],
-    available: { claude: claudeBin() !== null, codex: codexBin() !== null },
-    installed: bin !== null,
-    signedIn: bin !== null && (await assistantSignedIn(assistant, bin)),
+    available: { claude: claudeBin() !== null, codex: codexBin() !== null, local: server !== null },
+    local: server,
+    installed,
+    signedIn,
     speech: speechReady(),
-    running: proc !== null || codex !== null,
+    running: proc !== null || codex !== null || local !== null,
     busy
   }
 }
@@ -231,8 +235,9 @@ function turnFailed(why: string): void {
   busy = false
   reply = ''
   unspoken = ''
-  send({ type: 'error', message: friendlyError(why), signIn: SIGN_IN_ERROR.test(why) })
-  if (SIGN_IN_ERROR.test(why)) endClaude()
+  const signIn = kind !== 'local' && SIGN_IN_ERROR.test(why)
+  send({ type: 'error', message: friendlyError(why), signIn })
+  if (signIn) endClaude()
 }
 
 /** A tool call in a few words, as the working line shows it. */
@@ -346,6 +351,7 @@ const SIGN_IN_ERROR = /log ?in|api key|authenticat|oauth|credential|401/i
 /** Claude Code's errors in words that say what to do. */
 export function friendlyError(text: string): string {
   const name = ASSISTANT_NAMES[kind]
+  if (kind === 'local') return localError(text, local?.server ?? null)
   if (SIGN_IN_ERROR.test(text)) return `${kind === 'codex' ? 'Codex' : 'Claude Code'} isn’t signed in on this box. Sign in with your phone to continue.`
   if (/rate.?limit|usage limit|429|overloaded/i.test(text)) return `${name} is busy or the usage limit was reached. Try again in a little while.`
   return text.length > 200 ? `${text.slice(0, 200)}…` : text
@@ -577,6 +583,96 @@ async function sendToCodex(text: string): Promise<void> {
   }
 }
 
+// ── The conversation with a model at home (Henry 2026-12-27) ──
+// Any program that speaks the usual chat API (localModel.ts). It talks, and uses pistonTV's own library and music
+// tools; it has no web, and doesn't get the run of the machine: a small model isn't one to trust with commands.
+
+/** The voice prompt for a model with no web and no commands. */
+export function localPrompt(kanji: boolean): string {
+  return `${voicePrompt(kanji).replace(
+    '- Use web search when the answer depends on current or specific facts.',
+    "- You have no internet: you can't look up news, weather, scores or anything current. Say so in a few words when asked, and never make such facts up. If you aren't sure of a fact, say you aren't sure."
+  )}\n\nYou are a local model running on a computer in this home; nothing said to you leaves it. You can't run commands, change settings or fix this machine: say so if asked.\n\n${LIBRARY_PROMPT}\n- Never guess a number: only use one that library or music has given you in this conversation. To start something they name, look it up with library's text first, then call start straight away, without asking again.`
+}
+
+/** The most tools in a row for one thing said: a small model can go round in circles. */
+const MOST_STEPS = 8
+/** After these there's nothing more to say (the screen's closing, or a swap no one asked aloud for). */
+const LAST_WORD = /^(start|replace_in_draft)$/
+
+/** Loads the model ahead of the first thing said, when a local one is the assistant. */
+export async function warmAssistant(): Promise<void> {
+  if ((await assistantKind()) !== 'local') return
+  const server = await localServer()
+  if (server) await warmModel(server).catch((err) => log(`claude: local: ${err}`))
+}
+
+async function sendToLocal(text: string): Promise<void> {
+  const server = await localServer()
+  if (!server) throw new Error('No local model has been chosen yet. Choose one in the settings.')
+  // Another model picked since: it carries on the conversation.
+  local = { server, messages: local?.messages ?? [{ role: 'system', content: localPrompt(japaneseReadsKanji()) }], stop: null }
+  // Its tools are called here, not through the server Claude uses; this gives them the TV.
+  await claudeTools({ send, log, ask: askOnTv, playlistsChanged }).catch((err) => log(`claude: tools: ${err}`))
+  const session = local
+  const stop = new AbortController()
+  session.stop = stop
+  reply = ''
+  unspoken = ''
+  busy = true
+  quiet = false
+  stopSpeaking()
+  // The reply comes back through the listener, as the others' do: this is only the asking.
+  void localTurn(session, text, stop)
+}
+
+async function localTurn(session: NonNullable<typeof local>, text: string, stop: AbortController): Promise<void> {
+  const began = Date.now()
+  const turn: ChatMessage[] = [{ role: 'user', content: text }]
+  let heard = ''
+  try {
+    for (let step = 0; ; step++) {
+      heard = ''
+      const answer = await chat(session.server, fit([...session.messages, ...turn]), {
+        // Out of steps: it has to answer with what it has.
+        tools: step < MOST_STEPS ? TOOLS : undefined,
+        signal: stop.signal,
+        onText: (words) => {
+          if (stop.signal.aborted) return
+          if (!heard) newParagraph()
+          heard += words
+          gotText(words)
+        }
+      })
+      if (stop.signal.aborted) return
+      turn.push({ role: 'assistant', content: answer.text, calls: answer.calls })
+      heard = ''
+      if (!answer.calls.length) break
+      let last = false
+      for (const call of answer.calls) {
+        const name = `mcp__pistontv__${call.name}`
+        send({ type: 'tool', name, detail: describeTool(name, call.args) })
+        const { text: result, failed } = await runTool(call.name, call.args)
+        if (stop.signal.aborted) return
+        turn.push({ role: 'tool', content: result, call })
+        if (!failed && LAST_WORD.test(call.name)) last = true
+      }
+      if (last) break
+    }
+    session.messages = fit([...session.messages, ...turn])
+    log(`claude: local turn done (${session.server.model}, ${Date.now() - began} ms)`)
+    turnDone()
+  } catch (err) {
+    if (stop.signal.aborted) return
+    log(`claude: local: ${err} ${err instanceof Error && err.cause ? err.cause : ''}`)
+    turnFailed(err instanceof Error ? err.message : String(err))
+  } finally {
+    // Cut short: it remembers what was asked and as much as it had said.
+    if (stop.signal.aborted) session.messages.push(turn[0], { role: 'assistant', content: heard || turn.filter((m) => m.role === 'assistant').at(-1)?.content || '(interrupted)' })
+    if (session.stop === stop) session.stop = null
+  }
+}
+
 function git(args: string[]): Promise<string> {
   return new Promise((resolve, reject) =>
     execFile('git', ['-C', SOURCE_DIR, ...args], { timeout: 60_000, env: toolEnv() }, (err, stdout, stderr) =>
@@ -616,6 +712,13 @@ export async function sendToClaude(text: string, model = DEFAULT_MODEL): Promise
       return turnFailed(err instanceof Error ? err.message : String(err))
     }
   }
+  if (kind === 'local') {
+    try {
+      return await sendToLocal(text)
+    } catch (err) {
+      return turnFailed(err instanceof Error ? err.message : String(err))
+    }
+  }
   const child = await start(model)
   reply = ''
   unspoken = ''
@@ -646,7 +749,11 @@ export function interruptClaude(): void {
   stopSpeaking()
   unspoken = ''
   denyPending()
-  if (codex && busy) {
+  if (local?.stop) {
+    local.stop.abort()
+    busy = false
+    reply = ''
+  } else if (codex && busy) {
     busy = false
     reply = ''
     if (codex.turn) {
@@ -674,6 +781,8 @@ export function setClaudeVoice(on: boolean): void {
 /** Forgets the conversation: the next thing said starts a new one. */
 export function endClaude(): void {
   stopSpeaking()
+  local?.stop?.abort()
+  local = null
   denyPending()
   const child = proc
   proc = null

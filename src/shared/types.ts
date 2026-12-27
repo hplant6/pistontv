@@ -398,8 +398,26 @@ export interface TranslatorStatus {
 export type TranslatorEvent = { type: 'installing'; done: number; total: number; unpacking?: boolean }
 
 /** The Claude app's view of what it needs: Claude Code installed, speech built in, a conversation going, a reply on its way. */
-/** Which assistant pistonTV's AI features use (Henry 2026-12-21): Claude (Claude Code) or Codex (OpenAI's Codex CLI). */
-export type AssistantKind = 'claude' | 'codex'
+/** Which assistant pistonTV's AI features use (Henry 2026-12-21): Claude (Claude Code), Codex (OpenAI's Codex CLI), or a model on a computer at home (2026-12-27). */
+export type AssistantKind = 'claude' | 'codex' | 'local'
+
+/** A model on a computer at home. */
+export interface LocalModel {
+  name: string
+  /** Bytes, where the server says. */
+  size?: number
+  /** It can use pistonTV's tools (your library and music); undefined where the server doesn't say. */
+  tools?: boolean
+}
+
+/** A program that runs models (Ollama, LM Studio…), found on this machine or the home network. */
+export interface LocalServerFound {
+  url: string
+  name: string
+  /** It's this machine. */
+  here: boolean
+  models: LocalModel[]
+}
 
 export interface ClaudeStatus {
   /** The assistant in use (picked in its settings; unpicked, the one installed), and its name for the screen. */
@@ -408,6 +426,8 @@ export interface ClaudeStatus {
   /** Which of them are installed on this machine (for the choice in settings). */
   available: Record<AssistantKind, boolean>
   installed: boolean
+  /** The model at home that's been chosen, if one has. */
+  local: { url: string; model: string } | null
   /** The assistant has a sign-in it can use (false also when it expired). */
   signedIn: boolean
   speech: boolean
@@ -1513,6 +1533,12 @@ export interface SteamTvApi {
     setLibrary(on: boolean): Promise<void>
     /** Claude or Codex for every AI feature (Henry 2026-12-21). */
     setAssistant(assistant: AssistantKind): Promise<void>
+    /** Looks for programs that run models, on this machine and the home network (some seconds). */
+    localFind(): Promise<LocalServerFound[]>
+    /** The models at an address someone typed; null when nothing answers there. */
+    localAt(address: string): Promise<LocalServerFound | null>
+    /** The model to use, and where it is. */
+    localPick(url: string, model: string): Promise<void>
     /** The assistant in use and its name (quick: for names on screen). */
     assistant(): Promise<{ assistant: AssistantKind; name: string }>
     /** Changes its settings (kept) and gives them all back; a new voice says hello. */

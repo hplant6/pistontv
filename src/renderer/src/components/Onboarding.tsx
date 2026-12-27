@@ -34,11 +34,12 @@ import { assistantNow, assistantProgram, setAssistant, useAssistant } from '../a
 export const OPEN_ONBOARDING_EVENT = 'steamtv:open-onboarding'
 
 /** The installers: Anthropic's, as the Claude guide has it, and OpenAI's for Codex (Henry 2026-12-21). The echo says how it ended, for the slide to see. */
-const INSTALLERS: Record<AssistantKind, { command: string; button: string; needs: string }> = {
+type Installable = Exclude<AssistantKind, 'local'>
+const INSTALLERS: Record<Installable, { command: string; button: string; needs: string }> = {
   claude: { command: 'curl -fsSL https://claude.ai/install.sh | bash', button: 'Install Claude Code', needs: 'Needs a Claude account whose plan includes Claude Code' },
   codex: { command: 'curl -fsSL https://chatgpt.com/codex/install.sh | sh', button: 'Install Codex', needs: 'Needs a ChatGPT account whose plan includes Codex' }
 }
-const installRun = (assistant: AssistantKind): string => `${INSTALLERS[assistant].command}; echo "pistonTV: install finished ($?)"`
+const installRun = (assistant: Installable): string => `${INSTALLERS[assistant].command}; echo "pistonTV: install finished ($?)"`
 const INSTALL_DONE = /install finished \((\d+)\)/
 
 const SLIDES = ['welcome', 'art', 'consoles', 'video', 'music', 'claude'] as const
@@ -71,7 +72,7 @@ async function readStatus(): Promise<Status> {
     consoles: consolesReady(consoles),
     video: videos.length ? videos.join(' · ') : null,
     music: songs ? `${plural(songs, 'song')} in your library` : null,
-    claude: claude?.installed && claude.signedIn ? `${assistantProgram(claude.assistant)} is signed in` : null
+    claude: claude?.installed && claude.signedIn ? claude.assistant === 'local' ? 'A local model is chosen' : `${assistantProgram(claude.assistant)} is signed in` : null
   }
 }
 
@@ -396,7 +397,7 @@ function ClaudeSlide({ onInstall, onInstalled, onReady, closing }: { onInstall: 
   const [installing, setInstalling] = useState<'running' | 'done' | 'failed' | null>(null)
   const [login, setLogin] = useState<ClaudeLoginState | null>(null)
   /** The installer the cursor is on: its command is the one shown. */
-  const [shown, setShown] = useState<AssistantKind>(assistant)
+  const [shown, setShown] = useState<Installable>(assistant === 'codex' ? 'codex' : 'claude')
   const [qr, setQr] = useState<string | null>(null)
   const talk = useRef<HTMLButtonElement>(null)
 
@@ -461,7 +462,7 @@ function ClaudeSlide({ onInstall, onInstalled, onReady, closing }: { onInstall: 
   }, [installing, check, onInstalled])
 
   /** Claude Code or Codex: it becomes the assistant, and its installer runs in the Terminal. */
-  const install = (event: React.MouseEvent<HTMLButtonElement>, which: AssistantKind): void => {
+  const install = (event: React.MouseEvent<HTMLButtonElement>, which: Installable): void => {
     const from = event.currentTarget
     setInstalling('running')
     onInstall()
@@ -486,6 +487,7 @@ function ClaudeSlide({ onInstall, onInstalled, onReady, closing }: { onInstall: 
             </button>
           ))}
         </div>
+        <p className="onboarding-note">Rather keep it at home? A model of your own, in Ollama or LM Studio on this box or another computer, works too: choose Local AI in the Claude app’s settings.</p>
       </Page>
     )
 

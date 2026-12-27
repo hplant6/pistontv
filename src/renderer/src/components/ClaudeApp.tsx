@@ -152,10 +152,11 @@ export function ClaudeApp() {
   return from ? <Conversation onClose={close} question={question} /> : null
 }
 
-const OTHER_NAMES: Record<AssistantKind, string> = { claude: 'Claude', codex: 'Codex' }
+const OTHER_NAMES: Record<AssistantKind, string> = { claude: 'Claude', codex: 'Codex', local: 'Local AI' }
 
 /** Not installed: what to say, for Claude Code or Codex. */
 function notInstalled(status: Pick<ClaudeStatus, 'assistant'>): string {
+  if (status.assistant === 'local') return 'Local AI is a model running on a computer of yours: this box, or another at home with Ollama or LM Studio. Nothing you say leaves your home. Choose the model to begin.'
   return status.assistant === 'codex'
     ? 'Codex isn’t installed on this box. Install it from Desktop Mode or over SSH (curl -fsSL https://chatgpt.com/codex/install.sh | sh), sign in once, then open this again.'
     : 'Claude Code isn’t installed on this box. Install it from Desktop Mode or over SSH, sign in once, then open this again.'
@@ -164,8 +165,13 @@ function notInstalled(status: Pick<ClaudeStatus, 'assistant'>): string {
 function Conversation({ onClose, question }: { onClose: () => void; question: string | null }) {
   /** Claude or Codex (Henry 2026-12-21): its name in what's shown. */
   const { assistant, name } = useAssistant()
-  const [available, setAvailable] = useState<Record<AssistantKind, boolean>>({ claude: true, codex: false })
-  const other: AssistantKind = assistant === 'codex' ? 'claude' : 'codex'
+  const [available, setAvailable] = useState<Record<AssistantKind, boolean>>({ claude: true, codex: false, local: false })
+  /** The model at home that's been chosen, and typing its computer's address. */
+  const [localModel, setLocalModel] = useState<ClaudeStatus['local']>(null)
+  const [address, setAddress] = useState<{ done: (typed: string | null) => void } | null>(null)
+  const needsModel = useRef(false)
+  needsModel.current = assistant === 'local' && !localModel
+  const others = (Object.keys(OTHER_NAMES) as AssistantKind[]).filter((kind) => kind !== assistant && available[kind])
   /** What to ask as it opens, from voice search; null once it's asked. */
   const toAsk = useRef(question)
   const takeQuestion = (): string | null => {
@@ -394,12 +400,19 @@ function Conversation({ onClose, question }: { onClose: () => void; question: st
       window.steamtv.stopVoice()
       setPhase('idle')
     }
+    // From “choose a model”: nothing's being set up any more.
+    if (phaseRef.current === 'setup') setPhase('idle')
     settingsRef.current = true
     setSettingsOpenState(true)
   }
   const closeSettings = useCallback((): void => {
     settingsRef.current = false
     setSettingsOpenState(false)
+    // Local AI, and still no model chosen: it can't talk yet.
+    if (needsModel.current) {
+      setSetupText(notInstalled({ assistant: 'local' }))
+      return setPhase('setup')
+    }
     // Whatever a new voice was saying.
     if (phaseRef.current === 'idle') {
       window.steamtv.claude.quiet()
@@ -419,6 +432,9 @@ function Conversation({ onClose, question }: { onClose: () => void; question: st
       newChat()
       const status = await window.steamtv.claude.status()
       setAvailable(status.available)
+      setLocalModel(status.local)
+      // A model at home is chosen right there, in the settings.
+      if (next === 'local' && settingsRef.current) return
       if (!status.installed) {
         settingsRef.current = false
         setSettingsOpenState(false)
@@ -433,6 +449,24 @@ function Conversation({ onClose, question }: { onClose: () => void; question: st
       }
     })
   }
+  const pickLocal = (url: string, model: string): void => {
+    play('move')
+    setLocalModel({ url, model })
+    setAvailable((a) => ({ ...a, local: true }))
+    setSetupText('')
+    void window.steamtv.claude.localPick(url, model)
+  }
+  const typeAddress = (): Promise<string | null> =>
+    new Promise((resolve) => {
+      const from = document.activeElement as HTMLElement
+      setAddress({
+        done: (typed) => {
+          setAddress(null)
+          resolve(typed)
+          requestAnimationFrame(() => focus(from))
+        }
+      })
+    })
   const changeLibrary = (on: boolean): void => {
     play('move')
     setLibrary(on)
@@ -637,6 +671,7 @@ function Conversation({ onClose, question }: { onClose: () => void; question: st
       setLookKnown(true)
       setNoMic(!status.mic)
       setAvailable(status.available)
+      setLocalModel(status.local)
       if (!status.installed) {
         setSetupText(notInstalled(status))
         return setPhase('setup')
@@ -999,6 +1034,9 @@ function Conversation({ onClose, question }: { onClose: () => void; question: st
           name={name}
           available={available}
           onAssistant={changeAssistant}
+          local={localModel}
+          onLocal={pickLocal}
+          onTypeAddress={typeAddress}
         />
       )}
       <div className="claude-log" ref={log} hidden={settingsOpen}>
@@ -1166,11 +1204,16 @@ function Conversation({ onClose, question }: { onClose: () => void; question: st
                 </button>
               )}
               {/* Not signing in to this one after all (no account for it): the other, if it's installed. */}
-              {available[other] && (
-                <button className="claude-new display" tabIndex={-1} data-focusable="" onClick={() => changeAssistant(other)}>
-                  Use {OTHER_NAMES[other]} instead
+              {assistant === 'local' && (
+                <button className="claude-new display" tabIndex={-1} data-focusable="" onClick={openSettings}>
+                  Choose a model
                 </button>
               )}
+              {others.map((other) => (
+                <button key={other} className="claude-new display" tabIndex={-1} data-focusable="" onClick={() => changeAssistant(other)}>
+                  Use {OTHER_NAMES[other]} instead
+                </button>
+              ))}
             </>
           ) : (
             !settingsOpen &&
@@ -1190,6 +1233,15 @@ function Conversation({ onClose, question }: { onClose: () => void; question: st
           )}
         </div>
       </div>
+      {address && (
+        <OnScreenKeyboard
+          title="Computer’s address"
+          prompt="Its name or number on your network, such as 192.168.1.20. Add :1234 for LM Studio"
+          initial={localModel?.url.replace(/^http:\/\//, '') ?? ''}
+          onDone={(text) => address.done(text)}
+          onCancel={() => address.done(null)}
+        />
+      )}
       {typing && (
         <OnScreenKeyboard
           title={name}

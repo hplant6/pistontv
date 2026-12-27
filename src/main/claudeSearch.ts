@@ -2,7 +2,7 @@ import { existsSync } from 'node:fs'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { dirname, join } from 'node:path'
-import { askOnce, assistantReady } from './assistant'
+import { askOnce, assistantReady, shortlist } from './assistant'
 import type { SearchContext, SmartPicks } from '../shared/types'
 
 // Voice search, smarter with Claude: when Claude Code is on this box and signed in, what was
@@ -76,8 +76,12 @@ export function searchMessage(heard: string, context: SearchContext = {}): strin
 /** Claude's picks from `library` for what was heard; null without Claude Code, or if it fails or takes too long. */
 export async function smartSearch(heard: string, library: string[], context: SearchContext = {}, promptFile = PROMPT_FILE): Promise<SmartPicks | null> {
   if (!heard.trim() || !library.length || !(await assistantReady())) return null
-  await writePrompt(library, promptFile)
+  // A model at home sees only the part of a big library that could be meant; its numbers are turned back after.
+  const part = await shortlist(library, heard, TIMEOUT_MS)
+  const shown = part ? part.map((n) => library[n]) : library
+  await writePrompt(shown, promptFile)
   // Not signed in, or no answer: the screen's own results stand.
   const reply = await askOnce(promptFile, searchMessage(heard, context), TIMEOUT_MS)
-  return reply === null ? null : readPicks(reply, library.length, context.playlists?.length ?? 0)
+  const picks = reply === null ? null : readPicks(reply, shown.length, context.playlists?.length ?? 0)
+  return picks && part ? { ...picks, picks: picks.picks.map((n) => part[n]) } : picks
 }

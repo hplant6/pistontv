@@ -40,6 +40,8 @@ export interface Config extends TabLayouts {
   claudeModel?: string
   /** Which assistant the AI features use (the assistant app's settings); unset, the one installed. */
   assistant?: import('../shared/types').AssistantKind
+  /** The model at home the assistant is when it's a local one, and the address of the program running it. */
+  localModel?: { url: string; model: string }
   /** The Codex app's model (default gpt-5.5, thinking little: it's answering aloud). */
   codexModel?: string
   /** The Claude app speaks its replies (default on); off, they're only written. */
