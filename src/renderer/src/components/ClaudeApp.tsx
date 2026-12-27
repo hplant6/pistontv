@@ -675,7 +675,7 @@ function Conversation({ onClose, question }: { onClose: () => void; question: st
       made = startVoiceStage(stageHost.current, {
         slow: stageOn === 'slow',
         calm: matchMedia('(prefers-reduced-motion: reduce)').matches,
-        head: look.head,
+        head: look.head ? look.robot : null,
         visual: look.visual,
         onFace: (head) => {
           setFaceReady(true)
@@ -693,7 +693,7 @@ function Conversation({ onClose, question }: { onClose: () => void; question: st
       setFaceReady(false)
       made.dispose()
     }
-  }, [staged, stageOn, gpu, lookKnown, look.head, look.visual])
+  }, [staged, stageOn, gpu, lookKnown, look.head, look.robot, look.visual])
   // With the settings up it shows too, live, to see what's being chosen.
   const headUp = faceReady && (settingsOpen || phase === 'thinking' || phase === 'speaking' || phase === 'approving')
   useEffect(() => {

@@ -49,6 +49,8 @@ export interface Config extends TabLayouts {
   /** The Claude app's settings (shared/claudeVoices.ts): Kokoro's speaker or a voice of your own, the robot head (default on), and what stands in for it when it's off. */
   claudeVoice?: number | string
   claudeHead?: boolean
+  /** Which robot. */
+  claudeRobot?: string
   claudeVisual?: string
   /** Sleep when the controller is switched off (while pistonTV is on screen). */
   sleepOnControllerOff?: boolean

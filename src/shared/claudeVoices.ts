@@ -34,20 +34,29 @@ export const CLAUDE_VISUALS: { id: ClaudeVisual; name: string; detail: string }[
   { id: 'scope', name: 'Scope', detail: 'The voice drawn as a line' }
 ]
 
+/** The robots that can show Claude (Beacon's Tron and Ember): the same machine twice, unlike in metal, eyes and brows. */
+export type ClaudeRobot = 'chrome' | 'brass'
+export const CLAUDE_ROBOTS: { id: ClaudeRobot; name: string; detail: string }[] = [
+  { id: 'chrome', name: 'Chrome robot', detail: 'Gold camera lenses for eyes' },
+  { id: 'brass', name: 'Brass robot', detail: 'Green lights, louvered brows' }
+]
+
 /** The Claude app's own settings. */
 export interface ClaudeLook {
   /** Kokoro's speaker number, or the id of a robot or a voice of your own. */
   voice: number | string
   /** The robot head, when this build has it. */
   head: boolean
+  robot: ClaudeRobot
   visual: ClaudeVisual
 }
 
 /** The settings as kept, with anything missing or unknown at its default; `own`: the voices of your own here. */
-export function claudeLook(kept: { claudeVoice?: unknown; claudeHead?: unknown; claudeVisual?: unknown }, own: OwnVoice[] = []): ClaudeLook {
+export function claudeLook(kept: { claudeVoice?: unknown; claudeHead?: unknown; claudeRobot?: unknown; claudeVisual?: unknown }, own: OwnVoice[] = []): ClaudeLook {
   return {
     voice: CLAUDE_VOICES.some((g) => g.voices.some((v) => v.id === kept.claudeVoice)) || own.some((v) => v.id === kept.claudeVoice) ? (kept.claudeVoice as number | string) : DEFAULT_VOICE,
     head: kept.claudeHead !== false,
+    robot: CLAUDE_ROBOTS.find((r) => r.id === kept.claudeRobot)?.id ?? 'chrome',
     visual: CLAUDE_VISUALS.find((v) => v.id === kept.claudeVisual)?.id ?? 'orb'
   }
 }

@@ -1,14 +1,17 @@
 import * as THREE from 'three'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js'
+import type { ClaudeRobot } from '../../../shared/claudeVoices'
 import { loadModel } from '../background/product/scene'
 import type { Mouth } from './lipSync'
+import { machineFace } from './machineFace'
 
-// The Claude app's face: Beacon's talking head (the phone app's; TalkingHead.swift there), a mirrored helmet with glowing
-// eyes and mouth that blink, glance about, think and talk. Henry's builds only (private/claude-head.vtm): without it
-// the app shows its ring throughout. Head +Z is towards the viewer, Y up; sizes in metres (it's 0.28 tall).
+// The Claude app's face: Beacon's two robots (the phone app's; TalkingHead.swift there), our own design, built like 1980s
+// hardware (~/pistontv-models/robothead). They blink, glance about, think and talk: this is how they feel and hold
+// themselves, and machineFace.ts moves the parts. A build without the models shows its ring throughout.
+// Head +Z is towards the viewer, Y up; sizes in metres (they're about 0.28 tall).
 
-export const HEAD_MODEL = 'private/claude-head.vtm'
+const MODELS: Record<ClaudeRobot, string> = { chrome: 'private/claude-chrome.vtm', brass: 'private/claude-brass.vtm' }
 
 /** What the head's doing, which sets how it holds itself. */
 export type HeadMood = 'listening' | 'working' | 'speaking' | 'asking' | 'resting'
@@ -19,7 +22,6 @@ interface Mood {
   drift: number
   squint: number
   widen: number
-  smile: number
   /** A small round "hmm" of a mouth while it isn't speaking. */
   pucker: number
   /** Where the eyes rest, and how far they wander from there. */
@@ -28,13 +30,13 @@ interface Mood {
   glanceEvery: [number, number]
 }
 
-const CALM: Mood = { pose: [0, 0.04, 0], drift: 0.035, squint: 0, widen: 0, smile: 0, pucker: 0, look: [0, 0], wander: [0.004, 0.003], glanceEvery: [0.9, 2.8] }
+const CALM: Mood = { pose: [0, 0.04, 0], drift: 0.035, squint: 0, widen: 0, pucker: 0, look: [0, 0], wander: [0.004, 0.003], glanceEvery: [0.9, 2.8] }
 const MOODS: Record<HeadMood, Mood> = {
   resting: CALM,
-  listening: { ...CALM, pose: [0.04, 0.03, 0.1], drift: 0.05, widen: 0.6, smile: 0.25, wander: [0.0025, 0.0015], glanceEvery: [1.4, 3.5] },
+  listening: { ...CALM, pose: [0.04, 0.03, 0.1], drift: 0.05, widen: 0.6, wander: [0.0025, 0.0015], glanceEvery: [1.4, 3.5] },
   // Thinking: tipped up and aside, eyes narrowed and up in one corner, swapping sides now and then.
   working: { ...CALM, pose: [-0.16, -0.12, -0.05], drift: 0.08, squint: 0.65, pucker: 0.45, look: [0.0065, 0.006], wander: [0.0015, 0.001], glanceEvery: [1.2, 2.8] },
-  speaking: { ...CALM, pose: [0.02, 0, 0], drift: 0.09, smile: 0.15, wander: [0.003, 0.002], glanceEvery: [1, 2.6] },
+  speaking: { ...CALM, pose: [0.02, 0, 0], drift: 0.09, wander: [0.003, 0.002], glanceEvery: [1, 2.6] },
   // A question for you: tilted, eyes wide and on you.
   asking: { ...CALM, pose: [0.05, 0.02, 0.16], drift: 0.05, widen: 0.8, wander: [0.0015, 0.001], glanceEvery: [2, 4] }
 }
@@ -69,7 +71,7 @@ function canvasOf(w: number, h: number): CanvasRenderingContext2D {
   return canvas.getContext('2d')!
 }
 
-/** What the chrome reflects: a photo studio. A bright sky, a hard dark horizon, a grey floor and white softboxes. */
+/** What the metal reflects: a photo studio. A bright sky, a hard dark horizon, a grey floor and white softboxes. */
 function studio(renderer: THREE.WebGLRenderer): THREE.WebGLRenderTarget {
   const w = 1024
   const h = 512
@@ -95,7 +97,7 @@ function studio(renderer: THREE.WebGLRenderer): THREE.WebGLRenderTarget {
       c.fillRect(u * w - bw / 2 + inset, (1 - v) * h - bh / 2 + inset, bw - inset * 2, bh - inset * 2)
     }
   }
-  // Low strips in colour, so the helmet's lower half isn't lost in the dark: warm on one side, blue on the other.
+  // Low strips in colour, so the lower half isn't lost in the dark: warm on one side, blue on the other.
   for (const [u, rgb] of [[0.08, '255 150 50'], [0.6, '80 120 255']] as [number, string][]) {
     c.save()
     c.translate(u * w, h * 0.66)
@@ -118,7 +120,7 @@ function studio(renderer: THREE.WebGLRenderer): THREE.WebGLRenderTarget {
   return target
 }
 
-/** A soft round spot fading to nothing: the light round each eye, and the shadow on the floor. */
+/** A soft round spot fading to nothing: the shadow on the floor. */
 function spot(colour: string): THREE.CanvasTexture {
   const c = canvasOf(128, 128)
   const g = c.createRadialGradient(64, 64, 0, 64, 64, 64)
@@ -132,14 +134,6 @@ function spot(colour: string): THREE.CanvasTexture {
   return texture
 }
 
-/** An eye or the mouth: its shape, and the light round it, moved as one. */
-interface Feature {
-  group: THREE.Group
-  rest: THREE.Vector3
-  glow: THREE.Mesh
-  shape(weights: Record<string, number>): void
-}
-
 export interface Head {
   scene: THREE.Scene
   camera: THREE.PerspectiveCamera
@@ -147,12 +141,14 @@ export interface Head {
   dispose(): void
 }
 
-/** Loads the head (rejects in a build without it). `still`: no swaying or glancing about, just blinks and the mouth. */
-export async function makeHead(renderer: THREE.WebGLRenderer, still: boolean): Promise<Head> {
-  const gltf = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(await loadModel(HEAD_MODEL), '')
+/** Loads a robot (rejects in a build without it). `still`: no swaying or glancing about, just blinks and the mouth. */
+export async function makeHead(renderer: THREE.WebGLRenderer, robot: ClaudeRobot, still: boolean): Promise<Head> {
+  const gltf = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(await loadModel(MODELS[robot]), '')
   const scene = new THREE.Scene()
   const env = studio(renderer)
   scene.environment = env.texture
+  // Brighter than life: dark metal, seen from across a room.
+  scene.environmentIntensity = 1.7
   // A touch to the right of it and below its eyes, looking up into the face. (The field of view is set by the stage.)
   const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 5)
   camera.position.set(0.13, 0.11, 0.66)
@@ -164,64 +160,19 @@ export async function makeHead(renderer: THREE.WebGLRenderer, still: boolean): P
   const head = gltf.scene.getObjectByName('Head') ?? gltf.scene
   scene.add(gltf.scene)
   const extra: { dispose(): void }[] = []
-  const materialOf = (name: string): THREE.MeshStandardMaterial | undefined => (gltf.scene.getObjectByName(name) as THREE.Mesh | undefined)?.material as THREE.MeshStandardMaterial | undefined
-  const visor = materialOf('visor_LP')
-  if (visor) {
-    visor.color.setScalar(0.97)
-    visor.metalness = 1
-    visor.roughness = 0.04
-  }
-  // The face glass: dark, its reflections faint, so the eyes and mouth stand out.
-  const glass = materialOf('monitor_LP')
-  if (glass) {
-    glass.roughness = 0.12
-    glass.envMapIntensity = 0.35
-  }
-
-  // The lights at its ears: teal, not washed out to white.
-  const ears = materialOf('ears_screw_LP')
-  if (ears) ears.emissiveIntensity = 0.9
-
-  const white = new THREE.MeshBasicMaterial({ color: 0xffffff, toneMapped: false, side: THREE.DoubleSide })
-  const light = spot('210 224 255')
-  extra.push(white, light)
-  const feature = (name: string, size: [number, number], alpha: number): Feature => {
-    const mesh = gltf.scene.getObjectByName(name) as THREE.Mesh
-    ;(mesh.material as THREE.Material).dispose()
-    mesh.material = white
-    // Compressing the model may have given the mesh a scale and place of its own: a plain group at its middle moves it instead.
-    const group = new THREE.Group()
-    scene.updateMatrixWorld(true)
-    const rest = head.worldToLocal(new THREE.Box3().setFromObject(mesh).getCenter(new THREE.Vector3()))
-    group.position.copy(rest)
-    group.quaternion.copy(mesh.quaternion)
-    head.add(group)
-    scene.updateMatrixWorld(true)
-    group.attach(mesh)
-    const plane = new THREE.PlaneGeometry(...size)
-    const material = new THREE.MeshBasicMaterial({ map: light, transparent: true, opacity: alpha, depthWrite: false, toneMapped: false })
-    extra.push(plane, material)
-    const glow = new THREE.Mesh(plane, material)
-    // The shapes lie in their own XZ, facing +Y: the light just behind them.
-    glow.rotation.x = -Math.PI / 2
-    glow.position.y = -0.0008
-    group.add(glow)
-    return {
-      group,
-      rest,
-      glow,
-      shape(weights) {
-        for (const [shape, weight] of Object.entries(weights)) {
-          const i = mesh.morphTargetDictionary?.[shape]
-          if (i !== undefined && mesh.morphTargetInfluences) mesh.morphTargetInfluences[i] = weight
-        }
-      }
+  // Its lights keep their own colour, however bright: LEDs, not washed out to white.
+  gltf.scene.traverse((o) => {
+    const m = o as THREE.Mesh
+    if (!m.isMesh) return
+    for (const material of [m.material].flat() as THREE.MeshStandardMaterial[]) {
+      if (!/mouth (lit|glint)|power light|catchlight/.test(material.name)) continue
+      material.emissiveIntensity = 1
+      material.toneMapped = false
     }
-  }
-  const eyes = [feature('Eye_L', [0.085, 0.085], 0.75), feature('Eye_R', [0.085, 0.085], 0.75)]
-  const lips = feature('Mouth', [0.075, 0.045], 0.6)
-
-  // Its shadow on the floor, under the chin.
+  })
+  const face = machineFace(gltf.scene)
+  extra.push(face)
+  // Its shadow on the floor, under its foot.
   const dark = spot('0 0 0')
   const shadowPlane = new THREE.PlaneGeometry(0.46, 0.34)
   const shadowMaterial = new THREE.MeshBasicMaterial({ map: dark, transparent: true, depthWrite: false, toneMapped: false })
@@ -232,7 +183,7 @@ export async function makeHead(renderer: THREE.WebGLRenderer, still: boolean): P
   shadow.renderOrder = -1
   scene.add(shadow)
 
-  const s = { yaw: new Spring(), pitch: new Spring(), roll: new Spring(), lookX: new Spring(), lookY: new Spring(), open: new Spring(), round: new Spring(), wide: new Spring(), smile: new Spring(), squint: new Spring(), happy: new Spring(), widen: new Spring() }
+  const s = { yaw: new Spring(), pitch: new Spring(), roll: new Spring(), lookX: new Spring(), lookY: new Spring(), open: new Spring(), round: new Spring(), wide: new Spring(), squint: new Spring(), happy: new Spring(), widen: new Spring() }
   let t = 0
   let nextBlink = 1.5
   let blinkStart = -10
@@ -274,7 +225,6 @@ export async function makeHead(renderer: THREE.WebGLRenderer, still: boolean): P
       const open = clamp(s.open.step(mouth?.shape.open ?? 0, dt, 45))
       const round = clamp(s.round.step(talking ? (mouth?.shape.round ?? 0) : now.pucker, dt, talking ? 40 : 6))
       const wide = clamp(s.wide.step(mouth?.shape.wide ?? 0, dt, 40))
-      const smile = clamp(s.smile.step(now.smile + (happy ? 0.6 : 0), dt, 8))
 
       if (t >= nextBlink) {
         blinkStart = t
@@ -312,16 +262,7 @@ export async function makeHead(renderer: THREE.WebGLRenderer, still: boolean): P
       s.roll.step(still ? 0 : roll + drift * 0.5 * Math.sin(t * 0.23 + 0.4), dt, 4)
       head.rotation.set(s.pitch.x, s.yaw.x, -s.roll.x, 'YXZ')
 
-      const shut = Math.min(1, blink + squint * 0.15)
-      eyes.forEach((eye, i) => {
-        // Across the glass they lie on (their own plane), and just clear of its curve.
-        eye.group.position.set(lookX * (i ? 1.08 : 0.92), 0.0015, -lookY).applyQuaternion(eye.group.quaternion).add(eye.rest)
-        eye.group.scale.setScalar(1 + 0.08 * widen)
-        eye.shape({ Blink: shut, Squint: squint * (1 - shut), Happy: glad * (1 - shut) })
-        eye.glow.scale.y = Math.max(0.15, 1 - 0.85 * shut) * (1 - 0.5 * glad)
-      })
-      lips.shape({ Open: open, Round: round, Wide: wide, Smile: smile * (1 - open) })
-      lips.glow.scale.set(1 + 0.3 * wide - 0.25 * round, 1 + 1.8 * open + 1.2 * round, 1)
+      face.apply({ blink: Math.min(1, blink), squint, happy: glad, widen, open, round: talking ? round : 0, wide, look: [lookX, lookY], thinking: mood === 'working', speaking: mood === 'speaking', still }, t, dt)
     },
     dispose() {
       scene.traverse((o) => {

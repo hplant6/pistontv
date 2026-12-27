@@ -307,9 +307,10 @@ const ASSETS = [
   { from: 'models/turboduo.glb', to: 'turboduo.vtm', name: 'TurboDuo model' },
   { from: 'models/mastersystem.glb', to: 'mastersystem.vtm', name: 'Master System model' },
   { from: 'models/jaguar.glb', to: 'jaguar.vtm', name: 'Atari Jaguar model' },
-  // The Claude app's talking head (Beacon's; claude_talking.blend, exported with its eyes' and mouth's shape keys). Henry's
-  // builds only (`mine`): it's a likeness of a film character, so it's never in the public release, which shows the ring.
-  { from: 'models/claude-head.glb', to: 'claude-head.vtm', name: 'Claude talking head', keepAttributes: true, mine: true },
+  // The Claude app's two talking robots, our own design (~/pistontv-models/robothead/beacon: export.py, export_ember.py, then glb.py).
+  // keepAttributes: the LED eyes have no texture until the app draws one. (models/claude-head.glb, the helmet before them, isn't used.)
+  { from: 'models/claude-chrome.glb', to: 'claude-chrome.vtm', name: 'Claude chrome robot', keepAttributes: true },
+  { from: 'models/claude-brass.glb', to: 'claude-brass.vtm', name: 'Claude brass robot', keepAttributes: true },
   { from: 'models/vhs-pile.glb', to: 'vhs-pile.vtm', name: 'VHS tapes model', keepAttributes: true },
   { from: 'models/planar3.glb', to: 'planar3.vtm', name: 'Turntable model', keepAttributes: true },
   // What the handhelds' screens show (their home screens), laid on the models' screens.
@@ -319,8 +320,8 @@ const ASSETS = [
   { from: 'screens/3ds-bottom.jpg', to: 'screen-3ds-bottom.jpg', name: 'Nintendo 3DS bottom screen' },
 ]
 
-/** Not built by us, so never in the repo: the downloaded props, cases, TVs and head. (Henry's Steam Machine is in it: his say, 2026-12-23.) */
-const NOT_OURS = new Set(['joystick', 'apps-tv', 'apps-crt', 'claude-head', 'apps', 'music'].map((name) => `${name}.vtm`))
+/** Not built by us, so never in the repo: the downloaded props, cases and TVs. (Henry's Steam Machine is in it: his say, 2026-12-23.) */
+const NOT_OURS = new Set(['joystick', 'apps-tv', 'apps-crt', 'apps', 'music'].map((name) => `${name}.vtm`))
 const OURS = (asset) => asset.to.endsWith('.vtm') && !asset.mine && !NOT_OURS.has(asset.to)
 const REPO_MODELS = 'models'
 
