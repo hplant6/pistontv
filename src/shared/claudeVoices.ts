@@ -34,10 +34,10 @@ export const CLAUDE_VISUALS: { id: ClaudeVisual; name: string; detail: string }[
   { id: 'scope', name: 'Scope', detail: 'The voice drawn as a line' }
 ]
 
-/** The robots that can show Claude : Beacon's Tron, and a home robot of the 1980s under a smoked dome. */
+/** The robots that can show Claude: Piston, the PTV-1226, two studio cameras on a turntable, and a home robot of the 1980s under a smoked dome. */
 export type ClaudeRobot = 'chrome' | 'dome'
 export const CLAUDE_ROBOTS: { id: ClaudeRobot; name: string; detail: string }[] = [
-  { id: 'chrome', name: 'Chrome robot', detail: 'Gold camera lenses for eyes' },
+  { id: 'chrome', name: 'Piston', detail: 'Two cameras for eyes' },
   { id: 'dome', name: 'Dome robot', detail: 'Red eyes under a smoked dome' }
 ]
 
