@@ -4,6 +4,7 @@ import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.j
 import type { ClaudeRobot } from '../../../shared/claudeVoices'
 import { loadModel } from '../background/product/scene'
 import type { Mouth } from './lipSync'
+import { Turning } from './turning'
 import { domeFace } from './domeFace'
 import { machineFace } from './machineFace'
 
@@ -42,16 +43,6 @@ const MOODS: Record<HeadMood, Mood> = {
   asking: { ...CALM, pose: [0.05, 0.02, 0.16], drift: 0.05, widen: 0.8, wander: [0.0015, 0.001], glanceEvery: [2, 4] }
 }
 
-/** Piston's best side is its side: how far its head turns on its turntable, in radians, and how many seconds it stays before going over to the other. */
-const TURNS: Record<HeadMood, { turn: number; stay: [number, number] }> = {
-  resting: { turn: 0.42, stay: [9, 15] },
-  // With you: nearly face on.
-  listening: { turn: 0.2, stay: [60, 90] },
-  working: { turn: 0.86, stay: [3.4, 5] },
-  // It goes over between sentences (or in a long one), swinging past you.
-  speaking: { turn: 0.62, stay: [7, 9] },
-  asking: { turn: 0.26, stay: [60, 90] }
-}
 /** How far its base is turned, so the stripes up its side show. */
 const BASE_TURN = 0.3
 
@@ -242,9 +233,7 @@ export async function makeHead(renderer: THREE.WebGLRenderer, robot: ClaudeRobot
   let word = -1
   let was: HeadMood = 'resting'
   let happyUntil = 0
-  let side = 1
-  let turned = 0
-  let turnAt = 6
+  const turning = new Turning()
 
   const look = (mood: HeadMood): [number, number] => {
     const { look: at, wander } = MOODS[mood]
@@ -271,8 +260,6 @@ export async function makeHead(renderer: THREE.WebGLRenderer, robot: ClaudeRobot
         // A reply: a quick smile.
         if (mood === 'speaking') happyUntil = t + 0.9
         nextGlance = Math.min(nextGlance, t + 0.15)
-        turnAt = t + between(...TURNS[mood].stay)
-        turned = t
         was = mood
       }
       const happy = t < happyUntil
@@ -305,12 +292,8 @@ export async function makeHead(renderer: THREE.WebGLRenderer, robot: ClaudeRobot
       // A slow drift round the mood's pose, with a nod on some of the words.
       const [yaw, pitch, roll] = now.pose
       const drift = now.drift
-      // Over to its other side: at a new sentence, or when it's been on this one long enough.
-      if (t >= turnAt || (mouth && mouth.word < word && t - turned > 2.2)) {
-        side = -side
-        turned = t
-        turnAt = t + between(...TURNS[mood].stay)
-      }
+      const turn = turning.goal(mood, t, !!mouth && mouth.word < word)
+      const side = turning.side
       if (mouth && mouth.word !== word) {
         word = mouth.word
         if (!still && word >= 0) {
@@ -325,7 +308,7 @@ export async function makeHead(renderer: THREE.WebGLRenderer, robot: ClaudeRobot
       if (dome) dome.hold(s.yaw.x, s.pitch.x, s.roll.x)
       else {
         // The head turns away from the base's angle, so what's given is how far it's turned from you.
-        const goal = still ? 0 : side * TURNS[mood].turn
+        const goal = still ? 0 : turn
         s.turn.step(goal, dt, mood === 'working' ? 2.6 : 3.4)
         if (turntable) turntable.rotation.y = s.turn.x + s.yaw.x * 0.4 * side - BASE_TURN
         // Swinging, it dips and leans into the turn.
