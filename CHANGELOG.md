@@ -6,13 +6,11 @@ so write for the people using it: what's new, what's fixed. Start a version's se
 as `## <version>` (as in package.json), then `### Added`, `### Fixed` or `### Changed`
 groups of `- ` points. Collect changes under `## Unreleased` until then.
 
-## Unreleased
-
-### Fixed
-- **Play next on an album plays all of it once the album you're on has finished**, rather than cutting in after the current song. A single song still plays straight after the one that's on. Both Play next buttons turn gold with a tick while what you picked is lined up, and one song on repeat no longer keeps it from ever playing.
-- A game with no scraped screenshot shows its logo, facts and video at once, rather than waiting while one is looked for online.
+## 2.0.0
 
 ### Added
+- **Make your own tabs.** Gather any systems you like in one tab: all your Sega consoles, say, or every handheld. Give it a name and a logo, and choose whether the systems in it keep their own tabs as well. Settings → Tabs → New tab.
+- **Arcade can split into its boards**, a tab for each one you have games for: Model 2, NAOMI, CPS2 and the rest. It's one switch in Settings → Tabs, off to begin with. Or go the other way and have Neo Geo, LaserDisc, Pinball and Type X games join the Arcade tab, in its Customize → Systems.
 - **Two robots for the Claude app**, built like 1980s hardware: one black and chrome with gold camera lenses for eyes, one brass with green LED eyes and louvered brows. They think, blink, look about and talk, their mouths following the words. Pick one in the app's settings, under When Claude speaks.
 - **Console Museum**, a new screensaver: over 100 consoles, handhelds, computers and arcade cabinets one at a time on bright flat colors, each with its name, maker, year and the story of why it mattered (or didn't). The camera makes one long, slow move over each, a different kind every time, and left and right step through them. It's in Settings → Screensaver. The very first console, the 1972 Odyssey, is among them.
 - **Two new looks for a game's art**: Physical media shows its box with the disc, floppy, tape, cartridge or card that came in it, and Media only that by itself, turning over now and then to show its other side. Each is its real size and colour: black PlayStation discs, blue PS2 CDs, the GameCube's small ones, the PSP's UMD, 3.5-, 5.25- and 3-inch floppies, Famicom disks and LaserDiscs. They're printed with the pictures ES-DE has scraped (its physical media), or a title written on in marker pen. Settings → Theme → Game art, or a tab's Filters. Nintendo's and Sega's cartridges are here, from the NES and Genesis to the Game Boy Advance and Game Gear, in the shape and colour of each game's own (a gold Zelda, a black Killer Instinct, Electronic Arts' with the yellow tab). Home computers have their cassettes, with the reels and tape behind the window: the Spectrum, ZX81, Oric, Atom, PET, Dragon 32 and Thomson, and any Commodore 64, Amstrad or BBC game whose picture or file says it came on tape. The cards are here as well, with their gold contacts: HuCards for the PC Engine, TurboGrafx-16 and SuperGrafx, and the DS, 3DS, Switch (red for the Switch 2), PS Vita, N-Gage and Palm. Then Atari's (the 2600, 5200, 7800, XE, Lynx and Jaguar), the Neo Geo and Neo Geo Pocket, MSX with its tapes and floppies, the see-through WonderSwan, ColecoVision, Intellivision and GX4000. And the small ones: Vectrex, Odyssey 2, Supervision, Game Master, Gamate, Mega Duck, Game.com, Pokémon mini, Super A’Can, V.Smile, Super Cassette Vision, PV-1000, CreatiVision, Channel F, Arcadia, Astrocade, Adam and Atari 800.
@@ -70,6 +68,8 @@ groups of `- ` points. Collect changes under `## Unreleased` until then.
 - The LaserDisc Arcade tab uses the arcade cabinet, with its own sign.
 
 ### Fixed
+- **Play next on an album plays all of it once the album you're on has finished**, rather than cutting in after the current song. A single song still plays straight after the one that's on. Both Play next buttons turn gold with a tick while what you picked is lined up, and one song on repeat no longer keeps it from ever playing.
+- A game with no scraped screenshot shows its logo, facts and video at once, rather than waiting while one is looked for online.
 - **New albums show up when you open the Music tab.** pistonTV looks for added music each time, not only when half an hour has gone by, and Look for new music now always takes a fresh look.
 - Opening a tab with over a thousand games (PICO-8's, say) could freeze pistonTV: every card's picture was loaded at once. They load as they come near the screen.
 - The Sharp X68000, Sharp X1 and Atari 5200 have their controller's drawing on the More screen, not a broken image.

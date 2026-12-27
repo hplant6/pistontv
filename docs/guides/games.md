@@ -38,13 +38,25 @@ Each list shows how many games it holds, such as **Favorites (12)**.
 - **Lists**: each list's style (**Spotlight**, **Carousel**, **Poster grid** or **Wide grid**), their order (**A** on a name picks it up, up and down move it), and a switch to show or hide each one. A hidden list leaves the left bar and the page, but its games stay in **All games**. Playlists can be renamed or deleted there too.
 - **Backdrop**: the tab's own backdrop, or **Same as default** (see [Making it yours](look-and-feel.md)).
 
+## Tabs of your own
+
+You can gather several systems in one tab: all your Sega consoles, say, or the handhelds.
+
+1. Open **Settings → Tabs** and choose **New tab**, under **Your tabs**.
+2. Give it a name, choose its systems, and pick whose logo it shows.
+3. **Hide their own tabs** leaves those systems only on the new tab. Off, each keeps its own tab too.
+
+The new tab goes at the end of the top bar, or on the **More** screen if the bar is full. To change or delete it, choose it under **Your tabs**. Deleting a tab never touches your games, favorites or play time.
+
 ## Arcade and Neo Geo
 
 The **Arcade** tab's list has a **Systems** section after its playlists, one list per board: **Atomiswave**, **NAOMI**, **NAOMI 2**, **CPS1**, **CPS2**, **CPS3** and **MAME**. The logo at the top follows the system you're on.
 
 To take a system out of the list, open **Customize** and switch it off under **Systems**. Its games stay in **All games**.
 
-**Neo Geo** games have a tab of their own, rather than being on the Arcade tab.
+**Neo Geo** games have a tab of their own, rather than being on the Arcade tab. To have them on Arcade too, open its **Customize → Systems** and switch them on. **LaserDisc**, **Pinball** and **Type X** can join the same way, once you have some games for them. Each keeps its own tab as well.
+
+To give every board a tab of its own instead, switch on **Split Arcade into its boards** in **Settings → Tabs**.
 
 See [Emulators](emulators.md) for where arcade games go and how to name them.
 
