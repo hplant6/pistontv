@@ -619,6 +619,17 @@ export interface ClaudeDraft {
   items?: RecentItem[]
 }
 
+/** Where someone was when they spoke to the assistant, for "this tab" and "more like this one". */
+export interface Here {
+  /** The screen they're on, and the ones before it, latest first. */
+  screen: string
+  before: string[]
+  /** The card the cursor's on, or was last: on which screen, and how long ago. */
+  item?: { id: string; title: string; screen: string; seconds: number }
+  /** The song playing, or paused. */
+  song?: { title: string; artist?: string; playing: boolean }
+}
+
 /** A change to pistonTV the assistant offers or has made (its tabs, to begin with): a card with Apply, then Undo. */
 export interface AppChange {
   id: string
@@ -628,6 +639,8 @@ export interface AppChange {
   bar?: string[]
   /** What it does, a line each. */
   lines: string[]
+  /** Once it's made or undone: the settings it changed (config keys), for the page to look at again. */
+  keys?: string[]
 }
 
 export type ClaudeEvent =
@@ -1528,7 +1541,7 @@ export interface SteamTvApi {
     status(): Promise<ClaudeStatus>
     /** The screen opened (true: replies are spoken, a remote's Menu talks to Claude) or closed. */
     setOpen(open: boolean): void
-    send(text: string): Promise<void>
+    send(text: string, here?: Here): Promise<void>
     /** Stops the reply being spoken and written. */
     interrupt(): void
     /** A draft playlist's Swap: Claude picks another for that place (false while it's busy). */
@@ -1746,9 +1759,11 @@ export interface SteamTvApi {
   }
   /** Settings → Theme: the theme in use, and Slate's options (all of them, defaults filled in). */
   theme: {
-    get(): Promise<{ id: ThemeId; slate: ThemeOptions }>
+    get(): Promise<{ id: ThemeId; slate: ThemeOptions; views?: Record<string, unknown> }>
     set(id: ThemeId): Promise<void>
     setSlate(options: ThemeOptions): Promise<void>
+    /** How the tabs are laid out, their art and stickers. */
+    setViews(views: Record<string, unknown>): Promise<void>
   }
   /** Settings → Tabs: the tabs with something to show, where each sits (bar, More or off), in order. */
   tabs: {

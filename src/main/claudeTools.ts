@@ -4,11 +4,13 @@ import { createServer, type IncomingMessage, type Server, type ServerResponse } 
 import type { AddressInfo } from 'node:net'
 import { homedir } from 'node:os'
 import { dirname, join } from 'node:path'
-import type { ClaudeEvent, HideableTab, MusicTags, PlaylistPlace } from '../shared/types'
+import type { ClaudeEvent, Here, HideableTab, MusicTags, PlaylistPlace } from '../shared/types'
 import { isPlaylistTab } from '../shared/tabs'
-import { findInLibrary, libraryOverview, pickCards, readLibrary, type LibraryEntry, type LibraryQuery } from './claudeLibrary'
+import { libraryLine, findInLibrary, libraryOverview, pickCards, readLibrary, type LibraryEntry, type LibraryQuery } from './claudeLibrary'
 import { loadConfig, saveConfig, type Config } from './config'
-import { applyChange, ChangeError, propose, undoable, undoChange } from './appChanges'
+import { applyChange, ChangeError, propose, undoable, undoChange, type Proposal } from './appChanges'
+import { describeLooks, proposeLooks, type LookContext, type LookRequest } from './lookChanges'
+import { TAB_LIST } from '../shared/tabs'
 import { describeTabs, proposeTabs, type TabRequest } from './tabChanges'
 import { ASSISTANT_NAMES, assistantKind, localServer } from './assistant'
 import { createPlaylistFrom } from './playlists'
@@ -49,10 +51,17 @@ export const LIBRARY_PROMPT = `You can see and use the pistonTV library (the use
 - If library says they said no, don't look for the same information in files. Suggest in general terms instead.
 
 You can change pistonTV's tabs when they ask: which show, which come first, and new tabs gathering several systems.
-- Call tabs first, every time: it says what each system is (console, handheld, computer or arcade; maker; year) and where it is now. Go by what it says, not memory. "Consoles from the 90s" is the ones it calls console with years 1990 to 1999, and one from a year or two before that people know from that decade (the Genesis, 1989); treat a machine and its other countries' names alike (Genesis and Mega Drive).
+- Call tabs first (unless on_screen has just given you the one tab they mean): it says what each system is (console, handheld, computer or arcade; maker; year) and where it is now. Go by what it says, not memory. "Consoles from the 90s" is the ones it calls console with years 1990 to 1999, and one from a year or two before that people know from that decade (the Genesis, 1989); treat a machine and its other countries' names alike (Genesis and Mega Drive).
 - Then change_tabs, once for a clear request. A bigger change is only offered, as a card with Apply: say in one sentence what it does and that they can press Apply or say yes. When they say yes, call apply_change. If they were vague ("tidy up my tabs"), offer two or three different ones, calling change_tabs for each.
 - One that says it's done is done: say so in a few words. Asked to undo it, or put things back, call undo_change.
-- These are the only settings you can change this way so far. Asked for another, say where it is in Settings rather than trying.`
+
+You can also change how pistonTV looks and sounds: theme, backdrops, the tabs' layout, screensaver, background music, ambience and their volumes.
+- Call settings first, every time: it gives each one, how it is now and what it can be. Then change_settings, only with what they asked for. "A bit quieter" is about 15 less than now.
+- Exactly what they asked for ("use the Aurora backdrop", "turn the music down") is done at once. When you're choosing for them ("make it feel like 1985", "something calmer"), offer two or three clearly different looks, each one change_settings with suggestion true and a short evocative title, using a few settings that work together. Then say in a sentence or two how they differ and which you'd pick.
+- You can't set anything to happen later or at a time of day: say so if asked.
+- You can't change other settings (controllers, sign-ins, Wi-Fi, the TV's own volume): say where it is in Settings.
+
+When they say "this", "here", "this tab", "this game", "more like this one" or "what's playing", call on_screen: it says which tab they're on, which card they were last on, and the song playing. If it isn't clear which they mean, take the most recent; ask only if there's nothing.`
 
 export const TOOLS = [
   {
@@ -181,9 +190,32 @@ const TAB_TOOLS = [
     }
   },
   {
+    name: 'settings',
+    description: 'pistonTV\'s looks and sound: each setting\'s "id | name | now | what it can be".',
+    inputSchema: { type: 'object', properties: {} }
+  },
+  {
+    name: 'change_settings',
+    description: 'Changes how pistonTV looks and sounds. Exact requests are made at once; suggestions and bigger changes are offered as a card to apply.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        title: { type: 'string', description: 'What it does, in 2 to 5 words' },
+        settings: { type: 'object', description: 'Setting ids with their new values, as the settings tool gives them: {"backdrop": "aurora", "music_volume": 30}', additionalProperties: { type: ['string', 'number', 'boolean'] } },
+        suggestion: { type: 'boolean', description: 'True when you chose these for them rather than being told exactly' }
+      },
+      required: ['title', 'settings']
+    }
+  },
+  {
+    name: 'on_screen',
+    description: 'Where they are on pistonTV: the tab, the game, film, show or album the cursor is or was last on (with its library number), and the song playing.',
+    inputSchema: { type: 'object', properties: {} }
+  },
+  {
     name: 'apply_change',
     description: 'Makes a change that was offered, once they\'ve said yes to it.',
-    inputSchema: { type: 'object', properties: { id: { type: 'string', description: 'As change_tabs gave it' } }, required: ['id'] }
+    inputSchema: { type: 'object', properties: { id: { type: 'string', description: 'As change_tabs or change_settings gave it' } }, required: ['id'] }
   },
   {
     name: 'undo_change',
@@ -267,17 +299,60 @@ export function setTabLookup(tabs: TabLookup, games: typeof gamesIn): void {
   gamesIn = games
 }
 
+let lookNow: (config: Config) => Promise<Omit<LookContext, 'tabs'>> = async () => ({ tracks: { music: [], ambience: [] }, playlists: [], backdrops: [], library: false })
+/** The music, playlists and backdrops there are to choose from: from the main process, as tabs are. */
+export function setLookContext(look: typeof lookNow): void {
+  lookNow = look
+}
+
+let here: Here | null = null
+/** Where they were as they spoke, from the page. */
+export function setHere(now: Here | null): void {
+  here = now
+}
+
+const tabName = (config: Config, id: string): string => (id === 'more' ? 'More' : id === 'settings' ? 'Settings' : id === 'home' ? 'Home' : (TAB_LIST.find((t) => t.id === id)?.label ?? config.customTabs?.find((t) => t.id === id)?.name ?? id))
+
+/** Where they are. The tab's plain to say; a title or a song is theirs, so it takes the library's yes. */
+async function onScreen(config: Config): Promise<string> {
+  if (!here) return 'pistonTV can\'t tell where they are. Ask what they mean.'
+  const { screen, before, item, song } = here
+  const named = (id: string): string => `${tabName(config, id)} (${id})`
+  const lines = [`On screen, behind you: ${named(screen)}.${before.length ? ` Before that: ${before.map(named).join(', then ')}.` : ''}${screen === 'home' || screen === 'apps' ? ' They may only have come here to open you: "this tab" then means the one before.' : ''}`]
+  if (item || song) {
+    const no = await allowed()
+    if (no) return `${lines[0]}\n${no}`
+  }
+  if (item) {
+    const all = await library()
+    const n = all.findIndex((e) => e.id === item.id)
+    const ago = item.seconds < 90 ? 'just now' : `${Math.round(item.seconds / 60)} minutes ago`
+    lines.push(`Last on, in ${tabName(config, item.screen)}, ${ago}: ${n >= 0 ? `library line ${libraryLine(n, all[n])}` : item.title}`)
+  } else lines.push('They haven\'t been on a game, film or album.')
+  if (song) lines.push(`${song.playing ? 'Playing' : 'Paused'}: ${song.title}${song.artist ? ` by ${song.artist}` : ''}`)
+  return lines.join('\n')
+}
+
+/** What a proposal comes to, said for the assistant: made at once if it's small, or a card. */
+async function offer({ small, ...proposal }: Proposal & { small: boolean }): Promise<string> {
+  const change = propose(proposal)
+  const what = `${change.lines.join('. ')}.${change.bar ? ` The top bar: ${change.bar.join(', ')}.` : ''}`
+  if (!small) return `Offered on screen as a card (${change.id}), not done yet. ${what} They can press Apply, or say yes and you call apply_change with ${change.id}.`
+  await applyChange(change.id)
+  return `Done, with Undo on screen. ${what}`
+}
+
 /** pistonTV's own tabs. They say nothing of what's been played, so the library's question isn't asked for them (and how many games is left out until it's been allowed). */
 async function changeTool(name: string, args: Record<string, unknown>): Promise<string> {
   const config = await loadConfig()
   if (name === 'tabs') return describeTabs(config, await tabsNow(config), config.claudeLibrary === true ? await gamesIn(config) : undefined)
   if (name === 'change_tabs') {
-    const { small, ...proposal } = proposeTabs(config, await tabsNow(config), args as TabRequest, tabsNow)
-    const change = propose(proposal)
-    const what = `${change.lines.join('. ')}. The top bar: ${change.bar!.join(', ')}.`
-    if (!small) return `Offered on screen as a card (${change.id}), not done yet. ${what} They can press Apply, or say yes and you call apply_change with ${change.id}.`
-    await applyChange(change.id)
-    return `Done, with Undo on screen. ${what}`
+    return offer(proposeTabs(config, await tabsNow(config), args as TabRequest, tabsNow))
+  }
+  if (name === 'on_screen') return onScreen(config)
+  if (name === 'settings' || name === 'change_settings') {
+    const ctx: LookContext = { ...(await lookNow(config)), tabs: (await tabsNow(config)).map((id) => ({ id, name: tabName(config, id) })) }
+    return name === 'settings' ? describeLooks(config, ctx) : offer(proposeLooks(config, ctx, args as LookRequest))
   }
   if (name === 'apply_change') return `Done: ${(await applyChange(String(args.id))).title}. Undo is on screen.`
   const title = await undoChange(undefined, args.anyway === true).catch((err: Error) => {

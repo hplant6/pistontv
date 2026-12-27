@@ -105,6 +105,34 @@ A bigger change comes up as a card with the new top bar on it. Press **Apply**, 
 
 Hiding a tab never touches its games, and Claude can't delete a tab you've made. **Settings → Tabs** still has everything too.
 
+### Change the look and sound
+
+Ask for exactly what you want, and it's done:
+
+- "Use the Northern Lights backdrop"
+- "Show my SNES games as a list"
+- "Turn the music down a bit"
+- "Start the screensaver after five minutes"
+
+Or say what you're in the mood for, and pick from two or three looks:
+
+- "Make it feel like 1985"
+- "Something calmer for tonight"
+
+When something on screen changes, the conversation steps aside for a few seconds so you can see it. **Undo** and "put it back" work here too.
+
+It can change the theme, backdrops, how tabs are laid out, the screensaver, background music, ambience and their volumes. It can't change the TV's own volume or your controllers, or do something at a set time.
+
+### Say "this"
+
+Claude knows which tab and which game, film or album you were last on, and the song playing:
+
+- "What's this game like?"
+- "More like this one"
+- "Hide this tab"
+
+It looks only when you ask something like that.
+
 ### When it asks first
 
 Reading files and searching the web always go ahead. Ordinary commands and edits go ahead too: Claude Code's own safety check stops anything risky.

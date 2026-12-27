@@ -41,7 +41,7 @@ import { stopHelpers } from './helpers'
 import { startRemoteKeys } from './remoteKeys'
 import { listen, microphone, setVoiceHints, clearListening, finishListening, stopListening, type ListenOptions } from './voice'
 import { answerPermission, claudeStatus, endClaude, interruptClaude, quietClaude, sendToClaude, setClaudeListeners, setClaudeVoice, swapInDraft, warmAssistant } from './claude'
-import { discardDraft, saveDraft, setTabLookup } from './claudeTools'
+import { discardDraft, saveDraft, setHere, setLookContext, setTabLookup } from './claudeTools'
 import { setJapaneseVoice, setSayingListener, setSpeechListeners, setVoice, speak } from './speech'
 import { ownVoices } from './ownVoices'
 import { claudeLook, isRobot, voiceName, type ClaudeLook } from '../shared/claudeVoices'
@@ -54,6 +54,7 @@ import { smartSearch } from './claudeSearch'
 import { freshenGamePlaylists } from './playlistFresh'
 import { startClaudeLogin, stopClaudeLogin } from './claudeLogin'
 import { findServers, localModels, serverUrl } from './localModel'
+import type { Here } from '../shared/types'
 import { applyChange, ChangeError, setChangeListener, undoChange } from './appChanges'
 import { startCodexLogin, stopCodexLogin } from './codexLogin'
 import { ASSISTANT_NAMES, assistantBin, assistantKind, assistantReady } from './assistant'
@@ -263,7 +264,10 @@ ipcMain.on('claude:open', async (_event, open: boolean) => {
     stopClaudeLogin()
   }
 })
-ipcMain.handle('claude:send', async (_event, text: string) => sendToClaude(text, (await loadConfig()).claudeModel))
+ipcMain.handle('claude:send', async (_event, text: string, here?: Here) => {
+  setHere(here ?? null)
+  return sendToClaude(text, (await loadConfig()).claudeModel)
+})
 ipcMain.on('claude:interrupt', () => interruptClaude())
 ipcMain.handle('claude:swapInDraft', (_event, id: string, index: number) => swapInDraft(String(id), Number(index)))
 ipcMain.handle('claude:saveDraft', (_event, id: string, keep: number[], places?: PlaylistPlace[]) => saveDraft(String(id), Array.isArray(keep) ? keep.map(Number) : [], Array.isArray(places) ? places.map(String) as PlaylistPlace[] : undefined))
@@ -280,6 +284,12 @@ const changed = (did: Promise<unknown>): Promise<string | null> =>
 ipcMain.handle('claude:applyChange', (_event, id: string) => changed(applyChange(String(id))))
 ipcMain.handle('claude:undoChange', (_event, id: string) => changed(undoChange(String(id))))
 setChangeListener((change) => toWindow('claude:event', { type: 'change', change }))
+setLookContext(async (config) => ({
+  tracks: await musicTracks(config),
+  playlists: (await musicPlaylists()).map(({ id, name }) => ({ id, name })),
+  backdrops: await customBackdrops(),
+  library: config.claudeLibrary === true
+}))
 setTabLookup(tabsWithContent, async (config) => new Map((await consoleCounts(config)).map((n, i) => [CONSOLE_TABS[i] as string, n])))
 ipcMain.on('claude:reset', () => endClaude())
 ipcMain.on('claude:answer', (_event, id: string, allow: boolean) => answerPermission(id, allow === true))
@@ -910,12 +920,13 @@ ipcMain.handle('system-stats:get', () => systemStats())
 ipcMain.handle('clock:get', async () => cleanClockCorners((await loadConfig()).clockCorners))
 ipcMain.handle('clock:set', (_event, corners: ClockCorners) => saveConfig({ clockCorners: cleanClockCorners(corners) }))
 const THEMES: ThemeId[] = ['pistontv', 'slate']
-ipcMain.handle('theme:get', async (): Promise<{ id: ThemeId; slate: ThemeOptions }> => {
+ipcMain.handle('theme:get', async (): Promise<{ id: ThemeId; slate: ThemeOptions; views?: Record<string, unknown> }> => {
   const config = await loadConfig()
   // 'graphite', then 'mono', were Slate's names while it was first built (2026-12-09, never released).
   const saved = config.theme === 'graphite' || config.theme === 'mono' ? 'slate' : config.theme
-  return { id: saved && THEMES.includes(saved) ? saved : 'pistontv', slate: slateOptions(config.themeOptions?.slate) }
+  return { id: saved && THEMES.includes(saved) ? saved : 'pistontv', slate: slateOptions(config.themeOptions?.slate), views: config.views }
 })
+ipcMain.handle('theme:setViews', (_event, views: Record<string, unknown>) => (views && typeof views === 'object' ? saveConfig({ views }) : undefined))
 ipcMain.handle('theme:set', (_event, id: ThemeId) => (THEMES.includes(id) ? saveConfig({ theme: id }) : undefined))
 ipcMain.handle('theme:setSlate', (_event, options: ThemeOptions) =>
   saveConfig((current) => ({ themeOptions: { ...current.themeOptions, slate: slateOptions(options) } }))

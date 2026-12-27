@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react'
-import type { BackdropStyle } from '../../shared/types'
-import { SLATE_DEFAULT, slateOptions, type ThemeHome, type ThemeId, type ThemeOptions } from '../../shared/theme'
+import { SLATE_DEFAULT, slateOptions, THEME_BACKDROPS, type ThemeHome, type ThemeId, type ThemeOptions } from '../../shared/theme'
 
 // The app's look (Settings → Theme; the model is shared/theme.ts). The CSS side is tokens.css: :root is
 // pistonTV, and Slate is :root[data-theme='slate'] plus one attribute on <html> per option
@@ -84,12 +83,16 @@ type State = { id: ThemeId; slate: ThemeOptions; pistonShelf?: boolean; shelfPic
 
 function remembered(): State {
   try {
-    const saved = JSON.parse(localStorage.getItem(STORE) ?? 'null') as Partial<State> | null
-    const picture = SHELF_PICTURES.find((p) => p === saved?.shelfPicture) ?? 'art'
-    return { id: saved?.id === 'slate' ? 'slate' : 'pistontv', slate: slateOptions(saved?.slate), pistonShelf: saved?.pistonShelf === true, shelfPicture: picture, tabLayout: LAYOUTS.find((l) => l === saved?.tabLayout) ?? 'sections', tabViews: tabViewsFrom(saved?.tabViews), listArt: LIST_ARTS.find((a) => a === saved?.listArt) ?? 'both', tabArts: tabArtsFrom(saved?.tabArts), coverStickers: saved?.coverStickers !== false, tabStickers: tabStickersFrom(saved?.tabStickers) }
+    return stateFrom(JSON.parse(localStorage.getItem(STORE) ?? 'null') as Partial<State> | null)
   } catch {
     return { id: 'pistontv', slate: slateOptions(undefined) }
   }
+}
+
+/** What's saved, with anything no longer offered left out. */
+function stateFrom(saved: Partial<State> | null): State {
+  const picture = SHELF_PICTURES.find((p) => p === saved?.shelfPicture) ?? 'art'
+  return { id: saved?.id === 'slate' ? 'slate' : 'pistontv', slate: slateOptions(saved?.slate), pistonShelf: saved?.pistonShelf === true, shelfPicture: picture, tabLayout: LAYOUTS.find((l) => l === saved?.tabLayout) ?? 'sections', tabViews: tabViewsFrom(saved?.tabViews), listArt: LIST_ARTS.find((a) => a === saved?.listArt) ?? 'both', tabArts: tabArtsFrom(saved?.tabArts), coverStickers: saved?.coverStickers !== false, tabStickers: tabStickersFrom(saved?.tabStickers) }
 }
 
 function tabViewsFrom(saved: unknown): Record<string, TabLayout> {
@@ -108,6 +111,8 @@ function tabStickersFrom(saved: unknown): Record<string, boolean> {
 }
 
 let state: State = remembered()
+/** Whether the config's copy is in, so changes here go to it. */
+let synced = false
 
 export const currentTheme = (): ThemeId => state.id
 export const currentSlate = (): ThemeOptions => state.slate
@@ -134,7 +139,13 @@ function attributes(o: ThemeOptions): Record<string, string> {
 }
 const ATTRIBUTES = Object.keys(attributes(slateOptions(undefined)))
 
+/** All but the theme and Slate's options: how the tabs are laid out, their art and stickers. */
+function viewsOf({ id: _id, slate: _slate, ...views }: State): Record<string, unknown> {
+  return JSON.parse(JSON.stringify(views)) as Record<string, unknown>
+}
+
 function apply(next: State): void {
+  if (synced && JSON.stringify(viewsOf(next)) !== JSON.stringify(viewsOf(state))) void window.steamtv.theme.setViews(viewsOf(next))
   const changed = next.id !== state.id || JSON.stringify(next.slate) !== JSON.stringify(state.slate) || !!next.pistonShelf !== !!state.pistonShelf || next.shelfPicture !== state.shelfPicture || next.tabLayout !== state.tabLayout || JSON.stringify(next.tabViews ?? {}) !== JSON.stringify(state.tabViews ?? {}) || next.coverStickers !== state.coverStickers || JSON.stringify(next.tabStickers ?? {}) !== JSON.stringify(state.tabStickers ?? {}) || next.listArt !== state.listArt || JSON.stringify(next.tabArts ?? {}) !== JSON.stringify(state.tabArts ?? {})
   state = next
   localStorage.setItem(STORE, JSON.stringify(next))
@@ -149,12 +160,7 @@ function apply(next: State): void {
   if (changed) window.dispatchEvent(new CustomEvent(THEME_CHANGED_EVENT, { detail: next.id }))
 }
 
-/**
- * Each theme's own backdrop, the one it starts with: pistonTV's Studio, Slate's Gradient Drift
- * (Henry 2026-12-09). Choosing a theme brings its backdrop along, but only when the backdrop in use
- * is still the old theme's own: one you picked yourself stays.
- */
-export const THEME_BACKDROPS: Record<ThemeId, BackdropStyle> = { pistontv: 'studio', slate: 'drift' }
+export { THEME_BACKDROPS }
 
 /** Settings → Theme: the theme. */
 export async function chooseTheme(id: ThemeId): Promise<void> {
@@ -176,8 +182,16 @@ export function setSlate(options: ThemeOptions): void {
 }
 
 apply(state)
-// The config's copy of the theme and Slate's options (the others, the Shelf's and the tabs' layout, are kept here).
-window.steamtv?.theme?.get().then(({ id, slate }) => apply({ ...state, id, slate: slateOptions(slate) }))
+/** Takes the config's copy, which is the one that counts: the assistant changes it there (main/lookChanges.ts). */
+export async function reloadTheme(): Promise<void> {
+  const saved = await window.steamtv.theme.get()
+  synced = false
+  apply(saved.views ? stateFrom({ ...(saved.views as Partial<State>), id: saved.id, slate: saved.slate }) : { ...state, id: saved.id, slate: slateOptions(saved.slate) })
+  synced = true
+  // From when these were kept on the page alone.
+  if (!saved.views) await window.steamtv.theme.setViews(viewsOf(state))
+}
+if (window.steamtv?.theme) void reloadTheme()
 
 /** The theme in use, re-rendering when it changes. */
 export function useTheme(): ThemeId {

@@ -1,4 +1,4 @@
-import type { CoverMotion, VisualizerLook, VisualizerPower } from '../../../shared/types'
+import type { CoverMotion, VisualizerLook, VisualizerPower } from './types'
 
 // Now playing's choices, as Settings → Music and the player's own settings (the gear) show them.
 

@@ -87,7 +87,8 @@ const api: SteamTvApi = {
   theme: {
     get: () => ipcRenderer.invoke('theme:get'),
     set: (id) => ipcRenderer.invoke('theme:set', id),
-    setSlate: (options) => ipcRenderer.invoke('theme:setSlate', options)
+    setSlate: (options) => ipcRenderer.invoke('theme:setSlate', options),
+    setViews: (views) => ipcRenderer.invoke('theme:setViews', views)
   },
   tabs: {
     get: () => ipcRenderer.invoke('tabs:settings'),
@@ -437,7 +438,7 @@ const api: SteamTvApi = {
   claude: {
     status: () => ipcRenderer.invoke('claude:status'),
     setOpen: (open) => ipcRenderer.send('claude:open', open),
-    send: (text) => ipcRenderer.invoke('claude:send', text),
+    send: (text, here) => ipcRenderer.invoke('claude:send', text, here),
     interrupt: () => ipcRenderer.send('claude:interrupt'),
     swapInDraft: (id, index) => ipcRenderer.invoke('claude:swapInDraft', id, index),
     saveDraft: (id, keep, places) => ipcRenderer.invoke('claude:saveDraft', id, keep, places),

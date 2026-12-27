@@ -10804,6 +10804,17 @@ button {
   }
 }
 
+/* A change just made: the conversation steps aside to show it, then comes back. */
+.claude-app {
+  transition: opacity 0.5s ease;
+}
+.claude-app.peeking {
+  opacity: 0;
+}
+.stage:has(.claude-app.peeking) .page {
+  visibility: visible;
+}
+
 /* ── A change Claude offers or has made: the top bar as it would be, what else it does, Apply then Undo ── */
 .claude-change-bar {
   display: flex;

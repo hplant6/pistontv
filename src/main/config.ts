@@ -81,6 +81,8 @@ export interface Config extends TabLayouts {
   /** The app's look (default pistontv; 'mono' and 'graphite' were Slate's first names). */
   theme?: ThemeId | 'mono' | 'graphite'
   /** Each theme's own options (Settings → Theme): Slate's, so far. */
+  /** How the tabs are laid out, their art and stickers (the page's theme.ts, which checks them): the default, and tabs set apart. */
+  views?: { tabLayout?: string; tabViews?: Record<string, string>; listArt?: string; coverStickers?: boolean; [other: string]: unknown }
   themeOptions?: { slate?: Partial<ThemeOptions> }
   /** Minutes of no input before the screensaver; 0 turns it off. */
   screensaverDelay?: number

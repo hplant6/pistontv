@@ -96,6 +96,7 @@ export async function applyChange(id: string): Promise<AppChange> {
   const after = JSON.parse(JSON.stringify(pick(patch as Config, keys))) as Record<string, unknown>
   const past = (await history()).filter((d) => d.id !== id)
   await keep([...past, { id, title: proposal.change.title, at: Date.now(), keys, before, after }])
+  proposal.change.keys = keys
   return update(proposal.change, 'applied')
 }
 
@@ -110,8 +111,8 @@ export async function undoChange(id?: string, anyway = false): Promise<string> {
   await keep(past.filter((d) => d !== last))
   const proposal = proposals.get(last.id)
   // (Not a card on screen, from before a restart: the tabs still have to be looked at again.)
-  if (proposal) update(proposal.change, 'undone')
-  else show({ id: last.id, title: last.title, state: 'undone', lines: [] })
+  if (proposal) update(Object.assign(proposal.change, { keys: last.keys }), 'undone')
+  else show({ id: last.id, title: last.title, state: 'undone', lines: [], keys: last.keys })
   return last.title
 }
 

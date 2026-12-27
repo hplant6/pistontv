@@ -1,4 +1,4 @@
-import type { BackdropStyle, BackdropTime, Settings } from '../../../shared/types'
+import type { BackdropStyle, BackdropTime, Settings } from './types'
 
 // The backdrops on offer and the options each has: Settings → Backdrop's list (the default, with
 // each one's options in its row), Settings → Home's and each tab's Customize (a backdrop of their own).

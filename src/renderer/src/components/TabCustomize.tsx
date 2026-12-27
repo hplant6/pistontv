@@ -18,7 +18,7 @@ import type {
 } from "../../../shared/types";
 import { isCustomTab } from "../../../shared/tabs";
 import { BACKDROP_CHANGED_EVENT } from "../background/SeaBackground";
-import { backdropCost, BACKDROPS, backdropName, CUSTOM_BACKDROP } from "./backdropChoices";
+import { backdropCost, BACKDROPS, backdropName, CUSTOM_BACKDROP } from "../../../shared/backdropChoices";
 import {
   type Direction,
   focus,

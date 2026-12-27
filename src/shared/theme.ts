@@ -1,3 +1,5 @@
+import type { BackdropStyle } from './types'
+
 // Themes and their options (Settings → Theme). pistonTV is fixed: the retro look, unchanged. Slate
 // is the neutral theme, and its options are the look: each a style choice (colours, surfaces, type,
 // how the cursor shows a card), never a change to menus or layout. Like Settings → Performance, a
@@ -153,3 +155,10 @@ export function slateOptions(saved: Partial<ThemeOptions> | undefined): ThemeOpt
   }
   return out
 }
+
+/**
+ * Each theme's own backdrop, the one it starts with: pistonTV's Studio, Slate's Gradient Drift
+ * (Henry 2026-12-09). Choosing a theme brings its backdrop along, but only when the backdrop in use
+ * is still the old theme's own: one you picked yourself stays.
+ */
+export const THEME_BACKDROPS: Record<ThemeId, BackdropStyle> = { pistontv: 'studio', slate: 'drift' }

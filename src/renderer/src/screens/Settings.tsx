@@ -3,7 +3,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { setShelf, setShelfPicture, shelfOn, type ShelfPicture, THEME_CHANGED_EVENT, useEsde, useShelfPicture } from '../theme'
 import type { BackdropStyle, BackdropTime, RecentsTab, ScreensaverClockSpot, ScreensaverSources, ScreensaverStyle, MusicKind, Settings as SettingsData, SteamLayout } from '../../../shared/types'
 import { MUSIC_CHANGED_EVENT } from '../components/BackgroundMusic'
-import { BACKDROP_TIMES, backdropCost, BACKDROPS, backdropName, CUSTOM_BACKDROP, DOT_WAVE_COLORS, DOT_WAVE_SPEEDS, HEX_FIELD_COLORS, DIAMOND_COLORS, DRIFT_SPEEDS, TIMED_BACKDROPS, TUNNEL_COLORS } from '../components/backdropChoices'
+import { BACKDROP_TIMES, backdropCost, BACKDROPS, backdropName, CUSTOM_BACKDROP, DOT_WAVE_COLORS, DOT_WAVE_SPEEDS, HEX_FIELD_COLORS, DIAMOND_COLORS, DRIFT_SPEEDS, TIMED_BACKDROPS, TUNNEL_COLORS } from '../../../shared/backdropChoices'
 import { KeyHelp } from '../components/KeyHelp'
 import { KEY_SERVICES } from '../components/KeyPrompt'
 import { PerformanceSettings } from '../components/PerformanceSettings'
@@ -24,6 +24,8 @@ import { BluetoothSettings } from '../components/Bluetooth'
 import { TvSettings } from '../components/TvSettings'
 import { WifiSettings } from '../components/Wifi'
 import { GooglePhotosSettings } from '../components/GooglePhotos'
+import { CLOCK_SPOTS, SCREENSAVER_DELAYS, SCREENSAVER_STYLES } from '../../../shared/screensaverChoices'
+import { SETTINGS_CHANGED_EVENT } from '../settingsChanged'
 import { SCREENSAVER_EVENT } from '../components/Screensaver'
 import { SLEEP_SETTING_EVENT } from '../components/SleepPrompt'
 import { NavBar, type Screen } from '../components/NavBar'
@@ -198,37 +200,13 @@ function SettingsPane({ backTo, children }: { backTo: string; children: ReactNod
   )
 }
 
-const SCREENSAVER_STYLES: { id: ScreensaverStyle; name: string; detail: string }[] = [
-  { id: 'slideshow', name: 'Slideshow', detail: 'Game art and photos' },
-  { id: 'backdrop', name: 'Living backdrop', detail: 'The backdrop with a big clock' },
-  { id: 'consoles', name: 'Consoles', detail: 'Each of your consoles in turn, 5 seconds apiece' },
-  { id: 'studio', name: 'Console Studio', detail: 'Your consoles one at a time in the amber studio, the camera coming down onto each' },
-  { id: 'museum', name: 'Console Museum', detail: 'Over 100 consoles, handhelds and computers on bright colors, with the story of each' },
-  { id: 'clock', name: 'Clock & weather', detail: 'On black' }
-]
 
-const CLOCK_SPOTS: { id: ScreensaverClockSpot; name: string; detail: string }[] = [
-  { id: 'moving', name: 'Moving', detail: 'A new spot every minute · safest for OLED TVs' },
-  { id: 'topLeft', name: 'Top left', detail: 'Stays put' },
-  { id: 'bottomLeft', name: 'Bottom left', detail: 'Stays put' },
-  { id: 'center', name: 'Center', detail: 'Stays put' }
-]
 
 const SCREENSAVER_SOURCES: { id: keyof ScreensaverSources; name: string; detail: string }[] = [
   { id: 'gameArt', name: 'Game art', detail: 'Banners from your Steam and console games' },
   { id: 'screenshots', name: 'Steam screenshots', detail: 'Ones you take in games' },
   { id: 'photos', name: 'Your photos', detail: 'Your screensaver folder' }
 ]
-
-/** An on/off row, like the Steam collection toggles. */
-const SCREENSAVER_DELAYS: { minutes: number; name: string }[] = [
-  { minutes: 0, name: 'Off' },
-  { minutes: 5, name: 'After 5 minutes' },
-  { minutes: 10, name: 'After 10 minutes' },
-  { minutes: 15, name: 'After 15 minutes' },
-  { minutes: 30, name: 'After 30 minutes' }
-]
-
 
 /** One single-choice row (a radio), styled like the layout options. */
 /**
@@ -327,7 +305,11 @@ export function Settings({ onNavigate }: { onNavigate: (screen: Screen) => void 
   const categories = CATEGORIES.filter((c) => !missing.has(c.id))
 
   useEffect(() => {
-    window.steamtv.getSettings().then(setSettings)
+    const load = (): void => void window.steamtv.getSettings().then(setSettings)
+    load()
+    // Changed by asking Claude, over this screen.
+    window.addEventListener(SETTINGS_CHANGED_EVENT, load)
+    return () => window.removeEventListener(SETTINGS_CHANGED_EVENT, load)
   }, [])
 
   useEffect(() => {

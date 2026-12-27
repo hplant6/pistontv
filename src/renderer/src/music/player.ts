@@ -725,6 +725,14 @@ registerDiagnostics('music.player', () => ({
   seconds: Math.round(audio.currentTime)
 }))
 
+/** The volume as saved, changed elsewhere (the assistant). */
+export async function reloadMusicLevel(): Promise<void> {
+  const { musicLevel } = await window.steamtv.getSettings()
+  clearTimeout(saveTimer)
+  set({ level: clampLevel(musicLevel) })
+  mix(0.3)
+}
+
 let started = false
 /** Starts music (once, as the app mounts): the volume, background music, and the watch that keeps it going. */
 export function startMusic(): void {

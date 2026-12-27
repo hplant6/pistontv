@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import type { CoverMotion, VisualizerLook } from '../../../shared/types'
 import { RowSelect } from '../components/RowSelect'
 import { ToggleRow } from '../components/ToggleRow'
-import { COVER_MOTIONS, VISUALIZERS } from './choices'
+import { COVER_MOTIONS, VISUALIZERS } from '../../../shared/musicLooks'
 
 /** A switch on the Music tab's Customize → Look (sleeves, hidden albums). */
 export interface LookSwitch {

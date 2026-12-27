@@ -67,6 +67,7 @@ import { Library } from './screens/Library'
 import { More, pickedFromMore } from './screens/More'
 import { STAGE_W, stageHeight } from './stage'
 import { setCurrentScreen } from './currentScreen'
+import { watchHere } from './here'
 import { DialogPanels } from './components/LivingPanels'
 
 /** A game tab's loader, the same one between renders (Library reads the tab again when it changes). */
@@ -106,6 +107,8 @@ export function App() {
   useWarmConsoles()
   // And List view's TV scenes, before them.
   useWarmScenes()
+  // Which card they were last on, for the assistant.
+  useEffect(watchHere, [])
   const fit = useStageFit()
   const [home, setHome] = useState<HomeData | null>(null)
   const [screen, setScreen] = useState<Screen>('home')

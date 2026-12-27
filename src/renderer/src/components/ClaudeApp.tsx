@@ -6,13 +6,14 @@ import { Fragment, useCallback, useEffect, useLayoutEffect, useRef, useState } f
 import type { AppChange, AssistantKind, ClaudeEvent, ClaudeLoginState, ClaudePick, ClaudeStatus, RecentItem, VisualizerPower, VoiceState } from '../../../shared/types'
 import { refreshAssistant, setAssistant, useAssistant } from '../assistant'
 import { DEFAULT_CONTROLS, type Controls } from '../../../shared/controls'
-import { CLAUDE_QUIET_EVENT, CLAUDE_TALK_EVENT, type Direction, focus, OWN_DIRECTION_EVENT, useTrapCloseSlot } from '../input/focus'
+import { CLAUDE_QUIET_EVENT, CLAUDE_TALK_EVENT, type Direction, focus, focusDefault, OWN_DIRECTION_EVENT, useTrapCloseSlot } from '../input/focus'
 import { keepAwake } from '../input/idle'
 import { play } from '../input/sounds'
 import { claudeLook, type ClaudeLook, type OwnVoice } from '../../../shared/claudeVoices'
 import { ButtonIcon, useControllerFamily } from './ButtonIcon'
 import { ClaudePicks } from './ClaudePicks'
-import { refreshTabs } from '../availableTabs'
+import { here } from '../here'
+import { showsBehind, takeChange } from '../settingsChanged'
 import { ChangeCard } from './ChangeCard'
 import { DraftCard, DraftReview, nextInReview, type DraftState, type SaveHow } from './ClaudeDraft'
 import { setBackground } from '../music/background'
@@ -84,6 +85,8 @@ const WATCH_STARTER = 'What should we watch tonight?'
 let saved: Message[] = []
 
 /** How the head holds itself in each phase. */
+/** How long a change just made is shown, the conversation out of the way. */
+const PEEK_MS = 4500
 /** How long after Allow/Deny the talk button ignores presses. */
 const ANSWER_GRACE_MS = 1000
 /** While Claude's working, a second press within this long stops it. */
@@ -149,7 +152,8 @@ export function ClaudeApp() {
   }, [])
   const close = useCallback(() => {
     setFrom((tile) => {
-      if (tile?.isConnected) requestAnimationFrame(() => focus(tile))
+      // (Gone with its tab, hidden meanwhile: the screen's own place for it.)
+      if (tile) requestAnimationFrame(() => (tile.isConnected && tile !== document.body ? focus(tile) : focusDefault()))
       return null
     })
   }, [])
@@ -167,6 +171,10 @@ function notInstalled(status: Pick<ClaudeStatus, 'assistant'>): string {
 }
 
 function Conversation({ onClose, question }: { onClose: () => void; question: string | null }) {
+  /** Out of the way, showing a change just made to the screen behind. */
+  const [peeking, setPeeking] = useState(false)
+  const peekTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
+  useEffect(() => () => clearTimeout(peekTimer.current), [])
   /** Claude or Codex (Henry 2026-12-21): its name in what's shown. */
   const { assistant, name } = useAssistant()
   const [available, setAvailable] = useState<Record<AssistantKind, boolean>>({ claude: true, codex: false, local: false })
@@ -343,7 +351,7 @@ function Conversation({ onClose, question }: { onClose: () => void; question: st
     setMessages((m) => [...m, { role: 'user', text: text.trim() }, { role: 'claude', text: '' }])
     setPhase('thinking')
     showSent()
-    window.steamtv.claude.send(text.trim()).catch((err: unknown) => {
+    window.steamtv.claude.send(text.trim(), here()).catch((err: unknown) => {
       replyDone.current = true
       setMessages((m) => [...m.slice(0, -1), { role: 'claude', text: errorText(err), error: true }])
       setPhase('idle')
@@ -752,7 +760,7 @@ function Conversation({ onClose, question }: { onClose: () => void; question: st
         replyDone.current = false
         setMessages((m) => [...m, { role: 'user', text: state.text }, { role: 'claude', text: '' }])
         setPhase('thinking')
-        window.steamtv.claude.send(state.text).catch((err: unknown) => {
+        window.steamtv.claude.send(state.text, here()).catch((err: unknown) => {
           replyDone.current = true
           setMessages((m) => [...m.slice(0, -1), { role: 'claude', text: errorText(err), error: true }])
           setPhase('idle')
@@ -814,8 +822,15 @@ function Conversation({ onClose, question }: { onClose: () => void; question: st
         void reloadPlaylists()
       } else if (event.type === 'change') {
         const { change } = event
-        // The bar behind this follows at once.
-        if (change.state !== 'offered') void refreshTabs()
+        // It shows at once, and the conversation steps aside a moment to let it be seen.
+        if (change.state !== 'offered') {
+          void takeChange(change)
+          if (showsBehind(change)) {
+            setPeeking(true)
+            clearTimeout(peekTimer.current)
+            peekTimer.current = setTimeout(() => setPeeking(false), PEEK_MS)
+          }
+        }
         setMessages((m) => {
           if (m.some((msg) => msg.changes?.some((c) => c.id === change.id)))
             return m.map((msg) => (msg.changes ? { ...msg, changes: msg.changes.map((c) => (c.id === change.id ? change : c)) } : msg))
@@ -1023,7 +1038,7 @@ function Conversation({ onClose, question }: { onClose: () => void; question: st
   }
 
   return (
-    <div className={`claude-app${staged ? ' staged' : ' signing-in'}${headUp ? ' head-up' : ''}${settingsOpen ? ' settings-open' : ''}${reviewing ? ' reviewing' : ''}`} ref={root} data-focus-trap="" data-own-directions="">
+    <div className={`claude-app${staged ? ' staged' : ' signing-in'}${headUp ? ' head-up' : ''}${settingsOpen ? ' settings-open' : ''}${reviewing ? ' reviewing' : ''}${peeking && !request ? ' peeking' : ''}`} ref={root} data-focus-trap="" data-own-directions="">
       <div className="settings-scrim" aria-hidden="true" />
       {staged && <div className="claude-stage" ref={stageHost} aria-hidden="true" />}
       <h2 className="claude-title display">{name}</h2>
