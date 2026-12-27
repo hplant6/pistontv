@@ -1,4 +1,4 @@
-import { CLAUDE_VISUALS, CLAUDE_VOICES, type ClaudeLook, type ClaudeVoice, type OwnVoice } from '../../../shared/claudeVoices'
+import { CLAUDE_ROBOTS, CLAUDE_VISUALS, CLAUDE_VOICES, type ClaudeLook, type ClaudeVoice, type OwnVoice } from '../../../shared/claudeVoices'
 import type { AssistantKind } from '../../../shared/types'
 import type { Direction } from '../input/focus'
 
@@ -46,7 +46,10 @@ export function ClaudeSettings({ look, ownVoices, hasHead, onChange, library, on
       <div className="settings-group">
         <h3 className="settings-heading display">When {name} speaks</h3>
         <div className="setting-list">
-          {hasHead && <Choice name="Robot" detail="Its mouth follows the words" on={look.head} onPick={() => onChange({ head: true })} />}
+          {hasHead &&
+            CLAUDE_ROBOTS.map((r) => (
+              <Choice key={r.id} name={r.name} detail={r.detail} on={look.head && look.robot === r.id} onPick={() => onChange({ head: true, robot: r.id })} />
+            ))}
           {CLAUDE_VISUALS.map((v) => (
             <Choice key={v.id} name={v.name} detail={v.detail} on={look.visual === v.id && !(hasHead && look.head)} onPick={() => onChange({ head: false, visual: v.id })} />
           ))}

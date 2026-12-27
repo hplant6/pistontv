@@ -289,8 +289,8 @@ ipcMain.handle('claude:library', (_event, on: boolean) => saveConfig({ claudeLib
 ipcMain.handle('claude:look', async (_event, changes: Partial<ClaudeLook>) => {
   const own = await ownVoices()
   const now = claudeLook(await loadConfig(), own)
-  const next = claudeLook({ claudeVoice: changes?.voice ?? now.voice, claudeHead: changes?.head ?? now.head, claudeVisual: changes?.visual ?? now.visual }, own)
-  await saveConfig({ claudeVoice: next.voice, claudeHead: next.head, claudeVisual: next.visual })
+  const next = claudeLook({ claudeVoice: changes?.voice ?? now.voice, claudeHead: changes?.head ?? now.head, claudeRobot: changes?.robot ?? now.robot, claudeVisual: changes?.visual ?? now.visual }, own)
+  await saveConfig({ claudeVoice: next.voice, claudeHead: next.head, claudeRobot: next.robot, claudeVisual: next.visual })
   setVoice(next.voice)
   if (changes?.voice !== undefined && claudeOpen) {
     quietClaude()
@@ -1913,7 +1913,7 @@ function settingsSummary(c: Config): Record<string, unknown> {
   const CHOICES = [
     'theme', 'backdrop', 'homeBackdrop', 'tabBackdrops', 'backdropTime', 'driftSpeed', 'tunnelColors', 'dotWaveColor', 'dotWaveSpeed', 'hexFieldColor', 'diamondColor', 'consoleBackdropQuality', 'spinningConsoles', 'studioMotion', 'backdropQuality', 'panelEffects', 'performanceDetected',
     'music', 'musicVolume', 'musicLevel', 'musicBar', 'musicVisualizer', 'musicCoverMotion', 'musicVisualizerPower', 'ambience', 'ambienceVolume', 'ambienceLevel', 'screensaverDelay', 'screensaverStyle', 'screensaverClock', 'introVideo',
-    'claudeModel', 'claudeSpeak', 'claudeLibrary', 'claudeVoice', 'claudeHead', 'claudeVisual', 'sleepOnControllerOff', 'sleepWarning', 'steamTrailers', 'recentDays', 'recentLimit', 'welcomeSeen', 'favoritesLayout'
+    'claudeModel', 'claudeSpeak', 'claudeLibrary', 'claudeVoice', 'claudeHead', 'claudeRobot', 'claudeVisual', 'sleepOnControllerOff', 'sleepWarning', 'steamTrailers', 'recentDays', 'recentLimit', 'welcomeSeen', 'favoritesLayout'
   ]
   for (const key of CHOICES) if (key in record) out[key] = choice(record[key])
   for (const [key, value] of Object.entries(record)) if (key.endsWith('Layout') && !(key in out)) out[key] = choice(value)

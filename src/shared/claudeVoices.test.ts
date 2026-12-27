@@ -8,9 +8,9 @@ it('has every English voice once', () => {
   expect([voiceName(0), voiceName(10), voiceName(11), voiceName(19), voiceName(26)]).toEqual(['Alloy', 'Sky', 'Adam', 'Santa', 'George'])
 })
 it('falls back to the defaults for what is missing or unknown', () => {
-  expect(claudeLook({})).toEqual({ voice: 'robot-bolt', head: true, visual: 'orb' })
-  expect(claudeLook({ claudeVoice: 99, claudeHead: false, claudeVisual: 'x' })).toEqual({ voice: 'robot-bolt', head: false, visual: 'orb' })
-  expect(claudeLook({ claudeVoice: 3, claudeVisual: 'wave' })).toEqual({ voice: 3, head: true, visual: 'wave' })
+  expect(claudeLook({})).toEqual({ voice: 'robot-bolt', head: true, robot: 'chrome', visual: 'orb' })
+  expect(claudeLook({ claudeVoice: 99, claudeHead: false, claudeRobot: 'tin', claudeVisual: 'x' })).toEqual({ voice: 'robot-bolt', head: false, robot: 'chrome', visual: 'orb' })
+  expect(claudeLook({ claudeVoice: 3, claudeRobot: 'brass', claudeVisual: 'wave' })).toEqual({ voice: 3, head: true, robot: 'brass', visual: 'wave' })
   // A voice of your own, while it's here.
   expect(claudeLook({ claudeVoice: 'zed' }, [{ id: 'zed', name: 'Zed' }]).voice).toBe('zed')
   expect(claudeLook({ claudeVoice: 'zed' }).voice).toBe('robot-bolt')

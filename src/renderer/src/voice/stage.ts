@@ -3,7 +3,7 @@ import type { SpokenLine } from '../../../shared/types'
 import { compileScene } from '../background/compileScene'
 import { markReleased } from '../background/gpuRecovery'
 import { pacer } from '../background/pace'
-import type { ClaudeVisual } from '../../../shared/claudeVoices'
+import type { ClaudeRobot, ClaudeVisual } from '../../../shared/claudeVoices'
 import type { Look } from '../music/look'
 import { makeScope } from '../music/looks/scope'
 import { makeOrb, makeRing, makeWave } from '../music/Visualizer'
@@ -48,9 +48,9 @@ const THINKING = 0.16
 
 /**
  * Starts drawing into `host`. `slow`: half the pixels, 30 frames a second. `calm`: the system asks for less motion.
- * `head`: the robot head, if this build has it; else `visual` shows Claude instead. `onFace`: whichever it is has loaded (and is it the head?).
+ * `head`: which robot head, if any (and this build has it); else `visual` shows Claude instead. `onFace`: whichever it is has loaded (and is it the head?).
  */
-export function startVoiceStage(host: HTMLElement, { slow, calm, head: wantHead, visual, onFace }: { slow: boolean; calm: boolean; head: boolean; visual: ClaudeVisual; onFace: (head: boolean) => void }): VoiceStage {
+export function startVoiceStage(host: HTMLElement, { slow, calm, head: wantHead, visual, onFace }: { slow: boolean; calm: boolean; head: ClaudeRobot | null; visual: ClaudeVisual; onFace: (head: boolean) => void }): VoiceStage {
   const canvas = document.createElement('canvas')
   host.appendChild(canvas)
   const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'high-performance' })
@@ -148,7 +148,7 @@ export function startVoiceStage(host: HTMLElement, { slow, calm, head: wantHead,
       onFace(false)
     }
     if (!wantHead) return void useVisual()
-    void makeHead(renderer, calm).then(
+    void makeHead(renderer, wantHead, calm).then(
       async (made) => {
         if (stopped) return made.dispose()
         await compileScene(renderer, made.scene, made.camera, () => stopped)

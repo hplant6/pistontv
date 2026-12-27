@@ -57,7 +57,7 @@ The button with two sliders opens the app's settings, in place of the conversati
 
 - **Voice**: three robots (Bolt, an old-school robot; Cyborg, almost human; and Trio, three voices in a chord) and 28 people, British and American. Pick one and it says hello.
 - **Your library**: whether Claude can see it, for voice search and suggestions.
-- **When Claude speaks**: what moves on the left while Claude thinks and talks: **Orb**, **Wave** or **Scope**.
+- **When Claude speaks**: what moves on the left while Claude thinks and talks: the **Chrome robot** (gold camera lenses for eyes), the **Brass robot** (green lights and louvered brows), **Orb**, **Wave** or **Scope**. The robots' mouths follow the words.
 
 ### The voice
 
