@@ -413,6 +413,7 @@ const TV: Record<TvKind, { width: number; x: number; z: number; yaw: number }> =
   guncab: { width: 0.72, x: -0.118, z: -0.02, yaw: -0.36 },
   bikecab: { width: 0.92, x: -0.118, z: -0.02, yaw: -0.6 },
   fourcab: { width: 0.51, x: -0.118, z: -0.02, yaw: -0.36 },
+  cocktail: { width: 0.56, x: -0.118, z: 0, yaw: -0.42 },
   // Its picture's deep under its head: turned less than its length asks for, to keep the picture in view.
   pinball: { width: 0.345, x: -0.118, z: 0.02, yaw: -0.2 },
   mvs: { width: 0.36, x: -0.118, z: 0.12, yaw: -0.3 },
@@ -515,7 +516,9 @@ const TV_CASE_BY_SYSTEM: Record<string, { scale: number; dx: number }> = { snes:
 // The case further back (behind a handheld), past TV_CASE.z; or forward, in front of a wide console's end.
 const TV_CASE_DZ: Partial<Record<TvKind, number>> = { crt70: 0.1, crt80: 0.1, crt90: 0.1, crt00: 0.1, vectrex: 0.1, amiga: 0.1, dos: 0.1, x68000: 0.1, fmtowns: 0.1, pc88: 0.1, pc98: 0.1, apple2: 0.1, apple2gs: 0.1, macintosh: 0.1, macbook: 0.1, pet: 0.1, trs80: 0.1, atarist: 0.1, x1: 0.1, gameboy: -0.45, gameboycolor: -0.45, gba: -0.65, nds: -0.65, n3ds: -0.65, gamegear: -0.65, lynx: -0.65, ngpc: -0.65, ngp: -0.65, wonderswan: -0.65, wonderswanmono: -0.65, palm: -0.65, nokia3650: -0.65, vmu: -0.65, pocketstation: -0.65, ngage: -0.65, rgrotate: -0.65, pocketmicro: -0.65, pokemini: -0.65, megaduck: -0.65, supervision: -0.65, arduboy: -0.65, gamecom: -0.65, gamate: -0.65, gmaster: -0.65, psp: -0.65, psvita: -0.65, switch: -0.65, switch2: -0.65, steamdeck: -0.65 }
 /** The arcade cabinets: no case in front (Henry 2026-12-13), the game's marquee lit on the cabinet instead. */
-const NO_CASE = new Set<TvKind>(['cabinet', 'astrocity', 'naomicab', 'atomiscab', 'upright', 'laserdisccab', 'vewlix', 'racecab', 'guncab', 'bikecab', 'fourcab', 'pinball', 'mvs'])
+const NO_CASE = new Set<TvKind>(['cabinet', 'astrocity', 'naomicab', 'atomiscab', 'upright', 'laserdisccab', 'vewlix', 'racecab', 'guncab', 'bikecab', 'fourcab', 'cocktail', 'pinball', 'mvs'])
+/** How much higher the camera looks from, in degrees, for a set whose screen lies flat (the cocktail table's). */
+const LOOK_DOWN: Partial<Record<TvKind, number>> = { cocktail: 30 }
 const TV_CASE_DX: Partial<Record<TvKind, number>> = { flat: 0.042, crt70: 0.11, crt80: 0.11, crt90: 0.11, crt00: 0.11, vectrex: 0.11, amiga: 0.13, dos: 0.155, x68000: 0.155, fmtowns: 0.155, pc88: 0.155, pc98: 0.155, apple2: 0.155, apple2gs: 0.155, macintosh: 0.155, macbook: 0.155, pet: 0.155, trs80: 0.155, atarist: 0.155, x1: 0.155, cabinet: 0.06, astrocity: 0.06, naomicab: 0.06, atomiscab: 0.06, upright: 0.06, laserdisccab: 0.06, racecab: 0.06, guncab: 0.06, bikecab: 0.06, fourcab: 0.06, pinball: 0.06, mvs: 0.06, gameboy: -0.52, gameboycolor: -0.52, gba: -0.68, nds: -0.5, n3ds: -0.5, gamegear: -0.72, lynx: -0.76, ngpc: -0.68, ngp: -0.68, wonderswan: -0.68, wonderswanmono: -0.68, palm: -0.6, nokia3650: -0.6, vmu: -0.6, pocketstation: -0.6, ngage: -0.74, rgrotate: -0.74, pocketmicro: -0.72, pokemini: -0.78, megaduck: -0.78, supervision: -0.78, arduboy: -0.78, gamecom: -0.76, gamate: -0.76, gmaster: -0.76, psp: -0.72, psvita: -0.72, switch: -0.75, switch2: -0.78, steamdeck: -0.8 }
 /**
  * The console itself in the TV scene (Henry 2026-12-12): its backdrop model on the floor to the TV's left, at its
@@ -848,8 +851,10 @@ function makeStage(): Stage {
    */
   let arriveAbove = 0
   let arriveBack = ARRIVE_BACK
+  /** Its set's LOOK_DOWN, as far as it's in. */
+  let lookDown = 0
   const placeCamera = (left: number): void => {
-    camera.position.setFromSphericalCoords(rest.radius * (1 + arriveBack * left), rest.phi - THREE.MathUtils.degToRad(arriveAbove) * left, rest.theta)
+    camera.position.setFromSphericalCoords(rest.radius * (1 + arriveBack * left), rest.phi - THREE.MathUtils.degToRad(arriveAbove * left + lookDown), rest.theta)
     camera.lookAt(0, 0, 0)
   }
   placeCamera(0)
@@ -1469,6 +1474,12 @@ function makeStage(): Stage {
       animating = true
     }
     const ease = tvMix * tvMix * (3 - 2 * tvMix)
+    const down = (LOOK_DOWN[tv?.kind ?? 'flat'] ?? 0) * ease
+    if (down !== lookDown) {
+      lookDown = down
+      placeCamera(arriving.done() ? 0 : arriveLeft)
+      dirty = true
+    }
     for (const box of [...boxes]) {
       const mesh = box.group.getObjectByName('box')!
       const shadow = box.group.getObjectByName('shadow')!

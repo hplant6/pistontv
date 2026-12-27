@@ -42,6 +42,7 @@ groups of `- ` points. Collect changes under `## Unreleased` until then.
 - **Palm** tab: programs and memory cards in roms/palm open in RetroArch's Mu, which needs the m515's ROM in RetroArch's system folder. Pocket PC games, which many Palm collections hold, are left out. Its games play on a Palm V of its own.
 - Driving games in the Arcade tab play on a sit-down racing cabinet, whatever board they're for. It has the shape of the best-loved one of 1994, with its bucket seat, dials, four view buttons, gear lever and pedals, and its sign lights up with each game's logo.
 - Games for four at once in the Arcade tab play on a wide four-player cabinet, its sticks and buttons a color for each player.
+- Pac-Man, Galaga, Space Invaders and other early games in the Arcade tab play on a sit-down cocktail table, seen from above.
 - Motorcycle games in the Arcade tab play on a bike to sit on, on its own base with a coin tower: the screen's in its windshield, and the game's logo is lit on the back.
 - Light gun games in the Arcade tab play on a twin cabinet of their own, whatever board they're for: a red side and a blue one, each with its screen, gun and pedal.
 - WonderSwan games in roms/wonderswan play on the first WonderSwan, in see-through black, not the Color.

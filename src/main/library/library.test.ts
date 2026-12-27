@@ -1608,14 +1608,14 @@ describe('apple ii and zx spectrum', () => {
     expect(typexCommand(config, games[1])).toEqual({ command: games[1].path, args: [], cwd: at() })
   })
 
-  it('puts driving games on the racing cabinet and gun, motorcycle and four-player games on theirs, clones too, whatever their board', async () => {
+  it('puts driving games on the racing cabinet and gun, motorcycle, four-player and sit-down table games on theirs, clones too, whatever their board', async () => {
     const root = await mkdtemp(join(tmpdir(), 'steamtv-racing-'))
     await mkdir(join(root, 'mame'))
     for (const name of ['outrun.zip', 'outrundx.zip', 'timecris.zip', 'hellngt.zip', 'cabal.zip', 'hangon.zip', 'shangon1.zip', 'simpsons.zip', 'captcomm.zip', 'sf2ce.zip', 'pacman.zip']) await writeFile(join(root, 'mame', name), '')
     process.env.STEAMTV_ARCADE_ROMS = root
     try {
       const games = await arcadeGames({} as Config)
-      expect(Object.fromEntries(games.map((g) => [g.id.slice(12), g.cabinet]))).toEqual({ outrun: 'racing', outrundx: 'racing', timecris: 'shooting', hellngt: 'shooting', cabal: undefined, hangon: 'riding', shangon1: 'riding', simpsons: 'party', captcomm: 'party', sf2ce: 'cps', pacman: undefined })
+      expect(Object.fromEntries(games.map((g) => [g.id.slice(12), g.cabinet]))).toEqual({ outrun: 'racing', outrundx: 'racing', timecris: 'shooting', hellngt: 'shooting', cabal: undefined, hangon: 'riding', shangon1: 'riding', simpsons: 'party', captcomm: 'party', sf2ce: 'cps', pacman: 'table' })
     } finally {
       delete process.env.STEAMTV_ARCADE_ROMS
     }

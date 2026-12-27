@@ -10,7 +10,7 @@ import { studioLit } from './studioRoom'
 // 2026-12-23), the HD ones on a flat screen. Private models,
 // each exported with its screen mapped edge to edge.
 
-export type TvKind = 'flat' | 'crt70' | 'crt80' | 'crt90' | 'crt00' | 'cabinet' | 'astrocity' | 'naomicab' | 'atomiscab' | 'upright' | 'laserdisccab' | 'vewlix' | 'racecab' | 'guncab' | 'bikecab' | 'fourcab' | 'pinball' | 'mvs' | 'gameboy' | 'gameboycolor' | 'gba' | 'nds' | 'n3ds' | 'gamegear' | 'lynx' | 'ngpc' | 'rgrotate' | 'pocketmicro' | 'pokemini' | 'megaduck' | 'supervision' | 'arduboy' | 'gamecom' | 'gamate' | 'gmaster' | 'ngp' | 'wonderswan' | 'wonderswanmono' | 'palm' | 'nokia3650' | 'vmu' | 'pocketstation' | 'macbook' | 'ngage' | 'psp' | 'psvita' | 'switch' | 'switch2' | 'steamdeck' | 'vectrex' | 'amiga' | 'dos' | 'x68000' | 'fmtowns' | 'pc88' | 'pc98' | 'apple2' | 'apple2gs' | 'macintosh' | 'pet' | 'trs80' | 'atarist' | 'x1'
+export type TvKind = 'flat' | 'crt70' | 'crt80' | 'crt90' | 'crt00' | 'cabinet' | 'astrocity' | 'naomicab' | 'atomiscab' | 'upright' | 'laserdisccab' | 'vewlix' | 'racecab' | 'guncab' | 'bikecab' | 'fourcab' | 'cocktail' | 'pinball' | 'mvs' | 'gameboy' | 'gameboycolor' | 'gba' | 'nds' | 'n3ds' | 'gamegear' | 'lynx' | 'ngpc' | 'rgrotate' | 'pocketmicro' | 'pokemini' | 'megaduck' | 'supervision' | 'arduboy' | 'gamecom' | 'gamate' | 'gmaster' | 'ngp' | 'wonderswan' | 'wonderswanmono' | 'palm' | 'nokia3650' | 'vmu' | 'pocketstation' | 'macbook' | 'ngage' | 'psp' | 'psvita' | 'switch' | 'switch2' | 'steamdeck' | 'vectrex' | 'amiga' | 'dos' | 'x68000' | 'fmtowns' | 'pc88' | 'pc98' | 'apple2' | 'apple2gs' | 'macintosh' | 'pet' | 'trs80' | 'atarist' | 'x1'
 
 interface Spec {
   url: string
@@ -295,6 +295,20 @@ const SPECS: Record<TvKind, Spec> = {
     reflect: { 'FC inside': 0.12, 'FC bezel': 0.12 },
     tone: 0.9,
     marquee: { x: 0, y: 1.652, z: 0, w: 0.676, h: 0.182, tilt: 0, material: 'FC marquee', own: true }
+  },
+  cocktail: {
+    // The early arcade's sit-down table, its screen lying under glass between two players: Midway's of 1980 (Pac-Man,
+    // Galaga), from photos and measured plans, the artwork our own (Henry 2026-12-26). Seen from above (BoxStage's
+    // LOOK_DOWN). Its screen's UVs are a tall picture's, as these games' are.
+    url: 'private/cocktail.vtm',
+    width: 0.567,
+    bottom: 0,
+    screen: { x: 0, y: 0.728, w: 0.282, h: 0.376, z: 0 },
+    picture: 'surface',
+    screenMaterial: 'CK Screen',
+    shine: 0.02,
+    reflect: { 'CK top': 0.15, 'CK bezel': 0.12, 'CK black': 0.2 },
+    tone: 0.9
   },
   pinball: {
     // A pinball machine with a monitor in it (Henry 2026-12-25): the body of 1999's Revenge From Mars, artwork our own,
@@ -935,6 +949,8 @@ const ERA: Record<string, TvKind> = {
   riding: 'bikecab',
   // And games for four at once.
   party: 'fourcab',
+  // And the ones played sitting down at a table.
+  table: 'cocktail',
   // The early 2000s, 4:3 (Henry 2026-12-23).
   ps2: 'crt00', gamecube: 'crt00', xbox: 'crt00',
   // Flat screens; the Wii too, its clips mostly widescreen (Henry 2026-12-23).
