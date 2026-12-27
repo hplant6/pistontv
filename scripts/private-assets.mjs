@@ -307,10 +307,10 @@ const ASSETS = [
   { from: 'models/turboduo.glb', to: 'turboduo.vtm', name: 'TurboDuo model' },
   { from: 'models/mastersystem.glb', to: 'mastersystem.vtm', name: 'Master System model' },
   { from: 'models/jaguar.glb', to: 'jaguar.vtm', name: 'Atari Jaguar model' },
-  // The Claude app's two talking robots, our own design (~/pistontv-models/robothead/beacon: export.py, export_ember.py, then glb.py).
-  // keepAttributes: the LED eyes have no texture until the app draws one. (models/claude-head.glb, the helmet before them, isn't used.)
+  // The Claude app's two talking robots, our own design (~/pistontv-models/robothead: beacon/export.py then glb.py; omni/go.sh live green).
+  // (models/claude-head.glb, the helmet before them, isn't used.)
   { from: 'models/claude-chrome.glb', to: 'claude-chrome.vtm', name: 'Claude chrome robot', keepAttributes: true },
-  { from: 'models/claude-brass.glb', to: 'claude-brass.vtm', name: 'Claude brass robot', keepAttributes: true },
+  { from: 'models/claude-dome.glb', to: 'claude-dome.vtm', name: 'Claude dome robot', keepAttributes: true },
   { from: 'models/vhs-pile.glb', to: 'vhs-pile.vtm', name: 'VHS tapes model', keepAttributes: true },
   { from: 'models/planar3.glb', to: 'planar3.vtm', name: 'Turntable model', keepAttributes: true },
   // What the handhelds' screens show (their home screens), laid on the models' screens.

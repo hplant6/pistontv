@@ -10,7 +10,7 @@ it('has every English voice once', () => {
 it('falls back to the defaults for what is missing or unknown', () => {
   expect(claudeLook({})).toEqual({ voice: 'robot-bolt', head: true, robot: 'chrome', visual: 'orb' })
   expect(claudeLook({ claudeVoice: 99, claudeHead: false, claudeRobot: 'tin', claudeVisual: 'x' })).toEqual({ voice: 'robot-bolt', head: false, robot: 'chrome', visual: 'orb' })
-  expect(claudeLook({ claudeVoice: 3, claudeRobot: 'brass', claudeVisual: 'wave' })).toEqual({ voice: 3, head: true, robot: 'brass', visual: 'wave' })
+  expect(claudeLook({ claudeVoice: 3, claudeRobot: 'dome', claudeVisual: 'wave' })).toEqual({ voice: 3, head: true, robot: 'dome', visual: 'wave' })
   // A voice of your own, while it's here.
   expect(claudeLook({ claudeVoice: 'zed' }, [{ id: 'zed', name: 'Zed' }]).voice).toBe('zed')
   expect(claudeLook({ claudeVoice: 'zed' }).voice).toBe('robot-bolt')
