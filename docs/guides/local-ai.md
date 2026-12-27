@@ -15,10 +15,10 @@ A model that doesn't fit in the graphics card's memory still works, but answers 
    - **Ollama:** in its settings, turn on **Expose Ollama to the network**. (Running it as a service on Linux: set `OLLAMA_HOST=0.0.0.0`.)
    - **LM Studio:** in its server settings, turn on **Serve on Local Network**, and start the server.
    - If its firewall asks, allow it on your **private** network only. Anyone on that network can then use the model, so don't open it to the internet.
-2. On the TV, open **Apps → Claude**, then its settings (the button with two sliders), and choose **Local AI** under **Assistant**.
+2. On the TV, open **Apps → Piston AI**, then its settings (the button with two sliders), and choose **Local AI** under **Runs on**.
 3. Choose **Find models at home**, then pick a model. If yours isn't found, choose **Type an address** and type the computer's address, such as `192.168.1.20`. Add `:1234` for LM Studio.
 
-The Claude app is now called **Local AI**, and voice search and music use the model too.
+Piston AI now says **Using your own model** under its name, and voice search and music use the model too.
 
 ## What it can do
 

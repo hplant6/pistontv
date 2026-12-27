@@ -391,7 +391,7 @@ function MusicSlide({ onShare, onPhone, onCopy }: { onShare: () => void; onPhone
  * (a QR code to sign in on your phone), then ready to talk to.
  */
 function ClaudeSlide({ onInstall, onInstalled, onReady, closing }: { onInstall: () => void; onInstalled: () => void; onReady: () => void; closing: () => void }) {
-  const { assistant, name: assistantName } = useAssistant()
+  const { assistant, name: assistantName, engine } = useAssistant()
   const [claude, setClaude] = useState<ClaudeStatus | null>(null)
   /** The installer: running in the Terminal, finished well (the Terminal closes itself), or not. */
   const [installing, setInstalling] = useState<'running' | 'done' | 'failed' | null>(null)
@@ -474,8 +474,8 @@ function ClaudeSlide({ onInstall, onInstalled, onReady, closing }: { onInstall: 
   if (!claude.installed)
     return (
       <Page
-        title="Talk to an assistant"
-        intro={`Claude or Codex on this TV: ask it anything out loud, let it search your library by what you mean, and have it fix pistonTV for you. Its installer runs in the Terminal, where you can watch it work:`}
+        title={`Meet ${assistantName}`}
+        intro={`Ask it anything out loud, let it search your library by what you mean, and have it set pistonTV up how you like. It runs on Claude or Codex: pick one, and its installer runs in the Terminal, where you can watch it work:`}
       >
         <code className="onboarding-command">{INSTALLERS[shown].command}</code>
         {installing === 'failed' && <p className="add-share-error">The installer didn’t finish. Its message is in the Terminal: try again, or check the TV’s internet connection.</p>}
@@ -487,15 +487,15 @@ function ClaudeSlide({ onInstall, onInstalled, onReady, closing }: { onInstall: 
             </button>
           ))}
         </div>
-        <p className="onboarding-note">Rather keep it at home? A model of your own, in Ollama or LM Studio on this box or another computer, works too: choose Local AI in the Claude app’s settings.</p>
+        <p className="onboarding-note">Rather keep it at home? A model of your own, in Ollama or LM Studio on this box or another computer, works too: choose Local AI in {assistantName}’s settings.</p>
       </Page>
     )
 
   if (!claude.signedIn)
     return (
       <Page
-        title={`Sign in to ${assistantName}`}
-        intro={`${assistantProgram(assistant)} is installed. Sign in once with your phone and it’s ready.`}
+        title={`Sign in to ${engine}`}
+        intro={`${assistantProgram(assistant)} is installed. Sign in once with your phone and ${assistantName} is ready.`}
       >
         {login && login.phase !== 'done' ? (
           <div className="claude-signin onboarding-signin">

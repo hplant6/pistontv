@@ -51,7 +51,7 @@ textarea{width:100%;box-sizing:border-box;min-height:96px;margin-top:10px;paddin
 
 function form(token: string, message = ''): string {
   if (!authUrl) return page('<h1>Getting sign-in ready…</h1><p>Reload this page in a moment.</p>')
-  return page(`<h1>Sign in to Claude</h1><p>For the Claude app on your TV.</p>
+  return page(`<h1>Sign in to Claude</h1><p>For Piston AI on your TV, which runs on Claude.</p>
 ${message ? `<div class="msg">${escape(message)}</div>` : ''}
 <ol><li>Sign in with your Claude account. When it shows a code, copy it.<a class="button" href="${escape(authUrl)}" target="_blank" rel="noopener">Sign in to Claude</a></li>
 <li>Come back here, paste the code and tap Finish.<form method="post" action="/${token}"><textarea name="code" required autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste the code here"></textarea><button type="submit">Finish</button></form></li></ol>`)
@@ -139,7 +139,7 @@ export async function startClaudeLogin(bin: string, send: Send, log: Log): Promi
       const failure = await check(code)
       if (!failure) {
         send({ phase: 'done' })
-        reply(page('<h1>Signed in</h1><p>You’re all set. Claude is ready on the TV.</p>'))
+        reply(page('<h1>Signed in</h1><p>You’re all set. Piston AI is ready on the TV.</p>'))
         stopClaudeLogin()
         return
       }

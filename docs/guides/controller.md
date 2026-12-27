@@ -77,10 +77,10 @@ These stay on the same buttons even if you've moved others in **Settings → Con
 
 ### Voice search
 
-**L3** opens voice search: say a game or app ("Metroid Prime"), or "play Halo 2" to start it straight away. With [Claude](claude.md) connected you can also ask it things: "what should I play?". It's different in two places:
+**L3** opens voice search: say a game or app ("Metroid Prime"), or "play Halo 2" to start it straight away. With [Piston AI](piston-ai.md) connected you can also ask it things: "what should I play?". It's different in two places:
 
 - On the **Music** tab, it searches your music instead.
-- In the **Claude** app, it talks to Claude. **X** stops Claude speaking.
+- In **Piston AI**, it talks to Piston AI. **X** stops Piston AI speaking.
 
 ### The video player
 

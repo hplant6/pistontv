@@ -32,7 +32,7 @@ For Bluetooth, put the remote (or its hub) in pairing mode, then in pistonTV ope
 | F11 | Steam's menu, as a controller's Steam button |
 | F2 | Start the screensaver now (map a remote's Guide button to it) |
 
-**Menu** does more in two places. On the **Music** tab it searches your music instead, and in the **Claude** app it talks to Claude. Tapped over a game or another app it does nothing for now; voice search only works with pistonTV on screen.
+**Menu** does more in two places. On the **Music** tab it searches your music instead, and in **Piston AI** it talks to Piston AI. Tapped over a game or another app it does nothing for now; voice search only works with pistonTV on screen.
 
 On a keyboard, a few letter keys also work: **F** adds to Favorites, **X** puts a game in a playlist, **G** opens Game options, **L** shows or hides a tab's list on the left and **H** shows what each button does. A keyboard's own **Menu** key opens Settings. See [The controller](controller.md) for the controller's buttons.
 

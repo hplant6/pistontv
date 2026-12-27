@@ -18,7 +18,7 @@ const REMOTE_KEYS: Record<string, { what: string; act: () => void }> = {
   F3: { what: 'sound off/on', act: toggleSound },
   F4: { what: 'previous song', act: previousSong },
   F5: { what: 'next song', act: nextSong },
-  F6: { what: 'Claude', act: () => openApp(CLAUDE_EVENT) },
+  F6: { what: 'Piston AI', act: () => openApp(CLAUDE_EVENT) },
   F7: { what: 'translator', act: () => openApp(TRANSLATOR_EVENT) },
   F8: { what: 'Settings', act: openSettings },
   F9: { what: 'voice search', act: voiceSearch },

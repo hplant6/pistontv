@@ -1,3 +1,4 @@
+import { assistantNow } from '../assistant'
 import { useEffect, useRef, useState } from 'react'
 import type { MusicTags } from '../../../shared/types'
 import { focus, MUSIC_PLAYLIST_EVENT, SONG_MENU_EVENT, useTrapClose } from '../input/focus'
@@ -147,7 +148,7 @@ function Menu({ row, onClose }: { row: HTMLElement; onClose: () => void }) {
             void startRadio(song, row)
           }}
         >
-          Start radio (Claude picks songs like it)
+          Start radio ({assistantNow().name} picks songs like it)
         </button>
       )}
     </div>

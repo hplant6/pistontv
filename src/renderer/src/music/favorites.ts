@@ -1,3 +1,4 @@
+import { assistantNow } from '../assistant'
 import { useEffect, useState } from 'react'
 import type { MusicFavorites, MusicTags } from '../../../shared/types'
 import { toast } from '../components/Toast'
@@ -127,12 +128,12 @@ export function useTuning(): boolean {
 export async function startRadio(song: MusicTags, from: Element | null): Promise<void> {
   if (tuning) return
   setTuning(true)
-  window.steamtv.logInput(`radio: asking Claude for songs like ${song.title}`)
+  window.steamtv.logInput(`radio: asking for songs like ${song.title}`)
   try {
     const station = await window.steamtv.music.radio(song.path)
     if (!station?.length) {
-      window.steamtv.logInput('radio: Claude found nothing')
-      return toast(`Claude couldn't make a station from ${song.title}`)
+      window.steamtv.logInput('radio: nothing found')
+      return toast(`${assistantNow().name} couldn't make a station from ${song.title}`)
     }
     window.steamtv.logInput(`radio: ${station.length} songs`)
     // The station's own order (already mixed), from its first song: the one it started from.
@@ -142,7 +143,7 @@ export async function startRadio(song: MusicTags, from: Element | null): Promise
     if (!document.querySelector('.music-playing')) openNowPlaying(from)
   } catch (err) {
     window.steamtv.logInput(`radio: failed: ${err instanceof Error ? err.message : String(err)}`)
-    toast(`Claude couldn't make a station from ${song.title}`)
+    toast(`${assistantNow().name} couldn't make a station from ${song.title}`)
   } finally {
     setTuning(false)
   }

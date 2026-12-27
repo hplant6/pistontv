@@ -4,7 +4,7 @@ import { createServer, type IncomingMessage, type Server, type ServerResponse } 
 import type { AddressInfo } from 'node:net'
 import { homedir } from 'node:os'
 import { dirname, join } from 'node:path'
-import type { ClaudeEvent, Here, HideableTab, MusicTags, PlaylistPlace } from '../shared/types'
+import { AI_NAME, type ClaudeEvent, type Here, type HideableTab, type MusicTags, type PlaylistPlace } from '../shared/types'
 import { isPlaylistTab } from '../shared/tabs'
 import { libraryLine, findInLibrary, libraryOverview, pickCards, readLibrary, type LibraryEntry, type LibraryQuery } from './claudeLibrary'
 import { loadConfig, saveConfig, type Config } from './config'
@@ -17,7 +17,7 @@ import { musicPlaylists } from './musicPlaylists'
 import { placesOf, readPlaylists } from './playlists'
 import { describeSetups, proposeSetup, saveSetup } from './setupChanges'
 import { describeTabs, proposeTabs, type TabRequest } from './tabChanges'
-import { ASSISTANT_NAMES, assistantKind, localServer } from './assistant'
+import { assistantKind, localServer } from './assistant'
 import { createPlaylistFrom } from './playlists'
 import { findMusic, musicOverview, type MusicQuery } from './claudeMusicTool'
 import { librarySongs } from './musicIndex'
@@ -378,7 +378,7 @@ async function allowed(): Promise<string | null> {
   const goesTo = local ? `the model on ${new URL(local.url).hostname}` : kind === 'codex' ? 'OpenAI' : 'Anthropic'
   const answer = await host!.ask(
     'Look through your games, films, shows and music, and what you’ve played',
-    `To find and suggest things you have, here and in voice search. What it reads goes to ${goesTo} with your question. You can change this in ${ASSISTANT_NAMES[kind]}’s settings.`
+    `To find and suggest things you have, here and in voice search. What it reads goes to ${goesTo} with your question. You can change this in ${AI_NAME}’s settings.`
   )
   if (answer === 'dropped') return 'The question was cut short before they answered.'
   // One answer for the Claude app and voice search, asked once; its settings change it.

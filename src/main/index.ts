@@ -392,7 +392,7 @@ ipcMain.on('claude:cancelSignIn', () => {
 // The assistant in use and its name, quickly (no checking it's signed in): for the names on screen.
 ipcMain.handle('claude:assistant', async () => {
   const assistant = await assistantKind()
-  return { assistant, name: ASSISTANT_NAMES[assistant] }
+  return { assistant, engine: ASSISTANT_NAMES[assistant] }
 })
 // A model at home: finding the program that runs it, and choosing one of its models.
 ipcMain.handle('claude:localFind', () => findServers())

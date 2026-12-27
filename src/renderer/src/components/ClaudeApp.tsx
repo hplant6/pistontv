@@ -176,7 +176,7 @@ function Conversation({ onClose, question }: { onClose: () => void; question: st
   const peekTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   useEffect(() => () => clearTimeout(peekTimer.current), [])
   /** Claude or Codex (Henry 2026-12-21): its name in what's shown. */
-  const { assistant, name } = useAssistant()
+  const { assistant, name, engine } = useAssistant()
   const [available, setAvailable] = useState<Record<AssistantKind, boolean>>({ claude: true, codex: false, local: false })
   /** The model at home that's been chosen, and typing its computer's address. */
   const [localModel, setLocalModel] = useState<ClaudeStatus['local']>(null)
@@ -1045,6 +1045,7 @@ function Conversation({ onClose, question }: { onClose: () => void; question: st
       <div className="settings-scrim" aria-hidden="true" />
       {staged && <div className="claude-stage" ref={stageHost} aria-hidden="true" />}
       <h2 className="claude-title display">{name}</h2>
+      <p className="claude-engine">{assistant === 'local' ? 'Using your own model' : `Using ${engine}`}</p>
 
       {reviewing && drafts[reviewing] && (
         <DraftReview
@@ -1080,7 +1081,7 @@ function Conversation({ onClose, question }: { onClose: () => void; question: st
           <div className="claude-signin">
             <div className="claude-qr">{qr && login?.phase !== 'failed' ? <img src={qr} alt="" /> : <span className="claude-dots" />}</div>
             <div className="claude-signin-text">
-              <h3 className="display">Sign in to {name}</h3>
+              <h3 className="display">Sign in to {engine}</h3>
               {login?.phase === 'failed' ? (
                 <p>{login.message}</p>
               ) : login?.phase === 'checking' ? (

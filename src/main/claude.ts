@@ -5,7 +5,7 @@ import { homedir } from 'node:os'
 import { basename, join } from 'node:path'
 import { createInterface } from 'node:readline'
 import { app } from 'electron'
-import type { AssistantKind, ClaudeEvent, ClaudeStatus } from '../shared/types'
+import { AI_NAME, type AssistantKind, type ClaudeEvent, type ClaudeStatus } from '../shared/types'
 import { ASSISTANT_NAMES, assistantKind, assistantState, claudeBin, codexBin, localServer, toolEnv } from './assistant'
 import { CodexAppServer, type Params } from './codexAppServer'
 import { loadConfig } from './config'
@@ -39,6 +39,9 @@ Your reply is read aloud by text-to-speech and also shown in large type on the T
 - Write numbers, units and symbols as they should be spoken when that's clearer.
 - Use web search when the answer depends on current or specific facts.
 - ${KANA_RULE}`
+
+/** Who it is here, and honest about what it runs on. */
+const identity = (kind: AssistantKind): string => `You are ${AI_NAME}, the assistant built into pistonTV, running on ${kind === 'claude' ? 'Claude, made by Anthropic' : kind === 'codex' ? 'Codex, made by OpenAI' : 'a local model'}. Call yourself ${AI_NAME}, and say plainly what you run on if they ask. Don't introduce yourself unasked.\n`
 
 /** The voice prompt, with the Japanese rule the voice in use can read. */
 export function voicePrompt(kanji: boolean): string {
@@ -111,7 +114,7 @@ export async function claudeStatus(): Promise<Omit<ClaudeStatus, 'speak' | 'mic'
   const server = await localServer()
   return {
     assistant,
-    name: ASSISTANT_NAMES[assistant],
+    engine: ASSISTANT_NAMES[assistant],
     available: { claude: claudeBin() !== null, codex: codexBin() !== null, local: server !== null },
     local: server,
     installed,
@@ -424,7 +427,7 @@ async function start(model: string): Promise<ChildProcess> {
     // Only pistonTV's tools: not the account's connectors, nor what else is set up on this machine.
     '--strict-mcp-config',
     '--append-system-prompt',
-    `${voicePrompt(japaneseReadsKanji())}\n\n${tools ? `${LIBRARY_PROMPT}\n\n` : ''}${workPrompt(source)}`
+    `${identity('claude')}${voicePrompt(japaneseReadsKanji())}\n\n${tools ? `${LIBRARY_PROMPT}\n\n` : ''}${workPrompt(source)}`
   ]
   log(`claude: starting ${bin} (${model})`)
   const child = spawn(bin, args, { cwd: existsSync(SOURCE_DIR) ? SOURCE_DIR : WORKDIR, stdio: ['pipe', 'pipe', 'pipe'], env: { ...toolEnv(), CLAUDE_CODE_ENTRYPOINT: 'vaportv', ENABLE_TOOL_SEARCH: 'false' } })
@@ -494,7 +497,7 @@ async function startCodex(): Promise<NonNullable<typeof codex>> {
       approvalPolicy: 'on-request',
       sandbox: 'workspace-write',
       ephemeral: true,
-      developerInstructions: `${voicePrompt(japaneseReadsKanji())}\n\n${tools ? `${LIBRARY_PROMPT}\n\n` : ''}${workPrompt(source, 'codex')}`,
+      developerInstructions: `${identity('codex')}${voicePrompt(japaneseReadsKanji())}\n\n${tools ? `${LIBRARY_PROMPT}\n\n` : ''}${workPrompt(source, 'codex')}`,
       // The web (searching it, and commands reaching it: git pulls, downloads), and the library tools.
       config: { web_search: 'live', 'sandbox_workspace_write.network_access': true, ...(await codexToolsConfig(tools)) }
     })
@@ -613,7 +616,7 @@ async function sendToCodex(text: string): Promise<void> {
 
 /** The voice prompt for a model with no web and no commands. */
 export function localPrompt(kanji: boolean): string {
-  return `${voicePrompt(kanji).replace(
+  return `${identity('local')}${voicePrompt(kanji).replace(
     '- Use web search when the answer depends on current or specific facts.',
     "- You have no internet: you can't look up news, weather, scores or anything current. Say so in a few words when asked, and never make such facts up. If you aren't sure of a fact, say you aren't sure."
   )}\n\nYou are a local model running on a computer in this home; nothing said to you leaves it. You can't run commands or fix this machine, and of the settings can change only the tabs, looks, sound and controller buttons: say so if asked.\n\n${LIBRARY_PROMPT}\n- Never guess a number: only use one that library or music has given you in this conversation. To start something they name, look it up with library's text first, then call start straight away, without asking again.`

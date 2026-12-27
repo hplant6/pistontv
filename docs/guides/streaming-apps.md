@@ -11,7 +11,7 @@ pistonTV opens apps in two ways, and that changes how they're set up:
 
 You don't need the Emby or Jellyfin app to watch your own server: pistonTV's **Video** tab plays its films and shows itself, with the controller. See [The Video tab](video.md). Music from your server, and anywhere else, plays in the **Music** tab: see [Music](music.md).
 
-The **Files** and **Claude** tiles are part of pistonTV, so they need no setting up. (Claude needs Claude Code on the box: see [Claude](claude.md).)
+The **Files** and **Piston AI** tiles are part of pistonTV, so they need no setting up. (Piston AI needs Claude Code on the box: see [Piston AI](piston-ai.md).)
 
 ## The quickest way: at install
 

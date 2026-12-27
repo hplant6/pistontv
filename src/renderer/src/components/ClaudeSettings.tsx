@@ -42,7 +42,7 @@ export function ClaudeSettings({ look, ownVoices, hasHead, onChange, library, on
   return (
     <div className="settings-pane claude-settings browse-list" onFocus={(event) => centre(event.currentTarget, event.target)}>
       <div className="settings-group">
-        <h3 className="settings-heading display">Assistant</h3>
+        <h3 className="settings-heading display">Runs on</h3>
         <div className="setting-list">
           {ASSISTANTS.map((a) => (
             <Choice key={a.id} name={a.name} detail={available[a.id] || a.id === 'local' ? a.needs : `${a.needs} · not installed yet`} on={assistant === a.id} onPick={() => onAssistant(a.id)} />

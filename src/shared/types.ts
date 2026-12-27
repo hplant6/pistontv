@@ -400,6 +400,9 @@ export type TranslatorEvent = { type: 'installing'; done: number; total: number;
 
 /** The Claude app's view of what it needs: Claude Code installed, speech built in, a conversation going, a reply on its way. */
 /** Which assistant pistonTV's AI features use (Henry 2026-12-21): Claude (Claude Code), Codex (OpenAI's Codex CLI), or a model on a computer at home (2026-12-27). */
+/** pistonTV's own assistant (Henry 2026-12-27: it runs on Claude, Codex or a model at home, so it's named for none of them). */
+export const AI_NAME = 'Piston AI'
+
 export type AssistantKind = 'claude' | 'codex' | 'local'
 
 /** A model on a computer at home. */
@@ -421,9 +424,9 @@ export interface LocalServerFound {
 }
 
 export interface ClaudeStatus {
-  /** The assistant in use (picked in its settings; unpicked, the one installed), and its name for the screen. */
+  /** The assistant in use (picked in its settings; unpicked, the one installed), and its own name ("Claude"). */
   assistant: AssistantKind
-  name: string
+  engine: string
   /** Which of them are installed on this machine (for the choice in settings). */
   available: Record<AssistantKind, boolean>
   installed: boolean
@@ -1597,7 +1600,7 @@ export interface SteamTvApi {
     /** The model to use, and where it is. */
     localPick(url: string, model: string): Promise<void>
     /** The assistant in use and its name (quick: for names on screen). */
-    assistant(): Promise<{ assistant: AssistantKind; name: string }>
+    assistant(): Promise<{ assistant: AssistantKind; engine: string }>
     /** Changes its settings (kept) and gives them all back; a new voice says hello. */
     setLook(changes: Partial<ClaudeLook>): Promise<ClaudeLook>
     /** Approves (true) or turns down a permission request. */

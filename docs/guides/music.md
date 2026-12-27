@@ -59,7 +59,7 @@ The list down the left (**L2** hides it) has:
 - **+ Playlist** puts the whole album in a playlist.
 - **Set as background music** plays it quietly behind the menus (see **Background music**).
 
-**A** on a song plays the album from there. **Start** on a song opens its menu: **Add to Liked songs**, **Add to playlist…**, **Thumbs down** and, with Claude, **Start radio**.
+**A** on a song plays the album from there. **Start** on a song opens its menu: **Add to Liked songs**, **Add to playlist…**, **Thumbs down** and, with Piston AI, **Start radio**.
 
 ## Now playing
 
@@ -87,21 +87,21 @@ Ways to make one:
 
 - **Add to playlist…** from a song's menu, or **+ Playlist** on an album. Choose **New playlist** or one you have.
 - **Save as playlist** from a radio station's list.
-- Ask Claude out loud: "make me a playlist of late-night city pop". Claude picks the songs, names it and plays it.
+- Ask Piston AI out loud: "make me a playlist of late-night city pop". Piston AI picks the songs, names it and plays it.
 
 On a playlist's page you'll find **Rename** (say the new name or type it), **Show on Home**, **Set as background music**, **Save as a playlist file** (it goes in `~/Music/Playlists`, for other music players) and **Delete** (press twice). On a song, **Start** offers **Move in this playlist** (up and down to move it, **A** to put it down) and **Remove from this playlist**.
 
-Playlists Claude made, and saved stations, also have **Keep it fresh**: Claude makes them again once a day.
+Playlists Piston AI made, and saved stations, also have **Keep it fresh**: Piston AI makes them again once a day.
 
 `.m3u` playlist files already in your music show up too, even ones made on another computer. They can't be changed from pistonTV, but **Make a copy** gives you one that can.
 
 ## Radio and asking for music
 
-These need **Claude Code** set up on the box, and some music of your own (the included albums aren't enough). See [Claude on pistonTV](claude.md).
+These need **Claude Code** set up on the box, and some music of your own (the included albums aren't enough). See [Piston AI on pistonTV](piston-ai.md).
 
-- **Radio:** choose **Start radio** from a song's menu, or the radio button in Now playing. Claude picks songs from your library that sound like it. Press the radio button again to see the station's songs.
+- **Radio:** choose **Start radio** from a song's menu, or the radio button in Now playing. Piston AI picks songs from your library that sound like it. Press the radio button again to see the station's songs.
 - **Thumbs down** skips a song and keeps it off stations for good. New stations also take into account what you've liked.
-- **Ask for music:** on the Music tab, press **L3** (or **Menu** on a TV remote) and say what you want, like "play all my vintage Japanese music". Claude plays, shuffles or shows the albums it picks. Without Claude, pistonTV just searches the names.
+- **Ask for music:** on the Music tab, press **L3** (or **Menu** on a TV remote) and say what you want, like "play all my vintage Japanese music". Piston AI plays, shuffles or shows the albums it picks. Without Piston AI, pistonTV just searches the names.
 
 ## Background music
 
@@ -110,7 +110,7 @@ These need **Claude Code** set up on the box, and some music of your own (the in
 - **None**
 - **Shuffle my library**: every song, in random order
 - **Liked songs**, shuffled
-- **A station from your likes**: Claude picks songs like one you liked, new each day
+- **A station from your likes**: Piston AI picks songs like one you liked, new each day
 - Any playlist, including **Ambient** and **Retro**
 
 Any album or playlist on the Music tab can also be **Set as background music**.
@@ -144,5 +144,5 @@ Change them in **Settings → Controller**.
 - **An album is split in two, or has the wrong name:** the songs' tags differ. Fix the tags on a computer, then look for new music.
 - **A share won't connect:** check the computer is on and its name or address is right. Use the account you sign in to it with. If a share says it **can't reach it now**, the computer may be asleep.
 - **Your phone can't open the code's page:** the phone must be on the same Wi-Fi as the TV.
-- **No radio button, or nothing happens when you ask for music:** that needs Claude Code on the box. See [Claude on pistonTV](claude.md).
+- **No radio button, or nothing happens when you ask for music:** that needs Claude Code on the box. See [Piston AI on pistonTV](piston-ai.md).
 - **No sound at all:** you may have clicked both sticks. Do it again.

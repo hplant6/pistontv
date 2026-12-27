@@ -115,7 +115,7 @@ Search opens listening. Say a game or app, such as "Metroid Prime". Say "play Ha
 
 What you say is turned into words on the box itself; the recording isn't sent anywhere. The speech model downloads the first time you use it.
 
-If [Claude](claude.md) is connected, and you allow it when search first asks, the words it heard also go to Claude, which helps work out what you meant: a half-heard title, a game you describe ("the blue hedgehog one"), or a kind of game ("something co-op"). Ask a question instead, such as "what should I play?", and the Claude app opens with it already asked.
+If [Piston AI](piston-ai.md) is connected, and you allow it when search first asks, the words it heard also go to Piston AI, which helps work out what you meant: a half-heard title, a game you describe ("the blue hedgehog one"), or a kind of game ("something co-op"). Ask a question instead, such as "what should I play?", and Piston AI opens with it already asked.
 
 > **Tip:** on the Music tab, the same button searches your music instead.
 

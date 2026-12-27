@@ -94,8 +94,8 @@
     },
     {
       "id": "claude",
-      "name": "Claude",
-      "tile": "fixtures/tiles/claude.png"
+      "name": "Piston AI",
+      "tile": "fixtures/tiles/piston-ai.webp"
     },
     {
       "id": "browser",

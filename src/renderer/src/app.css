@@ -6142,6 +6142,16 @@ button {
   color: var(--color-accent);
 }
 
+/* What it runs on, under its name. */
+.claude-engine {
+  position: absolute;
+  top: 104px;
+  left: 96px;
+  margin: 0;
+  font-size: var(--text-body);
+  opacity: 0.7;
+}
+
 .claude-log {
   position: relative;
   width: 1240px;

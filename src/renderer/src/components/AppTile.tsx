@@ -7,7 +7,6 @@ import { TERMINAL_EVENT } from './TerminalApp'
 import { CLAUDE_EVENT } from './ClaudeApp'
 import { FILES_EVENT } from './FilesApp'
 import { TRANSLATOR_EVENT } from './TranslatorApp'
-import { useAssistant } from '../assistant'
 
 /**
  * pistonTV's own tools shown as the empty cards are (their name lit, a faint giant copy behind) with
@@ -55,10 +54,6 @@ export function AppTile({
   showFavorite?: boolean
   onFocus?: () => void
 }) {
-  // The Claude app as Codex or Local AI, as soon as it's picked (the list from the main process follows on its next load).
-  const { assistant, name: assistantName } = useAssistant()
-  if (app.id === 'claude' && assistant !== 'claude' && app.name !== assistantName) app = { ...app, name: assistantName, tile: '' }
-  else if (app.id === 'claude' && assistant === 'claude' && app.name !== 'Claude') app = { ...app, name: 'Claude', tile: 'fixtures/tiles/claude.png' }
   const needsSetup = app.state ? !app.state.ready : false
   return (
     <button
