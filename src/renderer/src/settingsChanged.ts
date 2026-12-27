@@ -38,7 +38,7 @@ export async function takeChange(change: AppChange): Promise<void> {
   if (some(change, ['musicLevel'])) await reloadMusicLevel()
   if (some(change, ['screensaverDelay'])) fire(SCREENSAVER_EVENT)
   if (some(change, ['controls', 'combos'])) fire(CONTROLS_CHANGED_EVENT)
-  if (inStore(change, ['playlist', 'favorite'])) fire(HOME_CHANGED_EVENT)
+  if (some(change, ['gameEmulators', 'arcadeGameCores']) || inStore(change, ['playlist', 'favorite'])) fire(HOME_CHANGED_EVENT)
   if (inStore(change, ['songs'])) await reloadPlaylists()
   if (inStore(change, ['liked'])) await reloadFavorites()
   if (change.timedOut) toast('No one kept the new buttons, so they’re back as they were')

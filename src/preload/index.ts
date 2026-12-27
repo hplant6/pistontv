@@ -302,6 +302,11 @@ const api: SteamTvApi = {
   smartSearch: (heard, library, context) => ipcRenderer.invoke('search:smart', heard, library, context),
   toggleFavorite: (id) => ipcRenderer.invoke('favorite:toggle', id),
   removeFromRecents: (id) => ipcRenderer.invoke('recents:remove', id),
+  onTrouble: (callback) => {
+    const listener = (_event: unknown, trouble: Parameters<typeof callback>[0]): void => callback(trouble)
+    ipcRenderer.on('launch:trouble', listener)
+    return () => ipcRenderer.removeListener('launch:trouble', listener)
+  },
   onClosing: (callback) => {
     const listener = (_event: unknown, state: { active: boolean; name?: string }): void => callback(state)
     ipcRenderer.on('closing', listener)
@@ -453,6 +458,7 @@ const api: SteamTvApi = {
     saveDraft: (id, keep, places) => ipcRenderer.invoke('claude:saveDraft', id, keep, places),
     discardDraft: (id) => ipcRenderer.invoke('claude:discardDraft', id),
     applyChange: (id) => ipcRenderer.invoke('claude:applyChange', id),
+    checkup: (id, page) => ipcRenderer.send('claude:checkup', id, page),
     keepChange: (id) => ipcRenderer.invoke('claude:keepChange', id),
     undoChange: (id) => ipcRenderer.invoke('claude:undoChange', id),
     reset: () => ipcRenderer.send('claude:reset'),

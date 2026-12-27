@@ -4,6 +4,7 @@ import { join } from 'node:path'
 import type { LaunchKind } from '../shared/types'
 import type { Config } from './config'
 import { addPlaytime, recordPlay } from './history'
+import { closeOutput, noteEnd, noteStart, outputFile, watchOutput } from './launchLog'
 import { steamRoot } from './library/recents'
 import { activeUserDir, isServiceName } from './library/steam'
 import { arcadeCommand, arcadeEmulatorName, arcadeGames } from './library/arcade'
@@ -207,20 +208,30 @@ function run(
   args: string[],
   { env = {}, cwd, played }: { env?: Record<string, string>; cwd?: string; played?: string } = {}
 ): Promise<boolean> {
-  const child = spawn(command, args, { detached: true, stdio: 'ignore', cwd, env: { ...process.env, ...env } })
+  // What a game's emulator says is kept, with how it ended (launchLog.ts), for when one won't start.
+  const output = played ? outputFile() : null
+  const said = output?.fd ?? 'ignore'
+  const child = spawn(command, args, { detached: true, stdio: ['ignore', said, said], cwd, env: { ...process.env, ...env } })
+  closeOutput(output)
+  const record = played ? noteStart(played, [command, ...args]) : null
+  const stopWatching = watchOutput(output?.path)
   // Whether it started at all: a program that isn't there (an emulator not installed, no Flatpak) fails
   // at once, and the launch then says so, rather than the "Launching" overlay waiting out its timeout.
   const started = new Promise<boolean>((resolve) => {
     child.once('spawn', () => resolve(true))
     child.once('error', (err) => {
       console.error(`steamtv: could not run ${command}:`, err)
+      stopWatching()
+      void record?.then((r) => noteEnd(r, { error: (err as NodeJS.ErrnoException).code === 'ENOENT' ? 'the program isn’t there' : err.message }, output?.path))
       resolve(false)
     })
   })
   if (played) {
     const began = performance.now()
-    child.on('exit', () => {
-      addPlaytime(played, (performance.now() - began) / 1000).catch((err) => console.error('steamtv: play time:', err))
+    const seconds = (): number => (performance.now() - began) / 1000
+    child.on('exit', (code, signal) => {
+      addPlaytime(played, seconds()).catch((err) => console.error('steamtv: play time:', err))
+      void record?.then((r) => noteEnd(r, { code, signal }, output?.path, child.pid, seconds)).finally(stopWatching)
     })
   }
   child.unref()

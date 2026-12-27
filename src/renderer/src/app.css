@@ -2402,6 +2402,12 @@ button {
   gap: 24px;
 }
 
+/* Three buttons, each on one line. */
+.launch-trouble .dialog-button {
+  padding: 14px 30px;
+  white-space: nowrap;
+}
+
 .dialog-button:disabled {
   opacity: 0.4;
 }

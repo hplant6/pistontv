@@ -158,6 +158,20 @@ A few changes are done at once, with **Undo**. More, or ones Piston AI chose, co
 
 Each button does one thing, so moving one swaps the two. Holding a button to do something else isn't possible.
 
+### Find out what's wrong
+
+When a game closes as soon as it starts, pistonTV tells you, with the reason if it can see one. Choose **Ask Piston AI** to look further, or ask any time:
+
+- "Why won't this game start?"
+- "This keeps closing by itself"
+- "Why is there no music?"
+
+It checks the game's files, whether its emulator is installed, the console files (BIOS) it needs, how the last tries went and what the emulator said. Then it tells you the likeliest cause and what to do.
+
+It can open the game in another emulator you have, with **Undo**, or have Steam check a Steam game's files. It can't supply a BIOS, keys or a game: those have to come from your own console, and it tells you which file goes where.
+
+Steam starts its own games, so pistonTV can't see why one of those closed. It only knows what Steam's records say about the install.
+
 ### When it asks first
 
 Reading files and searching the web always go ahead. Ordinary commands and edits go ahead too: Claude Code's own safety check stops anything risky.

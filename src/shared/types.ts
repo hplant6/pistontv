@@ -641,6 +641,16 @@ export interface SetupRow {
   on: boolean
 }
 
+/** A game that closed as it started. */
+export interface LaunchTrouble {
+  id: string
+  title: string
+  /** How long it ran; missing if it never did. */
+  seconds?: number
+  /** What pistonTV found wrong, when it's plain. */
+  why?: string
+}
+
 /** Where someone was when they spoke to the assistant, for "this tab" and "more like this one". */
 export interface Here {
   /** The screen they're on, and the ones before it, latest first. */
@@ -674,6 +684,8 @@ export interface AppChange {
 export type ClaudeEvent =
   /** A change offered, applied or undone: its card, new or as it is now. */
   | { type: 'change'; change: AppChange }
+  /** The assistant wants the page's side of how pistonTV is doing (answered with claude.checkup). */
+  | { type: 'checkup'; id: number }
   /** A setup was saved: Settings lists them again. */
   | { type: 'setups' }
   /** Suggestions to show with the reply. */
@@ -1299,6 +1311,8 @@ export interface SteamTvApi {
   /** Resolves false when there is nothing on this box to launch for the item. */
   launch(kind: LaunchKind, id: string, name?: string): Promise<boolean>
   /** Select + Start is closing an app (name if known), then done; returns an unsubscribe. */
+  /** A game pistonTV started gave up by itself. */
+  onTrouble(callback: (trouble: LaunchTrouble) => void): () => void
   onClosing(callback: (state: { active: boolean; name?: string }) => void): () => void
   /** True while another app (Steam's menu) has gamescope's input focus, which our window isn't told about. */
   onSteamFocus(callback: (away: boolean) => void): () => void
@@ -1583,6 +1597,7 @@ export interface SteamTvApi {
     applyChange(id: string): Promise<string | null>
     undoChange(id: string): Promise<string | null>
     keepChange(id: string): Promise<string | null>
+    checkup(id: number, page: Record<string, unknown>): void
     /** Starts a new conversation. */
     reset(): void
     /** Stops speaking this reply (it's still written; the next is spoken). */

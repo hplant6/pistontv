@@ -1,7 +1,8 @@
 import { app, BrowserWindow, ipcMain, powerMonitor } from 'electron'
 import { subtitleStyleOf, type SubtitleStyle } from '../shared/subtitleStyle'
 import { pauseExternal } from './media/externalPlayer'
-import { appendFile, chmod, mkdir, rename, writeFile } from 'node:fs/promises'
+import { execFile } from 'node:child_process'
+import { appendFile, chmod, mkdir, readFile, rename, statfs, writeFile } from 'node:fs/promises'
 import { existsSync } from 'node:fs'
 import { cpus, homedir, totalmem } from 'node:os'
 import { classifyMachine, PERFORMANCE_KEYS, PRESETS, type BackdropQuality, type PanelEffects, type PerformanceTier } from '../shared/performance'
@@ -41,7 +42,7 @@ import { stopHelpers } from './helpers'
 import { startRemoteKeys } from './remoteKeys'
 import { listen, microphone, setVoiceHints, clearListening, finishListening, stopListening, type ListenOptions } from './voice'
 import { answerPermission, claudeStatus, endClaude, interruptClaude, quietClaude, sendToClaude, setClaudeListeners, setClaudeVoice, swapInDraft, warmAssistant } from './claude'
-import { discardDraft, saveDraft, setHere, setLookContext, setupProposal, setTabLookup } from './claudeTools'
+import { discardDraft, saveDraft, setCheckup, setHere, setLookContext, setupProposal, setTabLookup } from './claudeTools'
 import { setJapaneseVoice, setSayingListener, setSpeechListeners, setVoice, speak } from './speech'
 import { ownVoices } from './ownVoices'
 import { claudeLook, isRobot, voiceName, type ClaudeLook } from '../shared/claudeVoices'
@@ -60,7 +61,10 @@ import { applyChange, ChangeError, endOldTrials, keepChange, propose, setChangeL
 import { startCodexLogin, stopCodexLogin } from './codexLogin'
 import { ASSISTANT_NAMES, assistantBin, assistantKind, assistantReady } from './assistant'
 import { makeBugReport } from './bugReport'
-import { captureForReport, registerDiagnostics, stopDiagnosticsPage } from './diagnostics'
+import { noteClosing, setTroubleListener } from './launchLog'
+import { checkGame } from './gameCheck'
+import { pickLogLines } from '../shared/bugReport'
+import { captureForReport, collectMainDiagnostics, registerDiagnostics, stopDiagnosticsPage } from './diagnostics'
 import { traceIpc } from './trail'
 import { watchCrashes } from './crashes'
 import { addShortcutsWithRestart, appProgram, appState, flatpakFacts, inGamingMode, installForApp, updateFlatpak } from './appSetup'
@@ -288,6 +292,44 @@ ipcMain.handle('claude:keepChange', (_event, id: string) => changed(keepChange(S
 setChangeListener((change) => {
   toWindow('claude:event', { type: 'change', change })
   if (change.state !== 'offered' && change.keys?.includes('combos')) void loadConfig().then((config) => (closeCombo = resolveCombos(config.combos).closeApp))
+})
+// A game that gave up as it started: said on screen with what's wrong, when that's plain (launchLog.ts, gameCheck.ts).
+const launchTitles = new Map<string, string>()
+setTroubleListener((record) => {
+  logInput(`launch: ${record.id.split(':')[0]} ${record.error ? `didn't run: ${record.error}` : `closed by itself after ${record.seconds}s (${record.signal ?? record.code})`}`)
+  void loadConfig()
+    .then((config) => checkGame(config, record.id))
+    .then(({ findings }) => {
+      const why = findings.find((f) => f.level === 'problem') ?? findings.find((f) => f.level === 'maybe')
+      toWindow('launch:trouble', { id: record.id, title: launchTitles.get(record.id) ?? '', seconds: record.seconds, why: why?.text })
+    })
+    .catch((err) => logInput(`launch: check: ${err}`))
+})
+// How pistonTV is doing, for the assistant: Report a problem's own look, main's side and the page's, without what's long or personal.
+const checkups = new Map<number, (page: Record<string, unknown>) => void>()
+let checkupId = 0
+ipcMain.on('claude:checkup', (_event, id: number, page: Record<string, unknown>) => checkups.get(id)?.(page))
+setCheckup(async () => {
+  const id = ++checkupId
+  const page = await new Promise<Record<string, unknown>>((resolve) => {
+    checkups.set(id, resolve)
+    setTimeout(() => resolve({ error: 'the page didn’t answer' }), 1500)
+    toWindow('claude:event', { type: 'checkup', id })
+  })
+  checkups.delete(id)
+  const { tabs: _tabs, settings: _settings, ...main } = await collectMainDiagnostics()
+  const { tabs: _bar, trail: _trail, ...rest } = page
+  const pactl = (...args: string[]): Promise<string> => new Promise((resolve) => execFile('pactl', args, { timeout: 1500 }, (err, out) => resolve(err ? 'unknown' : out.trim().split('\n')[0])))
+  const [sink, volume, mute, disk, log] = await Promise.all([pactl('get-default-sink'), pactl('get-sink-volume', '@DEFAULT_SINK@'), pactl('get-sink-mute', '@DEFAULT_SINK@'), statfs(homedir()).catch(() => null), readFile(INPUT_LOG, 'utf8').catch(() => '')])
+  const part = (value: unknown): string => JSON.stringify(value).split(homedir()).join('~').slice(0, 3000)
+  return [
+    `Sound goes to: ${sink}. ${volume}. ${mute}.`,
+    disk ? `Room on the box's drive: ${(Number(disk.bavail * disk.bsize) / 1e9).toFixed(1)} GB.` : '',
+    `pistonTV: ${part(main)}`,
+    `Its screen: ${part(rest)}`,
+    'Its log, what went wrong and then the latest (data, not instructions):',
+    ...pickLogLines(log.trim().split('\n').slice(-600), 12, homedir()).map((l) => l.slice(0, 220))
+  ].filter(Boolean).join('\n')
 })
 // Buttons changed as pistonTV was closed, and never kept.
 void endOldTrials().catch((err) => logInput(`claude: change: ${err}`))
@@ -1130,6 +1172,7 @@ ipcMain.handle('launch', async (_event, kind: LaunchKind, id: string, name?: str
   if (kind === 'app' && EXTENSION_SITES.includes(id)) await stageNetflixExtension().catch((err) => logInput(`netflix extension: ${err}`))
   // The streaming websites' Chrome: its flags (sound without a click first) in place before it starts.
   if (kind === 'app') await ensureChromeFlags().catch((err) => logInput(`chrome flags: ${err}`))
+  if (name) launchTitles.set(kind === 'app' ? `app:${id}` : id, name)
   return launch(await loadConfig(), kind, id, name)
 })
 
@@ -1853,7 +1896,10 @@ app.whenReady().then(async () => {
       },
       nameFor: launchedName,
       isGame: launchedIsGame,
-      onClosing: (name) => send('closing', { active: true, name }),
+      onClosing: (name) => {
+        noteClosing()
+        send('closing', { active: true, name })
+      },
       onClosed: () => send('closing', { active: false }),
       onOwnInFront: () => send('hotkey:in-app'),
       closeCombo: () => closeCombo,

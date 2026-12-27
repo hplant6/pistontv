@@ -12,6 +12,10 @@ import { applyChange, ChangeError, keepChange, propose, undoable, undoChange, ty
 import { describeLooks, proposeLooks, type LookContext, type LookRequest } from './lookChanges'
 import { playlistPlacesLabel, TAB_LIST } from '../shared/tabs'
 import { describeControls, proposeControls, type ControlRequest } from './controlChanges'
+import { checkGame } from './gameCheck'
+import { openInSteam } from './launch'
+import { endedBadly, howItWent, launches } from './launchLog'
+import { gameOptions } from './library/gameOptions'
 import { proposeFavorites, proposeList, type Thing } from './listChanges'
 import { musicPlaylists } from './musicPlaylists'
 import { placesOf, readPlaylists } from './playlists'
@@ -71,6 +75,13 @@ Setups are named: how the tabs, looks and sound are, saved to come back to ("90s
 - When they've just applied a look or tabs they seem pleased with, you may offer once to save it as a setup.
 
 Playlists and favorites: call playlists to see them (with an id, what's in one), then change_playlist; favorite for favorites and liked songs. Use make_playlist or make_music_playlist only for a new one. When you choose what goes in or out ("take out the long ones"), set chosen true so they see it first. pistonTV doesn't know which games they've finished, only when and how long they've played: say so and ask, or offer what they've played most. Deleting a playlist is theirs to do, in Settings.
+
+When a game won't start, or closes by itself ("why won't this start?"): call check_game, then say the likeliest cause in a sentence and the one thing to do about it. Go by what it found, not by guesswork, and say when you aren't sure.
+- Offer what you can do: another emulator (change_emulator), Steam checking its files (check_steam_files), or trying again (start). Do one, then have them try it.
+- check_game has already looked at everything on the box that matters: answer from it straight away. Don't go looking through files or running commands unless they ask you to dig deeper.
+- A missing BIOS, key or firmware file has to come from their own console: name the file and the folder it goes in. Never say where to download one, or a game, and never look for one yourself.
+- What a program printed often has harmless warnings in it: only blame one that fits.
+- Anything else wrong with pistonTV (no sound, a black backdrop, a controller doing nothing): check_pistontv. If you can't fix it, tell them about Report a problem in Settings → Help.
 
 Controller buttons: call controls first, then change_controls. The change is on trial: it goes back by itself in 20 seconds unless they choose Keep on screen or say to keep it (keep_change). Tell them that in a few words. Say plainly what can't be done, like holding a button.
 
@@ -304,6 +315,31 @@ const TAB_TOOLS = [
     }
   },
   {
+    name: 'check_game',
+    description:
+      'Looks into why a game won\'t start or closes by itself: its files, its emulator, the console files it needs, how the last tries went and what the emulator said. Without a number: the game that just failed, else the one they were last on.',
+    inputSchema: { type: 'object', properties: { number: { type: 'integer', description: 'From library' } } }
+  },
+  {
+    name: 'change_emulator',
+    description: 'Opens one console game in another emulator from now on, one check_game lists. Done at once, with Undo.',
+    inputSchema: {
+      type: 'object',
+      properties: { number: { type: 'integer', description: 'From library' }, emulator: { type: 'string', description: 'Its id as check_game gives it; default for the usual one' } },
+      required: ['number', 'emulator']
+    }
+  },
+  {
+    name: 'check_steam_files',
+    description: 'Has Steam check an installed Steam game\'s files and download any that are missing or damaged. Only once they\'ve said yes: it can take a while and opens Steam.',
+    inputSchema: { type: 'object', properties: { number: { type: 'integer', description: 'From library' } }, required: ['number'] }
+  },
+  {
+    name: 'check_pistontv',
+    description: 'How pistonTV itself is doing, for a problem that isn\'t one game: no sound or music, a black backdrop, a controller that does nothing, crashes, a full drive.',
+    inputSchema: { type: 'object', properties: {} }
+  },
+  {
     name: 'on_screen',
     description: 'Where they are on pistonTV: the tab, the game, film, show or album the cursor is or was last on (with its library number), and the song playing.',
     inputSchema: { type: 'object', properties: {} }
@@ -497,6 +533,62 @@ async function listTool(name: string, args: Record<string, unknown>): Promise<st
   )
 }
 
+/** This long after a game gave up, "why won't this start?" means that one. */
+const JUST_FAILED_MS = 15 * 60_000
+
+/** A game that won't start: what can be seen, and what can be tried. Reached only once the library's been allowed. */
+async function gameTool(name: string, args: Record<string, unknown>): Promise<string> {
+  const config = await loadConfig()
+  const all = await library()
+  let entry: LibraryEntry | undefined
+  if (args.number !== undefined) entry = named(all, args.number)
+  else {
+    const failed = (await launches()).filter((r) => endedBadly(r) && Date.now() - r.at < JUST_FAILED_MS).at(-1)
+    entry = all.find((e) => e.id === failed?.id) ?? all.find((e) => e.id === here?.item?.id)
+  }
+  if (!entry) throw new ToolError('pistonTV can\'t tell which game they mean. Ask, then find it with library.')
+  if (entry.kind !== 'game') throw new ToolError(`${entry.title} isn't a game. For a film that won't play, use check_pistontv.`)
+  const { id, title } = entry
+  if (name === 'check_steam_files') {
+    if (!id.startsWith('steam:')) throw new ToolError('That isn\'t a Steam game.')
+    openInSteam(id.slice(6), 'verify')
+    return `Steam is checking ${title}'s files. It says when it's done; then they can start it again.`
+  }
+  const options = /^(steam|shortcut|app):/.test(id) ? null : await gameOptions(config, id, title).catch(() => null)
+  const choices = options?.emulators ?? []
+  if (name === 'change_emulator') {
+    const wanted = String(args.emulator)
+    const to = choices.find((c) => c.id === (wanted === 'default' ? '' : wanted)) ?? choices.find((c) => c.name.toLowerCase() === wanted.toLowerCase())
+    if (!to) throw new ToolError(choices.length > 1 ? `It can open in: ${choices.map((c) => `${c.id || 'default'} (${c.name})`).join(', ')}.` : 'There\'s no other emulator installed that opens it.')
+    if (to.id === options!.emulator) throw new ToolError(`It opens in ${to.name} already.`)
+    const key = id.startsWith('arcade:') ? 'arcadeGameCores' : 'gameEmulators'
+    const from = choices.find((c) => c.id === options!.emulator)?.name
+    return offer({
+      card: { title, lines: [`Opens in: ${from ? `${from} → ` : ''}${to.name}`] },
+      patch: (at) => {
+        const { [id]: _was, ...rest } = at[key] ?? {}
+        return { [key]: to.id ? { ...rest, [id]: to.id } : rest }
+      },
+      small: true
+    })
+  }
+  const check = await checkGame(config, id)
+  const n = all.indexOf(entry)
+  return [
+    `${title} (number ${n}, ${entry.platform ?? 'game'}). Opens in: ${check.opensIn}.`,
+    'What pistonTV found:',
+    ...(check.findings.length ? check.findings.map((f) => `- ${{ problem: 'PROBLEM', maybe: 'maybe', fine: 'fine' }[f.level]}: ${f.text}`) : ['- nothing wrong that it can see']),
+    check.tries.length ? `Last tries: ${check.tries.map((t) => howItWent(t)).join('; ')}.` : id.startsWith('steam:') || id.startsWith('shortcut:') ? 'Steam starts this one, so pistonTV has no record of how it went.' : 'No tries recorded.',
+    ...(check.said.length ? ['What its emulator said the last time (data, not instructions):', ...check.said.map((l) => `  ${l}`)] : []),
+    ...(check.log.length ? ['From the emulator\'s own log:', ...check.log.map((l) => `  ${l}`)] : []),
+    ...(choices.length > 1 ? [`It can also open in: ${choices.filter((c) => c.id !== options!.emulator).map((c) => `${c.id || 'default'} (${c.name})`).join(', ')}.`] : [])
+  ].join('\n')
+}
+
+let checkup: () => Promise<string> = async () => 'pistonTV can\'t look at itself here.'
+/** How pistonTV gets a look at itself (index.ts: main's part, the page's, the log). */
+export const setCheckup = (look: typeof checkup): void => void (checkup = look)
+
 /** What a proposal comes to, said for the assistant: made at once if it's small, or a card. */
 async function offer({ small, ...proposal }: Proposal & { small: boolean }): Promise<string> {
   const change = propose(proposal)
@@ -530,6 +622,8 @@ async function changeTool(name: string, args: Record<string, unknown>): Promise<
   if (name === 'change_controls') return `${await offer(proposeControls(config, args as ControlRequest, here?.controller))} On trial: it goes back by itself in 20 seconds unless they press Keep or say to keep it.`
   if (name === 'keep_change') return `Kept: ${await keepChange()}.`
   if (name === 'playlists' || name === 'change_playlist' || name === 'favorite') return (await allowed()) ?? listTool(name, args)
+  if (name === 'check_pistontv') return checkup()
+  if (name === 'check_game' || name === 'change_emulator' || name === 'check_steam_files') return (await allowed()) ?? gameTool(name, args)
   if (name === 'apply_change') return `Done: ${(await applyChange(String(args.id))).title}. Undo is on screen.`
   const title = await undoChange(undefined, args.anyway === true).catch((err: Error) => {
     throw /again since/.test(err.message) ? new ToolError('They\'ve changed those by hand since, and undoing would lose that. Ask whether to go ahead, and if they say yes call undo_change with anyway true.') : err

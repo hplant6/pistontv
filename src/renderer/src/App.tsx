@@ -9,7 +9,7 @@ import { CityRainBackground } from './background/CityRainBackground'
 import { useGpuGeneration } from './background/gpuRecovery'
 import { useWarmConsoles } from './background/ConsoleSpin'
 import { useWarmScenes } from './components/warmScenes'
-import { describeElement, registerDiagnostics } from './diagnostics'
+import { collectDiagnostics, describeElement, registerDiagnostics } from './diagnostics'
 import { AuroraBackground } from './background/AuroraBackground'
 import { DotWaveBackground } from './background/DotWaveBackground'
 import { HexFieldBackground } from './background/HexFieldBackground'
@@ -32,6 +32,7 @@ import { MusicTab } from './screens/MusicTab'
 import { SongMenu } from './music/SongMenu'
 import { PlaylistPicker } from './music/PlaylistPicker'
 import { LaunchOverlay } from './components/LaunchOverlay'
+import { LaunchTroubleDialog } from './components/LaunchTroubleDialog'
 import { ArtworkDialog } from './components/ArtworkDialog'
 import { RepairDialog } from './components/RepairDialog'
 import { UpdateDialog } from './components/UpdateDialog'
@@ -115,6 +116,7 @@ export function App() {
     () =>
       window.steamtv.claude.onEvent((event) => {
         if (event.type === 'change' && event.change.state !== 'offered') void takeChange(event.change)
+        else if (event.type === 'checkup') window.steamtv.claude.checkup(event.id, collectDiagnostics())
         else if (event.type === 'setups') window.dispatchEvent(new Event(SETTINGS_CHANGED_EVENT))
       }),
     []
@@ -391,6 +393,7 @@ export function App() {
       <PlaylistPicker />
       <SearchScreen apps={home?.allApps ?? []} logos={home?.platformLogos ?? {}} />
       <LaunchOverlay />
+      <LaunchTroubleDialog />
       <SleepPrompt />
       <ArtworkDialog />
       <GameDialog />

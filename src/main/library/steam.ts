@@ -162,6 +162,19 @@ export async function steamGameArt(steamRoot: string, userDir: string, appid: st
   return { portrait: local.portrait ?? fetched.portrait, wide: local.wide ?? fetched.wide }
 }
 
+/** What Steam's records on the box say about an install (its app manifest's StateFlags); null when there's none. */
+export async function steamState(steamRoot: string, appid: string): Promise<{ updateNeeded: boolean; updating: boolean; missing: boolean; corrupt: boolean; folder: boolean } | null> {
+  for (const folder of await libraryFolders(steamRoot)) {
+    const text = await readFile(join(folder, `appmanifest_${appid}.acf`), 'utf8').catch(() => null)
+    if (!text) continue
+    const manifest = parseTextVdf(text)
+    const flags = Number(childString(manifest, 'AppState', 'StateFlags')) || 0
+    const dir = childString(manifest, 'AppState', 'installdir')
+    return { updateNeeded: !!(flags & 2), missing: !!(flags & 32), corrupt: !!(flags & 128), updating: !!(flags & (256 | 1024)), folder: !dir || (await stat(join(folder, 'common', dir)).then(() => true, () => false)) }
+  }
+  return null
+}
+
 export interface SteamGameFacts {
   title: string
   /** Total minutes played (Steam's count). */

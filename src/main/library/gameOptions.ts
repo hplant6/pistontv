@@ -390,6 +390,15 @@ async function deleteTargets(config: Config, id: string): Promise<{ paths: strin
   throw new Error('Only console games can be deleted from here')
 }
 
+/** A game's own files: those there, and those its .cue, .gdi or .m3u names that aren't. */
+export async function gameFiles(config: Config, id: string): Promise<{ there: string[]; missing: string[] }> {
+  const found = await discGame(config, id)
+  if (!found) return { there: (await deleteTargets(config, id)).paths, missing: [] }
+  const all = new Set([found.game.path, ...found.game.discs])
+  for (const file of [...all]) for (const ref of await referencedFiles(file)) all.add(ref)
+  return { there: [...all].filter((f) => existsSync(f)), missing: [...all].filter((f) => !existsSync(f)) }
+}
+
 async function sizeOf(path: string): Promise<{ count: number; bytes: number }> {
   const info = await stat(path).catch(() => null)
   if (!info) return { count: 0, bytes: 0 }

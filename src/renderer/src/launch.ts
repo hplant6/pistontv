@@ -35,6 +35,11 @@ window.addEventListener('blur', () => {
 
 window.steamtv.onClosing(({ active, name }) => set(active ? { mode: 'closing', name } : null))
 
+// It gave up without ever coming up in front of us.
+window.steamtv.onTrouble(() => {
+  if (state?.mode === 'launching') set(null)
+})
+
 /** Calls back with what the overlay should show, or null; returns an unsubscribe. */
 export function onOverlay(listener: Listener): () => void {
   listeners.add(listener)
