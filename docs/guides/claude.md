@@ -91,6 +91,20 @@ Games scraped with ES-DE have their genre and number of players, which helps. Fo
 
 To turn it off, open the app's settings and choose **Off** under **Your library**.
 
+### Rearrange your tabs
+
+Ask for the tabs you want, and Claude works out which they are:
+
+- "Only show consoles from the 90s"
+- "Put Super Nintendo and Genesis first"
+- "Put all the Sega ones together in one tab"
+- "Hide the computers"
+- "Tidy up my tabs" (it offers a few ways to do it)
+
+A bigger change comes up as a card with the new top bar on it. Press **Apply**, or say yes. Hiding or moving a tab or two is done at once. Either way, **Undo** on the card puts things back, or say "put it back": it remembers your last 20 changes, even after a restart.
+
+Hiding a tab never touches its games, and Claude can't delete a tab you've made. **Settings → Tabs** still has everything too.
+
 ### When it asks first
 
 Reading files and searching the web always go ahead. Ordinary commands and edits go ahead too: Claude Code's own safety check stops anything risky.

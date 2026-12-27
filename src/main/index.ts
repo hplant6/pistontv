@@ -41,7 +41,7 @@ import { stopHelpers } from './helpers'
 import { startRemoteKeys } from './remoteKeys'
 import { listen, microphone, setVoiceHints, clearListening, finishListening, stopListening, type ListenOptions } from './voice'
 import { answerPermission, claudeStatus, endClaude, interruptClaude, quietClaude, sendToClaude, setClaudeListeners, setClaudeVoice, swapInDraft, warmAssistant } from './claude'
-import { discardDraft, saveDraft } from './claudeTools'
+import { discardDraft, saveDraft, setTabLookup } from './claudeTools'
 import { setJapaneseVoice, setSayingListener, setSpeechListeners, setVoice, speak } from './speech'
 import { ownVoices } from './ownVoices'
 import { claudeLook, isRobot, voiceName, type ClaudeLook } from '../shared/claudeVoices'
@@ -54,6 +54,7 @@ import { smartSearch } from './claudeSearch'
 import { freshenGamePlaylists } from './playlistFresh'
 import { startClaudeLogin, stopClaudeLogin } from './claudeLogin'
 import { findServers, localModels, serverUrl } from './localModel'
+import { applyChange, ChangeError, setChangeListener, undoChange } from './appChanges'
 import { startCodexLogin, stopCodexLogin } from './codexLogin'
 import { ASSISTANT_NAMES, assistantBin, assistantKind, assistantReady } from './assistant'
 import { makeBugReport } from './bugReport'
@@ -267,6 +268,19 @@ ipcMain.on('claude:interrupt', () => interruptClaude())
 ipcMain.handle('claude:swapInDraft', (_event, id: string, index: number) => swapInDraft(String(id), Number(index)))
 ipcMain.handle('claude:saveDraft', (_event, id: string, keep: number[], places?: PlaylistPlace[]) => saveDraft(String(id), Array.isArray(keep) ? keep.map(Number) : [], Array.isArray(places) ? places.map(String) as PlaylistPlace[] : undefined))
 ipcMain.handle('claude:discardDraft', (_event, id: string) => discardDraft(String(id)))
+// A change's card (appChanges.ts): Apply, then Undo.
+const changed = (did: Promise<unknown>): Promise<string | null> =>
+  did.then(
+    () => null,
+    (err) => {
+      logInput(`claude: change: ${err}`)
+      return err instanceof ChangeError ? err.message : 'That didn’t work. Try again.'
+    }
+  )
+ipcMain.handle('claude:applyChange', (_event, id: string) => changed(applyChange(String(id))))
+ipcMain.handle('claude:undoChange', (_event, id: string) => changed(undoChange(String(id))))
+setChangeListener((change) => toWindow('claude:event', { type: 'change', change }))
+setTabLookup(tabsWithContent, async (config) => new Map((await consoleCounts(config)).map((n, i) => [CONSOLE_TABS[i] as string, n])))
 ipcMain.on('claude:reset', () => endClaude())
 ipcMain.on('claude:answer', (_event, id: string, allow: boolean) => answerPermission(id, allow === true))
 // A game tab's sections, from its Customize window.

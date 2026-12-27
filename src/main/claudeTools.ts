@@ -4,10 +4,12 @@ import { createServer, type IncomingMessage, type Server, type ServerResponse } 
 import type { AddressInfo } from 'node:net'
 import { homedir } from 'node:os'
 import { dirname, join } from 'node:path'
-import type { ClaudeEvent, MusicTags, PlaylistPlace } from '../shared/types'
+import type { ClaudeEvent, HideableTab, MusicTags, PlaylistPlace } from '../shared/types'
 import { isPlaylistTab } from '../shared/tabs'
 import { findInLibrary, libraryOverview, pickCards, readLibrary, type LibraryEntry, type LibraryQuery } from './claudeLibrary'
-import { loadConfig, saveConfig } from './config'
+import { loadConfig, saveConfig, type Config } from './config'
+import { applyChange, ChangeError, propose, undoable, undoChange } from './appChanges'
+import { describeTabs, proposeTabs, type TabRequest } from './tabChanges'
 import { ASSISTANT_NAMES, assistantKind, localServer } from './assistant'
 import { createPlaylistFrom } from './playlists'
 import { findMusic, musicOverview, type MusicQuery } from './claudeMusicTool'
@@ -44,7 +46,13 @@ export const LIBRARY_PROMPT = `You can see and use the pistonTV library (the use
 - Show three picks, best first (fewer if fewer truly fit). Each reason is under 15 words and about them or tonight, not a description from the box.
 - The cards show the titles and reasons, so after show_picks say one or two sentences: which you'd choose and why. Don't read out the list.
 - Only call start when they ask to play, start or open something, or say yes to your offer to. Only call make_playlist when they ask for a playlist.
-- If library says they said no, don't look for the same information in files. Suggest in general terms instead.`
+- If library says they said no, don't look for the same information in files. Suggest in general terms instead.
+
+You can change pistonTV's tabs when they ask: which show, which come first, and new tabs gathering several systems.
+- Call tabs first, every time: it says what each system is (console, handheld, computer or arcade; maker; year) and where it is now. Go by what it says, not memory. "Consoles from the 90s" is the ones it calls console with years 1990 to 1999, and one from a year or two before that people know from that decade (the Genesis, 1989); treat a machine and its other countries' names alike (Genesis and Mega Drive).
+- Then change_tabs, once for a clear request. A bigger change is only offered, as a card with Apply: say in one sentence what it does and that they can press Apply or say yes. When they say yes, call apply_change. If they were vague ("tidy up my tabs"), offer two or three different ones, calling change_tabs for each.
+- One that says it's done is done: say so in a few words. Asked to undo it, or put things back, call undo_change.
+- These are the only settings you can change this way so far. Asked for another, say where it is in Settings rather than trying.`
 
 export const TOOLS = [
   {
@@ -140,6 +148,55 @@ export const TOOLS = [
   }
 ]
 
+const TAB_TOOLS = [
+  {
+    name: 'tabs',
+    description: 'pistonTV\'s tabs: each one\'s "id | name | what it is, maker, year | games | where it is" (bar, more, or hidden).',
+    inputSchema: { type: 'object', properties: {} }
+  },
+  {
+    name: 'change_tabs',
+    description: 'Changes which tabs show and where. Offers it as a card to apply; a small change is made at once. Takes ids from tabs.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        title: { type: 'string', description: 'What it does, in 2 to 5 words: 90s consoles only' },
+        only: { type: 'array', items: { type: 'string' }, description: 'Of the tabs with games (Steam included), show only these and hide the rest. Apps, Video and Music stay as they are' },
+        show: { type: 'array', items: { type: 'string' }, description: 'Hidden tabs to show' },
+        hide: { type: 'array', items: { type: 'string' } },
+        first: { type: 'array', items: { type: 'string' }, description: 'Tabs to put first in the top bar, in this order' },
+        more: { type: 'array', items: { type: 'string' }, description: 'Tabs to move out of the bar into More' },
+        combine: {
+          type: 'object',
+          description: 'A new tab gathering several systems\' games',
+          properties: {
+            name: { type: 'string', description: 'At most 16 characters' },
+            systems: { type: 'array', items: { type: 'string' } },
+            hide_own: { type: 'boolean', description: 'Hide those systems\' own tabs' }
+          },
+          required: ['name', 'systems']
+        }
+      },
+      required: ['title']
+    }
+  },
+  {
+    name: 'apply_change',
+    description: 'Makes a change that was offered, once they\'ve said yes to it.',
+    inputSchema: { type: 'object', properties: { id: { type: 'string', description: 'As change_tabs gave it' } }, required: ['id'] }
+  },
+  {
+    name: 'undo_change',
+    description: 'Puts pistonTV back as it was before the last change made this way. Again, and the one before.',
+    inputSchema: {
+      type: 'object',
+      properties: { anyway: { type: 'boolean', description: 'Even though they\'ve changed those settings by hand since: only once they\'ve said so' } }
+    }
+  }
+]
+TOOLS.push(...(TAB_TOOLS as unknown as typeof TOOLS))
+const CHANGE_TOOLS = new Set(TAB_TOOLS.map((t) => t.name))
+
 const REPLACE_TOOL = {
   name: 'replace_in_draft',
   description: 'Puts another song or item in one place of a draft playlist. Only when the TV asks for a swap.',
@@ -201,6 +258,35 @@ async function allowed(): Promise<string | null> {
   return answer === 'allow' ? null : SAID_NO
 }
 
+type TabLookup = (config: Config) => Promise<HideableTab[]>
+let tabsNow: TabLookup = async () => []
+let gamesIn: (config: Config) => Promise<Map<string, number>> = async () => new Map()
+/** Which tabs have something in them, and how many games: from the main process, which works them out. */
+export function setTabLookup(tabs: TabLookup, games: typeof gamesIn): void {
+  tabsNow = tabs
+  gamesIn = games
+}
+
+/** pistonTV's own tabs. They say nothing of what's been played, so the library's question isn't asked for them (and how many games is left out until it's been allowed). */
+async function changeTool(name: string, args: Record<string, unknown>): Promise<string> {
+  const config = await loadConfig()
+  if (name === 'tabs') return describeTabs(config, await tabsNow(config), config.claudeLibrary === true ? await gamesIn(config) : undefined)
+  if (name === 'change_tabs') {
+    const { small, ...proposal } = proposeTabs(config, await tabsNow(config), args as TabRequest, tabsNow)
+    const change = propose(proposal)
+    const what = `${change.lines.join('. ')}. The top bar: ${change.bar!.join(', ')}.`
+    if (!small) return `Offered on screen as a card (${change.id}), not done yet. ${what} They can press Apply, or say yes and you call apply_change with ${change.id}.`
+    await applyChange(change.id)
+    return `Done, with Undo on screen. ${what}`
+  }
+  if (name === 'apply_change') return `Done: ${(await applyChange(String(args.id))).title}. Undo is on screen.`
+  const title = await undoChange(undefined, args.anyway === true).catch((err: Error) => {
+    throw /again since/.test(err.message) ? new ToolError('They\'ve changed those settings by hand since, and undoing would lose that. Ask whether to go ahead, and if they say yes call undo_change with anyway true.') : err
+  })
+  const next = (await undoable())[0]
+  return `Undone: ${title}. ${next ? `The one before it was ${next.title}.` : 'There are no more to undo.'}`
+}
+
 class ToolError extends Error {}
 
 const named = (list: LibraryEntry[], n: unknown): LibraryEntry => {
@@ -211,6 +297,7 @@ const named = (list: LibraryEntry[], n: unknown): LibraryEntry => {
 
 /** Runs a tool; what it returns is for Claude to read. */
 export async function callTool(name: string, args: Record<string, unknown>): Promise<string> {
+  if (CHANGE_TOOLS.has(name)) return changeTool(name, args)
   const no = await allowed()
   if (no) return no
   if (name === 'music' || name === 'play_music' || name === 'make_music_playlist') return musicTool(name, args)
@@ -390,7 +477,7 @@ export async function runTool(name: string, args: Record<string, unknown>): Prom
     return { text, failed: false }
   } catch (err) {
     host?.log(`claude: tool ${name} failed: ${err}`)
-    return { text: err instanceof ToolError ? err.message : 'That failed inside pistonTV.', failed: true }
+    return { text: err instanceof ToolError || err instanceof ChangeError ? err.message : 'That failed inside pistonTV.', failed: true }
   }
 }
 

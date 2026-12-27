@@ -619,7 +619,20 @@ export interface ClaudeDraft {
   items?: RecentItem[]
 }
 
+/** A change to pistonTV the assistant offers or has made (its tabs, to begin with): a card with Apply, then Undo. */
+export interface AppChange {
+  id: string
+  title: string
+  state: 'offered' | 'applied' | 'undone'
+  /** The top bar as it would be: its tabs' names, in order. */
+  bar?: string[]
+  /** What it does, a line each. */
+  lines: string[]
+}
+
 export type ClaudeEvent =
+  /** A change offered, applied or undone: its card, new or as it is now. */
+  | { type: 'change'; change: AppChange }
   /** Suggestions to show with the reply. */
   | { type: 'picks'; picks: ClaudePick[] }
   /** Asked to start something: it opens, and the conversation closes. */
@@ -1523,6 +1536,9 @@ export interface SteamTvApi {
     /** A draft's Save: the places kept become a playlist (a game or film one shown on `places`: Home, or tabs). */
     saveDraft(id: string, keep: number[], places?: PlaylistPlace[]): Promise<{ name: string; kind: 'music' | 'library'; playlist: string }>
     discardDraft(id: string): Promise<void>
+    /** A change's card: do it, or put things back. Resolves with why not, or null. */
+    applyChange(id: string): Promise<string | null>
+    undoChange(id: string): Promise<string | null>
     /** Starts a new conversation. */
     reset(): void
     /** Stops speaking this reply (it's still written; the next is spoken). */

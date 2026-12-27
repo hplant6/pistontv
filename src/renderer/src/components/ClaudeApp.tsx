@@ -3,7 +3,7 @@ import { tabLabel } from '../../../shared/tabs'
 import { playQueue } from '../music/player'
 import { reloadPlaylists } from '../music/playlists'
 import { Fragment, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
-import type { AssistantKind, ClaudeEvent, ClaudeLoginState, ClaudePick, ClaudeStatus, RecentItem, VisualizerPower, VoiceState } from '../../../shared/types'
+import type { AppChange, AssistantKind, ClaudeEvent, ClaudeLoginState, ClaudePick, ClaudeStatus, RecentItem, VisualizerPower, VoiceState } from '../../../shared/types'
 import { refreshAssistant, setAssistant, useAssistant } from '../assistant'
 import { DEFAULT_CONTROLS, type Controls } from '../../../shared/controls'
 import { CLAUDE_QUIET_EVENT, CLAUDE_TALK_EVENT, type Direction, focus, OWN_DIRECTION_EVENT, useTrapCloseSlot } from '../input/focus'
@@ -12,6 +12,8 @@ import { play } from '../input/sounds'
 import { claudeLook, type ClaudeLook, type OwnVoice } from '../../../shared/claudeVoices'
 import { ButtonIcon, useControllerFamily } from './ButtonIcon'
 import { ClaudePicks } from './ClaudePicks'
+import { refreshTabs } from '../availableTabs'
+import { ChangeCard } from './ChangeCard'
 import { DraftCard, DraftReview, nextInReview, type DraftState, type SaveHow } from './ClaudeDraft'
 import { setBackground } from '../music/background'
 import { toast } from './Toast'
@@ -58,6 +60,8 @@ interface Message {
   picks?: ClaudePick[]
   /** A draft playlist that came with it (its id in `drafts`). */
   draft?: string
+  /** Changes to pistonTV offered or made with it. */
+  changes?: AppChange[]
 }
 
 /** What the conversation is doing: the button and the line under it follow this. */
@@ -520,7 +524,7 @@ function Conversation({ onClose, question }: { onClose: () => void; question: st
       setWorking(null)
       replyDone.current = true
       speaking.current = false
-      setMessages((m) => (m.length && m[m.length - 1].role === 'claude' && !m[m.length - 1].text && !m[m.length - 1].picks ? m.slice(0, -1) : m))
+      setMessages((m) => (m.length && m[m.length - 1].role === 'claude' && !m[m.length - 1].text && !m[m.length - 1].picks && !m[m.length - 1].changes ? m.slice(0, -1) : m))
     }
     if (noMicRef.current) return setPhase('idle')
     typedLast.current = false
@@ -616,7 +620,7 @@ function Conversation({ onClose, question }: { onClose: () => void; question: st
       delete rest[id]
       return rest
     })
-    setMessages((m) => m.map((msg) => (msg.draft === id ? { ...msg, draft: undefined } : msg)).filter((msg) => msg.role === 'user' || msg.text || msg.picks || msg.draft))
+    setMessages((m) => m.map((msg) => (msg.draft === id ? { ...msg, draft: undefined } : msg)).filter((msg) => msg.role === 'user' || msg.text || msg.picks || msg.draft || msg.changes))
     toast('Draft discarded')
   }
 
@@ -808,6 +812,18 @@ function Conversation({ onClose, question }: { onClose: () => void; question: st
         playQueue(songs, 0)
       } else if (event.type === 'musicPlaylists') {
         void reloadPlaylists()
+      } else if (event.type === 'change') {
+        const { change } = event
+        // The bar behind this follows at once.
+        if (change.state !== 'offered') void refreshTabs()
+        setMessages((m) => {
+          if (m.some((msg) => msg.changes?.some((c) => c.id === change.id)))
+            return m.map((msg) => (msg.changes ? { ...msg, changes: msg.changes.map((c) => (c.id === change.id ? change : c)) } : msg))
+          // Undone, from before this conversation: it has no card here.
+          if (change.state === 'undone') return m
+          const last = m[m.length - 1]
+          return last?.role === 'claude' ? [...m.slice(0, -1), { ...last, changes: [...(last.changes ?? []), change] }] : [...m, { role: 'claude', text: '', changes: [change] }]
+        })
       } else if (event.type === 'draft') {
         const d = event.draft
         setDrafts((all) => ({ ...all, [d.id]: { draft: d, keep: Array(d.kind === 'music' ? (d.songs?.length ?? 0) : (d.items?.length ?? 0)).fill(true), swapping: null } }))
@@ -1076,10 +1092,11 @@ function Conversation({ onClose, question }: { onClose: () => void; question: st
               </p>
             ) : (
               <Fragment key={i}>
-                {(m.text || (!working && !request && !m.picks && !m.draft)) && (
+                {(m.text || (!working && !request && !m.picks && !m.draft && !m.changes)) && (
                   <p className={`claude-reply${m.error ? ' error' : ''}`}>{m.text || <span className="claude-dots" aria-label="Thinking" />}</p>
                 )}
                 {m.picks && <ClaudePicks picks={m.picks} onPick={open} />}
+                {m.changes?.map((c) => <ChangeCard key={c.id} change={c} />)}
                 {m.draft && drafts[m.draft] && (
                   <DraftCard state={drafts[m.draft]} onPlay={(shuffle) => playDraft(m.draft!, shuffle)} onReview={() => openReview(m.draft!)} onSave={() => void saveDraft(m.draft!, {})} />
                 )}

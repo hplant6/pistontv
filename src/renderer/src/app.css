@@ -10804,6 +10804,35 @@ button {
   }
 }
 
+/* ── A change Claude offers or has made: the top bar as it would be, what else it does, Apply then Undo ── */
+.claude-change-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.claude-change-tab {
+  padding: 6px 16px;
+  border-radius: 999px;
+  background: var(--color-card-footer);
+  font-size: var(--text-body);
+  white-space: nowrap;
+}
+.claude-change-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  font-size: var(--text-body);
+  color: var(--color-text-dim, rgb(255 255 255 / 0.7));
+}
+.claude-change-lines p {
+  margin: 0;
+}
+.claude-draft.undone .claude-change-bar,
+.claude-draft.undone .claude-change-lines {
+  opacity: 0.45;
+}
+
 /* ── Claude's draft playlists: a card in the conversation, and Review over it ── */
 .claude-draft {
   border: 2px solid var(--color-panel-line);
