@@ -43,6 +43,9 @@ const MOODS: Record<HeadMood, Mood> = {
   asking: { ...CALM, pose: [0.05, 0.02, 0.16], drift: 0.05, widen: 0.8, wander: [0.0015, 0.001], glanceEvery: [2, 4] }
 }
 
+/** Piston thinking: its eyes are screens to be read, so it holds nearly still, facing you, head a little on one side. */
+const SCREENS: Mood = { ...CALM, pose: [0, -0.02, 0.05], drift: 0.03, look: [0.004, 0], wander: [0, 0], glanceEvery: [3, 5] }
+
 /** How far its base is turned, so the stripes up its side show. */
 const BASE_TURN = 0.3
 
@@ -251,7 +254,7 @@ export async function makeHead(renderer: THREE.WebGLRenderer, robot: ClaudeRobot
     camera,
     update(mood, mouth, dt) {
       t += dt
-      const now = MOODS[mood]
+      const now = mood === 'working' && !dome ? SCREENS : MOODS[mood]
       const talking = mood === 'speaking' || (mouth?.level ?? 0) > 0
       // About a turn a minute, wobbling: the reflections slide over the chrome.
       // (Piston's studio only sways: its lights stay by its sides, and it does the turning.)

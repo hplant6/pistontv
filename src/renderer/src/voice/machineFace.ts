@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import { terminalEyes } from './terminalEyes'
 
 // Piston, the PTV-1226: two studio cameras for a head, on a turntable (~/pistontv-models/robothead/tron2: robot.py, live.py).
 // Every moving part is an object of its own, named in Blender: camera lenses whose irises open and close, steel shutters
@@ -87,6 +88,8 @@ export function machineFace(root: THREE.Object3D): MachineFace {
   face.position.set(0, 20, 56.38)
   part('Head').add(face)
   const meter = display(face, own)
+  // Thinking, its eyes are screens: the one on the viewer's left has its thoughts.
+  const screens = terminalEyes([part('Pod_L'), part('Pod_R')], own)
   const heights = new Array<number>(COLUMNS).fill(0)
   const lit = new Float32Array(COLUMNS * ROWS)
   let open = 1
@@ -94,6 +97,7 @@ export function machineFace(root: THREE.Object3D): MachineFace {
 
   return {
     apply(f, t, dt) {
+      screens.update(f.thinking, f.still, t, dt)
       const voice = Math.max(f.open, f.round * 0.8, f.wide * 0.7)
       const b = f.blink
       // Thinking, it hunts for focus: the iris breathes and the knobs turn with it, a little at a time.

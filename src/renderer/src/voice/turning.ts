@@ -8,7 +8,8 @@ export const TURNS: Record<HeadMood, { turn: number; stay: [number, number] }> =
   resting: { turn: 0.42, stay: [9, 15] },
   // With you: nearly face on.
   listening: { turn: 0.2, stay: [60, 90] },
-  working: { turn: 0.86, stay: [3.4, 5] },
+  // Thinking, its eyes are screens (terminalEyes.ts): towards you, to be read.
+  working: { turn: 0.13, stay: [7, 11] },
   speaking: { turn: 0.09, stay: [5, 8] },
   asking: { turn: 0.26, stay: [60, 90] }
 }
