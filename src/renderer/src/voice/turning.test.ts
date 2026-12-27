@@ -25,5 +25,9 @@ describe('Turning', () => {
     expect(most).toBeGreaterThan(0.15)
     expect(most).toBeLessThan(0.36)
   })
-  it('turns away to think', () => expect(facing('working', 10).share).toBeLessThan(0.3))
+  it('faces you to think, its screens to be read', () => {
+    const { share, most } = facing('working', 10)
+    expect(share).toBe(1)
+    expect(most).toBeLessThan(0.2)
+  })
 })
