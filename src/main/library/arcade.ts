@@ -192,6 +192,16 @@ const PARTY = new Set(
   ].flatMap((sets) => sets.split(' '))
 )
 
+/** The early games sold as sit-down tables too, their screens upright, by set or by parent's: on a cocktail table (Henry 2026-12-26). */
+const TABLE = new Set(
+  [
+    // Namco's and Midway's
+    'puckman pacman pacplus mspacman superpac galaxian galaga digdug',
+    // Taito's, Atari's, Konami's, Sega's and others'
+    'invaders invadpt2 qix centiped milliped frogger scramble scobra amidar timeplt gyruss mooncrst phoenix pleiads crush ladybug'
+  ].flatMap((sets) => sets.split(' '))
+)
+
 /**
  * Every arcade set there is. The board tabs, Arcade's and the counts ask for them at the same moment: with one
  * config, they share one read of the folders (thousands of files) and MAME's names.
@@ -243,7 +253,7 @@ async function readArcadeGames(config: Config): Promise<ArcadeGame[]> {
           // A set MAME doesn't know in a CPS folder: its parent's board, else the folder's (cps2/), else CPS1's.
           board: board ?? (system.id === 'cps' ? ((Number(dir.slice(3)) || 1) as 1 | 2 | 3) : undefined),
           // In the MAME folders, Capcom's and the Neo Geo's games still play on their own cabinets (Henry 2026-12-23).
-          cabinet: DRIVING.has(set) || (parent && DRIVING.has(parent)) ? 'racing' : SHOOTING.has(set) || (parent && SHOOTING.has(parent)) ? 'shooting' : RIDING.has(set) || (parent && RIDING.has(parent)) ? 'riding' : PARTY.has(set) || (parent && PARTY.has(parent)) ? 'party' : system.id !== 'arcade' ? undefined : board ? 'cps' : neogeo.has(set) || (parent && neogeo.has(parent)) ? 'mvs' : undefined,
+          cabinet: DRIVING.has(set) || (parent && DRIVING.has(parent)) ? 'racing' : SHOOTING.has(set) || (parent && SHOOTING.has(parent)) ? 'shooting' : RIDING.has(set) || (parent && RIDING.has(parent)) ? 'riding' : PARTY.has(set) || (parent && PARTY.has(parent)) ? 'party' : TABLE.has(set) || (parent && TABLE.has(parent)) ? 'table' : system.id !== 'arcade' ? undefined : board ? 'cps' : neogeo.has(set) || (parent && neogeo.has(parent)) ? 'mvs' : undefined,
           year: Number(entry?.[1]) || undefined,
           path: join(root, dir, file),
           // A standalone emulator's sets have no other core to choose.

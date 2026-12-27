@@ -13,7 +13,7 @@ export interface RecentItem {
   title: string
   platform: string
   /** An arcade game with a cabinet of its own in the 3D game view: Capcom's CPS or the Neo Geo's MVS in the MAME folders, and driving, light gun, motorcycle and four-player games'. */
-  cabinet?: 'cps' | 'mvs' | 'racing' | 'shooting' | 'riding' | 'party'
+  cabinet?: 'cps' | 'mvs' | 'racing' | 'shooting' | 'riding' | 'party' | 'table'
   /** ISO date (YYYY-MM-DD); missing if never played. */
   lastPlayed?: string
   /** Total time played, in minutes, where it's known (Steam's count, or pistonTV's for what it launches). */
