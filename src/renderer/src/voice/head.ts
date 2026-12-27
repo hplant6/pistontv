@@ -7,9 +7,9 @@ import type { Mouth } from './lipSync'
 import { domeFace } from './domeFace'
 import { machineFace } from './machineFace'
 
-// The Claude app's face: Beacon's two robots (the phone app's; TalkingHead.swift there), our own design, built like 1980s
-// hardware (~/pistontv-models/robothead). They blink, glance about, think and talk: this is how they feel and hold
-// themselves, and machineFace.ts moves the parts. A build without the models shows its ring throughout.
+// The Claude app's face: two robots, our own designs, built like 1970s and 80s hardware (~/pistontv-models/robothead). They
+// blink, glance about, think and talk: this is how they feel and hold themselves, and machineFace.ts (Piston) and
+// domeFace.ts move the parts. A build without the models shows its ring throughout.
 // Head +Z is towards the viewer, Y up; sizes in metres (they're about 0.28 tall).
 
 const MODELS: Record<ClaudeRobot, string> = { chrome: 'private/claude-chrome.vtm', dome: 'private/claude-dome.vtm' }
@@ -42,6 +42,19 @@ const MOODS: Record<HeadMood, Mood> = {
   asking: { ...CALM, pose: [0.05, 0.02, 0.16], drift: 0.05, widen: 0.8, wander: [0.0015, 0.001], glanceEvery: [2, 4] }
 }
 
+/** Piston's best side is its side: how far its head turns on its turntable, in radians, and how many seconds it stays before going over to the other. */
+const TURNS: Record<HeadMood, { turn: number; stay: [number, number] }> = {
+  resting: { turn: 0.42, stay: [9, 15] },
+  // With you: nearly face on.
+  listening: { turn: 0.2, stay: [60, 90] },
+  working: { turn: 0.86, stay: [3.4, 5] },
+  // It goes over between sentences (or in a long one), swinging past you.
+  speaking: { turn: 0.62, stay: [7, 9] },
+  asking: { turn: 0.26, stay: [60, 90] }
+}
+/** How far its base is turned, so the stripes up its side show. */
+const BASE_TURN = 0.3
+
 const between = (a: number, b: number): number => a + Math.random() * (b - a)
 const clamp = (v: number): number => Math.min(1, Math.max(0, v))
 
@@ -72,8 +85,8 @@ function canvasOf(w: number, h: number): CanvasRenderingContext2D {
   return canvas.getContext('2d')!
 }
 
-/** What the metal reflects: a photo studio. A bright sky, a hard dark horizon, a grey floor and white softboxes. */
-function studio(renderer: THREE.WebGLRenderer): THREE.WebGLRenderTarget {
+/** What the metal reflects: a photo studio. A bright sky, a hard dark horizon, a grey floor and white softboxes; `flanks`: and a tall soft light either side, for a head that shows its sides. */
+function studio(renderer: THREE.WebGLRenderer, flanks: boolean): THREE.WebGLRenderTarget {
   const w = 1024
   const h = 512
   const c = canvasOf(w, h)
@@ -99,7 +112,7 @@ function studio(renderer: THREE.WebGLRenderer): THREE.WebGLRenderTarget {
     }
   }
   // Low strips in colour, so the lower half isn't lost in the dark: warm on one side, blue on the other.
-  for (const [u, rgb] of [[0.08, '255 150 50'], [0.6, '80 120 255']] as [number, string][]) {
+  for (const [u, rgb] of (flanks ? [] : [[0.08, '255 150 50'], [0.6, '80 120 255']]) as [number, string][]) {
     c.save()
     c.translate(u * w, h * 0.66)
     c.scale(0.8, 1)
@@ -110,6 +123,20 @@ function studio(renderer: THREE.WebGLRenderer): THREE.WebGLRenderTarget {
     c.fillStyle = g
     c.fillRect(-100, -100, 200, 200)
     c.restore()
+  }
+  if (flanks) {
+    for (const [u, rgb, a] of [[0.93, '255 243 228', 0.95], [-0.07, '255 243 228', 0.95], [0.57, '232 238 255', 0.95]] as [number, string, number][]) {
+      c.save()
+      c.translate(u * w, h * 0.5)
+      c.scale(0.62, 1)
+      const g = c.createRadialGradient(0, 0, 0, 0, 0, 150)
+      g.addColorStop(0, `rgb(${rgb} / ${a})`)
+      g.addColorStop(0.45, `rgb(${rgb} / ${a * 0.5})`)
+      g.addColorStop(1, `rgb(${rgb} / 0)`)
+      c.fillStyle = g
+      c.fillRect(-150, -150, 300, 300)
+      c.restore()
+    }
   }
   const texture = new THREE.CanvasTexture(c.canvas)
   texture.mapping = THREE.EquirectangularReflectionMapping
@@ -146,7 +173,7 @@ export interface Head {
 export async function makeHead(renderer: THREE.WebGLRenderer, robot: ClaudeRobot, still: boolean): Promise<Head> {
   const gltf = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(await loadModel(MODELS[robot]), '')
   const scene = new THREE.Scene()
-  const env = studio(renderer)
+  const env = studio(renderer, robot === 'chrome')
   scene.environment = env.texture
   // Brighter than life: dark metal, seen from across a room.
   scene.environmentIntensity = robot === 'dome' ? 0.92 : 1.7
@@ -155,6 +182,11 @@ export async function makeHead(renderer: THREE.WebGLRenderer, robot: ClaudeRobot
   camera.position.set(0.13, 0.11, 0.66)
   camera.lookAt(0, 0.135, 0.02)
   // The dome robot from just above its rim, to see the bulbs in their deck.
+  // Piston from a little above its base, straight on: it does the turning.
+  if (robot === 'chrome') {
+    camera.position.set(0, 0.2, 0.76)
+    camera.lookAt(0, 0.141, 0)
+  }
   if (robot === 'dome') {
     camera.position.set(0.11, 0.235, 0.64)
     camera.lookAt(0, 0.128, 0)
@@ -162,6 +194,13 @@ export async function makeHead(renderer: THREE.WebGLRenderer, robot: ClaudeRobot
   const key = new THREE.DirectionalLight(0xffffff, robot === 'dome' ? 0.9 : 1.6)
   key.position.set(0.3, 0.9, 0.6)
   scene.add(key)
+  if (robot === 'chrome') {
+    for (const [x, colour] of [[-0.9, 0xfff0e0], [0.9, 0xe4ecff]]) {
+      const side = new THREE.DirectionalLight(colour, 2.2)
+      side.position.set(x, 0.45, 0.35)
+      scene.add(side)
+    }
+  }
 
   const head = gltf.scene.getObjectByName('Head') ?? gltf.scene
   scene.add(gltf.scene)
@@ -171,13 +210,15 @@ export async function makeHead(renderer: THREE.WebGLRenderer, robot: ClaudeRobot
     const m = o as THREE.Mesh
     if (!m.isMesh) return
     for (const material of [m.material].flat() as THREE.MeshStandardMaterial[]) {
-      if (!/mouth (lit|glint)|power light|catchlight/.test(material.name)) continue
+      if (!/mouth (lit|glint)|(power|green) light/.test(material.name)) continue
       material.emissiveIntensity = 1
       material.toneMapped = false
     }
   })
-  // The dome robot turns at its neck and inside its dome; the other's head is all one.
+  // The dome robot turns at its neck and inside its dome; Piston on its turntable, nodding on top of its neck.
   const dome = robot === 'dome' ? domeFace(gltf.scene) : null
+  const turntable = dome ? null : gltf.scene.getObjectByName('Turn')
+  if (!dome) gltf.scene.rotation.y = BASE_TURN
   const face = dome ?? machineFace(gltf.scene)
   extra.push(face)
   // Its shadow on the floor, under its foot.
@@ -191,7 +232,7 @@ export async function makeHead(renderer: THREE.WebGLRenderer, robot: ClaudeRobot
   shadow.renderOrder = -1
   scene.add(shadow)
 
-  const s = { yaw: new Spring(), pitch: new Spring(), roll: new Spring(), lookX: new Spring(), lookY: new Spring(), open: new Spring(), round: new Spring(), wide: new Spring(), squint: new Spring(), happy: new Spring(), widen: new Spring() }
+  const s = { turn: new Spring(), yaw: new Spring(), pitch: new Spring(), roll: new Spring(), lookX: new Spring(), lookY: new Spring(), open: new Spring(), round: new Spring(), wide: new Spring(), squint: new Spring(), happy: new Spring(), widen: new Spring() }
   let t = 0
   let nextBlink = 1.5
   let blinkStart = -10
@@ -201,6 +242,9 @@ export async function makeHead(renderer: THREE.WebGLRenderer, robot: ClaudeRobot
   let word = -1
   let was: HeadMood = 'resting'
   let happyUntil = 0
+  let side = 1
+  let turned = 0
+  let turnAt = 6
 
   const look = (mood: HeadMood): [number, number] => {
     const { look: at, wander } = MOODS[mood]
@@ -221,11 +265,14 @@ export async function makeHead(renderer: THREE.WebGLRenderer, robot: ClaudeRobot
       const now = MOODS[mood]
       const talking = mood === 'speaking' || (mouth?.level ?? 0) > 0
       // About a turn a minute, wobbling: the reflections slide over the chrome.
-      if (!still) scene.environmentRotation.set(0.25 * Math.sin(t * 0.31), t * 0.1, 0)
+      // (Piston's studio only sways: its lights stay by its sides, and it does the turning.)
+      if (!still) scene.environmentRotation.set((dome ? 0.25 : 0.08) * Math.sin(t * 0.31), dome ? t * 0.1 : 0.16 * Math.sin(t * 0.23), 0)
       if (mood !== was) {
         // A reply: a quick smile.
         if (mood === 'speaking') happyUntil = t + 0.9
         nextGlance = Math.min(nextGlance, t + 0.15)
+        turnAt = t + between(...TURNS[mood].stay)
+        turned = t
         was = mood
       }
       const happy = t < happyUntil
@@ -258,6 +305,12 @@ export async function makeHead(renderer: THREE.WebGLRenderer, robot: ClaudeRobot
       // A slow drift round the mood's pose, with a nod on some of the words.
       const [yaw, pitch, roll] = now.pose
       const drift = now.drift
+      // Over to its other side: at a new sentence, or when it's been on this one long enough.
+      if (t >= turnAt || (mouth && mouth.word < word && t - turned > 2.2)) {
+        side = -side
+        turned = t
+        turnAt = t + between(...TURNS[mood].stay)
+      }
       if (mouth && mouth.word !== word) {
         word = mouth.word
         if (!still && word >= 0) {
@@ -268,10 +321,23 @@ export async function makeHead(renderer: THREE.WebGLRenderer, robot: ClaudeRobot
       s.yaw.step(still ? 0 : yaw + drift * (0.6 * Math.sin(t * 0.37) + 0.4 * Math.sin(t * 0.83 + 1.3)), dt, 5)
       s.pitch.step(still ? 0 : pitch + drift * 0.7 * (0.5 * Math.sin(t * 0.29 + 0.7) + 0.5 * Math.sin(t * 0.61 + 2.1)), dt, 6)
       s.roll.step(still ? 0 : roll + drift * 0.5 * Math.sin(t * 0.23 + 0.4), dt, 4)
+      let eyes: [number, number] = [lookX, lookY]
       if (dome) dome.hold(s.yaw.x, s.pitch.x, s.roll.x)
-      else head.rotation.set(s.pitch.x, s.yaw.x, -s.roll.x, 'YXZ')
+      else {
+        // The head turns away from the base's angle, so what's given is how far it's turned from you.
+        const goal = still ? 0 : side * TURNS[mood].turn
+        s.turn.step(goal, dt, mood === 'working' ? 2.6 : 3.4)
+        if (turntable) turntable.rotation.y = s.turn.x + s.yaw.x * 0.4 * side - BASE_TURN
+        // Swinging, it dips and leans into the turn.
+        const swing = clamp(Math.abs(s.turn.v) / 1.6)
+        head.rotation.set(s.pitch.x + 0.09 * swing, s.yaw.x * 0.3 * side, -s.roll.x * (mood === 'working' ? side : 1) + 0.05 * clamp(Math.abs(s.turn.v)) * Math.sign(s.turn.v), 'YXZ')
+        // Eyes first: they lead a turn, then stay on you (or, thinking, go up, and stay near enough your side of the box to be seen).
+        const lead = (goal - s.turn.x) * 0.006
+        eyes = mood === 'working' ? [-side * Math.abs(lookX) * 0.8 + lead, lookY] : [lookX - 0.009 * Math.sin(s.turn.x) + lead, lookY]
+        eyes = [Math.max(-0.0085, Math.min(0.0085, eyes[0])), eyes[1]]
+      }
 
-      face.apply({ blink: Math.min(1, blink), squint, happy: glad, widen, open, round: talking ? round : 0, wide, look: [lookX, lookY], thinking: mood === 'working', speaking: mood === 'speaking', still }, t, dt)
+      face.apply({ blink: Math.min(1, blink), squint, happy: glad, widen, open, round: talking ? round : 0, wide, look: eyes, thinking: mood === 'working', speaking: mood === 'speaking', still }, t, dt)
     },
     dispose() {
       scene.traverse((o) => {
