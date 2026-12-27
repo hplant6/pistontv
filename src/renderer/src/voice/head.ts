@@ -4,6 +4,7 @@ import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.j
 import type { ClaudeRobot } from '../../../shared/claudeVoices'
 import { loadModel } from '../background/product/scene'
 import type { Mouth } from './lipSync'
+import { domeFace } from './domeFace'
 import { machineFace } from './machineFace'
 
 // The Claude app's face: Beacon's two robots (the phone app's; TalkingHead.swift there), our own design, built like 1980s
@@ -11,7 +12,7 @@ import { machineFace } from './machineFace'
 // themselves, and machineFace.ts moves the parts. A build without the models shows its ring throughout.
 // Head +Z is towards the viewer, Y up; sizes in metres (they're about 0.28 tall).
 
-const MODELS: Record<ClaudeRobot, string> = { chrome: 'private/claude-chrome.vtm', brass: 'private/claude-brass.vtm' }
+const MODELS: Record<ClaudeRobot, string> = { chrome: 'private/claude-chrome.vtm', dome: 'private/claude-dome.vtm' }
 
 /** What the head's doing, which sets how it holds itself. */
 export type HeadMood = 'listening' | 'working' | 'speaking' | 'asking' | 'resting'
@@ -148,12 +149,17 @@ export async function makeHead(renderer: THREE.WebGLRenderer, robot: ClaudeRobot
   const env = studio(renderer)
   scene.environment = env.texture
   // Brighter than life: dark metal, seen from across a room.
-  scene.environmentIntensity = 1.7
+  scene.environmentIntensity = robot === 'dome' ? 0.92 : 1.7
   // A touch to the right of it and below its eyes, looking up into the face. (The field of view is set by the stage.)
   const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 5)
   camera.position.set(0.13, 0.11, 0.66)
   camera.lookAt(0, 0.135, 0.02)
-  const key = new THREE.DirectionalLight(0xffffff, 1.6)
+  // The dome robot from just above its rim, to see the bulbs in their deck.
+  if (robot === 'dome') {
+    camera.position.set(0.11, 0.235, 0.64)
+    camera.lookAt(0, 0.128, 0)
+  }
+  const key = new THREE.DirectionalLight(0xffffff, robot === 'dome' ? 0.9 : 1.6)
   key.position.set(0.3, 0.9, 0.6)
   scene.add(key)
 
@@ -170,7 +176,9 @@ export async function makeHead(renderer: THREE.WebGLRenderer, robot: ClaudeRobot
       material.toneMapped = false
     }
   })
-  const face = machineFace(gltf.scene)
+  // The dome robot turns at its neck and inside its dome; the other's head is all one.
+  const dome = robot === 'dome' ? domeFace(gltf.scene) : null
+  const face = dome ?? machineFace(gltf.scene)
   extra.push(face)
   // Its shadow on the floor, under its foot.
   const dark = spot('0 0 0')
@@ -260,7 +268,8 @@ export async function makeHead(renderer: THREE.WebGLRenderer, robot: ClaudeRobot
       s.yaw.step(still ? 0 : yaw + drift * (0.6 * Math.sin(t * 0.37) + 0.4 * Math.sin(t * 0.83 + 1.3)), dt, 5)
       s.pitch.step(still ? 0 : pitch + drift * 0.7 * (0.5 * Math.sin(t * 0.29 + 0.7) + 0.5 * Math.sin(t * 0.61 + 2.1)), dt, 6)
       s.roll.step(still ? 0 : roll + drift * 0.5 * Math.sin(t * 0.23 + 0.4), dt, 4)
-      head.rotation.set(s.pitch.x, s.yaw.x, -s.roll.x, 'YXZ')
+      if (dome) dome.hold(s.yaw.x, s.pitch.x, s.roll.x)
+      else head.rotation.set(s.pitch.x, s.yaw.x, -s.roll.x, 'YXZ')
 
       face.apply({ blink: Math.min(1, blink), squint, happy: glad, widen, open, round: talking ? round : 0, wide, look: [lookX, lookY], thinking: mood === 'working', speaking: mood === 'speaking', still }, t, dt)
     },

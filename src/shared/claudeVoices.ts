@@ -34,11 +34,11 @@ export const CLAUDE_VISUALS: { id: ClaudeVisual; name: string; detail: string }[
   { id: 'scope', name: 'Scope', detail: 'The voice drawn as a line' }
 ]
 
-/** The robots that can show Claude (Beacon's Tron and Ember): the same machine twice, unlike in metal, eyes and brows. */
-export type ClaudeRobot = 'chrome' | 'brass'
+/** The robots that can show Claude : Beacon's Tron, and a home robot of the 1980s under a smoked dome. */
+export type ClaudeRobot = 'chrome' | 'dome'
 export const CLAUDE_ROBOTS: { id: ClaudeRobot; name: string; detail: string }[] = [
   { id: 'chrome', name: 'Chrome robot', detail: 'Gold camera lenses for eyes' },
-  { id: 'brass', name: 'Brass robot', detail: 'Green lights, louvered brows' }
+  { id: 'dome', name: 'Dome robot', detail: 'Red eyes under a smoked dome' }
 ]
 
 /** The Claude app's own settings. */
