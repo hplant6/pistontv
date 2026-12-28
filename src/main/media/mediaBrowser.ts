@@ -160,6 +160,10 @@ export function card(item: Item, base: string): Omit<MediaItem, 'source'> {
     (item.BackdropImageTags?.[0] && image(item.Id, 'Backdrop', item.BackdropImageTags[0], 640)) ||
     (item.ParentBackdropItemId && item.ParentBackdropImageTags?.[0] && image(item.ParentBackdropItemId, 'Backdrop', item.ParentBackdropImageTags[0], 640)) ||
     undefined
+  const backdrop =
+    (item.BackdropImageTags?.[0] && image(item.Id, 'Backdrop', item.BackdropImageTags[0], 1920)) ||
+    (item.ParentBackdropItemId && item.ParentBackdropImageTags?.[0] && image(item.ParentBackdropItemId, 'Backdrop', item.ParentBackdropImageTags[0], 1920)) ||
+    undefined
   // A poster: the film's, or the show's.
   const cover =
     (!episode && item.ImageTags?.Primary && image(item.Id, 'Primary', item.ImageTags.Primary, 400)) ||
@@ -171,6 +175,7 @@ export function card(item: Item, base: string): Omit<MediaItem, 'source'> {
     title: episode ? (item.SeriesName ?? item.Name) : item.Name,
     subtitle: episode ? [numbered ? `S${item.ParentIndexNumber ?? 1} · E${item.IndexNumber}` : '', item.Name].filter(Boolean).join(' · ') : item.ProductionYear ? String(item.ProductionYear) : '',
     wide,
+    backdrop,
     cover,
     progress: item.RunTimeTicks ? Math.min(1, position / item.RunTimeTicks) : (item.UserData?.PlayedPercentage ?? 0) / 100,
     remainingMinutes: item.RunTimeTicks && position ? Math.max(1, Math.round((item.RunTimeTicks - position) / TICKS / 60)) : undefined,

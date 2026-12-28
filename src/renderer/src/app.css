@@ -10266,13 +10266,6 @@ button {
   margin-left: 14px;
 }
 
-.list-empty {
-  position: absolute;
-  left: 96px;
-  top: 300px;
-  font-size: var(--text-label);
-}
-
 /* The 3D box's canvas (BoxStage): centred where Alpha centres its box (1394 × 562), with room
    round it for the turn, the float and the shadow. */
 .list-box {
@@ -10518,141 +10511,73 @@ button {
   max-height: 30%;
 }
 
-/* Home in list view (HomeList): two columns under the line, Recent and Favorites, the highlighted
-   game's case in the third (BoxStage, on the right as on the other tabs). */
-.home-columns {
+/* Home in List (Henry 2026-12-28): its lists' names in a row where the other tabs have the console's logo, and the
+   selected game's art behind everything, darkest under the words. */
+.list-headings {
   position: absolute;
   left: 96px;
-  top: 600px;
-  width: 920px;
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  column-gap: 48px;
+  top: 142px;
+  width: 1728px;
+  /* The row slides within this; cut off at the sides only. */
+  overflow-x: clip;
 }
 
-.home-column {
-  min-width: 0;
-  opacity: 0.55;
-  transition: opacity 220ms var(--ease-focus);
-}
-
-.home-column.active {
-  opacity: 1;
-}
-
-.home-column-name {
-  margin: 0 0 22px;
-  font-size: var(--text-label);
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-}
-
-.home-column-count {
-  margin-left: 8px;
-  font-family: var(--font-body);
-  font-weight: 400;
-  opacity: 0.6;
-}
-
-.home-column-rows {
+.list-headings ol {
+  display: flex;
+  align-items: baseline;
+  gap: 40px;
+  width: max-content;
   margin: 0;
   padding: 0;
   list-style: none;
+  transition: transform 260ms cubic-bezier(0.25, 0.8, 0.3, 1);
 }
 
-.home-row {
-  position: relative;
-  height: 60px;
-  padding-left: 22px;
-  font: 400 28px/60px var(--font-body);
-  text-transform: capitalize;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  opacity: 0.7;
-  transition: opacity 180ms var(--ease-focus);
-}
-
-/* The column's cursor: full white, an accent bar before it (only lit in the column you're in). */
-.home-row.at {
-  opacity: 1;
-}
-
-.home-row.at::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: 14px;
-  bottom: 14px;
-  width: 4px;
-  border-radius: 2px;
-  background: currentColor;
-  opacity: 0.35;
-}
-
-.home-column.active .home-row.at::before {
-  background: rgb(var(--accent-rgb));
-  opacity: 1;
-}
-
-.home-column-empty {
-  margin: 0;
+/* Names alone, no counts, in the display font (Henry 2026-12-28), the one you're in in the accent as the other tabs'
+   list name is (.list-place). No glow, which is the top bar's, nor pills: those are for choices the cursor lands on (a
+   show's seasons), and it never comes here. */
+.list-heading {
   font-size: var(--text-label);
-  opacity: 0.7;
+  line-height: 1.2;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+  color: rgb(255 255 255 / 0.6);
+  transition: color 200ms ease-out;
 }
 
-/* Home's list view: the Shelf above the line, 118px down as on Home in Sections. */
-.home-list-shelf {
+.licensed-display .list-heading {
+  font-weight: 700;
+}
+
+.list-heading[data-on] {
+  color: var(--color-accent);
+}
+
+/* The hint alone at the foot: Home shows no counts. */
+.home-list .list-hint {
+  margin-left: 0;
+}
+
+.home-backdrop {
   position: absolute;
-  /* Lined up with the columns (96px in) and the case's right edge. */
-  left: 96px;
-  top: 118px;
-  width: 1714px;
-  height: 330px;
-}
-
-/* Across the whole screen at full strength, no shade (Henry's pick, 2026-12-11): fading in under
-   the bar (as Home in Sections' does), a hard edge at the line. Above the backdrop (z-index -1 put
-   it under the page here). */
-.home-list-shelf .home-shelf-picture {
-  left: -96px;
-  height: 560px;
-  z-index: 0;
-  mask-image: linear-gradient(to bottom, transparent 96px, #000 230px);
-}
-
-.home-list-shelf .spotlight-shade {
-  display: none;
-}
-
-.home-list-shelf .shelf-caption {
-  width: 100%;
-  z-index: 2;
-}
-
-/* The logo, over the picture's full strength: a shadow to lift it off. */
-.home-list-shelf .shelf-logo {
-  filter: drop-shadow(0 4px 18px rgb(0 0 0 / 0.6));
-}
-
-.home-list-cursor {
-  position: absolute;
-  left: 96px;
-  top: 600px;
-  width: 1px;
-  height: 1px;
-  opacity: 0;
-  outline: none;
+  inset: 0;
+  overflow: hidden;
   pointer-events: none;
+  transition: opacity 600ms var(--ease-focus);
+  /* In from under the bar, slowly: some fanart has film bars of its own, whose edge (about 150px down) this hides. */
+  mask-image: linear-gradient(to bottom, transparent 130px, rgb(0 0 0 / 0.35) 220px, #000 400px);
 }
 
-/* The case smaller than the other tabs' (Henry): from just under the Shelf (470px) to above the
-   foot (920px), its right edge where the others' is. */
-.home-list .list-box {
-  transform: scale(0.61);
-  /* The same point as before the canvas bled 320px left. */
-  transform-origin: 1140px 803px;
+/* Nothing to show for this one (an app): the theme's own backdrop. */
+.home-backdrop.none {
+  opacity: 0;
+}
+
+.home-backdrop .spotlight-shade {
+  background:
+    linear-gradient(to top, rgb(var(--base-rgb) / 0.94) 0, rgb(var(--base-rgb) / 0.8) 15%, rgb(var(--base-rgb) / 0) 50%),
+    linear-gradient(to right, rgb(var(--base-rgb) / 0.92) 0, rgb(var(--base-rgb) / 0.8) 34%, rgb(var(--base-rgb) / 0.42) 64%, rgb(var(--base-rgb) / 0.3) 100%);
 }
 
 /* Cover grid (Henry 2026-12-13, after Alpha's): List with four columns of covers in place of the names. The title

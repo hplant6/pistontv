@@ -94,6 +94,8 @@ export interface MediaItem {
   subtitle: string
   /** A 16:9 picture: the episode's still, or a backdrop. */
   wide?: string
+  /** A big picture with no title on it (the film's or show's backdrop), to fill the screen: Home in List. */
+  backdrop?: string
   /** A poster: the film's, or the show's. */
   cover?: string
   /** How far in, 0–1. */
@@ -792,6 +794,9 @@ export interface SpotlightDetails {
   developer?: string
   players?: string
   rating?: number
+  /** And its main genre and year, for lists whose cards don't carry them (Home's). */
+  genre?: string
+  year?: number
 }
 
 /** The tabs with lists of things in them: every one in tabs.ts's list but Home and Apps. */

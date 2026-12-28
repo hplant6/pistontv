@@ -232,12 +232,15 @@ export function shownHome(home: ThemeHome): ThemeHome {
 export const shelfOn = (): boolean => (state.id === 'slate' ? state.slate.home === 'shelf' : !!state.pistonShelf)
 
 /** List view's art (Settings → Theme → Game art); a tab set apart from its Filters panel (Henry 2026-12-14) keeps its own. */
-export const listArt = (tab?: string): ListArt => (tab ? state.tabArts?.[tab] : undefined) ?? state.listArt ?? 'both'
+export const listArt = (tab?: string): ListArt => (tab ? state.tabArts?.[tab] : undefined) ?? usualArt(tab)
+
+/** A tab's art until it's given its own: the default, but on Home always the console's scene (Henry 2026-12-28: its games are from every system, so the TV and console change as you go). */
+const usualArt = (tab?: string): ListArt => (tab === 'home' ? 'both' : (state.listArt ?? 'both'))
 
 /** Flipping a tab's art from the tab: the default's own clears it, so it follows the default again. */
 export function flipTabArt(tab: string, art: ListArt): void {
   const own = { ...state.tabArts }
-  if (art === listArt()) delete own[tab]
+  if (art === usualArt(tab)) delete own[tab]
   else own[tab] = art
   apply({ ...state, tabArts: own })
 }

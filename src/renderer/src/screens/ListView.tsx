@@ -1,4 +1,4 @@
-import { type CSSProperties, type ReactNode, useEffect, useRef, useState } from 'react'
+import { type CSSProperties, type ReactNode, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { MediaItem, RecentItem } from '../../../shared/types'
 import { openMedia } from '../components/MediaPoster'
 import { DpadIcon } from '../components/ButtonIcon'
@@ -125,6 +125,10 @@ interface Props<T extends Entry> {
   viewTab?: string
   /** Cover grid: covers (coverOf) in four columns in place of the names. */
   grid?: boolean
+  /** Home (Henry 2026-12-28): the lists' names in a row across the top, left and right going from one to the next, in place of the console's logo and the panels. */
+  headings?: boolean
+  /** What's behind everything (Home: the selected entry's art, filling the screen). */
+  backdrop?: (item: T | null) => ReactNode
   /** The tab's Customize, at the foot of the Lists panel (as at the foot of Sections' left bar). */
   onCustomize?: () => void
 }
@@ -142,7 +146,7 @@ const PAD_ICON = (
   </svg>
 )
 
-export function ListView<T extends Entry>({ placeKey, tab, items, logo, consoleName, empty, lists, list, onList, menus: ownMenus, viewTab, useSelected, keyOf = (i) => i.id, coverOf, countIcon = PAD_ICON, onNearEnd, art, noFavorites, grid = false, onCustomize }: Props<T>) {
+export function ListView<T extends Entry>({ placeKey, tab, items, logo, consoleName, empty, lists, list, onList, menus: ownMenus, viewTab, useSelected, keyOf = (i) => i.id, coverOf, countIcon = PAD_ICON, onNearEnd, art, noFavorites, grid = false, headings = false, backdrop, onCustomize }: Props<T>) {
   const stickers = useCoverStickers(viewTab ?? tab)
   // How the tab looks (View, Game art, Stickers) is its Customize's View page (Henry 2026-12-15); a tab with no
   // Customize (More) keeps View here, its way back to Sections.
@@ -177,18 +181,22 @@ export function ListView<T extends Entry>({ placeKey, tab, items, logo, consoleN
   }
   // L2 (the left bar's button) brings out the lists' column, as it shows the bar in Sections.
   useEffect(() => {
+    // Home's lists are all in sight already.
+    if (headings) return
     const open = (): void => openPanel('lists')
     window.addEventListener(SIDE_BAR_EVENT, open)
     return () => window.removeEventListener(SIDE_BAR_EVENT, open)
-  }, [])
+  }, [headings])
   const closePanel = (): void => {
     play('move')
     setPanel(null)
     requestAnimationFrame(() => title.current && focus(title.current))
   }
 
+  /** The list `index` is for: a list just switched to still has the last one's until the effect below finds its own place. */
+  const placed = useRef(placeKey)
   useEffect(() => {
-    places.set(placeKey, at)
+    if (placed.current === placeKey && items.length) places.set(placeKey, at)
     // The covers around it, so the next box is ready when the cursor gets there, even held down (Henry 2026-12-14:
     // the repeat (130ms) outran two ahead): the nearest first.
     if (coverOf) {
@@ -219,6 +227,7 @@ export function ListView<T extends Entry>({ placeKey, tab, items, logo, consoleN
     const went = wentOnTo.current?.id === list ? wentOnTo.current : null
     const start = went ? (went.end ? items.length - 1 : 0) : (places.get(placeKey) ?? 0)
     setIndex(Math.min(start, Math.max(0, items.length - 1)))
+    placed.current = placeKey
   }, [placeKey, items.length])
   /** The next (or previous) list with anything in it (Henry 2026-12-14: down from the last entry goes on to the
    *  next, at its first; up from the first back to the one before, at its last). */
@@ -242,6 +251,20 @@ export function ListView<T extends Entry>({ placeKey, tab, items, logo, consoleN
     if (!owning) return
     const onDirection = (event: Event): void => {
       const direction = (event as CustomEvent<Direction>).detail
+      // Home: left and right go to the list beside, each where it was left; up from any list's first, the top bar.
+      if (headings) {
+        if (direction === 'left' || direction === 'right') {
+          const next = listBeside(direction === 'right' ? 1 : -1)
+          if (!next) return
+          play('move')
+          return onList(next.id)
+        }
+        if (direction === 'down') return move(Math.min(items.length - 1, at + 1))
+        if (at > 0) return move(at - 1)
+        const bar = document.querySelector<HTMLElement>('.nav .nav-tab.active')
+        if (bar) focus(bar)
+        return
+      }
       // Cover grid: left and right move along the row, bringing out the panels only from its ends; up and down a row.
       if (grid) {
         const col = at % GRID_COLS
@@ -261,12 +284,12 @@ export function ListView<T extends Entry>({ placeKey, tab, items, logo, consoleN
         if (tab) focus(tab)
         return
       }
-      if (direction === 'down' && at === items.length - 1) return void goOn()
+      if (direction === 'down' && at >= items.length - 1) return void goOn()
       move(Math.max(0, Math.min(items.length - 1, at + step)))
     }
     const move = (next: number): void => {
       wentOnTo.current = null
-      if (next === at) return
+      if (next === at || next < 0) return
       play('move')
       setIndex(next)
     }
@@ -300,7 +323,7 @@ export function ListView<T extends Entry>({ placeKey, tab, items, logo, consoleN
     return () => clearTimeout(t)
   }, [jumped])
 
-  const side = (
+  const side = headings ? null : (
     <>
       <SidePanel
         side="left"
@@ -355,8 +378,34 @@ export function ListView<T extends Entry>({ placeKey, tab, items, logo, consoleN
   )
   if (!item)
     return (
-      <div className="list-view">
-        <p className="list-empty">{empty}</p>
+      // An empty list still looks like List (Henry 2026-12-28: a bare line of text read as no List view at all): the
+      // tab's name, the list's, why it's empty, and the way to the others. The cursor's on its title, as on an entry's.
+      <div className={`list-view${panel ? ` with-${panel}` : ''}`} {...(owning ? { 'data-own-directions': '' } : {})}>
+        {backdrop?.(null)}
+        <div className="list-main">
+          {headings ? <ListHeadings lists={lists} list={list} /> : (
+            <div className="list-console list-console-left">
+              {logo ? <img src={logo} alt={consoleName} /> : <span className="display">{consoleName}</span>}
+              {spinning && <ConsoleSpin tab={tab} className="side-bar-model list-model" />}
+            </div>
+          )}
+          <div className="list-head">
+            {/* Keyed as an entry's: the same button when something comes into the list, so the cursor stays. */}
+            <button key="title" ref={title} className="list-title" tabIndex={-1} data-focusable="" data-focus-default="" onFocus={() => setOwning(true)} onBlur={() => setOwning(false)}>
+              {lists.find((l) => l.id === list)?.name ?? consoleName}
+            </button>
+            <div className="list-about">
+              <p className="list-facts">{empty}</p>
+            </div>
+          </div>
+          <div className="list-rule" aria-hidden="true" />
+          <p className="list-count">
+            {!headings && <>{countIcon}0</>}
+            <span className="list-hint">
+              <DpadIcon leftRight /> {headings ? 'Switch lists' : menus.length ? 'Lists and filters' : 'Lists'}
+            </span>
+          </p>
+        </div>
         {side}
       </div>
     )
@@ -369,11 +418,13 @@ export function ListView<T extends Entry>({ placeKey, tab, items, logo, consoleN
   const place = lists.find((l) => l.id === list)?.name
   return (
     <div className={`list-view${grid ? ' list-grid' : ''}${panel ? ` with-${panel}` : ''}`} {...(owning ? { 'data-own-directions': '' } : {})}>
+      {backdrop?.(item)}
       {/* Everything on the left, as one: the lists' column pushes it over as it comes out. */}
       <div className="list-main">
         {/* List (Henry 2026-12-14): the console's logo and its model turning beside it stay top left, over the title, as
             they were; Cover grid's two-line titles need that space, so there they go top right. */}
-        {!grid && (
+        {headings && <ListHeadings lists={lists} list={list} />}
+        {!grid && !headings && (
           <div className="list-console list-console-left">
             {logo ? <img src={logo} alt={consoleName} /> : <span className="display">{consoleName}</span>}
             {spinning && <ConsoleSpin tab={tab} className={`side-bar-model list-model${inScene ? ' in-scene' : ''}`} />}
@@ -381,12 +432,13 @@ export function ListView<T extends Entry>({ placeKey, tab, items, logo, consoleN
         )}
         <div className="list-head">
           {/* Which list or playlist this is (Henry 2026-12-14), over the title where the console's logo was. */}
-          {place && (
+          {place && !headings && (
             <p className="list-place" key={`place-${list}`}>
               {place}
             </p>
           )}
           <button
+            key="title"
             ref={title}
             className="list-title"
             tabIndex={-1}
@@ -402,18 +454,18 @@ export function ListView<T extends Entry>({ placeKey, tab, items, logo, consoleN
             <span key={keyOf(item)}>{item.title}</span>
           </button>
           <div className="list-about" key={`about-${keyOf(item)}`}>
-            {/* Each fact whole: a long line breaks between them, never inside one. No console: its logo is right above (Henry). */}
+            {/* Each fact whole: a long line breaks after a dot (the wbr), never inside one. No console: its logo is right above (Henry). */}
             <p className="list-facts">
               {/* A favourite says so first, in gold (Henry 2026-12-13: list view had no way to tell). */}
               {item.favorite && (
                 <span>
                   <span className="list-fact list-favorite">★ Favourite</span>
-                  {selected.facts.length > 0 && <span className="list-fact-dot">{"  ·  "}</span>}
+                  {selected.facts.length > 0 && <><span className="list-fact-dot">{"  ·  "}</span><wbr /></>}
                 </span>
               )}
               {selected.facts.map((fact, i) => (
                 <span key={i}>
-                  {i > 0 && <span className="list-fact-dot">{"  ·  "}</span>}
+                  {i > 0 && <><span className="list-fact-dot">{"  ·  "}</span><wbr /></>}
                   <span className="list-fact">{fact}</span>
                 </span>
               ))}
@@ -449,9 +501,10 @@ export function ListView<T extends Entry>({ placeKey, tab, items, logo, consoleN
           </div>
         )}
         <p className="list-count">
-          {countIcon}
-          {items.length}
-          {!noFavorites && (
+          {/* Home shows no counts (Henry 2026-12-28). */}
+          {!headings && countIcon}
+          {!headings && items.length}
+          {!noFavorites && !headings && (
             <>
               <svg viewBox="0 0 24 24" aria-hidden="true">
                 <path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9L12 3Z" />
@@ -460,7 +513,7 @@ export function ListView<T extends Entry>({ placeKey, tab, items, logo, consoleN
             </>
           )}
           <span className="list-hint">
-            <DpadIcon leftRight /> {menus.length ? 'Lists and filters' : 'Lists'}
+            <DpadIcon leftRight /> {headings ? 'Switch lists' : menus.length ? 'Lists and filters' : 'Lists'}
           </span>
         </p>
       </div>
@@ -484,6 +537,30 @@ export function ListView<T extends Entry>({ placeKey, tab, items, logo, consoleN
       </div>
       {side}
     </div>
+  )
+}
+
+/** Home's lists by name across the top, the one you're in in the accent; more than fit (playlists on Home), the row slides to keep it in sight. */
+function ListHeadings({ lists, list }: { lists: FilterList[]; list: string }) {
+  const row = useRef<HTMLOListElement>(null)
+  const [slide, setSlide] = useState(0)
+  const names = lists.map((l) => l.name).join('|')
+  useLayoutEffect(() => {
+    const on = row.current?.querySelector<HTMLElement>('[data-on]')
+    const room = row.current?.parentElement?.clientWidth ?? 0
+    if (!on || !room) return
+    setSlide(Math.max(0, on.offsetLeft + on.offsetWidth - room))
+  }, [list, names])
+  return (
+    <nav className="list-headings" aria-label="Lists">
+      <ol ref={row} style={{ transform: `translateX(${-slide}px)` }}>
+        {lists.map((l) => (
+          <li key={l.id} className="list-heading display" data-on={l.id === list ? '' : undefined}>
+            {l.name}
+          </li>
+        ))}
+      </ol>
+    </nav>
   )
 }
 
@@ -656,7 +733,7 @@ export function useGameSelected(item: RecentItem | null, tab?: string): ListSele
     media: art === 'poster' || inside ? null : art === 'screenshot' ? shotMedia : media?.video || art === 'both' || art === 'video' ? media : null,
     soloBoard: false,
     tvScene: art === 'both' || art === 'video',
-    year: item?.year,
+    year: item?.year ?? d.year,
     marquee: d.logo,
     noConsole: art === 'screenshot' || art === 'video',
     attrs: item ? { 'data-item-id': item.id } : {},

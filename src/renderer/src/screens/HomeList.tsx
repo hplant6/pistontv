@@ -1,56 +1,146 @@
-import { useEffect, useRef, useState } from 'react'
-import type { HomeData, RecentItem } from '../../../shared/types'
-import { BoxStage, preloadCovers } from '../components/BoxStage'
-import { NavBar, type Screen } from '../components/NavBar'
-import { HomeShelf } from './Home'
-import { toast } from '../components/Toast'
-import { type Direction, FAVORITE_EVENT, focus, OWN_DIRECTION_EVENT } from '../input/focus'
-import { play } from '../input/sounds'
-import { useGameSelected } from './ListView'
+import { useEffect, useMemo, useState } from 'react'
+import type { HomeData, MediaItem, RecentItem } from '../../../shared/types'
+import { TAB_LIST } from '../../../shared/tabs'
 import { HOME_CHANGED_EVENT } from './Settings'
+import { useContinueWatching } from '../components/ContinueWatching'
+import { NavBar, type Screen } from '../components/NavBar'
+import { SpotlightPicture, useDetailsState } from '../components/Spotlight'
+import { backdropOf } from '../components/spotlightParts'
+import { toast } from '../components/Toast'
+import { FAVORITE_EVENT } from '../input/focus'
+import { play } from '../input/sounds'
+import { playNow, useMusicFavorites } from '../music/favorites'
+import { useMusicPlaylists } from '../music/playlists'
+import { entryOf as appEntryOf } from './Apps'
+import { ListView, type ListSelected, useGameSelected, useMediaSelected } from './ListView'
 
-/** Names shown in each column at once; the window follows the cursor. */
-const ROWS = 5
+/** One of Home's entries: a game, something to watch, or one that already says it all (music, an app). */
+interface HomeEntry {
+  id: string
+  title: string
+  favorite?: boolean
+  game?: RecentItem
+  media?: MediaItem
+  selected?: ListSelected
+}
 
-/** Where each column's cursor was, kept while pistonTV runs (back on Home, where you left it). */
-const place = { column: 0, rows: [0, 0] }
+interface HomeListing {
+  id: string
+  name: string
+  items: HomeEntry[]
+}
+
+/** The list Home was left on, kept while pistonTV runs. */
+let left: string | null = null
+
+const mediaEntry = (media: MediaItem): HomeEntry => ({ id: `${media.source}:${media.id}`, title: media.title, favorite: media.favorite, media })
+const gameEntry = (game: RecentItem): HomeEntry => (game.media ? mediaEntry(game.media) : { id: game.id, title: game.title, favorite: game.favorite, game })
+
+const songsIn = (n: number): string => `${n} ${n === 1 ? 'song' : 'songs'}`
+
+/** Something from Home's Music row: its cover on a record, as in the Music tab; A plays it. */
+function musicEntry(id: string, title: string, facts: (string | undefined)[], cover: string | undefined, open: ListSelected['open'], attrs: Record<string, string> = {}): HomeEntry {
+  return { id, title, selected: { facts: facts.filter((f): f is string => !!f), cover, blankCase: true, caseKind: 'music', media: null, soloBoard: false, attrs, open } }
+}
+
+/** What Home's row of music has: liked songs, the playlists shown on Home, the favorite albums (MusicRow's, in its order). */
+function useMusicEntries(): HomeEntry[] {
+  const { songs, albums } = useMusicFavorites()
+  const playlists = useMusicPlaylists()
+  return useMemo(
+    () => [
+      ...(songs.length ? [musicEntry('liked', 'Liked songs', [songsIn(songs.length)], songs.find((s) => s.cover)?.cover, (from) => playNow(songs, from, 0, true))] : []),
+      ...playlists.filter((p) => p.home && p.songs.length).map((p) => musicEntry(p.id, p.name, [songsIn(p.songs.length)], p.songs.find((s) => s.cover)?.cover, (from) => playNow(p.songs, from))),
+      ...albums.map((a) =>
+        musicEntry(a.id, a.title, [a.artist, a.year ? String(a.year) : undefined, a.genre, songsIn(a.songs)], a.cover, (from) => void window.steamtv.music.albumSongs(a.id).then((found) => playNow(found, from)), {
+          'data-album-id': a.id,
+          'data-title': a.title
+        })
+      )
+    ],
+    [songs, albums, playlists]
+  )
+}
+
+/** Any of Home's entries, as its own tab shows it; a game says its console too, as Home has them all. */
+function useHomeSelected(entry: HomeEntry | null, tab?: string): ListSelected {
+  const game = useGameSelected(entry?.game ?? null, tab)
+  const media = useMediaSelected(entry?.media ?? null, tab)
+  if (entry?.selected) return entry.selected
+  if (entry?.media) return media
+  const console = TAB_LIST.find((t) => t.id === entry?.game?.platform)?.label
+  return console ? { ...game, facts: [console, ...game.facts] } : game
+}
+
+/** How long the cursor rests on one before the picture behind moves to it. */
+const REST_MS = 250
 
 /**
- * Home in List (Settings → Theme → Layout; Henry 2026-12-11): two lists side by side under the line,
- * Recent and Favorites (games starred with Y, from every tab), and in the third column the highlighted
- * game's case in 3D, its poster art only, smaller than the other tabs' (between the line and the
- * foot). Above the line, the Shelf, as on Home in Sections. Up and down move in a column, left and right
- * between them; up from a column's first goes to the top bar. A plays, Y stars, as anywhere.
+ * The selected entry's art behind everything: a game's fanart or banner (else its screenshot, else its box's colours
+ * softened), a film's still, a record's cover softened. An app has none: the theme's own backdrop shows.
+ */
+function HomeBackdrop({ entry }: { entry: HomeEntry | null }) {
+  const [held, setHeld] = useState(entry)
+  useEffect(() => {
+    if (entry === held) return
+    const timer = setTimeout(() => setHeld(entry), held && entry?.id !== held.id ? REST_MS : 0)
+    return () => clearTimeout(timer)
+  }, [entry, held])
+  const game = held?.game ?? null
+  const [details, ready] = useDetailsState(game)
+  const [picture, setPicture] = useState<ReturnType<typeof backdropOf>>(null)
+  useEffect(() => {
+    // The last one stays until this game's details are in, so no stand-in flashes up first.
+    // (A console game's hero is on its card already: no wait.)
+    if (game) return ready || (game.hero && game.platform !== 'steam') ? setPicture(backdropOf(game, details)) : undefined
+    const wide = held?.media?.backdrop ?? held?.media?.wide
+    const cover = held?.media?.cover ?? (held?.selected?.caseKind === 'music' ? held.selected.cover : undefined)
+    setPicture(wide ? { url: wide, soft: false } : cover ? { url: cover, soft: true } : null)
+  }, [held, game, ready, details])
+  return (
+    <div className={`home-backdrop${picture ? '' : ' none'}`} aria-hidden="true">
+      <SpotlightPicture url={picture?.url} soft={picture?.soft ?? false} snap={picture?.snap} />
+    </div>
+  )
+}
+
+/**
+ * Home in List (Settings → Theme → Layout; reworked with Henry 2026-12-28, from the Shelf over two columns): what
+ * Home has as lists, their names in a row across the top, left and right going between them; the selected game's art
+ * fills the screen, with its console, TV and case in front. A plays, Y stars, as anywhere. Lists with nothing in them
+ * aren't there.
  */
 export function HomeList({ data, onNavigate }: { data: HomeData; onNavigate: (screen: Screen) => void }) {
-  const played = data.recents.length > 0
-  const columns: { id: string; name: string; items: RecentItem[]; empty: string }[] = [
-    { id: 'recent', name: played ? 'Recent' : 'Your games', items: played ? data.recents : data.yourGames, empty: 'No games yet.' },
-    { id: 'favorites', name: 'Favorites', items: data.favoriteGames ?? [], empty: 'Press Y on a game to make it a favorite.' }
-  ]
-  const [column, setColumn] = useState(() => (columns[place.column].items.length ? place.column : columns.findIndex((c) => c.items.length) === -1 ? 0 : columns.findIndex((c) => c.items.length)))
-  const [rows, setRows] = useState(() => place.rows.slice())
-  const at = (c: number): number => Math.min(rows[c], Math.max(0, columns[c].items.length - 1))
-  const item = columns[column].items[at(column)] ?? null
-  const selected = useGameSelected(item)
-  const [owning, setOwning] = useState(false)
-  const title = useRef<HTMLButtonElement>(null)
+  const watching = useContinueWatching()
+  const music = useMusicEntries()
+  const lists = useMemo((): HomeListing[] => {
+    const played = data.recents.length > 0
+    const apps = data.apps.map((app) => {
+      const entry = appEntryOf(data.allApps.find((a) => a.id === app.id) ?? app)
+      // Every one here is on Home, so that isn't said (nor starred).
+      return { ...entry, favorite: false, selected: { ...entry.selected, facts: entry.selected.facts.filter((f) => f !== 'On Home') } }
+    })
+    const all: HomeListing[] = [
+      // Every one of these is a favorite: no star on each.
+      { id: 'favorites', name: 'Favorites', items: (data.favoriteGames ?? []).map((g) => ({ ...gameEntry(g), favorite: false })) },
+      { id: 'recent', name: played ? 'Recent' : 'Your games', items: (played ? data.recents : data.yourGames).map(gameEntry) },
+      { id: 'watching', name: 'Watching', items: watching.map(mediaEntry) },
+      { id: 'music', name: 'Music', items: music },
+      { id: 'apps', name: 'Apps', items: apps },
+      ...data.playlists.map((p) => ({ id: `playlist-${p.id}`, name: p.name, items: p.items.map(gameEntry) }))
+    ]
+    const some = all.filter((l) => l.items.length)
+    return some.length ? some : [all[1]]
+  }, [data, watching, music])
+  const [picked, setPicked] = useState(left)
+  const list = lists.find((l) => l.id === picked) ?? lists[0]
 
-  useEffect(() => {
-    place.column = column
-    place.rows = rows.slice()
-    const list = columns[column].items
-    const i = at(column)
-    preloadCovers([list[i + 1], list[i - 1]].map((g) => g && (g.box ?? g.cover)))
-  }, [column, rows, data])
-
-  // Y stars the highlighted game (or unstars it), as in its own tab; Home reloads, so Favorites shows
-  // it at once. (Home had no handler for a game's Y: only Favorite Apps', in App.)
+  // Y stars the highlighted game (or unstars it), as in its own tab; Home reloads, so Favorites shows it at once.
   useEffect(() => {
     const onFavorite = (event: Event): void => {
       const el = (event as CustomEvent<HTMLElement>).detail
       const id = el?.dataset.itemId
-      if (!id || el.dataset.appId || !el.closest('.home-list')) return
+      if (!id || el.dataset.appId || el.dataset.mediaSource || !el.closest('.home-list')) return
       const name = el.getAttribute('aria-label') ?? 'Game'
       window.steamtv.toggleFavorite(id).then((on) => {
         play(on ? 'favorite' : 'move')
@@ -62,87 +152,28 @@ export function HomeList({ data, onNavigate }: { data: HomeData; onNavigate: (sc
     return () => window.removeEventListener(FAVORITE_EVENT, onFavorite)
   }, [])
 
-  useEffect(() => {
-    if (!owning) return
-    const onDirection = (event: Event): void => {
-      const direction = (event as CustomEvent<Direction>).detail
-      if (direction === 'left' || direction === 'right') {
-        const next = column + (direction === 'right' ? 1 : -1)
-        if (next < 0 || next >= columns.length || !columns[next].items.length) return
-        play('move')
-        setColumn(next)
-        return
-      }
-      const i = at(column)
-      if (direction === 'up' && i === 0) {
-        const tab = document.querySelector<HTMLElement>('.nav .nav-tab.active')
-        if (tab) focus(tab)
-        return
-      }
-      const next = Math.max(0, Math.min(columns[column].items.length - 1, i + (direction === 'down' ? 1 : -1)))
-      if (next === i) return
-      play('move')
-      setRows((was) => was.map((r, c) => (c === column ? next : r)))
-    }
-    window.addEventListener(OWN_DIRECTION_EVENT, onDirection)
-    return () => window.removeEventListener(OWN_DIRECTION_EVENT, onDirection)
-  }, [owning, column, rows, data])
-
-
   return (
-    <div className="page list-layout">
+    <div className="page list-layout home-list">
       <NavBar active="home" onNavigate={onNavigate} />
-      <div className="list-view home-list" {...(owning ? { 'data-own-directions': '' } : {})}>
-        <div className="list-main">
-          {/* The Shelf across the top, as on Home in Sections (Henry): the highlighted game's picture
-              (Settings → Home: screenshot, video or poster), its facts and synopsis, its logo. */}
-          <div className="home-list-shelf">
-            <HomeShelf item={item} />
-          </div>
-          {/* Holds the cursor (and, for Y and A, which game): nothing of its own to see, the rows show where it is. */}
-          <button
-            ref={title}
-            className="home-list-cursor"
-            tabIndex={-1}
-            data-focusable=""
-            data-focus-default=""
-            {...selected.attrs}
-            aria-label={item?.title ?? 'Home'}
-            onFocus={() => setOwning(true)}
-            onBlur={() => setOwning(false)}
-            onClick={(event) => item && selected.open(event.currentTarget)}
-          />
-          <div className="list-rule" aria-hidden="true" />
-          <div className="home-columns">
-            {columns.map((c, n) => {
-              const i = at(n)
-              const from = Math.max(0, Math.min(i - 1, c.items.length - ROWS))
-              return (
-                <section key={c.id} className={`home-column${n === column ? ' active' : ''}`}>
-                  <h3 className="home-column-name display">
-                    {c.name} <span className="home-column-count">{c.items.length}</span>
-                  </h3>
-                  {c.items.length ? (
-                    <ol className="home-column-rows">
-                      {c.items.slice(from, from + ROWS).map((g, k) => (
-                        <li key={g.id} className={`home-row${from + k === i ? ' at' : ''}`}>
-                          {g.title}
-                        </li>
-                      ))}
-                    </ol>
-                  ) : (
-                    <p className="home-column-empty">{c.empty}</p>
-                  )}
-                </section>
-              )
-            })}
-          </div>
-        </div>
-        {/* The third column: the highlighted game's case, its poster art only (Henry). */}
-        <div className="list-art">
-          <BoxStage cover={item ? (item.box ?? item.cover) : undefined} title={item?.title} platform={selected.caseKind} media={null} soloBoard={false} hidden={!item} />
-        </div>
-      </div>
+      <ListView
+        placeKey={`home:${list.id}`}
+        tab="home"
+        viewTab="home"
+        headings
+        backdrop={(entry) => <HomeBackdrop entry={entry} />}
+        items={list.items}
+        useSelected={useHomeSelected}
+        coverOf={(entry) => entry.selected?.cover ?? entry.media?.cover ?? entry.game?.box ?? entry.game?.cover}
+        lists={lists.map((l) => ({ id: l.id, name: l.name, count: l.items.length }))}
+        list={list.id}
+        onList={(id) => {
+          left = id
+          setPicked(id)
+        }}
+        menus={[]}
+        consoleName="Home"
+        empty="No games yet."
+      />
     </div>
   )
 }

@@ -165,6 +165,8 @@ export function MusicTab({ onNavigate }: { onNavigate: (screen: Screen) => void 
   const [status, setStatus] = useState<MusicIndexStatus | null>(null)
   const [played, setPlayed] = useState(playedAlbums)
   const [selected, setSelected] = useState(() => remembered().lists[SCREEN] ?? 'recent-played')
+  /** A list's been picked since the tab opened. */
+  const [picked, setPicked] = useState(false)
   const [sort, setSort] = useState<MusicSort>(() => (remembered().sorts[SCREEN] as MusicSort | undefined) ?? 'played')
   // Genre: kept with the bar's other choices, as "genre:<key>".
   const [genre, setGenre] = useState(() => remembered().filters[SCREEN]?.find((f) => f.startsWith('genre:'))?.slice('genre:'.length) ?? ALL_GENRES)
@@ -350,8 +352,12 @@ export function MusicTab({ onNavigate }: { onNavigate: (screen: Screen) => void 
   const shownSections = sections.filter((section) => !section.hidden)
   // The bar lists the sections shown, the library first, then Playlists.
   const barLists: MusicList[] = listOrder(shownSections).map((section) => all.find((list) => list.id === section.id)!)
-  const current = barLists.find((l) => l.id === selected) ?? barLists[0]
+  // List opens on a list with something in it (Henry 2026-12-28: Recently played, empty at first, left the page
+  // blank); one picked here is shown, empty or not.
+  const saved = barLists.find((l) => l.id === selected) ?? barLists[0]
+  const current = layout === 'list' && !picked && !saved?.items.length ? (barLists.find((l) => l.items.length) ?? saved) : saved
   const select = (id: string): void => {
+    setPicked(true)
     if (id === selected) return
     setSelected(id)
     remember((saved) => {
@@ -580,7 +586,7 @@ export function MusicTab({ onNavigate }: { onNavigate: (screen: Screen) => void 
 
   // List view (Settings → Theme → Layout → List), as the other tabs: the list chosen in the lists
   // panel, Sort and Genre in the filters, each card an entry (its cover on a CD case).
-  if (layout === 'list' && loaded)
+  if (layout === 'list')
     return (
       <MusicCardContext.Provider value={cardLook}>
         <div className="page list-layout music-tab">
@@ -594,7 +600,7 @@ export function MusicTab({ onNavigate }: { onNavigate: (screen: Screen) => void 
             coverOf={(entry) => entry.selected.cover}
             countIcon={NOTE_ICON}
             consoleName="Music"
-            empty={current?.empty ?? 'Nothing here yet.'}
+            empty={loaded ? (current?.empty ?? 'Nothing here yet.') : 'Loading…'}
             lists={barLists.map((l) => ({ id: l.id, name: l.name, count: l.items.length, section: l.section }))}
             list={current?.id ?? ''}
             onList={select}

@@ -94,6 +94,8 @@ export function MediaTab({ onNavigate }: { onNavigate: (screen: Screen) => void 
   // In List the left bar's button brings out the lists' panel instead (ListView): the bar's state is left alone.
   const open = useSideBarOpen(SCREEN, !isList(layout))
   const [selected, setSelected] = useState(() => remembered().lists[SCREEN] ?? 'continue')
+  /** A list's been picked since the tab opened. */
+  const [picked, setPicked] = useState(false)
   const [sort, setSort] = useState<MediaSort>(() => (remembered().sorts[SCREEN] as MediaSort | undefined) ?? 'name')
   const [unwatched, setUnwatched] = useState(() => (remembered().filters[SCREEN] ?? []).includes(UNWATCHED))
   /** The tab's sections as saved in Customize (undefined: never changed). */
@@ -265,8 +267,12 @@ export function MediaTab({ onNavigate }: { onNavigate: (screen: Screen) => void 
   if (firstLibrary >= 0) barLists[firstLibrary] = { ...barLists[firstLibrary], section: 'Libraries' }
   const firstPlaylist = barLists.findIndex((list) => list.id.startsWith('playlist:'))
   if (firstPlaylist >= 0) barLists[firstPlaylist] = { ...barLists[firstPlaylist], section: 'Playlists' }
-  const current = barLists.find((list) => list.id === selected) ?? barLists[0]
+  // List opens on a list with something in it (a library still loading counts); one picked here is shown, empty or not.
+  const saved = barLists.find((list) => list.id === selected) ?? barLists[0]
+  const holds = (list?: MediaList): boolean => !!list && (list.items.length > 0 || (!!list.library && list.count === undefined))
+  const current = isList(layout) && !picked && !holds(saved) ? (barLists.find(holds) ?? saved) : saved
   const select = (id: string): void => {
+    setPicked(true)
     if (id === selected) return
     setSelected(id)
     remember((saved) => {
@@ -315,8 +321,9 @@ export function MediaTab({ onNavigate }: { onNavigate: (screen: Screen) => void 
 
   // List view (Settings → Theme → Layout → List), as the game tabs: the list chosen in the lists
   // panel, its Sort and Show in the filters, its poster on a DVD case. Once there's something to
-  // list; until then, the tab as usual (its loading and Add videos notes).
-  if (isList(layout) && loaded && (libraries.length || all.some((l) => l.items.length)))
+  // list, and while the servers are asked (a slow one showed Sections meanwhile); with nothing, the tab as usual (its
+  // Add videos note).
+  if (isList(layout) && (!loaded || libraries.length || all.some((l) => l.items.length)))
     return (
       <div className="page list-layout">
         <NavBar active="media" onNavigate={onNavigate} />
@@ -332,7 +339,7 @@ export function MediaTab({ onNavigate }: { onNavigate: (screen: Screen) => void 
           countIcon={FILM_ICON}
           onNearEnd={current ? more(current) : undefined}
           consoleName="Video"
-          empty={current?.empty ?? 'Nothing here yet.'}
+          empty={loaded ? (current?.empty ?? 'Nothing here yet.') : 'Loading…'}
           lists={barLists.map((l) => ({ id: l.id, name: l.name, count: countOf(l), section: l.section }))}
           list={current?.id ?? ''}
           onList={select}

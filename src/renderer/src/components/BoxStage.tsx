@@ -130,7 +130,9 @@ interface Box {
   /** Game art: Physical media: where the game's disc or floppy goes beside its case, and it, once it's in (gameMedia.ts). */
   slot?: { x: number; width: number; bottom: number; z: number; perMm: number }
   slotAsked?: boolean
-  inside?: { object: THREE.Object3D; y: number; since: number }
+  /** Physical media in List view: how far under `home` it stands (INSIDE_FLOOR). */
+  drop?: number
+  inside?: { object: THREE.Object3D; y: number; shown?: number; at?: number }
   /** What it shows (show's id), and for whom. */
   id?: string
   game?: { platform: string; title: string; cover?: string }
@@ -324,10 +326,36 @@ export interface Inside {
 const INSIDE_OVERLAP = 0.4
 const INSIDE_WIDTH = 0.98
 const INSIDE_WIDTH_COMPACT = 0.9
+/** List view: where the foot of the case and its disc, or the medium alone, stands: low, just above the count's line
+ *  (about 965px down; Henry 2026-12-28, not in the middle of the screen). */
+const INSIDE_FLOOR = -0.574
 /** Alone: the middle of the space beside the list. */
 const ALONE_X = 0.05
-/** Coming out from the case's side (ms). */
-const INSIDE_MS = 420
+/** Fading in beside its case (ms). */
+const INSIDE_MS = 320
+/**
+ * A disc or floppy `shown` (0 to 1) of the way in: over its case, by a constant blend, so its opaque materials needn't
+ * be compiled again as see-through ones; drawn after the case, for it to show through.
+ */
+function fadeInside(object: THREE.Object3D, shown: number): void {
+  object.traverse((part) => {
+    if (!(part instanceof THREE.Mesh)) return
+    if (part.renderOrder < 1) part.renderOrder = 1
+    for (const material of [part.material].flat() as THREE.Material[]) {
+      if (material.transparent) {
+        material.userData.whole ??= material.opacity
+        material.opacity = material.userData.whole * shown
+        continue
+      }
+      material.blending = shown < 1 ? THREE.CustomBlending : THREE.NormalBlending
+      // By the constant's colour, not its alpha: Direct3D has no blend by that alone (the disc came in black).
+      material.blendSrc = THREE.ConstantColorFactor
+      material.blendDst = THREE.OneMinusConstantColorFactor
+      material.blendColor.setRGB(shown, shown, shown, THREE.LinearSRGBColorSpace)
+      material.blendAlpha = shown
+    }
+  })
+}
 /** Alone: how long it shows its front, its back, and takes to turn (ms). */
 const TURN = { front: 6000, back: 3500, turn: 1500 }
 /** How far round it is, `t` ms after it came in: still, half a turn, still, the other half. */
@@ -1089,7 +1117,7 @@ function makeStage(): Stage {
       box.textures.push(...made.textures)
       // Wider than the room left (a floppy where a tape's usual): over the case, rather than off the edge.
       slot.x -= Math.max(0, made.width - slot.width) / 2
-      box.inside = { object: made.object, y: slot.bottom + made.height / 2, since: performance.now() }
+      box.inside = { object: made.object, y: slot.bottom + made.height / 2 }
       made.object.visible = false
       box.group.add(made.object)
       dirty = true
@@ -1125,6 +1153,7 @@ function makeStage(): Stage {
         const lower = console === 'music' || keepCaseFor(console)?.model === 'vhs' ? LOWERED : 0
         next.group.position.set(next.turns ? ALONE_X : BOX_RIGHT - next.width / 2, (next.centre ? SCREEN_MIDDLE : BOX_TOP - next.height / 2) - lower, 0)
         next.home = next.group.position.clone()
+        if (next.slot || next.turns) next.drop = next.home.y - (INSIDE_FLOOR + next.height / 2)
         boxes.push(next)
         scene.add(next.group)
         putInside()
@@ -1135,7 +1164,8 @@ function makeStage(): Stage {
     // No cover: a DVD or jewel case stands empty, a DVD case's under its clear sleeve (Henry 2026-12-12); anyone else's, none.
     // A tape: in one of the stock blank sleeves.
     const blankModel = look?.model === 'keep' || look?.model === 'jewel' || look?.model === 'vhs' || look?.model === 'disk' ? look.model : null
-    if (!url && !(blank && (blankModel || console === 'music' || isCardboard(console)))) return swap(null)
+    // (An app with no tile: its name on its floppy.)
+    if (!url && !(console === 'app' && inside) && !(blank && (blankModel || console === 'music' || isCardboard(console)))) return swap(null)
     // Another system (a tab changed): the last one's case goes at once, not when the new cover's in (Henry:
     // the previous scene showed first). Scrolling one list keeps the old case until the new one's ready.
     const fresh = console !== shownConsole
@@ -1499,7 +1529,7 @@ function makeStage(): Stage {
         // Cover grid: the case alone smaller (compact), from its bottom right corner.
         const s = live.compact ? COMPACT_CASE : 1
         const hx = box.home.x + (box.width * (1 - s)) / 2
-        const hy = box.home.y - (box.height * (1 - s)) / 2
+        const hy = box.home.y - (box.height * (1 - s)) / 2 - (live.compact ? 0 : (box.drop ?? 0))
         const k = (s + (size - s) * ease) * (1 - gone)
         box.group.scale.setScalar(Math.max(k, 1e-4))
         if (gone > 0.999) box.group.visible = false
@@ -1512,13 +1542,19 @@ function makeStage(): Stage {
       }
       shadow.scale.set(1 - bob * 4, 1, 1)
       if (box.inside && box.slot) {
-        // Out from behind the case's edge as it comes in; then floating a little out of step with it.
-        const t = moving ? Math.min(1, Math.max(0, (now - box.inside.since) / INSIDE_MS)) : 1
-        const out = 1 - (1 - t) ** 3
+        // Fading in where it goes (Henry 2026-12-28: no growing or sliding out); floating a little out of step with its case.
+        // Timed by the frames drawn, not the clock: its first can take long enough to draw to miss the fade.
+        const step = Math.min(40, now - (box.inside.at ?? now))
+        box.inside.at = now
+        const t = moving ? Math.min(1, (box.inside.shown ?? 0) + step / INSIDE_MS) : 1
         const { object, y } = box.inside
         object.visible = true
-        object.scale.setScalar(0.82 + 0.18 * out)
-        object.position.set(box.slot.x - 0.12 * (1 - out), y + (moving ? Math.sin(now / 1300 - 0.7) * 0.014 : 0), box.slot.z)
+        if (box.inside.shown !== t) {
+          box.inside.shown = t
+          // Never quite 0: three.js takes a constant of 0 as set already, leaving the last disc's (a flash of this one, whole).
+          fadeInside(object, Math.max(0.004, t * t * (3 - 2 * t)))
+        }
+        object.position.set(box.slot.x, y + (moving ? Math.sin(now / 1300 - 0.7) * 0.014 : 0), box.slot.z)
         object.rotation.set(TILT, YAW * 0.7 + (moving ? Math.sin(now / 2600 - 0.7) * 0.05 : 0), 0)
       }
       if (!box.group.userData.casts) {

@@ -33,7 +33,9 @@ const MEDIA: Record<string, Medium> = {
   amiga: F35, atarist: F35, archimedes: F35, apple2gs: F35, macintosh: F35, dos: F35,
   c64: F525, apple2: F525, vic20: F525, ti99: F525, x68000: F525, pc88: F525, pc98: F525, x1: F525, bbcmicro: F525, 'trs-80': F525,
   amstradcpc: F3, fds: { model: 'fdscard' }, plus4: F525, flash: CD,
-  zxspectrum: TAPE, zx81: TAPE, oric: TAPE, atom: TAPE, pet: TAPE, dragon32: TAPE, moto: TAPE
+  zxspectrum: TAPE, zx81: TAPE, oric: TAPE, atom: TAPE, pet: TAPE, dragon32: TAPE, moto: TAPE,
+  // The Apps tab's (Henry 2026-12-28): software, so a floppy with the app's tile on its label.
+  app: F35
 }
 /** A tape computer's disks, for a game that's on one. */
 const DISKS: Record<string, Medium> = { zxspectrum: F3, oric: F3, atom: F525, pet: F525, dragon32: F525, moto: F35 }

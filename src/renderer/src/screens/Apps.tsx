@@ -22,14 +22,14 @@ const SETUP: Record<string, string> = {
 }
 
 /** An app in list view: its name and what list view shows of it. */
-type AppEntry = { id: string; title: string; favorite?: boolean; selected: ListSelected }
+export type AppEntry = { id: string; title: string; favorite?: boolean; selected: ListSelected }
 const NO_ENTRY: ListSelected = { facts: [], caseKind: 'app', media: null, soloBoard: false, attrs: {}, open: () => undefined }
 function useEntrySelected(entry: AppEntry | null): ListSelected {
   return entry?.selected ?? NO_ENTRY
 }
 
-/** An app as a list view entry: ready or what it needs, a tool of pistonTV's, on Home; its tile on a thin case; A opens it as its tile does. */
-function entryOf(app: AppItem): AppEntry {
+/** An app as a list view entry: ready or what it needs, a tool of pistonTV's, on Home; its tile on a floppy's label; A opens it as its tile does. */
+export function entryOf(app: AppItem): AppEntry {
   const ready = !app.state || app.state.ready
   const facts = [
     isBuiltinApp(app.id) ? 'Part of pistonTV' : undefined,
@@ -41,12 +41,12 @@ function entryOf(app: AppItem): AppEntry {
     id: app.id,
     title: app.name,
     favorite: app.favorite,
-    selected: { facts, cover: app.tile || undefined, caseKind: 'app', media: null, soloBoard: false, attrs: { 'data-app-id': app.id }, open: (from) => openApp(app, from) }
+    selected: { facts, cover: app.tile || undefined, caseKind: 'app', inside: { layout: 'alone', ready: true }, media: null, soloBoard: false, attrs: { 'data-app-id': app.id }, open: (from) => openApp(app, from) }
   }
 }
 
 /** The count's icon in list view: a grid of apps. */
-const APPS_ICON = (
+export const APPS_ICON = (
   <svg viewBox="0 0 24 24" aria-hidden="true">
     <path d="M4 4h7v7H4V4Zm9 0h7v7h-7V4ZM4 13h7v7H4v-7Zm9 0h7v7h-7v-7Z" />
   </svg>

@@ -201,7 +201,8 @@ const SHELLED: Partial<Record<MediumModel, Shelled>> = {
   'cart-atari800': { size: [68, 83.1], label: [5.3, 4.5, 62.3, 59.1], colour: '#3b3a33', depth: 19 }
 }
 /** A shell another colour on one system than on the rest that share it: the Switch 2's cards are red. */
-const SYSTEM_SHELL: Partial<Record<string, string>> = { switch2: '#b3121f' }
+// An app's floppy: light, as a black one was lost on the dark backdrops.
+const SYSTEM_SHELL: Partial<Record<string, string>> = { switch2: '#b3121f', app: '#b9b7b0' }
 /** Disc sizes, mm: the radius, and its clear middle's. */
 const RADIUS: Partial<Record<MediumModel, [number, number]>> = { cd: [59.7, 19], dvd: [59.7, 11.4], minidvd: [39.7, 18.4], wiiudisc: [59.7, 11.4], laserdisc: [49, 0], umd: [29.8, 14.2] }
 
@@ -284,6 +285,29 @@ function paintDisc(ctx: CanvasRenderingContext2D, S: number, title: string, plat
     penTitle(ctx, title, band, S / 2, (S * (top + foot)) / 2, S * 0.6, S * 0.12, 2, S * (foot - top))
   }
   drawLogo(ctx, logo, look?.label ?? '', ink, S / 2, S * 0.885, S * 0.34, S * 0.075)
+}
+
+/** An app's label: its tile whole across it, and the tile's own top and bottom edges carried on softly over the rest (a plain tile's label comes out all its colour). */
+function paintTile(ctx: CanvasRenderingContext2D, w: number, h: number, tile: HTMLImageElement): void {
+  const [iw, ih] = [tile.naturalWidth, tile.naturalHeight]
+  const k = Math.min(w / iw, h / ih)
+  const [tw, th] = [iw * k, ih * k]
+  const [x, y] = [(w - tw) / 2, (h - th) / 2]
+  ctx.fillStyle = '#17181c'
+  ctx.fillRect(0, 0, w, h)
+  ctx.save()
+  // Past the label's edges, so the blur doesn't darken them; to the middle, under the tile.
+  const m = 80
+  ctx.filter = 'blur(26px)'
+  if (y > 0) {
+    ctx.drawImage(tile, 0, 1, iw, 2, x - m, -m, tw + 2 * m, h / 2 + m)
+    ctx.drawImage(tile, 0, ih - 3, iw, 2, x - m, h / 2, tw + 2 * m, h / 2 + m)
+  } else if (x > 0) {
+    ctx.drawImage(tile, 1, 0, 2, ih, -m, y - m, w / 2 + m, th + 2 * m)
+    ctx.drawImage(tile, iw - 3, 0, 2, ih, w / 2, y - m, w / 2 + m, th + 2 * m)
+  }
+  ctx.restore()
+  ctx.drawImage(tile, x, y, tw, th)
 }
 
 /** A floppy's label of ours: plain paper, the system along its top, the title under it. */
@@ -397,7 +421,8 @@ export async function makeGameMedia(platform: string, title: string, picture: HT
       ctx.fillRect(0, 0, canvas.width, canvas.height)
       const [u0, v0, u1, v1] = floppy.inPicture ?? [x0 / floppy.size[0], y0 / floppy.size[1], x1 / floppy.size[0], y1 / floppy.size[1]]
       ctx.drawImage(own.image, own.x + u0 * own.w, own.y + v0 * own.h, (u1 - u0) * own.w, (v1 - v0) * own.h, 0, 0, canvas.width, canvas.height)
-    } else if (medium.model === 'cart-hucard') paintHuCard(ctx, canvas.width, canvas.height, title, platform, logo)
+    } else if (platform === 'app' && cover) paintTile(ctx, canvas.width, canvas.height, cover)
+    else if (medium.model === 'cart-hucard') paintHuCard(ctx, canvas.width, canvas.height, title, platform, logo)
     else if (medium.model === 'cassette') paintTape(ctx, canvas.width, canvas.height, title, platform, logo)
     else paintLabel(ctx, canvas.width, canvas.height, title, platform, logo)
   } else {

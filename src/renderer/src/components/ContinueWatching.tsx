@@ -17,13 +17,9 @@ export const MEDIA_CHANGED_EVENT = 'steamtv:media-changed'
 /** The player closed: the row asks again (what was just watched moves to the front). */
 export const MEDIA_WATCHED_EVENT = 'steamtv:media-watched'
 
-export function ContinueWatching() {
+/** What's part-watched on every server, kept up to date. */
+export function useContinueWatching(): MediaItem[] {
   const [items, setItems] = useState<MediaItem[]>([])
-  const [offset, setOffset] = useState(0)
-  const track = useRef<HTMLDivElement>(null)
-  const drag = useDrag('x', offset, setOffset, () => rowEnd(track.current))
-  useScrollTilt(track, 'x', offset, '--row-tilt')
-
   // Asked on opening Home, coming back to pistonTV, after watching, and after signing in or out.
   useEffect(() => {
     const load = (): void => {
@@ -44,6 +40,15 @@ export function ContinueWatching() {
       window.removeEventListener(HOME_CHANGED_EVENT, load)
     }
   }, [])
+  return items
+}
+
+export function ContinueWatching() {
+  const items = useContinueWatching()
+  const [offset, setOffset] = useState(0)
+  const track = useRef<HTMLDivElement>(null)
+  const drag = useDrag('x', offset, setOffset, () => rowEnd(track.current))
+  useScrollTilt(track, 'x', offset, '--row-tilt')
 
   if (!items.length) return null
 

@@ -198,6 +198,8 @@ async function consoleDetails(config: Config, id: string): Promise<SpotlightDeta
     description: about?.description,
     developer: about?.developer ?? about?.publisher,
     players: about?.players,
-    rating: about?.rating
+    rating: about?.rating,
+    genre: about?.genre,
+    year: about?.year
   }
 }

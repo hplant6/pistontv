@@ -91,4 +91,9 @@ describe('the disc or floppy a game came on', () => {
     expect(hasMedium('pico8')).toBe(false)
     expect(mediumFor('pico8', disc)).toBeNull()
   })
+
+  it("puts the Apps tab's apps on floppies", () => {
+    expect(hasMedium('app')).toBe(true)
+    expect(mediumFor('app', null)).toEqual({ medium: { model: 'floppy35' }, usePicture: false })
+  })
 })
