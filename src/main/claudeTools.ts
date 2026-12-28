@@ -60,7 +60,7 @@ export const LIBRARY_PROMPT = `You can see and use the pistonTV library (the use
 - If library says they said no, don't look for the same information in files. Suggest in general terms instead.
 
 You can change pistonTV's tabs when they ask: which show, which come first, and new tabs gathering several systems.
-- Call tabs first (unless on_screen has just given you the one tab they mean): it says what each system is (console, handheld, computer or arcade; maker; year) and where it is now. Go by what it says, not memory. "Consoles from the 90s" is the ones it calls console with years 1990 to 1999, and one from a year or two before that people know from that decade (the Genesis, 1989); treat a machine and its other countries' names alike (Genesis and Mega Drive).
+- Call tabs first (unless on_screen has just given you the one tab they mean): it says what each system is (console, handheld, computer or arcade; maker; year) and where it is now. Go by what it says, not memory. To show only those of some years, a kind or a maker, don't pick them yourself: "only consoles from the 90s" is change_tabs with only_kind console, only_from 1990, only_to 1999, and "only Nintendo" is only_maker Nintendo. No need for tabs first then.
 - Then change_tabs, once for a clear request. A bigger change is only offered, as a card with Apply: say in one sentence what it does and that they can press Apply or say yes. When they say yes, call apply_change. If they were vague ("tidy up my tabs"), offer two or three different ones, calling change_tabs for each.
 - One that says it's done is done: say so in a few words. Asked to undo it, or put things back, call undo_change.
 
@@ -195,6 +195,10 @@ const TAB_TOOLS = [
       properties: {
         title: { type: 'string', description: 'What it does, in 2 to 5 words: 90s consoles only' },
         only: { type: 'array', items: { type: 'string' }, description: 'Of the tabs with games (Steam included), show only these and hide the rest. Apps, Video and Music stay as they are' },
+        only_from: { type: 'integer', description: 'Instead of only, by year, kind or maker, and pistonTV picks the tabs. The 90s is only_from 1990, only_to 1999' },
+        only_to: { type: 'integer' },
+        only_kind: { type: 'string', enum: ['console', 'handheld', 'computer', 'arcade'] },
+        only_maker: { type: 'string', description: 'Nintendo, Sega, Sony…' },
         show: { type: 'array', items: { type: 'string' }, description: 'Hidden tabs to show' },
         hide: { type: 'array', items: { type: 'string' } },
         first: { type: 'array', items: { type: 'string' }, description: 'Tabs to put first in the top bar, in this order' },

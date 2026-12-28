@@ -13,6 +13,11 @@ export interface TabRequest {
   title?: unknown
   /** Of the tabs with games, only these. */
   only?: unknown
+  /** Or only those made in these years, of this kind, by this maker: picked here, as small models pick them badly. */
+  only_from?: unknown
+  only_to?: unknown
+  only_kind?: unknown
+  only_maker?: unknown
   show?: unknown
   hide?: unknown
   /** First in the top bar, in this order. */
@@ -46,6 +51,30 @@ function tabsIn(config: Config, available: HideableTab[], asked: unknown): Hidea
   return out
 }
 
+/** The tabs with games that match, by their systems' facts; null when nothing of the sort was asked. */
+function matching(config: Config, available: HideableTab[], { only_from, only_to, only_kind, only_maker }: TabRequest): HideableTab[] | null {
+  const year = (v: unknown): number | null => (v === undefined || v === null || v === '' || !Number.isInteger(Number(v)) || Number(v) < 1900 ? null : Number(v))
+  const from = year(only_from)
+  const to = year(only_to)
+  const maker = String(only_maker ?? '').trim().toLowerCase()
+  const asked = String(only_kind ?? '').trim().toLowerCase().replace(/s$/, '')
+  if (from === null && to === null && !maker && !asked) return null
+  // "From the 90s" with no more said is the consoles; a maker's are all it made.
+  const kind = asked || (maker ? '' : 'console')
+  // A decade has the consoles people know it by: the Genesis (1989) is one of the 90s'.
+  const early = from !== null && to === from + 9 && from % 10 === 0 && kind === 'console' ? 2 : 0
+  const fits = (id: string): boolean => {
+    const facts = systemFacts(id as ConsoleTab)
+    if (!facts || (kind && facts.kind !== kind) || (maker && !facts.maker?.toLowerCase().includes(maker))) return false
+    return (from === null || (facts.year ?? 0) >= from - early) && (to === null || (facts.year ?? Infinity) <= to)
+  }
+  return available.filter((id) => {
+    const own = config.customTabs?.find((t) => t.id === id)
+    if (own) return own.systems.every(fits)
+    return (!isBoardTab(id) || !!config.arcadeSplit) && fits(id)
+  })
+}
+
 /** Where the tabs are now. */
 const placed = (config: Config, available: HideableTab[]): TabArrangement => arrangeTabs(available, config.tabsHidden ?? [], config.tabLayout, config.arcadeSplit)
 
@@ -62,9 +91,10 @@ export function changeTabs(config: Config, available: HideableTab[], request: Ta
   const add = (tabs: HideableTab[]): void => {
     for (const tab of inOrder) if (tabs.includes(tab) && !bar.includes(tab) && !more.includes(tab)) (bar.length < BAR_ROOM ? bar : more).push(tab)
   }
-  if (request.only !== undefined && request.only !== null) {
-    const only = tabsIn(config, available, request.only)
-    if (!only.length) throw new ChangeError('That would leave no games tabs at all.')
+  const match = matching(config, available, request)
+  if (match || (request.only !== undefined && request.only !== null)) {
+    const only = match ?? tabsIn(config, available, request.only)
+    if (!only.length) throw new ChangeError(match ? 'They have no tabs like that, so it would leave no games tabs at all.' : 'That would leave no games tabs at all.')
     drop([...bar, ...more].filter((t) => !APART.includes(t) && !only.includes(t)))
     // The room that makes in the bar goes to those waiting in More.
     while (bar.length < BAR_ROOM && more.length) bar.push(more.shift()!)
@@ -134,7 +164,7 @@ export function proposeTabs(config: Config, available: HideableTab[], request: T
   return {
     card: { title: String(request.title ?? '').replace(/["“”]/g, '').trim().slice(0, 60) || 'Your tabs', bar: ['Home', ...names(after.bar), ...(after.more.length ? ['More'] : [])], lines },
     patch: async (at) => changeTabs(at, await lookup(at), request, newId),
-    small: request.only === undefined && !request.combine && shown.length + hidden.length + moved <= SMALL
+    small: (request.only === undefined || request.only === null) && !matching(config, available, request) && !request.combine && shown.length + hidden.length + moved <= SMALL
   }
 }
 

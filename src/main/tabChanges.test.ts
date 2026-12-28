@@ -20,6 +20,18 @@ describe('changeTabs', () => {
     expect(tabsHidden).toContain('nes')
   })
 
+  it('picks a decade’s consoles itself, with the Genesis among the 90s’', () => {
+    const { tabLayout, tabsHidden } = change({ only_from: 1990, only_to: 1999, only_kind: 'console' })
+    expect([...tabLayout!.bar].sort()).toEqual(['apps', 'dreamcast', 'genesis', 'media', 'music', 'n64', 'psx', 'saturn', 'snes'])
+    expect(tabsHidden).toEqual(expect.arrayContaining(['steam', 'nes', 'gba', 'ps2', 'c64', 'arcade']))
+    expect(change({ only_from: 1990, only_to: 1999 }).tabLayout).toEqual(tabLayout)
+  })
+
+  it('picks a maker’s, consoles and handhelds, and says when there are none', () => {
+    expect([...change({ only_maker: 'Nintendo' }).tabLayout!.bar].sort()).toEqual(['apps', 'gba', 'media', 'music', 'n64', 'nes', 'snes', 'switch'])
+    expect(() => change({ only_maker: 'Atari' })).toThrow('no tabs like that')
+  })
+
   it('brings back one that was hidden, by its name too', () => {
     const now = { tabsHidden: ['nes'], tabLayout: { bar: ['steam'], more: [] } } as unknown as Config
     expect(change({ show: ['NES'] }, now).tabsHidden).not.toContain('nes')
