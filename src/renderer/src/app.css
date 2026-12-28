@@ -6205,6 +6205,11 @@ button {
   top: 104px;
   left: 96px;
   margin: 0;
+  /* A long model name stops short of the conversation. */
+  max-width: 820px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   font-size: var(--text-body);
   opacity: 0.7;
 }
@@ -9930,6 +9935,11 @@ button {
 
 .art-progress.done {
   animation: art-progress-out 0.4s ease 2.1s both;
+}
+
+/* Not over Piston AI or the welcome slides, whose buttons and lists reach that corner: it comes back after. */
+:has(> .claude-app, > .onboarding) > .art-progress {
+  visibility: hidden;
 }
 
 @keyframes art-progress-in {

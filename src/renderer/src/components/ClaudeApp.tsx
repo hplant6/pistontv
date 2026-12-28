@@ -1045,7 +1045,7 @@ function Conversation({ onClose, question }: { onClose: () => void; question: st
       <div className="settings-scrim" aria-hidden="true" />
       {staged && <div className="claude-stage" ref={stageHost} aria-hidden="true" />}
       <h2 className="claude-title display">{name}</h2>
-      <p className="claude-engine">{assistant === 'local' ? 'Using your own model' : `Using ${engine}`}</p>
+      <p className="claude-engine">{assistant !== 'local' ? `Using ${engine}` : localModel ? `${engine} · ${localModel.model}` : engine}</p>
 
       {reviewing && drafts[reviewing] && (
         <DraftReview
