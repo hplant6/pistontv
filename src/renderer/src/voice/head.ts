@@ -5,13 +5,14 @@ import type { ClaudeRobot } from '../../../shared/claudeVoices'
 import { loadModel } from '../background/product/scene'
 import type { Mouth } from './lipSync'
 import { Turning } from './turning'
+import { blueFace } from './blueFace'
 import { domeFace } from './domeFace'
 import { machineFace } from './machineFace'
 import { palFace } from './palFace'
 
-// The Claude app's face: three robots, our own designs, built like 1970s and 80s hardware (~/pistontv-models/robothead). They
+// The Claude app's face: four robots, our own designs, built like 1970s and 80s hardware (~/pistontv-models/robothead). They
 // blink, glance about, think and talk: this is how they feel and hold themselves, and machineFace.ts (Piston),
-// domeFace.ts and palFace.ts (Robo Pal) move the parts. A build without the models shows its ring throughout.
+// domeFace.ts, palFace.ts (Robo Pal) and blueFace.ts move the parts. A build without the models shows its ring throughout.
 // Head +Z is towards the viewer, Y up; sizes in metres (they're about 0.28 tall).
 
 type Place = [number, number, number]
@@ -33,7 +34,9 @@ const STAGING: Record<ClaudeRobot, Staging> = {
   // The dome robot from just above its rim, to see the bulbs in their deck.
   dome: { model: 'private/claude-dome.vtm', camera: [0.11, 0.235, 0.64], lookAt: [0, 0.128, 0], room: 0.92, key: 0.9, flanks: 0 },
   // Robo Pal from his right, to see an ear wheel turn.
-  pal: { model: 'private/claude-pal.vtm', camera: [0.15, 0.19, 0.64], lookAt: [0, 0.128, 0], room: 1.1, key: 1.2, flanks: 1.1 }
+  pal: { model: 'private/claude-pal.vtm', camera: [0.15, 0.19, 0.64], lookAt: [0, 0.128, 0], room: 1.1, key: 1.2, flanks: 1.1 },
+  // The Blue robot from a little above, to see his shoulders.
+  blue: { model: 'private/claude-blue.vtm', camera: [0.13, 0.205, 0.64], lookAt: [0, 0.126, 0], room: 0.95, key: 1, flanks: 0 }
 }
 
 /** What the head's doing, which sets how it holds itself. */
@@ -219,8 +222,8 @@ export async function makeHead(renderer: THREE.WebGLRenderer, robot: ClaudeRobot
       material.toneMapped = false
     }
   })
-  // The dome robot and Robo Pal turn at their necks (`turner`); Piston on its turntable, nodding on top of its neck.
-  const turner = robot === 'dome' ? domeFace(gltf.scene) : robot === 'pal' ? palFace(gltf.scene, scene) : null
+  // The dome robot, Robo Pal and the Blue robot turn at their necks (`turner`); Piston on its turntable, nodding on top of its neck.
+  const turner = robot === 'dome' ? domeFace(gltf.scene) : robot === 'pal' ? palFace(gltf.scene, scene) : robot === 'blue' ? blueFace(gltf.scene) : null
   const turntable = turner ? null : gltf.scene.getObjectByName('Turn')
   if (!turner) gltf.scene.rotation.y = BASE_TURN
   const face = turner ?? machineFace(gltf.scene)
