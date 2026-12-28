@@ -32,8 +32,9 @@ const BANDS = 24
  * throughout (or a chord), as the classic film and record robots were. Hisses (s, f, t) are let through as noise.
  * `size`: how big the one speaking is (below 1 a bigger throat, above 1 a smaller). `wobble`: the note wavers by this much. `bright`: how
  * much the upper part is brought out (words are made out by it, and small speakers have little else).
+ * `tune`: what the notes are multiplied by, sample by sample. `step`: the voice's shape held this many ms at a time.
  */
-function vocode(samples, rate, notes, { size = 1, wobble = 0, bright = 0.9 } = {}) {
+function vocode(samples, rate, notes, { size = 1, wobble = 0, bright = 0.9, tune = null, step = 0 } = {}) {
   const out = new Float32Array(samples.length)
   const carrier = new Float32Array(samples.length)
   const phases = notes.map(() => 0)
@@ -42,7 +43,7 @@ function vocode(samples, rate, notes, { size = 1, wobble = 0, bright = 0.9 } = {
   const noise = () => ((seed = (seed * 16807) % 2147483647) / 1073741824) - 1
   for (let i = 0; i < samples.length; i++) {
     let x = 0
-    const bend = 1 + wobble * Math.sin((2 * Math.PI * 5.2 * i) / rate)
+    const bend = (1 + wobble * Math.sin((2 * Math.PI * 5.2 * i) / rate)) * (tune ? tune[i] : 1)
     for (let n = 0; n < notes.length; n++) {
       phases[n] = (phases[n] + (notes[n] * bend) / rate) % 1
       x += phases[n] * 2 - 1
@@ -63,10 +64,13 @@ function vocode(samples, rate, notes, { size = 1, wobble = 0, bright = 0.9 } = {
     const hiss = Math.min(1, Math.max(0, (f - 2200) / 2500))
     const lift = 1 + (f / 1500) * bright
     let level = 0
+    let held = 0
+    const frame = Math.max(1, Math.round((rate * step) / 1000))
     for (let i = 0; i < samples.length; i++) {
       const v = Math.abs(voice[1](voice[0](samples[i])))
       level += (v - level) * (v > level ? rise : fall)
-      out[i] += synth[1](synth[0](carrier[i] * (1 - hiss) * lift + noise() * hiss * 0.9)) * level
+      if (i % frame === 0) held = level
+      out[i] += synth[1](synth[0](carrier[i] * (1 - hiss) * lift + noise() * hiss * 0.9)) * held
     }
   }
   return out
@@ -85,10 +89,73 @@ function tube(samples, rate, ms, feedback, mix) {
   return out
 }
 
-/** The robots: Kokoro's speaker each starts from, and what's done to it. */
+/** A tune for `vocode`: the next of `steps` (semitones) at each syllable, found where the voice swells after a dip. */
+function melody(samples, rate, steps) {
+  const out = new Float32Array(samples.length)
+  const quick = 1 - Math.exp(-1 / (rate * 0.012))
+  const slow = 1 - Math.exp(-1 / (rate * 0.09))
+  const glide = 1 - Math.exp(-1 / (rate * 0.012))
+  let now = 0
+  let around = 0
+  let dipped = true
+  let since = rate
+  let k = -1
+  let note = 2 ** (steps[0] / 12)
+  for (let i = 0; i < samples.length; i++) {
+    const v = Math.abs(samples[i])
+    now += (v - now) * quick
+    around += (v - around) * slow
+    since++
+    if (now < around * 0.8) dipped = true
+    // Never quicker than eight notes a second.
+    if (dipped && now > around * 1.15 && now > 0.012 && since > rate * 0.125) {
+      k++
+      dipped = false
+      since = 0
+    }
+    note += (2 ** (steps[Math.max(0, k) % steps.length] / 12) - note) * glide
+    out[i] = note
+  }
+  return out
+}
+
+/** Without what's under a voice (Kokoro's samples sit a little off centre, which the effects would make a hum of). */
+function above(samples, rate, frequency) {
+  const under = [filter('low', frequency, 0.5, rate), filter('low', frequency, 0.5, rate)]
+  return samples.map((s) => under.reduce((x, low) => x - low(x), s))
+}
+
+/** Turned up and down `hz` times a second, `depth` of the way, as the old film robots' voices were. */
+const ring = (samples, rate, hz, depth) => samples.map((s, i) => s * (1 - depth + depth * Math.sin((2 * Math.PI * hz * i) / rate)))
+
+/** An old speech chip's sound: held at `to` samples a second, in `steps` steps of loudness, the edge taken off. */
+function chip(samples, rate, to, steps) {
+  const soft = filter('low', to * 0.46, 0.7, rate)
+  const before = filter('low', to * 0.46, 0.7, rate)
+  let peak = 0
+  for (const s of samples) peak = Math.max(peak, Math.abs(s))
+  let held = 0
+  let at = 1
+  return samples.map((s) => {
+    const x = before(s)
+    at += to / rate
+    if (at >= 1) {
+      at -= 1
+      held = peak ? (Math.round((x / peak) * steps) / steps) * peak : 0
+    }
+    return soft(held)
+  })
+}
+
+/** The robots: Kokoro's speaker each starts from, and what's done to it. `size`: played this much faster, so smaller and higher (below 1 bigger and lower), and said that much slower to make up for it. */
 const ROBOTS = {
   'robot-cyborg': { speaker: 3, speed: 1, effect: (s, rate) => tube(tube(s, rate, 7.3, 0.55, 0.5), rate, 3.1, 0.4, 0.35) },
-  'robot-trio': { speaker: 21, speed: 0.95, effect: (s, rate) => vocode(s, rate, [110, 164.8, 220]) }
+  'robot-trio': { speaker: 21, speed: 0.95, effect: (s, rate) => vocode(s, rate, [110, 164.8, 220]) },
+  // Pip keeps the ups and downs of a real voice: lively, where the others hold one note.
+  'robot-pip': { speaker: 2, speed: 1.04, size: 1.45, effect: (s, rate) => tube(above(s, rate, 90), rate, 2.2, 0.5, 0.4) },
+  'robot-melody': { speaker: 21, speed: 0.88, effect: (s, rate) => vocode(s, rate, [196, 392], { size: 1.06, bright: 1.8, tune: melody(s, rate, [0, 4, 7, 9, 7, 4, 2, 5, 9, 12, 9, 5]) }) },
+  'robot-chip': { speaker: 26, speed: 0.94, effect: (s, rate) => chip(vocode(s, rate, [104], { bright: 9, step: 16 }), rate, 10000, 28) },
+  'robot-rotor': { speaker: 27, speed: 0.98, size: 0.84, effect: (s, rate) => tube(ring(presence(above(s, rate, 70), rate, 3400, 1.6), rate, 38, 0.55), rate, 5.1, 0.35, 0.3) }
 }
 
 /**

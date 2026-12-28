@@ -64,10 +64,10 @@ function ownVoice(name) {
   })
 }
 /** One of Kokoro's voices with a robot's effect on it. */
-const robot = ({ speaker, speed: pace, effect }) => ({
+const robot = ({ speaker, speed: pace, size = 1, effect }) => ({
   generate(request) {
-    const { samples, sampleRate } = english(speaker).generate({ ...request, sid: speaker, speed: request.speed * pace })
-    return { samples: level(effect(samples, sampleRate)), sampleRate }
+    const { samples, sampleRate } = english(speaker).generate({ ...request, sid: speaker, speed: (request.speed * pace) / size })
+    return { samples: level(effect(samples, sampleRate)), sampleRate: Math.round(sampleRate * size) }
   }
 })
 /** One of eSpeak NG's robots: its espeak-ng program (SteamOS has it; STEAMTV_ESPEAK names another) says the words. */
