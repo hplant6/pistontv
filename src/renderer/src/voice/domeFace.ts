@@ -55,11 +55,11 @@ export function eyeLight(side: number, m: RowMood, blink: number, t: number): nu
 }
 
 /** Light alone, laid over what's behind it: canvas alpha untouched, so the screen behind stays put. */
-const LIGHT_OVER = { blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor, transparent: true, depthWrite: false } as const
+export const LIGHT_OVER = { blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor, transparent: true, depthWrite: false } as const
 
 /** Its lamps light the plastic but leave no dot of a reflection: they stand in for bulbs that are themselves in view. */
 const NO_DOTS = '#include <lights_fragment_end>\nreflectedLight.directSpecular *= 0.0;'
-function noDots(m: THREE.Material): void {
+export function noDots(m: THREE.Material): void {
   m.onBeforeCompile = (shader) => {
     shader.fragmentShader = shader.fragmentShader.replace('#include <lights_fragment_end>', NO_DOTS)
   }
@@ -67,7 +67,7 @@ function noDots(m: THREE.Material): void {
 }
 
 /** Clear plastic: what it reflects, over what's behind it, held back by `smoke` (more where it's seen edge on). */
-function clear(smoke: number, edge: number, rim: number, shine: number): THREE.MeshStandardMaterial {
+export function clear(smoke: number, edge: number, rim: number, shine: number): THREE.MeshStandardMaterial {
   const m = new THREE.MeshStandardMaterial({ color: 0x000000, roughness: 0.03, metalness: 0, envMapIntensity: shine, transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor })
   m.onBeforeCompile = (shader) => {
     shader.fragmentShader = shader.fragmentShader.replace('#include <lights_fragment_end>', NO_DOTS).replace(
@@ -82,7 +82,7 @@ function clear(smoke: number, edge: number, rim: number, shine: number): THREE.M
   return m
 }
 
-function halo(): THREE.CanvasTexture {
+export function halo(): THREE.CanvasTexture {
   const canvas = document.createElement('canvas')
   canvas.width = canvas.height = 128
   const c = canvas.getContext('2d')!
@@ -93,6 +93,7 @@ function halo(): THREE.CanvasTexture {
   return new THREE.CanvasTexture(canvas)
 }
 
+/** A face that turns itself, at its own neck (the Dome robot's, and Robo Pal's). */
 export interface DomeFace extends MachineFace {
   /** How it holds itself: yaw, pitch (+ looks down) and roll, in radians. */
   hold(yaw: number, pitch: number, roll: number): void

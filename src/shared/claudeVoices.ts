@@ -34,11 +34,12 @@ export const CLAUDE_VISUALS: { id: ClaudeVisual; name: string; detail: string }[
   { id: 'scope', name: 'Scope', detail: 'The voice drawn as a line' }
 ]
 
-/** The robots that can show Claude: Piston, the PTV-1226, two studio cameras on a turntable, and a home robot of the 1980s under a smoked dome. */
-export type ClaudeRobot = 'chrome' | 'dome'
+/** The robots that can show Claude: Piston, the PTV-1226, two studio cameras on a turntable; a home robot of the 1980s under a smoked dome; and Robo Pal, a battery robot with stoplights for eyes. */
+export type ClaudeRobot = 'chrome' | 'dome' | 'pal'
 export const CLAUDE_ROBOTS: { id: ClaudeRobot; name: string; detail: string }[] = [
   { id: 'chrome', name: 'Piston', detail: 'Two cameras for eyes' },
-  { id: 'dome', name: 'Dome robot', detail: 'Red eyes under a smoked dome' }
+  { id: 'dome', name: 'Dome robot', detail: 'Red eyes under a smoked dome' },
+  { id: 'pal', name: 'Robo Pal', detail: 'Stoplight eyes and gold ears' }
 ]
 
 /** The Claude app's own settings. */

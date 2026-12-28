@@ -7,13 +7,34 @@ import type { Mouth } from './lipSync'
 import { Turning } from './turning'
 import { domeFace } from './domeFace'
 import { machineFace } from './machineFace'
+import { palFace } from './palFace'
 
-// The Claude app's face: two robots, our own designs, built like 1970s and 80s hardware (~/pistontv-models/robothead). They
-// blink, glance about, think and talk: this is how they feel and hold themselves, and machineFace.ts (Piston) and
-// domeFace.ts move the parts. A build without the models shows its ring throughout.
+// The Claude app's face: three robots, our own designs, built like 1970s and 80s hardware (~/pistontv-models/robothead). They
+// blink, glance about, think and talk: this is how they feel and hold themselves, and machineFace.ts (Piston),
+// domeFace.ts and palFace.ts (Robo Pal) move the parts. A build without the models shows its ring throughout.
 // Head +Z is towards the viewer, Y up; sizes in metres (they're about 0.28 tall).
 
-const MODELS: Record<ClaudeRobot, string> = { chrome: 'private/claude-chrome.vtm', dome: 'private/claude-dome.vtm' }
+type Place = [number, number, number]
+
+/** How each robot is shown: its model, where it's seen from, and its lights. (The field of view is set by the stage.) */
+interface Staging {
+  model: string
+  camera: Place
+  lookAt: Place
+  /** Brighter than life for dark metal, seen from across a room. */
+  room: number
+  key: number
+  /** A soft light either side, for one that shows its sides: how bright. */
+  flanks: number
+}
+const STAGING: Record<ClaudeRobot, Staging> = {
+  // Piston from a little above its base, straight on: it does the turning.
+  chrome: { model: 'private/claude-chrome.vtm', camera: [0, 0.2, 0.76], lookAt: [0, 0.141, 0], room: 1.7, key: 1.6, flanks: 2.2 },
+  // The dome robot from just above its rim, to see the bulbs in their deck.
+  dome: { model: 'private/claude-dome.vtm', camera: [0.11, 0.235, 0.64], lookAt: [0, 0.128, 0], room: 0.92, key: 0.9, flanks: 0 },
+  // Robo Pal from his right, to see an ear wheel turn.
+  pal: { model: 'private/claude-pal.vtm', camera: [0.15, 0.19, 0.64], lookAt: [0, 0.128, 0], room: 1.1, key: 1.2, flanks: 1.1 }
+}
 
 /** What the head's doing, which sets how it holds itself. */
 export type HeadMood = 'listening' | 'working' | 'speaking' | 'asking' | 'resting'
@@ -165,32 +186,21 @@ export interface Head {
 
 /** Loads a robot (rejects in a build without it). `still`: no swaying or glancing about, just blinks and the mouth. */
 export async function makeHead(renderer: THREE.WebGLRenderer, robot: ClaudeRobot, still: boolean): Promise<Head> {
-  const gltf = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(await loadModel(MODELS[robot]), '')
+  const gltf = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(await loadModel(STAGING[robot].model), '')
   const scene = new THREE.Scene()
-  const env = studio(renderer, robot === 'chrome')
+  const staging = STAGING[robot]
+  const env = studio(renderer, staging.flanks > 0)
   scene.environment = env.texture
-  // Brighter than life: dark metal, seen from across a room.
-  scene.environmentIntensity = robot === 'dome' ? 0.92 : 1.7
-  // A touch to the right of it and below its eyes, looking up into the face. (The field of view is set by the stage.)
+  scene.environmentIntensity = staging.room
   const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 5)
-  camera.position.set(0.13, 0.11, 0.66)
-  camera.lookAt(0, 0.135, 0.02)
-  // The dome robot from just above its rim, to see the bulbs in their deck.
-  // Piston from a little above its base, straight on: it does the turning.
-  if (robot === 'chrome') {
-    camera.position.set(0, 0.2, 0.76)
-    camera.lookAt(0, 0.141, 0)
-  }
-  if (robot === 'dome') {
-    camera.position.set(0.11, 0.235, 0.64)
-    camera.lookAt(0, 0.128, 0)
-  }
-  const key = new THREE.DirectionalLight(0xffffff, robot === 'dome' ? 0.9 : 1.6)
+  camera.position.set(...staging.camera)
+  camera.lookAt(...staging.lookAt)
+  const key = new THREE.DirectionalLight(0xffffff, staging.key)
   key.position.set(0.3, 0.9, 0.6)
   scene.add(key)
-  if (robot === 'chrome') {
+  if (staging.flanks) {
     for (const [x, colour] of [[-0.9, 0xfff0e0], [0.9, 0xe4ecff]]) {
-      const side = new THREE.DirectionalLight(colour, 2.2)
+      const side = new THREE.DirectionalLight(colour, staging.flanks)
       side.position.set(x, 0.45, 0.35)
       scene.add(side)
     }
@@ -209,11 +219,11 @@ export async function makeHead(renderer: THREE.WebGLRenderer, robot: ClaudeRobot
       material.toneMapped = false
     }
   })
-  // The dome robot turns at its neck and inside its dome; Piston on its turntable, nodding on top of its neck.
-  const dome = robot === 'dome' ? domeFace(gltf.scene) : null
-  const turntable = dome ? null : gltf.scene.getObjectByName('Turn')
-  if (!dome) gltf.scene.rotation.y = BASE_TURN
-  const face = dome ?? machineFace(gltf.scene)
+  // The dome robot and Robo Pal turn at their necks (`turner`); Piston on its turntable, nodding on top of its neck.
+  const turner = robot === 'dome' ? domeFace(gltf.scene) : robot === 'pal' ? palFace(gltf.scene, scene) : null
+  const turntable = turner ? null : gltf.scene.getObjectByName('Turn')
+  if (!turner) gltf.scene.rotation.y = BASE_TURN
+  const face = turner ?? machineFace(gltf.scene)
   extra.push(face)
   // Its shadow on the floor, under its foot.
   const dark = spot('0 0 0')
@@ -254,11 +264,11 @@ export async function makeHead(renderer: THREE.WebGLRenderer, robot: ClaudeRobot
     camera,
     update(mood, mouth, dt) {
       t += dt
-      const now = mood === 'working' && !dome ? SCREENS : MOODS[mood]
+      const now = mood === 'working' && !turner ? SCREENS : MOODS[mood]
       const talking = mood === 'speaking' || (mouth?.level ?? 0) > 0
       // About a turn a minute, wobbling: the reflections slide over the chrome.
       // (Piston's studio only sways: its lights stay by its sides, and it does the turning.)
-      if (!still) scene.environmentRotation.set((dome ? 0.25 : 0.08) * Math.sin(t * 0.31), dome ? t * 0.1 : 0.16 * Math.sin(t * 0.23), 0)
+      if (!still) scene.environmentRotation.set((turner ? 0.25 : 0.08) * Math.sin(t * 0.31), robot === 'dome' ? t * 0.1 : 0.16 * Math.sin(t * 0.23), 0)
       if (mood !== was) {
         // A reply: a quick smile.
         if (mood === 'speaking') happyUntil = t + 0.9
@@ -308,7 +318,7 @@ export async function makeHead(renderer: THREE.WebGLRenderer, robot: ClaudeRobot
       s.pitch.step(still ? 0 : pitch + drift * 0.7 * (0.5 * Math.sin(t * 0.29 + 0.7) + 0.5 * Math.sin(t * 0.61 + 2.1)), dt, 6)
       s.roll.step(still ? 0 : roll + drift * 0.5 * Math.sin(t * 0.23 + 0.4), dt, 4)
       let eyes: [number, number] = [lookX, lookY]
-      if (dome) dome.hold(s.yaw.x, s.pitch.x, s.roll.x)
+      if (turner) turner.hold(s.yaw.x, s.pitch.x, s.roll.x)
       else {
         // The head turns away from the base's angle, so what's given is how far it's turned from you.
         const goal = still ? 0 : turn
