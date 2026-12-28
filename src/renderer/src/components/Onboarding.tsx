@@ -475,7 +475,7 @@ function ClaudeSlide({ onInstall, onInstalled, onReady, closing }: { onInstall: 
     return (
       <Page
         title={`Meet ${assistantName}`}
-        intro={`Ask it anything out loud, let it search your library by what you mean, and have it set pistonTV up how you like. It runs on Claude or Codex: pick one, and its installer runs in the Terminal, where you can watch it work:`}
+        intro={`Ask it anything out loud, let it search your library by what you mean, and have it set pistonTV up how you like. It runs on Claude or Codex, whose installer runs in the Terminal where you can watch it, or on a model of its own on this box:`}
       >
         <code className="onboarding-command">{INSTALLERS[shown].command}</code>
         {installing === 'failed' && <p className="add-share-error">The installer didn’t finish. Its message is in the Terminal: try again, or check the TV’s internet connection.</p>}
@@ -486,8 +486,23 @@ function ClaudeSlide({ onInstall, onInstalled, onReady, closing }: { onInstall: 
               <span className="setting-detail">{INSTALLERS[which].needs}</span>
             </button>
           ))}
+          <button
+            className="setting-row"
+            tabIndex={-1}
+            data-focusable=""
+            data-select-sound="move"
+            onClick={() => {
+              // Piston AI opens over Home, asking which model.
+              void setAssistant('local').then(() => {
+                closing()
+                requestAnimationFrame(() => window.dispatchEvent(new CustomEvent(CLAUDE_EVENT, { detail: document.body })))
+              })
+            }}
+          >
+            <span className="setting-name display">Use Local AI</span>
+            <span className="setting-detail">No account: a model on this box, for 8 GB graphics cards and up</span>
+          </button>
         </div>
-        <p className="onboarding-note">Rather keep it at home? pistonTV can install a model that runs on this box: choose Local AI in {assistantName}’s settings.</p>
       </Page>
     )
 

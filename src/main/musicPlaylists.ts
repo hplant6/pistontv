@@ -63,20 +63,23 @@ async function migrated(): Promise<Saved[]> {
   return out
 }
 
-async function load(): Promise<Saved[]> {
-  if (saved) return saved
+let loading: Promise<Saved[]> | null = null
+/** Read once: as pistonTV starts, several ask at the same moment, and each would move the old playlists in and save them. */
+function load(): Promise<Saved[]> {
+  return saved ? Promise.resolve(saved) : (loading ??= read().finally(() => (loading = null)))
+}
+
+async function read(): Promise<Saved[]> {
   let got: { playlists?: Saved[]; migrated?: boolean } = {}
   try {
     got = JSON.parse(await readFile(FILE, 'utf8')) as typeof got
   } catch {
     // None yet.
   }
-  saved = Array.isArray(got.playlists) ? got.playlists : []
-  if (!got.migrated) {
-    const old = await migrated()
-    saved.push(...old.filter((o) => !saved!.some((p) => p.id === o.id)))
-    await save()
-  }
+  const all = Array.isArray(got.playlists) ? got.playlists : []
+  if (!got.migrated) all.push(...(await migrated()).filter((o) => !all.some((p) => p.id === o.id)))
+  saved = all
+  if (!got.migrated) await save()
   return saved
 }
 

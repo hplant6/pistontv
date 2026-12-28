@@ -16,6 +16,13 @@ beforeAll(async () => {
 })
 
 describe('music playlists', () => {
+  it('is read by several at once as pistonTV first starts', async () => {
+    const m = await import('./musicPlaylists')
+    const lists = await Promise.all([m.musicPlaylists(), m.musicPlaylists(), m.musicPlaylists()])
+    expect(lists).toEqual([lists[0], lists[0], lists[0]])
+    for (const p of lists[0]) await m.deletePlaylist(p.id)
+  })
+
   it('makes, adds, moves, removes, renames and deletes', async () => {
     const m = await import('./musicPlaylists')
     const id = await m.createPlaylist('Road trip', ['/m/1', '/m/2'], { seed: '/m/1' })
