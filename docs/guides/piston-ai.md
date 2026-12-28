@@ -60,7 +60,7 @@ When it's done, it listens again, so you can carry on talking. If you say nothin
 The button with two sliders opens the app's settings, in place of the conversation. Up and down move through it, left and right jump from one heading to the next. Choices are kept, and take effect at once:
 
 - **Runs on**: Claude, Codex or Local AI.
-- **Voice**: seven robots (Bolt, an old-school robot; Cyborg, almost human; Trio, three voices in a chord; Pip, small and chirpy; Melody, who sings; Chip, an 80s talking toy; and Rotor, a buzzing villain) and 28 people, British and American. Pick one and it says hello.
+- **Voice**: eight robots (Bolt, an old-school robot; Cyborg, almost human; Trio, three voices in a chord; Aria, who sings; Baron, a deep, echoing villain; Dot, low and buzzy; Diesel, all gravel and engine; and Sprocket, tiny and bouncy) and 28 people, British and American. Pick one and it says hello.
 - **Your library**: whether Piston AI can see it, for voice search and suggestions.
 - **When Piston AI speaks**: what moves on the left while Piston AI thinks and talks: **Piston** (two cameras for eyes, on a turntable, with a voice meter for a mouth), the **Dome robot** (red eyes under a smoked dome, a row of green bulbs for a mouth), **Robo Pal** (stoplights for eyes behind a red visor, gold ears that turn while he thinks), **B.U.D.D.Y.** (ringed lamps behind a blue visor that ripple while he thinks), **Orb**, **Wave** or **Scope**. The robots' mouths follow the words.
 

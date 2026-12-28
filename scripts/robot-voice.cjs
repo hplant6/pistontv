@@ -227,11 +227,12 @@ function effect(samples, rate, robot) {
 const ROBOTS = {
   'robot-cyborg': { speaker: 3, metal: 0.5, ringing: 0.55, pipe: 7.3, pipes: 2 },
   'robot-trio': { speaker: 21, speed: 0.95, tone: 1, pitch: 110, chord: 'power' },
-  // Pip keeps the ups and downs of a real voice: lively, where the others hold one note.
-  'robot-pip': { speaker: 2, speed: 1.04, size: 1.45, cut: 90, metal: 0.4, ringing: 0.5, pipe: 2.2 },
-  'robot-melody': { speaker: 21, speed: 0.88, tone: 1, pitch: 196, chord: 'octave', throat: 1.06, bright: 1.8, tune: [0, 4, 7, 9, 7, 4, 2, 5, 9, 12, 9, 5] },
-  'robot-chip': { speaker: 26, speed: 0.94, tone: 1, pitch: 104, bright: 9, step: 16, crunch: 28, crunchAt: 10000 },
-  'robot-rotor': { speaker: 27, speed: 0.98, size: 0.84, cut: 70, clear: 1.6, buzz: 0.55, buzzAt: 38, metal: 0.3, ringing: 0.35, pipe: 5.1 },
+  // Made by Henry in the Voice Lab (2026-12-28).
+  'robot-aria': { speaker: 5, size: 1.56, cut: 70, clear: 4, tone: 0.95, pitch: 88, bright: 11.5, throat: 0.78, buzzAt: 9, crunchAt: 16000, metal: 0.9, ringing: 0.25, pipe: 39.5, chord: 'major', tune: [0, 4, 7, 9, 7, 4, 2, 5, 9, 12, 9, 5] },
+  'robot-baron': { speaker: 24, size: 0.78, cut: 70, clear: 4, tone: 0.4, pitch: 72, bright: 7, throat: 0.82, step: 2, buzz: 0.2, buzzAt: 9, crunchAt: 16000, metal: 0.9, ringing: 0.35, pipe: 39.5, chord: 'major', tune: [0, 1, 0, 6, 5, 1, -1, 0] },
+  'robot-dot': { speaker: 2, speed: 1.14, cut: 70, tone: 0.1, pitch: 123, bright: 2.7, throat: 1.17, step: 57, buzz: 0.95, buzzAt: 60, metal: 0.25, ringing: 0.6, pipe: 21.7, chord: 'major', tune: [0, 12, 7, 12, 3, 12, 7, 10] },
+  'robot-diesel': { speaker: 11, size: 0.93, cut: 70, tone: 0.3, throat: 0.76, step: 11, buzz: 0.95, buzzAt: 95, metal: 0.25, ringing: 0.6, pipe: 21.7, chord: 'major', tune: [0, 12, 7, 12, 3, 12, 7, 10] },
+  'robot-sprocket': { speaker: 11, size: 1.7, cut: 70, clear: 4, tone: 0.75, pitch: 120, bright: 1.3, throat: 0.88, buzzAt: 9, crunchAt: 16000, metal: 0.9, ringing: 0.45, pipe: 0.5, chord: 'major', tune: [0, 4, 7, 9, 7, 4, 2, 5, 9, 12, 9, 5] },
   /**
    * eSpeak NG's own robot (its Klatt synthesizer, the same kind of engine as the old talking computers and the
    * iPhone's Eddy): its words, not Kokoro's, so a robot from the start rather than a voice with a filter on.

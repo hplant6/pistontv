@@ -14,6 +14,7 @@ groups of `- ` points. Collect changes under `## Unreleased` until then.
 
 ### Piston AI
 - **The Claude app is now Piston AI**, with four robots to choose from: Piston, with studio cameras for eyes, the Dome robot, Robo Pal, with stoplights for eyes, and B.U.D.D.Y., whose eyes ripple while he thinks. It runs on Claude, Codex or a model of your own. Nothing you've set up changes.
+- **Eight robot voices**, from Bolt, the old-school one, to Aria, who sings, and Baron, a villain with an echo.
 - **Local AI.** Run it on the box itself: private, with no account. Pick a model from a chart of the ones we've tested and pistonTV installs it. For graphics cards with 8 GB or more. It's new, so please tell us how it goes.
 - **Change pistonTV by asking.** "Only show consoles from the 90s", "make it feel like 1985", "add this game to Co-op Night". Say "put it back" to undo it.
 - **Setups.** Save your tabs, looks and sound under a name, and say the name to go back to them.
