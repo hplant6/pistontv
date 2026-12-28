@@ -17,16 +17,19 @@ Both offer **Same as default**, or any backdrop. So Home can be a quiet sea whil
 | **City Rain** | A wet street at night, the city in a puddle |
 | **Dot Wave** | A field of dots rolling in slow swells, in focus across the middle |
 | **Hex Field** | Hexagonal columns rising and falling in waves, in the theme’s orange (or another palette) |
+| **Diamond** | Looking into a diamond as it slowly turns |
 | **Northern Lights** | A snowy valley under the aurora, always at night |
 | **Gradient Drift** | Bold gradients folding through each other |
 | **Chromatic Waves** | Colour-split lines rolling on navy |
 | **Star Tunnel** | Drifting down a tube of stars |
+| **Studio** | An arcade stick in the light of the amber studio |
 | **Your videos** | Your own videos and pictures (see below). Shown once you've added one |
 
 Some backdrops have their own options, as drop-downs at the end of their row in **Settings → Backdrop**. Each is one setting, wherever that backdrop shows:
 
 - **Time** (Sea): **Auto** follows the clock, or pin it to **Dawn**, **Day**, **Sunset** or **Night**.
 - **Colours** (Hex Field): **pistonTV** (the theme’s own orange and gold, and the default), Ocean, Violet, Emerald or Graphite.
+- **Colours** (Diamond): **pistonTV** (the theme’s own orange), White, Ice, Violet or Holographic.
 - **Colour** (Dot Wave): Grey, Orange, or the neon gradients Cyan (cyan, blue and pink) and Violet (violet, pink and cyan). **Speed**: Still, Slow, Gentle or Lively (Still freezes the swells and draws nothing more).
 - **Speed** (Gradient Drift): **Slow**, **Gentle** or **Lively**: once round every two minutes, every minute or every 30 seconds.
 - **Colours** (Star Tunnel): Nebula, Starlight, Ice or Ember.
@@ -99,9 +102,11 @@ The screensaver starts when nothing has been pressed for a while, only while pis
 | **Slideshow** | Game art and your photos |
 | **Living backdrop** | The backdrop, with a big clock |
 | **Consoles** | Each of your consoles in turn, 5 seconds apiece |
+| **Console Studio** | Your consoles one at a time in the amber studio, the camera coming down onto each |
+| **Console Museum** | Over 100 consoles, handhelds, computers and arcade cabinets on bright colors, each with its story. Left and right step through them |
 | **Clock & weather** | The clock and temperature, on black |
 
-For every style but Slideshow, **Clock position** puts the clock in the **Top left**, **Bottom left** or **Center**, or **Moving**, a new spot every minute. Moving is safest for OLED TVs.
+For every style but Slideshow and Console Museum, **Clock position** puts the clock in the **Top left**, **Bottom left** or **Center**, or **Moving**, a new spot every minute. Moving is safest for OLED TVs.
 
 ### The slideshow
 
@@ -166,7 +171,7 @@ Background sound plays in two layers: music, with **ambience** under it. Both ar
 
 ## If something's wrong
 
-- **A setting described here isn't there:** some only show while they apply. **Clock position** only for styles other than Slideshow, and **Your videos** only once you've added one.
+- **A setting described here isn't there:** some only show while they apply. **Clock position** only for styles other than Slideshow and Console Museum, and **Your videos** only once you've added one.
 - **The backdrop or consoles are slow or stutter:** in **Settings → Performance**, pick **Average computer** or **Slow computer**, or turn down one setting at a time.
 - **A backdrop doesn't show and the sea is there instead:** that backdrop couldn't run on this machine, so pistonTV put the sea in its place.
 - **The weather is for the wrong town:** choose your town in **Settings → General → Weather → Location**.

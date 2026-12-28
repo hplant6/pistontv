@@ -4,7 +4,7 @@
 
 <p align="center">
   <b>An Android TV–style home screen for SteamOS.</b><br>
-  Your Steam library, emulated consoles and streaming apps in one place, run entirely from the couch with a controller.
+  Your Steam library, emulated consoles, films, music and streaming apps in one place, run entirely from the couch with a controller.
 </p>
 
 <p align="center">
@@ -12,7 +12,9 @@
   <a href="#before-you-start">Before you start</a> ·
   <a href="#install">Install</a> ·
   <a href="#features">Features</a> ·
-  <a href="#controller">Controller</a>
+  <a href="#controller">Controller</a> ·
+  <a href="#guides">Guides</a> ·
+  <a href="CHANGELOG.md">What's new</a>
 </p>
 
 ![pistonTV's Home screen: Recents and Favorite Apps over a backdrop](docs/screenshots/home.jpg)
@@ -32,8 +34,9 @@ pistonTV is a front end: it shows and opens what's already on your box. Here's w
 | **Streaming apps** | Internet, and the setup's app picks: Netflix, Disney+ and the other services open in Google Chrome (setup installs it from Flathub); YouTube, Emby, Jellyfin, Plex and Kodi install their own apps. See the [streaming apps guide](docs/guides/streaming-apps.md). |
 | **Controller or remote wake; Netflix with a controller or remote** (optional) | An admin password, which SteamOS doesn't have until you set one: open Konsole in Desktop Mode and run `passwd`. Without it, setup skips just these steps. |
 | **Voice search** (optional) | A microphone (a remote's, or a headset's). The speech model (about 150 MB) downloads the first time you use it; after that, speech is understood on the box, with nothing sent anywhere. |
+| **[Piston AI](docs/guides/piston-ai.md)** (optional) | Claude or Codex on the box, signed in with your own account. Or [Local AI](docs/guides/local-ai.md), a model on the box itself with no account: that needs a graphics card with 8 GB or more, so we don't recommend it on a Steam Deck. |
 
-A controller is all you need to use it; a TV remote (such as a Sofabaton) or a keyboard works too. The download is around 400 MB.
+A controller is all you need to use it; a TV remote (such as a Sofabaton) or a keyboard works too. The download is about 370 MB.
 
 ## Install
 
@@ -54,14 +57,18 @@ After that, pistonTV updates itself: it checks for new versions, shows what chan
 |---|---|
 | ![The Arcade tab: Recents and Atomiswave games with their cover art, and its Sort and Genre menus](docs/screenshots/arcade.jpg) | ![Settings: categories on the left, the Home backdrop choices on the right](docs/screenshots/settings.jpg) |
 | **Arcade:** Atomiswave, NAOMI, CPS and MAME sets, named and with cover art | **Settings:** everything from the controller, in two columns |
-| ![Home](docs/screenshots/home-drift.jpg) | ![The welcome tour's button guide](docs/screenshots/welcome.jpg) |
-| **Home** | **A welcome tour** on the first start, showing the buttons |
+| ![Home](docs/screenshots/home-drift.jpg) | ![Piston AI: a robot with green terminals for eyes, thinking, beside three suggested games](docs/screenshots/piston-ai.jpg) |
+| **Home** | **Piston AI:** ask what to play, or tell it what to change |
+| ![The N64 tab: Beetle Adventure Racing's box with its cartridge in front](docs/screenshots/physical-media.jpg) | ![The Console Museum: a Commodore PET on bright yellow, with its story](docs/screenshots/console-museum.jpg) |
+| **Physical media:** each game's box with the cartridge or disc it came on | **The Console Museum:** a screensaver of over 100 machines, each with its story |
 | ![Game options for Ghost of Tsushima: its cover, playtime, achievements, last played and size, with Playlists, Open in Steam, Verify files and Remove from Recents](docs/screenshots/game-options.jpg) | ![The Consoles screensaver: a Super Nintendo lit in neon, with the time and date in the corner](docs/screenshots/screensaver-consoles.jpg) |
 | **Game options** (Start on any game): its cover, playtime and size. Steam games open in Steam or verify their files; console games can be renamed, moved to another emulator, given new art, or deleted | **The Consoles screensaver:** each of your consoles in turn, with the clock where you want it |
+| ![The welcome tour's button guide](docs/screenshots/welcome.jpg) | |
+| **A welcome tour** on the first start, showing the buttons | |
 
 ### Consoles in 3D
 
-Each console's tab shows that console turning slowly at the top of its list on the left (the Steam tab a Steam Machine, or a Steam Deck on a Deck, Arcade a Taito Egret 29 cabinet). The Consoles screensaver shows them full screen on a mirror floor, as below, and the Apps tab its pile of VHS tapes.
+Each console's tab shows that console turning slowly at the top of its list on the left (the Steam tab a Steam Machine, or a Steam Deck on a Deck, Arcade a Taito Egret 29 cabinet). The Consoles screensaver shows them full screen on a mirror floor, as below. These are a few of them: [see every model](https://pistontv.org/models/) and turn it around.
 
 | ![Steam Machine](docs/screenshots/console-steam.jpg) | ![Switch](docs/screenshots/console-switch.jpg) | ![PS3](docs/screenshots/console-ps3.jpg) | ![Xbox](docs/screenshots/console-xbox.jpg) | ![PS2](docs/screenshots/console-ps2.jpg) |
 |:--:|:--:|:--:|:--:|:--:|
@@ -70,8 +77,6 @@ Each console's tab shows that console turning slowly at the top of its list on t
 | **GameCube** | **Wii** | **Dreamcast** | **Genesis** | **Arcade** |
 | ![Neo Geo](docs/screenshots/console-neogeo.jpg) | | | | |
 | **Neo Geo** | | | | |
-
-PSX, PSP, Xbox 360, Wii U, N64, NES, Famicom, Famicom Disk System, SNES, Saturn and 32X have theirs too, and the Apps tab a pile of VHS tapes. The **Consoles** screensaver shows each of yours in turn.
 
 ### Backdrops
 
@@ -82,46 +87,60 @@ PSX, PSP, Xbox 360, Wii U, N64, NES, Famicom, Famicom Disk System, SNES, Saturn 
 ## Features
 
 **Home and tabs**
-- **Home:** Recents (Steam games, emulated games and apps, by when you last played) and Favorite Apps, as carousels or grids
+- **Home:** Recents (Steam games, emulated games and apps, by when you last played), Favorite Apps, Continue watching, and any playlists you put there
 - **Steam:** your Steam collections, including dynamic ones, and recently played
-- **Consoles:** Switch, Switch 2, PS3, Xbox, Xbox 360, PS2, PSX, PSP, GameCube, Wii, Wii U, Dreamcast, Saturn, N64, NES, Famicom, Famicom Disk System, SNES, Super Famicom, SG-1000, Genesis, Mega Drive, PC Engine, 32X, 3DO, Amiga, Amiga CD32, Vectrex, Commodore 64, VIC-20, DOS, Atari 2600, Atari 5200, PV-1000, SuperGrafx, Super A'Can, Channel F, Arcadia 2001, LaserActive, Super Cassette Vision, TIC-80, Commodore CDTV, Acorn Archimedes, Jaguar CD, Gamate, Game Master, LaserDisc arcade games, pinball tables, Commodore PET, TRS-80, BBC Micro, Bally Astrocade, Acorn Atom, Palm, Amstrad CPC, Flash, Symbian, CreatiVision, V.Smile, TI-99/4A, Dreamcast VMU, Atari XEGS, ZX81, Thomson MO5, Dragon 32, PocketStation, Coleco Adam, Commodore Plus/4, Oric, Taito Type X, Virtual Boy, ColecoVision, Intellivision, Odyssey 2, Game & Watch, Pokémon Mini, Mega Duck, Watara Supervision, Arduboy, Game.com, MSX, MSX2, MSX turbo R, X68000, FM Towns, PC-88, PC-98, Apple II, ZX Spectrum, Apple IIGS, Macintosh, Atari ST, Sharp X1, Atari 800, CD-i, N-Gage, PICO-8, WASM-4, GX4000, Neo Geo, Neo Geo Pocket, Neo Geo Pocket Color and WonderSwan Color, each opening its games in the right emulator; a tab only shows when its emulator and games are there. Cards show the icon of the emulator a game opens in
-- **Arcade:** Atomiswave, NAOMI, NAOMI 2, CPS1, CPS2, CPS3 and MAME sets, named from MAME's list (and Capcom's sorted by board from it), each in RetroArch with the right core (and a choice of core per game)
-- **Apps:** streaming services and media apps, with setup for anything missing, and **Files**, for browsing your folders, USB drives and SD cards, and copying games onto the box. **Netflix** works with a controller or a TV remote through pistonTV's own extension, with its pop-ups and scrollbars out of the way
-- **The top bar:** Home and up to nine tabs, with the rest as tiles on the **More** screen (any number); **Settings → Tabs** puts each tab where you want it, or switches it off. When a song starts, a second row drops down under the bar for a few seconds with what's playing and what's up next (Down from the bar brings it back; Settings → Music & sounds can keep it open or switch it off)
+- **More than 120 systems:** consoles, handhelds, home computers and arcade boards, from the Atari 2600 to the Switch 2, each opening its games in the right emulator. A tab only shows when its emulator and games are there. The [emulators guide](docs/guides/emulators.md) lists them all
+- **Arcade:** every board in one tab, or split into a tab for each, such as Model 2, NAOMI and CPS2
+- **Tabs of your own:** gather any systems in one, such as all your Sega consoles or every handheld (**Settings → Tabs → New tab**)
+- **The top bar:** Home and up to nine tabs, with the rest on the **More** screen. **Settings → Tabs** puts each where you want it, or switches it off
 
 **Games**
-- **Game options** (Start on any game or app): its cover, how long and when you last played, its size; rename it, choose its emulator, replace its art, or delete it from the drive
+- **Three layouts:** Sections, a List with each game's facts, or a Cover grid, set for every tab or one at a time
+- **Game art:** a game's clip on a TV of its era beside its box, its box with the disc, cartridge, tape or card it came on (**Physical media**), and more
+- **Game options** (Start on any game): its cover, how long and when you last played, and its size. Rename it, choose its emulator, replace its art, or delete it from the drive
+- **When a game won't start**, pistonTV says what's wrong if it can tell
 - Steam games show their playtime, achievements and size from Steam's own records, with **Open in Steam** and **Verify files**
-- Time played on every card: Steam's count for Steam games, pistonTV's for the console games it starts
+- **Playlists** of games, films and shows together, on Home, a tab or both
 - **Search** across every tab and app, typed or spoken: **voice search** understands "Metroid Prime" or "play Halo 2" (which starts it straight away)
 
+**Piston AI** (optional)
+- **Ask it things:** what to play, what a game's like, or for a playlist of short co-op games. It answers out loud, with one of two robots for a face
+- **Change pistonTV by asking:** "only show consoles from the 90s", "make it feel like 1985", and "put it back" to undo it
+- **Find out why a game won't start**, or have it try another emulator
+- It runs on Claude, Codex or a model of your own. **Local AI** runs on the box: private, with no account
+
+**Video and music**
+- **Video:** your Emby and Jellyfin libraries, played full screen in pistonTV, with a choice of audio and subtitles, and your place saved back to the server (**Settings → General → Connect your media library**)
+- **Music:** one library from the box, USB drives, network shares, your phone and your media server, with a visualizer on Now playing. **Ambient** (Chris Zabriskie) and **Retro** (chiptunes from OpenGameArt) come with it
+- **Background music**, with **ambience** under it (rain, crickets, ocean waves, birdsong), each with its own volume
+
+**Apps**
+- Streaming services and media apps, with setup for anything missing. **Netflix** and **Twitch** work with a controller or a TV remote through pistonTV's own extension
+- **Files**, for browsing folders, USB drives and network shares, and copying games onto the box
+- A **web browser** you steer with the controller, and a **Terminal**
+
+**Make it yours**
+- **Two themes:** pistonTV's own, and **Slate**, clean and modern, in your colors and type
+- **Ten live backdrops:** Sea, City Rain, Dot Wave, Hex Field, Diamond, Northern Lights, Gradient Drift, Chromatic Waves, Star Tunnel and Studio; or **your own videos and pictures**. Home and each tab can have their own
+- **Setups:** save your tabs, looks and sound under a name, and switch between them
+- **Screensavers:** a slideshow, the backdrop with a big clock, your own consoles (two ways), the **Console Museum**, or a clock with the weather
+- **Performance:** one choice for a fast, average or slow computer, or set each thing yourself
+
 **Art**
-- Covers from [SteamGridDB](https://www.steamgriddb.com/) (with a free API key) and the libretro thumbnails
+- Covers from [SteamGridDB](https://www.steamgriddb.com/) (with a free API key) and the libretro thumbnails, and what [ES-DE](https://es-de.org/) has scraped, if you use it
 - Pick any game's art by hand: SteamGridDB, RetroArch's box art, or a web image search (with a free [Brave Search API](https://brave.com/search/api/) key, added in **Settings → Artwork**)
-
-**Backdrops**
-- **Continue watching** from your Emby and Jellyfin servers on Home, merged into one row: the films and episodes you're part way through, played full screen in pistonTV from where you left off (with a choice of audio and subtitles), your progress saved back to the server (**Settings → General → Connect your media library** to sign in)
-- **Consoles in 3D:** each console's tab (Steam's a Steam Deck, Arcade's a Taito Egret 29 cabinet) shows that console turning slowly in its list on the left, lit in neon (**Settings → Backdrop → Spinning consoles** turns them off on a slower machine). The Consoles screensaver shows every console full screen, black on a mirror floor, the camera slowly swinging round it like a product shot. **Settings → Backdrop → Console backdrops** trades its sharpness for less work on the GPU
-- **Eight live backdrops**: Sea (following the time of day), City Rain, Dot Wave, Hex Field, Diamond, Northern Lights, Chromatic Waves and Star Tunnel; or **your own videos and pictures**, looped or shuffled
-- **Home backdrop and Tabs backdrop**, chosen apart
-
-**Sound and screensaver**
-- Background **music** with **ambience** under it (rain, crickets, ocean waves, birdsong), each with its own volume. Two playlists come with it, **Ambient** (Chris Zabriskie) and **Retro** (chiptunes from OpenGameArt), all volume-matched; make your own, preview any song, and add music from a USB drive. Your songs are listed apart from the included ones, with their artist and length
-- **Now playing** in Settings → Music, with back and next; **L3** skips to the next song from anywhere
-- A **screensaver**: a slideshow of your game art, Steam screenshots and photos; the backdrop with a big clock; **your consoles**, one after another; the **Console Museum**, over 100 machines from 1972 on with the story of each; or a clock with the weather. The clock moves around (kind to OLED TVs) or stays put in a corner or the middle
 
 **Around the room**
 - **Select + Start** (held) closes whatever is running and comes back to pistonTV
-- Volume on the triggers, and every button can be reassigned
 - Switching the controller off puts the box to sleep; switching it on wakes it. TV remotes work too: see the [remotes guide](docs/guides/remotes.md)
 - Weather for your area, Wi-Fi and Bluetooth settings, a power menu, an intro video, and a welcome tour
-- **Settings → Help:** the [guides](docs/guides/README.md), readable full screen or on your phone by QR code, and **Report a problem**, which opens a bug report on your phone with pistonTV's details filled in (and what's personal taken out)
+- **Settings → Help:** the guides, readable full screen or on your phone by QR code, and **Report a problem**, which opens a bug report on your phone with pistonTV's details filled in (and what's personal taken out)
 
 ## Controller
 
 | Button | Does |
 |---|---|
-| D-pad / left stick | Move. While music plays, Down from the top bar shows what's playing |
+| D-pad / left stick | Move |
 | A | Open what's highlighted |
 | B | Back |
 | L1 / R1 | Previous / next tab |
@@ -131,16 +150,36 @@ PSX, PSP, Xbox 360, Wii U, N64, NES, Famicom, Famicom Disk System, SNES, Saturn 
 | L2 | Show or hide a tab's list of games (the left bar) |
 | R2 | Show what each button does, along the bottom |
 | Select | Settings |
-| R3 | Voice search |
-| L3 | Next song |
+| L3 | Voice search |
+| R3 | Music controls: then A for the next song |
 | L3 + R3 (both sticks in) | Sound off, or back on |
 | Select + Start (hold) | Close the game or app and return to pistonTV |
+| R3 + RT (hold) | Report a problem |
 
-All but the D-pad and Select + Start can be moved to other buttons in **Settings → Controller**.
+All but the D-pad and sticks can be moved, two-button presses included, in **Settings → Controller**. The [controller guide](docs/guides/controller.md) has the rest.
 
 ## Guides
 
-Step-by-step help for [streaming apps](docs/guides/streaming-apps.md), [emulators](docs/guides/emulators.md), the [Netflix extension](docs/guides/netflix-extension.md), [TV remotes](docs/guides/remotes.md), [what to do when an update breaks something](docs/guides/updates.md), and [privacy](docs/guides/privacy.md). The same guides are built into pistonTV under **Settings → Help**.
+The same guides are built into pistonTV, under **Settings → Help → Guides**.
+
+- [Streaming apps](docs/guides/streaming-apps.md): Netflix, Disney+, YouTube, Plex, Kodi and the rest
+- [The Video tab](docs/guides/video.md): Your Emby or Jellyfin films and shows, and adding your own
+- [The Music tab](docs/guides/music.md): Your music from this TV, drives, shares, your phone or your server; playlists, radio and background music
+- [Finding and organising your games](docs/guides/games.md): The top bar and More, each tab's list, sorting, favourites, playlists and search
+- [Emulators](docs/guides/emulators.md): EmuDeck, where games go, and each console's tab
+- [GOG, Epic and other PC games](docs/guides/pc-games.md): Heroic Games Launcher, and games added to Steam
+- [The controller](docs/guides/controller.md): Every button, the on-screen keyboard, and moving buttons
+- [The Netflix and Twitch extension](docs/guides/netflix-extension.md): Moving around Netflix and Twitch with a remote or D-pad
+- [TV remotes](docs/guides/remotes.md): Pairing, the buttons, and waking the box
+- [Piston AI on pistonTV](docs/guides/piston-ai.md): Talking to Piston AI on the TV, signing in, and the voice search and music it powers
+- [Local AI on pistonTV](docs/guides/local-ai.md): Running a model on the box itself in place of Claude
+- [Making it yours](docs/guides/look-and-feel.md): Backdrops, your own videos, the screensaver, Home's corners and background sounds
+- [The Files app](docs/guides/files.md): Browse the box, USB drives and SD cards; open pictures, videos and songs; copy and move files
+- [The web browser](docs/guides/web-browser.md): Browse the web with the controller: the cursor, links on the D-pad, typing, and what it can't do
+- [The Terminal](docs/guides/terminal.md): A command line on the TV with the controller: typing, passwords, the keys, and keeping it running
+- [When an update breaks something](docs/guides/updates.md): Repairs, and updating pistonTV
+- [Privacy](docs/guides/privacy.md): What pistonTV sends where, what it keeps, and clearing it
+- [Support pistonTV](docs/guides/support.md): Tipping on Ko-fi, and what's coming next
 
 ## Building
 
