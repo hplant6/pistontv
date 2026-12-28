@@ -3,16 +3,17 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js'
 import { loadModel } from '../background/product/scene'
 import { studioLit } from './studioRoom'
+import { LINEUP_SPECS, type LineupTv } from './tvLineup'
 
 // The television a game's clip plays on (Henry 2026-12-12): with Game art showing the clip, the stage pulls back
 // to a TV with the case stood in front of it; poster only, the big case alone as before. One set per era (Henry):
 // the 70s' systems on a Zenith portable, the 80s' on a Hitachi CRT, the 90s' on a Sony PVM monitor, the early 2000s' on a Sony WEGA (Henry
 // 2026-12-23), the HD ones on a flat screen. Private models,
-// each exported with its screen mapped edge to edge.
+// each exported with its screen mapped edge to edge. Since 2026-12-28 each era has several, dealt by turns (tvLineup.ts).
 
-export type TvKind = 'flat' | 'crt70' | 'crt80' | 'crt90' | 'crt00' | 'cabinet' | 'astrocity' | 'naomicab' | 'atomiscab' | 'upright' | 'laserdisccab' | 'vewlix' | 'racecab' | 'guncab' | 'bikecab' | 'fourcab' | 'cocktail' | 'pinball' | 'mvs' | 'gameboy' | 'gameboycolor' | 'gba' | 'nds' | 'n3ds' | 'gamegear' | 'lynx' | 'ngpc' | 'rgrotate' | 'pocketmicro' | 'pokemini' | 'megaduck' | 'supervision' | 'arduboy' | 'gamecom' | 'gamate' | 'gmaster' | 'ngp' | 'wonderswan' | 'wonderswanmono' | 'palm' | 'nokia3650' | 'vmu' | 'pocketstation' | 'macbook' | 'ngage' | 'psp' | 'psvita' | 'switch' | 'switch2' | 'steamdeck' | 'vectrex' | 'amiga' | 'dos' | 'x68000' | 'fmtowns' | 'pc88' | 'pc98' | 'apple2' | 'apple2gs' | 'macintosh' | 'pet' | 'trs80' | 'atarist' | 'x1'
+export type TvKind = LineupTv | 'flat' | 'crt70' | 'crt80' | 'crt90' | 'crt00' | 'cabinet' | 'astrocity' | 'naomicab' | 'atomiscab' | 'upright' | 'laserdisccab' | 'vewlix' | 'racecab' | 'guncab' | 'bikecab' | 'fourcab' | 'cocktail' | 'pinball' | 'mvs' | 'gameboy' | 'gameboycolor' | 'gba' | 'nds' | 'n3ds' | 'gamegear' | 'lynx' | 'ngpc' | 'rgrotate' | 'pocketmicro' | 'pokemini' | 'megaduck' | 'supervision' | 'arduboy' | 'gamecom' | 'gamate' | 'gmaster' | 'ngp' | 'wonderswan' | 'wonderswanmono' | 'palm' | 'nokia3650' | 'vmu' | 'pocketstation' | 'macbook' | 'ngage' | 'psp' | 'psvita' | 'switch' | 'switch2' | 'steamdeck' | 'vectrex' | 'amiga' | 'dos' | 'x68000' | 'fmtowns' | 'pc88' | 'pc98' | 'apple2' | 'apple2gs' | 'macintosh' | 'pet' | 'trs80' | 'atarist' | 'x1'
 
-interface Spec {
+export interface Spec {
   url: string
   /** The model's width, and its feet's height (the floor), in its own units (glTF: y up, the screen facing +z). */
   width: number
@@ -21,8 +22,9 @@ interface Spec {
   screen: { x: number; y: number; w: number; h: number; z: number }
   /** 'plane': the picture on a flat plane over the screen, letterboxed (a flat panel). 'surface': on the screen's
    *  own (curved) glass, filling it (a CRT, 4:3 as its games are). 'quad': inside the screen's own (tilted) four
-   *  corners, at the picture's proportions (a wide screen showing a 4:3 or upright game). */
-  picture: 'plane' | 'surface' | 'quad'
+   *  corners, at the picture's proportions (a wide screen showing a 4:3 or upright game). 'fitted': the same on a
+   *  curved glass, following it (its UVs 0..1 across). */
+  picture: 'plane' | 'surface' | 'quad' | 'fitted'
   /** The screen's own picture stays lit until there's a clip (a pinball machine's backglass); 'quad' only. */
   idle?: boolean
   /** Its body's brightness under the stage's light (1: as modelled). */
@@ -66,6 +68,7 @@ interface Spec {
 }
 
 const SPECS: Record<TvKind, Spec> = {
+  ...LINEUP_SPECS,
   flat: {
     // Sony's BRAVIA XR A80L, 55-inch, built in Blender from measurements of photos and Sony's sizes (2026-12-23).
     url: 'private/tv-flat.vtm',
@@ -953,9 +956,10 @@ const ERA: Record<string, TvKind> = {
   table: 'cocktail',
   // The early 2000s, 4:3 (Henry 2026-12-23).
   ps2: 'crt00', gamecube: 'crt00', xbox: 'crt00',
-  // Flat screens; the Wii too, its clips mostly widescreen (Henry 2026-12-23).
-  wii: 'flat', ps3: 'flat', ps4: 'flat', ps5: 'flat', xbox360: 'flat',
-  xboxone: 'flat', wiiu: 'flat', steam: 'flat',
+  // Widescreen, each on its own decade's (Henry 2026-12-28); the Wii too, its clips mostly widescreen (Henry 2026-12-23).
+  wii: 'wega', ps3: 'wega', xbox360: 'wega',
+  wiiu: 'c8000', ps4: 'c8000', xboxone: 'c8000',
+  ps5: 'flat', steam: 'flat',
   // Its own screen, built in.
   vectrex: 'vectrex',
   // Its own monitor.
@@ -1067,6 +1071,38 @@ function glareTexture(): THREE.CanvasTexture {
   const t = new THREE.CanvasTexture(canvas)
   t.colorSpace = THREE.SRGBColorSpace
   return t
+}
+
+/** Squares across and up a fitted picture: enough to follow a curved panel or tube. */
+const FITTED_GRID = 32
+/** The point on a glass at a picture's (u across, v up), by the triangle of its UVs (glTF's, v down) it falls in. */
+function onGlass(geometry: THREE.BufferGeometry): (u: number, v: number, to: THREE.Vector3) => void {
+  const pos = geometry.getAttribute('position')
+  const uv = geometry.getAttribute('uv')
+  const index = geometry.index
+  const count = index ? index.count : pos.count
+  const corner = (i: number): number => (index ? index.getX(i) : i)
+  const point = new THREE.Vector3()
+  return (u, up, to) => {
+    const v = 1 - up
+    let best = -Infinity
+    for (let i = 0; i < count; i += 3) {
+      const [a, b, c] = [corner(i), corner(i + 1), corner(i + 2)]
+      const [ax, ay, bx, by, cx, cy] = [uv.getX(a), uv.getY(a), uv.getX(b), uv.getY(b), uv.getX(c), uv.getY(c)]
+      const area = (bx - ax) * (cy - ay) - (cx - ax) * (by - ay)
+      if (Math.abs(area) < 1e-9) continue
+      const kb = ((u - ax) * (cy - ay) - (cx - ax) * (v - ay)) / area
+      const kc = ((bx - ax) * (v - ay) - (u - ax) * (by - ay)) / area
+      const ka = 1 - kb - kc
+      // The one it's in, or nearest to being in (an edge, rounded).
+      const inside = Math.min(ka, kb, kc)
+      if (inside <= best) continue
+      best = inside
+      to.set(0, 0, 0)
+      for (const [n, k] of [[a, ka], [b, kb], [c, kc]]) to.addScaledVector(point.fromBufferAttribute(pos, n), k)
+      if (inside >= 0) return
+    }
+  }
 }
 
 const templates = new Map<TvKind, Promise<THREE.Group | null>>()
@@ -1246,7 +1282,7 @@ export function makeTv(kind: TvKind, model: THREE.Group, envMap: THREE.Texture |
       } else {
         mesh.material = new THREE.MeshStandardMaterial({ color: 0x050506, roughness: 0.12, metalness: 0, envMap, envMapIntensity: spec.picture === 'quad' ? (spec.gloss ?? 0.4) : 0.4 })
         own.push(mesh.material)
-        if (spec.picture === 'quad') quadScreen = mesh
+        if (spec.picture === 'quad' || spec.picture === 'fitted') quadScreen = mesh
       }
     } else if (material.isMeshStandardMaterial) {
       const lit = material.clone()
@@ -1332,6 +1368,30 @@ export function makeTv(kind: TvKind, model: THREE.Group, envMap: THREE.Texture |
     const standIn = new THREE.BufferGeometry()
     ownGeometry.push(standIn)
     picture = new THREE.Mesh(standIn, dualMaterial)
+  }
+  if (!picture && quadScreen && spec.picture === 'fitted') {
+    const glass = quadScreen as THREE.Mesh
+    const geometry = new THREE.PlaneGeometry(1, 1, FITTED_GRID, FITTED_GRID)
+    ownGeometry.push(geometry)
+    const material = new THREE.MeshBasicMaterial({ color: 0x000000, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })
+    own.push(material)
+    picture = new THREE.Mesh(geometry, material)
+    glass.add(picture)
+    quadAspect = s.w / s.h
+    const at = onGlass(glass.geometry)
+    fitQuad = (aspect) => {
+      const w = Math.min(1, aspect / quadAspect)
+      const h = Math.min(1, quadAspect / aspect)
+      const p = geometry.getAttribute('position') as THREE.BufferAttribute
+      const uv = geometry.getAttribute('uv') as THREE.BufferAttribute
+      const point = new THREE.Vector3()
+      for (let i = 0; i < p.count; i++) {
+        at(0.5 + (uv.getX(i) - 0.5) * w, 0.5 + (uv.getY(i) - 0.5) * h, point)
+        p.setXYZ(i, point.x, point.y, point.z)
+      }
+      p.needsUpdate = true
+      geometry.computeBoundingSphere()
+    }
   }
   if (!picture && quadScreen) {
     const screenMesh = quadScreen as THREE.Mesh

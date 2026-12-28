@@ -22,6 +22,7 @@ groups of `- ` points. Collect changes under `## Unreleased` until then.
 ### Things to look at
 - **Console Museum**, a new screensaver: over 100 consoles, handhelds, computers and arcade cabinets, each with its story.
 - **Physical media**, a new look for your games: the box with its disc, cartridge, tape or card, each in its real size and color. Or choose Media only. Settings → Theme → Game art, with the List or Cover grid layout.
+- **A different TV each time.** Your games now play on more than 30 televisions, matched to their decade: a wood console or an orange Videosphere for the 70s, a Trinitron for the 90s, a rollable OLED for today. Open a console's tab and one is picked for you.
 - **Every console has its own controller** beside it.
 - **New arcade cabinets** for driving, motorcycle, light gun and four-player games, and a cocktail table for the early ones.
 - **The album you're playing turns on the record player** in the Music tab.

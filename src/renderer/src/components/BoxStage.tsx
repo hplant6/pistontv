@@ -13,6 +13,7 @@ import { arrival, ARRIVE_ABOVE, ARRIVE_BACK } from '../background/product/arriva
 import { blankJacket, DISC_OUT, loadRecordModel, makeRecord, WHITE_LABEL } from './recordSleeve'
 import { blankBoxAspect, blankPaper, CARD_YAW, isCardboard, isLongBox, loadCardboardLogo, loadCardModel, longBoxDepth, makeCardboardBox } from './cardboardBox'
 import { HANDHELD_TVS, loadTv, makeTv, tvFor, type TvKind, type TvSet } from './tvSet'
+import { dealTv, eraOf, isEra, LINEUP_SPECS, type LineupTv } from './tvLineup'
 import { marqueeTexture } from './marquee'
 import { loadConsole } from '../background/product/scene'
 import { compileScene, uploadTextures } from '../background/compileScene'
@@ -419,7 +420,8 @@ const FLAT_OPACITY = 0.82
  */
 /** Each TV: its width, its middle across and depth, and its turn; their feet all on the floor. */
 const TV_FLOOR = -0.5
-const TV: Record<TvKind, { width: number; x: number; z: number; yaw: number }> = {
+type Place = { width: number; x: number; z: number; yaw: number }
+const TV: Record<Exclude<TvKind, LineupTv>, Place> = {
   flat: { width: 1.26, x: -0.03, z: -0.5, yaw: -0.12 },
   // As wide as the Hitachi on the stage, though the real set is a 12-inch portable: its picture is what's shown.
   crt70: { width: 0.94, x: -0.145, z: -0.75, yaw: -0.14 },
@@ -528,6 +530,22 @@ const TV: Record<TvKind, { width: number; x: number; z: number; yaw: number }> =
   atarist: { width: 0.83, x: -0.2, z: -0.25, yaw: 0.06 },
   // The TV on its computer, the keyboard before them: 39 cm across, 43 tall, 59 deep.
   x1: { width: 0.75, x: -0.17, z: -0.25, yaw: 0.06 }
+}
+/** The widescreen decades' consoles stand as the 2020s' do. */
+const layoutOf = (kind: TvKind): Exclude<TvKind, LineupTv> => {
+  const era = eraOf(kind)
+  return era === 'wega' || era === 'c8000' ? 'flat' : era
+}
+/** A set's place: its own, or in its era's, as large as the room there allows (a tall one by its height), its front in line. */
+const LINEUP_FRONT = -0.43
+const LINEUP_TALLEST = { tube: 0.8, wide: 0.86 }
+function placeOf(kind: TvKind): Place {
+  if (!(kind in LINEUP_SPECS)) return TV[kind as Exclude<TvKind, LineupTv>]
+  const { width, height } = LINEUP_SPECS[kind as LineupTv]
+  const layout = layoutOf(kind)
+  const wide = layout === 'flat'
+  const scale = Math.min((wide ? TV.flat.width : 0.94) / width, (wide ? LINEUP_TALLEST.wide : LINEUP_TALLEST.tube) / height)
+  return { width: width * scale, x: TV[layout].x, z: LINEUP_FRONT - 0.215 * scale, yaw: TV[layout].yaw }
 }
 /** The case in the TV scene: its height, where it stands (its bottom on the floor), and its extra turn. */
 const TV_CASE = { height: 0.56, width: 0.44, x: 0.26, z: 0.3, yaw: -0.18 }
@@ -991,6 +1009,24 @@ function makeStage(): Stage {
   // Dev only: the stage's scene, to look into from the console.
   if (import.meta.env.DEV) (window as unknown as { __stage: unknown }).__stage = { scene, tvs, consoles, camera, board: () => shown }
   let tv: TvSet | null = null
+  // The set dealt for each era this visit, and the one for the next (loaded ahead by a warm-up).
+  const visit = new Map<TvKind, TvKind>()
+  const next = new Map<TvKind, TvKind>()
+  const nextOf = (era: TvKind): TvKind => {
+    if (!isEra(era)) return era
+    // Dev: window.__tv, to see one set whatever's dealt.
+    const asked = import.meta.env.DEV && (window as unknown as { __tv?: TvKind }).__tv
+    if (asked && eraOf(asked) === era) return asked
+    if (!next.has(era)) next.set(era, dealTv(era))
+    return next.get(era)!
+  }
+  const setFor = (era: TvKind): TvKind => {
+    if (!visit.has(era)) {
+      visit.set(era, nextOf(era))
+      next.delete(era)
+    }
+    return visit.get(era)!
+  }
   /** Which sign the cabinet's marquee shows (its cabinet, board and logo). */
   let marqueeKey = ''
   let sceneWas = false
@@ -1013,7 +1049,7 @@ function makeStage(): Stage {
       const set = makeTv(kind, model, roomTexture(), studioTexture())
       // Its footprint in its own space, before it's placed.
       const foot = new THREE.Box3().setFromObject(set.object)
-      const at = TV[kind]
+      const at = placeOf(kind)
       const scale = at.width / set.width
       set.object.scale.setScalar(scale)
       set.object.position.set(at.x, TV_FLOOR - set.bottom * scale, at.z)
@@ -1053,7 +1089,8 @@ function makeStage(): Stage {
 
   const wantConsole = (platform: string, kind: TvKind): Promise<void> => {
     const entry = SCENE_CONSOLES[platform]
-    const spot = CONSOLE_SPOT[kind]
+    const layout = layoutOf(kind)
+    const spot = CONSOLE_SPOT[layout]
     const product = entry && PRODUCTS[entry.product]
     if (!entry || !spot || !product || consoles.has(platform)) return Promise.resolve()
     consoles.set(platform, null)
@@ -1062,7 +1099,7 @@ function makeStage(): Stage {
         if (disposed) return
         const foot = new THREE.Box3().setFromObject(model)
         const size = foot.getSize(new THREE.Vector3())
-        const scale = ((entry.cm / spot.tvCm) * TV[kind].width) / size.x
+        const scale = ((entry.cm / spot.tvCm) * TV[layout].width) / size.x
         const holder = new THREE.Group()
         model.position.set(-(foot.min.x + foot.max.x) / 2, -foot.min.y, -(foot.min.z + foot.max.z) / 2)
         holder.add(model)
@@ -1459,9 +1496,10 @@ function makeStage(): Stage {
     const moving = !calm.matches
     let animating = false
     // The TV scene coming in or going: eased, quickly (at once with reduced motion).
-    const kind = live.tv
+    const kind = live.tv && setFor(live.tv)
     // The system's TV loads as its tab opens, not only once a game with a clip comes up (the first may have none).
-    const era = live.solo ? null : tvFor(live.platform, live.year)
+    const base = live.solo ? null : tvFor(live.platform, live.year)
+    const era = base && setFor(base)
     if (era) void wantTv(era)
     if (kind) void wantTv(kind)
     // On the Arcade tab, every cabinet from the start: none is waited for when the list moves between eras and boards.
@@ -1504,7 +1542,7 @@ function makeStage(): Stage {
       animating = true
     }
     const ease = tvMix * tvMix * (3 - 2 * tvMix)
-    const down = (LOOK_DOWN[tv?.kind ?? 'flat'] ?? 0) * ease
+    const down = (LOOK_DOWN[layoutOf(tv?.kind ?? 'flat')] ?? 0) * ease
     if (down !== lookDown) {
       lookDown = down
       placeCamera(arriving.done() ? 0 : arriveLeft)
@@ -1519,11 +1557,11 @@ function makeStage(): Stage {
       const sway = moving ? Math.sin(now / 2600) * 0.025 * (1 - ease) : 0
       mesh.position.y = bob
       const over = box.turns && moving ? turnedOver(now - box.since) : 0
-      mesh.rotation.set(TILT, over + (box.yaw ?? YAW) + (TV_CASE.yaw + (TV_CASE_YAW[tv?.kind ?? 'flat'] ?? 0)) * ease + sway, 0)
+      mesh.rotation.set(TILT, over + (box.yaw ?? YAW) + (TV_CASE.yaw + (TV_CASE_YAW[layoutOf(tv?.kind ?? 'flat')] ?? 0)) * ease + sway, 0)
       // In the TV scene: smaller, in front of the TV to the right, its bottom on the floor.
       if (box.home) {
         // As tall as a tall case, no wider than one (a wide box, an SNES's, smaller).
-        const size = Math.min(TV_CASE.height / box.height, TV_CASE.width / box.width) * (TV_CASE_SCALE[tv?.kind ?? 'flat'] ?? 1) * (TV_CASE_BY_SYSTEM[live.platform]?.scale ?? 1)
+        const size = Math.min(TV_CASE.height / box.height, TV_CASE.width / box.width) * (TV_CASE_SCALE[layoutOf(tv?.kind ?? 'flat')] ?? 1) * (TV_CASE_BY_SYSTEM[live.platform]?.scale ?? 1)
         // An arcade cabinet: the case shrinks away as it comes in.
         const gone = NO_CASE.has(tv?.kind ?? 'flat') ? ease : 0
         // Cover grid: the case alone smaller (compact), from its bottom right corner.
@@ -1535,9 +1573,9 @@ function makeStage(): Stage {
         if (gone > 0.999) box.group.visible = false
         else if (box.hold === undefined) box.group.visible = true
         box.group.position.set(
-          hx + (TV_CASE.x + (TV_CASE_DX[tv?.kind ?? 'flat'] ?? 0) + (TV_CASE_BY_SYSTEM[live.platform]?.dx ?? 0) - hx) * ease,
+          hx + (TV_CASE.x + (TV_CASE_DX[layoutOf(tv?.kind ?? 'flat')] ?? 0) + (TV_CASE_BY_SYSTEM[live.platform]?.dx ?? 0) - hx) * ease,
           hy + (TV_FLOOR + (box.height * size) / 2 - hy) * ease,
-          box.home.z + (TV_CASE.z + (TV_CASE_DZ[tv?.kind ?? 'flat'] ?? 0) - box.home.z) * ease
+          box.home.z + (TV_CASE.z + (TV_CASE_DZ[layoutOf(tv?.kind ?? 'flat')] ?? 0) - box.home.z) * ease
         )
       }
       shadow.scale.set(1 - bob * 4, 1, 1)
@@ -1716,8 +1754,9 @@ function makeStage(): Stage {
     }
   }
   const warm = async (platform: string): Promise<void> => {
-    const kind = tvFor(platform)
-    if (!kind) return
+    const era = tvFor(platform)
+    if (!era) return
+    const kind = nextOf(era)
     await Promise.all([...(NO_CASE.has(kind) ? [...NO_CASE] : [kind]).map(wantTv), wantConsole(platform, kind)])
     // Its case too, a blank one: as many shaders again.
     if (!canvas.isConnected && !NO_CASE.has(kind)) {
@@ -1751,6 +1790,8 @@ function makeStage(): Stage {
   const attach = (host: HTMLElement): void => {
     // A warming one's blank case, if it was caught at it.
     emptyCases()
+    // Another of its era's sets each time a tab's opened (Henry 2026-12-28).
+    visit.clear()
     host.append(canvas)
     fitPage()
     placeCamera(0)
