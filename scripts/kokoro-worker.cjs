@@ -14,7 +14,7 @@ const { dirname, join } = require('node:path')
 const { createInterface } = require('node:readline')
 const sherpa = require('sherpa-onnx-node')
 const { spawnSync } = require('node:child_process')
-const { ROBOTS, ESPEAK_ROBOTS, presence, level } = require('./robot-voice.cjs')
+const { ROBOTS, dials, effect, level } = require('./robot-voice.cjs')
 
 const [modelDir, outDir, sid, speed = '1', threads = '4', jaSid = '37'] = process.argv.slice(2)
 
@@ -42,12 +42,13 @@ function engine(lang, lexicon = 'lexicon-gb-en.txt') {
 const engines = {}
 const english = (speaker) => (Number(speaker) < 20 ? (engines.us ??= engine('en-us', 'lexicon-us-en.txt')) : (engines.gb ??= engine('en')))
 
-/** A voice of your own: a Piper model, which eSpeak's data (Kokoro's copy) sounds the words out for. */
+/** A voice of your own: a robot's settings, or a Piper model, which eSpeak's data (Kokoro's copy) sounds the words out for. */
 const own = {}
 function ownVoice(name) {
   if (own[name]) return own[name]
   const dir = join(dirname(modelDir), 'extra', name)
-  const { noiseScale = 0.667, noiseScaleW = 0.8, lengthScale = 1 } = JSON.parse(readFileSync(join(dir, 'voice.json'), 'utf8'))
+  const { robot: settings, noiseScale = 0.667, noiseScaleW = 0.8, lengthScale = 1 } = JSON.parse(readFileSync(join(dir, 'voice.json'), 'utf8'))
+  if (settings) return (own[name] = robot(settings))
   const tts = new sherpa.OfflineTts({
     model: {
       vits: { model: join(dir, 'model.onnx'), tokens: join(dir, 'tokens.txt'), dataDir: join(modelDir, 'espeak-ng-data'), noiseScale, noiseScaleW, lengthScale },
@@ -63,28 +64,31 @@ function ownVoice(name) {
     }
   })
 }
-/** One of Kokoro's voices with a robot's effect on it. */
-const robot = ({ speaker, speed: pace, size = 1, effect }) => ({
-  generate(request) {
-    const { samples, sampleRate } = english(speaker).generate({ ...request, sid: speaker, speed: (request.speed * pace) / size })
-    return { samples: level(effect(samples, sampleRate)), sampleRate: Math.round(sampleRate * size) }
-  }
-})
-/** One of eSpeak NG's robots: its espeak-ng program (SteamOS has it; STEAMTV_ESPEAK names another) says the words. */
-const espeak = ({ variant, rate, pitch, range, gap, crisp, fallback }) => ({
-  generate(request) {
-    try {
-      return espeakSay(request, { variant, rate, pitch, range, gap, crisp })
-    } catch (err) {
-      // No espeak-ng here (it isn't on every system): a Kokoro robot says it instead of nothing.
-      process.stderr.write(`kokoro: ${err}; ${fallback} instead\n`)
-      return robot(ROBOTS[fallback]).generate(request)
+/** A robot: the words from one of Kokoro's voices, or eSpeak NG's, with its settings' effects on them. */
+function robot(settings) {
+  const made = dials(settings)
+  const { speaker, speed: pace, size } = made
+  return {
+    generate(request) {
+      const speed = (request.speed * pace) / size
+      let words
+      if (typeof speaker === 'number') words = english(speaker).generate({ ...request, sid: speaker, speed })
+      else {
+        try {
+          words = espeakSay(request.text, speed, made)
+        } catch (err) {
+          // No espeak-ng here (it isn't on every system): a Kokoro robot says it instead of nothing.
+          process.stderr.write(`kokoro: ${err}; Cyborg instead\n`)
+          return robot(ROBOTS['robot-cyborg']).generate(request)
+        }
+      }
+      return { samples: level(effect(words.samples, words.sampleRate, made)), sampleRate: Math.round(words.sampleRate * size) }
     }
   }
-})
-/** eSpeak NG's words, as samples; throws when there's no espeak-ng to run. */
-function espeakSay(request, { variant, rate, pitch, range, gap, crisp }) {
-  const args = ['-v', `en-us+${variant}`, '-s', String(Math.round(rate * request.speed)), '-p', String(pitch), '-P', String(range), '-g', String(gap), '--stdout', request.text]
+}
+/** eSpeak NG's words, as samples; throws when there's no espeak-ng to run (SteamOS has it; STEAMTV_ESPEAK names another). */
+function espeakSay(text, speed, { speaker, voicePitch, range, gap }) {
+  const args = ['-v', `en-us+${speaker}`, '-s', String(Math.round(136 * speed)), '-p', String(Math.round(voicePitch)), '-P', String(Math.round(range)), '-g', String(Math.round(gap)), '--stdout', text]
   const run = spawnSync(process.env.STEAMTV_ESPEAK || 'espeak-ng', args, { maxBuffer: 64 << 20 })
   if (run.status !== 0 || !run.stdout?.length) throw new Error(`espeak-ng: ${run.error ?? run.stderr}`)
   const wav = run.stdout
@@ -93,13 +97,13 @@ function espeakSay(request, { variant, rate, pitch, range, gap, crisp }) {
   const at = wav.indexOf('data', 12) + 8
   const samples = new Float32Array((wav.length - at) >> 1)
   for (let i = 0; i < samples.length; i++) samples[i] = wav.readInt16LE(at + i * 2) / 32768
-  return { samples: level(crisp ? presence(samples, sampleRate, 3000, crisp) : samples), sampleRate }
+  return { samples, sampleRate }
 }
 const voiceFor = (speaker) =>
-  /^\d+$/.test(speaker) ? english(speaker) : Object.hasOwn(ROBOTS, speaker) ? robot(ROBOTS[speaker]) : Object.hasOwn(ESPEAK_ROBOTS, speaker) ? espeak(ESPEAK_ROBOTS[speaker]) : ownVoice(speaker)
+  /^\d+$/.test(speaker) ? english(speaker) : Object.hasOwn(ROBOTS, speaker) ? robot(ROBOTS[speaker]) : ownVoice(speaker)
 // Loaded now, to be ready for the first sentence.
-if (Object.hasOwn(ROBOTS, sid)) english(ROBOTS[sid].speaker)
-else if (!Object.hasOwn(ESPEAK_ROBOTS, sid)) voiceFor(sid)
+if (!Object.hasOwn(ROBOTS, sid)) voiceFor(sid)
+else if (typeof ROBOTS[sid].speaker === 'number') english(ROBOTS[sid].speaker)
 // Japanese (kana, which eSpeak reads; it skips most kanji) gets its own engine and voice, made the first time it's needed.
 let japanese = null
 const JAPANESE = /[\u3040-\u30ff\u3400-\u9fff]/

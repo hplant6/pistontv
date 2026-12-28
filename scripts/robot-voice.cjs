@@ -147,31 +147,97 @@ function chip(samples, rate, to, steps) {
   })
 }
 
-/** The robots: Kokoro's speaker each starts from, and what's done to it. `size`: played this much faster, so smaller and higher (below 1 bigger and lower), and said that much slower to make up for it. */
-const ROBOTS = {
-  'robot-cyborg': { speaker: 3, speed: 1, effect: (s, rate) => tube(tube(s, rate, 7.3, 0.55, 0.5), rate, 3.1, 0.4, 0.35) },
-  'robot-trio': { speaker: 21, speed: 0.95, effect: (s, rate) => vocode(s, rate, [110, 164.8, 220]) },
-  // Pip keeps the ups and downs of a real voice: lively, where the others hold one note.
-  'robot-pip': { speaker: 2, speed: 1.04, size: 1.45, effect: (s, rate) => tube(above(s, rate, 90), rate, 2.2, 0.5, 0.4) },
-  'robot-melody': { speaker: 21, speed: 0.88, effect: (s, rate) => vocode(s, rate, [196, 392], { size: 1.06, bright: 1.8, tune: melody(s, rate, [0, 4, 7, 9, 7, 4, 2, 5, 9, 12, 9, 5]) }) },
-  'robot-chip': { speaker: 26, speed: 0.94, effect: (s, rate) => chip(vocode(s, rate, [104], { bright: 9, step: 16 }), rate, 10000, 28) },
-  'robot-rotor': { speaker: 27, speed: 0.98, size: 0.84, effect: (s, rate) => tube(ring(presence(above(s, rate, 70), rate, 3400, 1.6), rate, 38, 0.55), rate, 5.1, 0.35, 0.3) }
-}
-
-/**
- * eSpeak NG's own robots (its Klatt synthesizer, the same kind of engine as the old talking computers and the
- * iPhone's Eddy): its words, not Kokoro's, so a robot from the start rather than a voice with a filter on.
- * `gap`: a pause between words (10 ms each), so they don't run together. `crisp`: the consonants brought out.
- */
-const ESPEAK_ROBOTS = {
-  // Words spaced, consonants brought out, a brisk pace (Henry 2026-12-20).
-  'robot-bolt': { variant: 'klatt6', rate: 136, pitch: 41, range: 80, gap: 3, crisp: 2.2, fallback: 'robot-cyborg' }
-}
-
 /** More around `frequency` (where s, t, k and p are heard), by `amount`. */
 function presence(samples, rate, frequency, amount) {
   const band = [filter('band', frequency, 0.9, rate), filter('band', frequency, 0.9, rate)]
   return samples.map((s) => s + band[1](band[0](s)) * amount)
+}
+
+/** What `tone` can sing: the note alone, or with others (times its pitch). */
+const CHORDS = { one: [1], octave: [1, 2], fifth: [1, 1.5], power: [1, 164.8 / 110, 2], major: [1, 1.26, 1.5], minor: [1, 1.19, 1.5] }
+
+/**
+ * Everything a robot's made of, with what it is when it's left out, and how far each goes. A robot is some of these and
+ * a `speaker`, so one can be kept as plain settings: a voice of your own (src/main/ownVoices.ts) can be a robot like this.
+ */
+const DIALS = {
+  speed: [1, 0.5, 2], // how fast it talks
+  size: [1, 0.5, 2], // played this much faster, so smaller and higher (below 1 bigger and lower), and said that much slower to make up for it
+  cut: [0, 0, 400], // what's below this many Hz is taken out
+  clear: [0, 0, 4], // consonants brought out, around `clearAt` Hz
+  clearAt: [3400, 1000, 6000],
+  tone: [0, 0, 1], // how much of the voice is the synth note's (vocode); 0 is the voice's own
+  pitch: [110, 40, 500], // that note, in Hz
+  wobble: [0, 0, 0.2],
+  bright: [0.9, 0, 12],
+  throat: [1, 0.6, 1.6],
+  step: [0, 0, 80], // the voice's shape held this many ms at a time
+  buzz: [0, 0, 1], // turned up and down, this deep...
+  buzzAt: [38, 5, 200], // ...this many times a second
+  crunch: [0, 0, 40], // an old speech chip: this many steps of loudness (0 is off)...
+  crunchAt: [10000, 2500, 16000], // ...at this many samples a second
+  metal: [0, 0, 0.9], // inside a metal tube: this much of it,
+  ringing: [0.4, 0, 0.9], // ringing on this much,
+  pipe: [5, 0.5, 40], // this many ms long
+  // eSpeak's voices only
+  voicePitch: [41, 0, 99],
+  range: [80, 0, 99],
+  gap: [3, 0, 20]
+}
+
+/** A robot's settings made safe: numbers within reach, anything unknown left out. */
+function dials(robot) {
+  const out = {}
+  for (const [name, [usual, least, most]] of Object.entries(DIALS)) {
+    const x = robot[name]
+    out[name] = typeof x === 'number' && Number.isFinite(x) ? Math.min(most, Math.max(least, x)) : usual
+  }
+  out.chord = Object.hasOwn(CHORDS, robot.chord) ? robot.chord : 'one'
+  out.tune = Array.isArray(robot.tune) ? robot.tune.filter((n) => Number.isFinite(n) && Math.abs(n) <= 36).slice(0, 64) : []
+  out.pipes = robot.pipes === 2 ? 2 : 1
+  out.speaker = Number.isInteger(robot.speaker) && robot.speaker >= 0 && robot.speaker < 28 ? robot.speaker : /^klatt[1-6]?$/.test(robot.speaker) ? robot.speaker : 3
+  return out
+}
+
+/** What's done to the voice, from its settings. */
+function effect(samples, rate, robot) {
+  const d = dials(robot)
+  let s = samples
+  if (d.cut) s = above(s, rate, d.cut)
+  if (d.clear) s = presence(s, rate, d.clearAt, d.clear)
+  if (d.tone) {
+    const tune = d.tune.length ? melody(s, rate, d.tune) : null
+    const synth = vocode(s, rate, CHORDS[d.chord].map((n) => n * d.pitch), { size: d.throat, wobble: d.wobble, bright: d.bright, step: d.step, tune })
+    if (d.tone === 1) s = synth
+    else {
+      // Both as loud first, so half way is half of each.
+      const voice = level(s)
+      const note = level(synth)
+      s = voice.map((x, i) => x * (1 - d.tone) + note[i] * d.tone)
+    }
+  }
+  if (d.buzz) s = ring(s, rate, d.buzzAt, d.buzz)
+  if (d.crunch) s = chip(s, rate, d.crunchAt, d.crunch)
+  if (d.metal) s = tube(s, rate, d.pipe, d.ringing, d.metal)
+  if (d.metal && d.pipes === 2) s = tube(s, rate, 3.1, 0.4, 0.35)
+  return s
+}
+
+/** The robots: the voice each starts from (one of Kokoro's speakers), and its settings. */
+const ROBOTS = {
+  'robot-cyborg': { speaker: 3, metal: 0.5, ringing: 0.55, pipe: 7.3, pipes: 2 },
+  'robot-trio': { speaker: 21, speed: 0.95, tone: 1, pitch: 110, chord: 'power' },
+  // Pip keeps the ups and downs of a real voice: lively, where the others hold one note.
+  'robot-pip': { speaker: 2, speed: 1.04, size: 1.45, cut: 90, metal: 0.4, ringing: 0.5, pipe: 2.2 },
+  'robot-melody': { speaker: 21, speed: 0.88, tone: 1, pitch: 196, chord: 'octave', throat: 1.06, bright: 1.8, tune: [0, 4, 7, 9, 7, 4, 2, 5, 9, 12, 9, 5] },
+  'robot-chip': { speaker: 26, speed: 0.94, tone: 1, pitch: 104, bright: 9, step: 16, crunch: 28, crunchAt: 10000 },
+  'robot-rotor': { speaker: 27, speed: 0.98, size: 0.84, cut: 70, clear: 1.6, buzz: 0.55, buzzAt: 38, metal: 0.3, ringing: 0.35, pipe: 5.1 },
+  /**
+   * eSpeak NG's own robot (its Klatt synthesizer, the same kind of engine as the old talking computers and the
+   * iPhone's Eddy): its words, not Kokoro's, so a robot from the start rather than a voice with a filter on.
+   * `gap`: a pause between words (10 ms each), so they don't run together; consonants brought out, a brisk pace (Henry 2026-12-20).
+   */
+  'robot-bolt': { speaker: 'klatt6', voicePitch: 41, range: 80, gap: 3, clear: 2.2, clearAt: 3000 }
 }
 
 const LOUDNESS = 0.088
@@ -188,4 +254,4 @@ function level(samples) {
   return samples.map((s) => s * gain)
 }
 
-module.exports = { ROBOTS, ESPEAK_ROBOTS, presence, level }
+module.exports = { ROBOTS, DIALS, CHORDS, dials, effect, level }
