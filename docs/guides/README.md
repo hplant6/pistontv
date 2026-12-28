@@ -13,7 +13,7 @@ How to get things working in pistonTV. The same guides are built into pistonTV, 
 8. [The Netflix and Twitch extension](netflix-extension.md): Moving around Netflix and Twitch with a remote or D-pad
 9. [TV remotes](remotes.md): Pairing, the buttons, and waking the box
 10. [Piston AI on pistonTV](piston-ai.md): Talking to Piston AI on the TV, signing in, and the voice search and music it powers
-11. [Local AI on pistonTV](local-ai.md): Using a model on your own computer in place of Claude
+11. [Local AI on pistonTV](local-ai.md): Running a model on the box itself in place of Claude
 12. [Making it yours](look-and-feel.md): Backdrops, your own videos, the screensaver, Home's corners and background sounds
 13. [The Files app](files.md): Browse the box, USB drives and SD cards; open pictures, videos and songs; copy and move files
 14. [The web browser](web-browser.md): Browse the web with the controller: the cursor, links on the D-pad, typing, and what it can't do

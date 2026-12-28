@@ -23,7 +23,7 @@ import { describeSetups, proposeSetup, saveSetup } from './setupChanges'
 import { describeTabs, proposeTabs, type TabRequest } from './tabChanges'
 import { assistantKind, localServer } from './assistant'
 import { createPlaylistFrom } from './playlists'
-import { findMusic, musicOverview, type MusicQuery } from './claudeMusicTool'
+import { findMusic, musicOverview, SONGS_FROM, type MusicQuery } from './claudeMusicTool'
 import { librarySongs } from './musicIndex'
 import { createPlaylist as createMusicPlaylist } from './musicPlaylists'
 
@@ -95,7 +95,7 @@ export const TOOLS = [
     inputSchema: {
       type: 'object',
       properties: {
-        text: { type: 'string', description: 'Part of a title' },
+        text: { type: 'string', description: 'Part of a title, or a genre' },
         kind: { type: 'string', enum: ['game', 'film', 'show'] },
         platform: { type: 'string', description: 'As the overview names it: Steam, SNES, PS2…' },
         genre: { type: 'string', description: 'One of the overview\'s genres. Things with no genre recorded are listed after the matches' },
@@ -438,6 +438,17 @@ export function setLookContext(look: typeof lookNow): void {
 }
 
 let here: Here | null = null
+/**
+ * For a local model: what "this" means, put beside what they said, as small ones ask which game rather than call on_screen.
+ * Only when they say it (on every message it confused them), and never asking to see the library just for this.
+ */
+export async function hereNote(said: string): Promise<string> {
+  if (!here || !/\b(this|here|it|that (game|film|movie|show|song))\b/i.test(said)) return ''
+  const config = await loadConfig()
+  if ((here.item || here.song) && config.claudeLibrary !== true) return ''
+  return `\n\n(From pistonTV, not said by them. If they mean what's on screen, it's this:\n${await onScreen(config)})`
+}
+
 /** Where they were as they spoke, from the page. */
 export function setHere(now: Here | null): void {
   here = now
@@ -506,7 +517,7 @@ async function listTool(name: string, args: Record<string, unknown>): Promise<st
       const at = new Map(all.map((e, i) => [e.id, i]))
       for (const id of ofGames.items) at.has(id) ? lines.push(libraryLine(at.get(id)!, all[at.get(id)!])) : missing++
     } else {
-      const at = new Map((await songs()).map((s, i) => [s.path, i]))
+      const at = new Map((await songs()).map((s, i) => [s.path, SONGS_FROM + i]))
       for (const s of ofSongs!.songs) at.has(s.path) ? lines.push([at.get(s.path), s.title, s.artist ?? '', s.album ?? ''].join(' | ')) : missing++
     }
     return [`${ofGames?.name ?? ofSongs!.name}, in order:`, ...lines, ...(missing ? [`and ${missing} that can't be found just now (a drive or share not connected)`] : [])].join('\n')
@@ -629,13 +640,15 @@ async function changeTool(name: string, args: Record<string, unknown>): Promise<
     throw /again since/.test(err.message) ? new ToolError('They\'ve changed those by hand since, and undoing would lose that. Ask whether to go ahead, and if they say yes call undo_change with anyway true.') : err
   })
   const next = (await undoable())[0]
-  return `Undone: ${title}. ${next ? `The one before it was ${next.title}.` : 'There are no more to undo.'}`
+  // ("Undone: Your tabs" alone read as not done yet, and Qwen made the change again.)
+  return `It's back as it was before “${title}”. That's all they asked for: use no more tools, just say so. ${next ? `(The change before that one was “${next.title}”.)` : ''}`.trim()
 }
 
 class ToolError extends Error {}
 
 const named = (list: LibraryEntry[], n: unknown): LibraryEntry => {
   const entry = typeof n === 'number' && Number.isInteger(n) ? list[n] : undefined
+  if (!entry && typeof n === 'number' && n >= SONGS_FROM) throw new ToolError(`${n} is a song's number. For songs use play_music or make_music_playlist; for games, films and shows, the numbers library gives.`)
   if (!entry) throw new ToolError(`There's nothing numbered ${String(n)}. Use the numbers library gives.`)
   return entry
 }
@@ -719,7 +732,7 @@ async function songs(): Promise<MusicTags[]> {
 }
 
 const songNamed = (list: MusicTags[], n: unknown): MusicTags => {
-  const song = typeof n === 'number' && Number.isInteger(n) ? list[n] : undefined
+  const song = typeof n === 'number' && Number.isInteger(n) ? list[n - SONGS_FROM] : undefined
   if (!song) throw new ToolError(`There's no song numbered ${String(n)}. Use the numbers music gives.`)
   return song
 }

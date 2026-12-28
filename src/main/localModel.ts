@@ -42,6 +42,8 @@ export interface ChatOptions {
 
 /** Room for the conversation, in tokens: a few thousand titles' worth. One size for everything: Ollama loads a model again when it changes. */
 export const CONTEXT = 32_768
+/** Little left to chance: at Ollama's usual 0.8, small models skip the tools more often (Qwen 3.5 4B: 51 of 66 requests right, 56 with this). */
+const TEMPERATURE = 0.2
 /** The most text (characters) sent at once, leaving room for the tools and the answer: past it Ollama drops the beginning without a word. */
 export const MOST_TEXT = 80_000
 /** Longest wait for the first word: a big model can take a minute to load from disk. */
@@ -132,12 +134,19 @@ async function isOllama(url: string): Promise<boolean> {
 /**
  * How much Ollama lets a model think first. Most just answer, which is quicker. gpt-oss can't stop, only think little.
  * Gemma 4 E4B says it's done things it hasn't unless it thinks (24 of 66 requests right without, 59 with: 2026-12-27);
- * not for the quick asks (JSON), which it gets right without and which have only seconds.
+ * Qwen 3.5 4B gains a little too (61, 63). Not for the quick asks (JSON), which it gets right without and which have only seconds.
  */
-export const thinks = (model: string, json = false): boolean | 'low' => (/gpt-oss/.test(model) ? 'low' : /gemma-?4\S*e4b/i.test(model) && !json)
+export const thinks = (model: string, json = false): boolean | 'low' => (/gpt-oss/.test(model) ? 'low' : /gemma-?4\S*e4b|qwen-?3\.5\S*\b4b/i.test(model) && !json)
 
 /** One reply to the messages so far: its words (also handed over as they come) and the tools it wants used. */
 export async function chat(server: LocalServer, messages: ChatMessage[], options: ChatOptions = {}): Promise<{ text: string; calls: ToolCall[] }> {
+  // Nothing at all: Gemma 4 E4B now and then (1 in 8) puts its tool call in its thinking, where it's lost. Asked again
+  // it does the same; without the thinking, it doesn't.
+  const answer = await chatOnce(server, messages, options)
+  return answer.text.trim() || answer.calls.length || options.signal?.aborted ? answer : chatOnce(server, messages, options, true)
+}
+
+async function chatOnce(server: LocalServer, messages: ChatMessage[], options: ChatOptions, justAnswer = false): Promise<{ text: string; calls: ToolCall[] }> {
   const ollama = await isOllama(server.url)
   const waiting = new AbortController()
   const timer = setTimeout(() => waiting.abort(new Error('The model took too long to start answering')), FIRST_WORD_MS)
@@ -164,9 +173,9 @@ export async function chat(server: LocalServer, messages: ChatMessage[], options
                 m.role === 'tool' ? { role: 'tool', content: m.content, tool_name: m.call.name } : m.role === 'assistant' ? { role: m.role, content: m.content, ...(m.calls?.length && { tool_calls: m.calls.map((c) => ({ function: { name: c.name, arguments: c.args } })) }) } : m
               ),
               stream: true,
-              think: thinks(server.model, options.json),
+              think: thinks(server.model, options.json || justAnswer),
               keep_alive: '15m',
-              options: { num_ctx: CONTEXT },
+              options: { num_ctx: CONTEXT, temperature: TEMPERATURE },
               ...(tools?.length && { tools }),
               ...(options.json && { format: 'json' })
             }
@@ -183,7 +192,7 @@ export async function chat(server: LocalServer, messages: ChatMessage[], options
     // This model can't use tools: it can still talk.
     if (response.status === 400 && options.tools?.length) {
       const why = errorIn(await response.text().catch(() => ''))
-      if (/tool/i.test(why)) return await chat(server, messages, { ...options, tools: undefined })
+      if (/tool/i.test(why)) return await chatOnce(server, messages, { ...options, tools: undefined }, justAnswer)
       throw new Error(why || 'The model’s server answered 400')
     }
     if (!response.ok || !response.body) throw new Error(errorIn(await response.text().catch(() => '')) || `The model’s server answered ${response.status}`)
@@ -253,6 +262,20 @@ export async function warmModel(server: LocalServer): Promise<void> {
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify({ model: server.model, keep_alive: '15m', options: { num_ctx: CONTEXT } }),
     signal: AbortSignal.timeout(FIRST_WORD_MS)
+  })
+}
+
+/** Whether the model runs on this machine, sharing its graphics memory with the games. */
+export const runsHere = (server: LocalServer): boolean => /^(localhost|127\.[\d.]+|\[::1\])$/.test(new URL(server.url).hostname)
+
+/** Gives a model's graphics memory back (Ollama only): a game's about to want it. It loads again when it's next asked something. */
+export async function unloadModel(server: LocalServer): Promise<void> {
+  if (!(await isOllama(server.url))) return
+  await fetch(`${server.url}/api/generate`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ model: server.model, keep_alive: 0 }),
+    signal: AbortSignal.timeout(5000)
   })
 }
 

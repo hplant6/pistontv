@@ -11,7 +11,7 @@ It runs on Claude, on Codex, or on a model of your own, and shows which under it
 
 Without Claude Code, pistonTV works as it always has: **Piston AI** says it isn't installed, and voice search and music search go by names alone.
 
-Would you rather use a model on a computer of your own? See [Local AI on pistonTV](local-ai.md).
+Would you rather use a model that runs on the box itself? See [Local AI on pistonTV](local-ai.md).
 
 ## 1. Install Claude Code
 

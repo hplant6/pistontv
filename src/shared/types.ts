@@ -423,6 +423,24 @@ export interface LocalServerFound {
   models: LocalModel[]
 }
 
+/** Local AI on this box: its graphics card, what's installed, and what's being fetched. */
+export interface LocalSetup {
+  /** pistonTV can install Ollama here (Linux on a PC). */
+  possible: boolean
+  /** Where this box's Ollama answers. */
+  url: string
+  /** It's here already. */
+  ollama: boolean
+  /** The graphics card's memory and the disk's free room, in bytes; null when they can't be told. */
+  vram: number | null
+  free: number | null
+  /** The models here. */
+  models: string[]
+  busy: { model: string; step: 'ollama' | 'model'; done: number; total: number } | null
+  /** Why the last install didn't work. */
+  failed: string | null
+}
+
 export interface ClaudeStatus {
   /** The assistant in use (picked in its settings; unpicked, the one installed), and its own name ("Claude"). */
   assistant: AssistantKind
@@ -1614,6 +1632,13 @@ export interface SteamTvApi {
     localAt(address: string): Promise<LocalServerFound | null>
     /** The model to use, and where it is. */
     localPick(url: string, model: string): Promise<void>
+    /** Local AI on this box, as it stands. */
+    localSetup(): Promise<LocalSetup>
+    /** Installs a tested model here (and Ollama first, when there's none) and uses it; true once it's ready. */
+    localInstall(model: string): Promise<boolean>
+    localCancel(): void
+    /** Deletes a tested model from this box. */
+    localRemove(model: string): Promise<void>
     /** The assistant in use and its name (quick: for names on screen). */
     assistant(): Promise<{ assistant: AssistantKind; engine: string }>
     /** Changes its settings (kept) and gives them all back; a new voice says hello. */

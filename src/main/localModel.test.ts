@@ -1,7 +1,7 @@
 import { createServer, type Server } from 'node:http'
 import type { AddressInfo } from 'node:net'
 import { afterEach, describe, expect, it } from 'vitest'
-import { chat, fit, localError, localModels, neighbours, nearest, serverUrl, thinks, withoutThinking, type ChatMessage } from './localModel'
+import { chat, fit, localError, localModels, neighbours, nearest, runsHere, serverUrl, thinks, unloadModel, withoutThinking, type ChatMessage } from './localModel'
 
 let server: Server | null = null
 afterEach(() => new Promise<void>((done) => (server ? server.close(() => done()) : done())).then(() => void (server = null)))
@@ -28,19 +28,31 @@ async function serve(answers: Record<string, string | ((body: Record<string, unk
 const hello: ChatMessage[] = [{ role: 'system', content: 'Be brief.' }, { role: 'user', content: 'Hi' }]
 
 describe('which models think first', () => {
-  it('lets Gemma 4 E4B think in a conversation, not for a quick ask', () => {
-    for (const model of ['gemma4:e4b', 'batiai/gemma4-e4b:q4', 'google/gemma-4-e4b']) {
+  it('lets the small ones think in a conversation, not for a quick ask', () => {
+    for (const model of ['gemma4:e4b', 'batiai/gemma4-e4b:q4', 'google/gemma-4-e4b', 'qwen3.5:4b']) {
       expect(thinks(model)).toBe(true)
       expect(thinks(model, true)).toBe(false)
     }
   })
   it('has the others just answer, and gpt-oss think little', () => {
-    for (const model of ['gemma4:12b', 'qwen3.5:4b']) expect(thinks(model)).toBe(false)
+    for (const model of ['gemma4:12b', 'qwen3.5:9b', 'qwen3.5:14b']) expect(thinks(model)).toBe(false)
     expect(thinks('gpt-oss:20b')).toBe('low')
   })
 })
 
 const TOOL = { name: 'library', description: 'Looks', inputSchema: { type: 'object' } }
+
+describe('a model on this machine', () => {
+  it('is told from one on another computer', () => {
+    for (const url of ['http://127.0.0.1:11434', 'http://localhost:11434']) expect(runsHere({ url, model: 'm' })).toBe(true)
+    for (const url of ['http://192.168.1.20:11434', 'http://localhost.example:11434']) expect(runsHere({ url, model: 'm' })).toBe(false)
+  })
+  it('gives its graphics memory back', async () => {
+    const { url, asked } = await serve({ '/api/version': '{"version":"1"}', '/api/generate': '{}' })
+    await unloadModel({ url, model: 'gemma4:e4b' })
+    expect(asked).toEqual([{ model: 'gemma4:e4b', keep_alive: 0 }])
+  })
+})
 
 describe('serverUrl', () => {
   it('makes an address of what was typed, on Ollama’s port unless told', () => {
@@ -67,6 +79,15 @@ describe('withoutThinking', () => {
 })
 
 describe('chat', () => {
+  it('asks once more, without thinking, when nothing comes back', async () => {
+    let times = 0
+    const nothing = '{"message":{"content":""},"done":true}\n'
+    const { url, asked } = await serve({ '/api/version': '{"version":"1"}', '/api/chat': () => [200, ++times === 2 ? '{"message":{"content":"Done."},"done":true}\n' : nothing] })
+    expect((await chat({ url, model: 'gemma4:e4b' }, [{ role: 'user', content: 'Undo that' }])).text).toBe('Done.')
+    expect(asked.map((a) => a.think)).toEqual([true, false])
+    expect((await chat({ url, model: 'gemma4:e4b' }, [{ role: 'user', content: 'Undo that' }])).text).toBe('')
+    expect(times).toBe(4)
+  })
   it('talks to Ollama its own way: words, tools, room for the conversation', async () => {
     const { url, asked } = await serve({
       '/api/version': '{"version":"0.40.0"}',

@@ -54,12 +54,13 @@ import { endTranslation, installVoice, japaneseVoiceInstalled, japaneseWav, quie
 import { smartSearch } from './claudeSearch'
 import { freshenGamePlaylists } from './playlistFresh'
 import { startClaudeLogin, stopClaudeLogin } from './claudeLogin'
-import { findServers, localModels, serverUrl } from './localModel'
+import { cancelInstall, HERE_URL, installModel, localSetup, removeModel } from './ollamaHere'
+import { findServers, localModels, runsHere, serverUrl, unloadModel } from './localModel'
 import type { Here } from '../shared/types'
 import { removeSetup, renameSetup, saveSetup, setupHeard, setupNamed, setupParts, setupRows } from './setupChanges'
 import { applyChange, ChangeError, endOldTrials, keepChange, propose, setChangeListener, undoChange } from './appChanges'
 import { startCodexLogin, stopCodexLogin } from './codexLogin'
-import { ASSISTANT_NAMES, assistantBin, assistantKind, assistantReady } from './assistant'
+import { ASSISTANT_NAMES, assistantBin, assistantKind, assistantReady, localServer } from './assistant'
 import { makeBugReport } from './bugReport'
 import { noteClosing, setTroubleListener } from './launchLog'
 import { checkGame } from './gameCheck'
@@ -453,6 +454,22 @@ ipcMain.handle('claude:localPick', async (_event, address: string, model: string
   if (!url || typeof model !== 'string' || !model) return
   await saveConfig({ localModel: { url, model } })
   void warmAssistant()
+})
+// A model on this box: installed, with Ollama if need be, and put to use once it's here.
+ipcMain.handle('claude:localSetup', () => localSetup())
+ipcMain.handle('claude:localInstall', async (_event, model: string): Promise<boolean> => {
+  const ready = await installModel(String(model))
+  logInput(`claude: local: ${model} ${ready ? 'installed' : `not installed: ${(await localSetup()).failed ?? 'stopped'}`}`)
+  if (!ready) return false
+  await saveConfig({ localModel: { url: HERE_URL, model } })
+  void warmAssistant()
+  return true
+})
+ipcMain.on('claude:localCancel', () => cancelInstall())
+ipcMain.handle('claude:localRemove', async (_event, model: string) => {
+  await removeModel(String(model))
+  const picked = (await loadConfig()).localModel
+  if (picked?.model === model && picked.url === HERE_URL) await saveConfig({ localModel: undefined })
 })
 ipcMain.handle('claude:setAssistant', async (_event, assistant: AssistantKind) => {
   if (assistant !== 'claude' && assistant !== 'codex' && assistant !== 'local') return
@@ -1173,6 +1190,9 @@ ipcMain.handle('launch', async (_event, kind: LaunchKind, id: string, name?: str
   // The streaming websites' Chrome: its flags (sound without a click first) in place before it starts.
   if (kind === 'app') await ensureChromeFlags().catch((err) => logInput(`chrome flags: ${err}`))
   if (name) launchTitles.set(kind === 'app' ? `app:${id}` : id, name)
+  // A model on this machine makes room in the graphics memory; the game doesn't wait for it.
+  const model = await localServer()
+  if (model && runsHere(model)) void unloadModel(model).catch((err) => logInput(`local model: ${err}`))
   return launch(await loadConfig(), kind, id, name)
 })
 

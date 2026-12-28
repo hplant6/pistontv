@@ -2856,6 +2856,57 @@ button {
   opacity: 1;
 }
 
+/* Local AI's tested models, as a chart: the bar is how many requests each got right, or how much of it has arrived. */
+.model-note {
+  margin: 0 32px 12px;
+  font-size: var(--text-small);
+}
+
+.model-words {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.model-row .setting-name {
+  flex: none;
+}
+
+.model-bar {
+  flex: none;
+  width: 170px;
+  height: 12px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.2);
+  overflow: hidden;
+}
+
+.model-bar > span {
+  display: block;
+  height: 100%;
+  border-radius: 6px;
+  background: var(--color-accent);
+}
+
+.model-bar.fetching > span {
+  background: currentColor;
+}
+
+.model-right {
+  flex: none;
+  width: 72px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.model-row .model-card {
+  flex: none;
+  width: 124px;
+  text-align: right;
+}
+
 /* In a modal, rows are taller, their details bolder and the cursor's tint deeper. */
 .dialog-panel .setting-row {
   flex: none;

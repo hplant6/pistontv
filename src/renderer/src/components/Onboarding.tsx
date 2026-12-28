@@ -487,7 +487,7 @@ function ClaudeSlide({ onInstall, onInstalled, onReady, closing }: { onInstall: 
             </button>
           ))}
         </div>
-        <p className="onboarding-note">Rather keep it at home? A model of your own, in Ollama or LM Studio on this box or another computer, works too: choose Local AI in {assistantName}’s settings.</p>
+        <p className="onboarding-note">Rather keep it at home? pistonTV can install a model that runs on this box: choose Local AI in {assistantName}’s settings.</p>
       </Page>
     )
 

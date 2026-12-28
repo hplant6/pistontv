@@ -1,6 +1,7 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { CLAUDE_ROBOTS, CLAUDE_VISUALS, CLAUDE_VOICES, type ClaudeLook, type ClaudeVoice, type OwnVoice } from '../../../shared/claudeVoices'
-import type { AssistantKind, LocalModel, LocalServerFound } from '../../../shared/types'
+import { fits, TESTED_MODELS, type TestedModel } from '../../../shared/localModels'
+import type { AssistantKind, LocalModel, LocalServerFound, LocalSetup } from '../../../shared/types'
 import type { Direction } from '../input/focus'
 
 // The Claude app's settings (its gear), where the conversation is: which assistant it is, Claude, Codex or a model at home (for all of
@@ -34,7 +35,7 @@ interface Props {
 const ASSISTANTS: { id: AssistantKind; name: string; needs: string }[] = [
   { id: 'claude', name: 'Claude', needs: 'Claude Code, with a Claude account' },
   { id: 'codex', name: 'Codex', needs: 'OpenAI’s Codex, with a ChatGPT account' },
-  { id: 'local', name: 'Local AI', needs: 'A model on a computer of yours: private, no account' }
+  { id: 'local', name: 'Local AI', needs: 'A model on this box: private, no account' }
 ]
 
 export function ClaudeSettings({ look, ownVoices, hasHead, onChange, library, onLibrary, assistant, name, available, onAssistant, local, onLocal, onTypeAddress }: Props) {
@@ -49,6 +50,7 @@ export function ClaudeSettings({ look, ownVoices, hasHead, onChange, library, on
           ))}
         </div>
       </div>
+      {assistant === 'local' && <TestedModels local={local} onLocal={onLocal} />}
       {assistant === 'local' && <LocalModels local={local} onLocal={onLocal} onTypeAddress={onTypeAddress} />}
       <div className="settings-group">
         <h3 className="settings-heading display">When {name} speaks</h3>
@@ -83,6 +85,81 @@ export function ClaudeSettings({ look, ownVoices, hasHead, onChange, library, on
   )
 }
 
+const gb = (bytes: number): string => `${(bytes / 1e9).toFixed(1)} GB`
+
+/** The models we've tested, best first, as a chart: how each did, the card it takes, and whether that's this box's. Installed from here. */
+function TestedModels({ local, onLocal }: Pick<Props, 'local' | 'onLocal'>) {
+  const [setup, setSetup] = useState<LocalSetup | null>(null)
+  const [removing, setRemoving] = useState<string | null>(null)
+  const refresh = (): Promise<void> => window.steamtv.claude.localSetup().then(setSetup, () => {})
+  const busy = setup?.busy ?? null
+  useEffect(() => {
+    void refresh()
+    // Often while something's on its way (it carries on with these settings closed), else now and then.
+    const timer = setInterval(() => void refresh(), busy ? 700 : 5000)
+    return () => clearInterval(timer)
+  }, [busy !== null])
+  if (!setup?.possible) return null
+  const press = async (m: TestedModel): Promise<void> => {
+    setRemoving(null)
+    if (busy?.model === m.name) return window.steamtv.claude.localCancel()
+    if (setup.models.includes(m.name)) return onLocal(setup.url, m.name)
+    if (busy || !m.offer || fits(m, setup.vram) === false) return
+    setSetup({ ...setup, failed: null, busy: { model: m.name, step: setup.ollama ? 'model' : 'ollama', done: 0, total: 0 } })
+    if (await window.steamtv.claude.localInstall(m.name).catch(() => false)) onLocal(setup.url, m.name)
+    await refresh()
+  }
+  const remove = async (name: string): Promise<void> => {
+    if (removing !== name) return setRemoving(name)
+    setRemoving(null)
+    await window.steamtv.claude.localRemove(name).catch(() => {})
+    await refresh()
+  }
+  const about = (m: TestedModel): string => {
+    if (busy?.model === m.name) return `${busy.step === 'ollama' ? 'Getting Ollama first' : 'Downloading'} · press to stop`
+    if (setup.models.includes(m.name)) return 'Installed'
+    if (!m.offer) return 'Not recommended'
+    const fit = fits(m, setup.vram)
+    return fit === false ? 'Too big for this box' : `${fit ? 'Fits this box' : 'Install'} · ${gb(m.size)}`
+  }
+  const spare = TESTED_MODELS.filter((m) => setup.models.includes(m.name) && !(local?.url === setup.url && local.model === m.name))
+  return (
+    <div className="settings-group">
+      <h3 className="settings-heading display">Models we’ve tested</h3>
+      <p className="model-note">
+        {setup.failed ?? `The bar is how many requests each got right. ${setup.vram ? `This box has a ${Math.round(setup.vram / 2 ** 30)} GB card.` : ''}`}
+      </p>
+      <div className="setting-list">
+        {TESTED_MODELS.map((m) => {
+          const on = local?.url === setup.url && local.model === m.name
+          const out = !setup.models.includes(m.name) && busy?.model !== m.name && (!m.offer || fits(m, setup.vram) === false)
+          const part = busy?.model === m.name && busy.total ? busy.done / busy.total : null
+          return (
+            <button key={m.name} className={`setting-row model-row${on ? ' on' : ''}${out ? ' unavailable' : ''}`} role="radio" aria-checked={on} aria-disabled={out} tabIndex={-1} data-focusable="" data-select-sound="none" onClick={() => void press(m)}>
+              <span className="radio" aria-hidden="true" />
+              <span className="model-words">
+                <span className="setting-name display">{m.name}</span>
+                <span className="setting-detail">{about(m)}</span>
+              </span>
+              <span className={`model-bar${part === null ? '' : ' fetching'}`} aria-hidden="true">
+                <span style={{ width: `${part === null ? m.right : part * 100}%` }} />
+              </span>
+              <span className="model-right display">{part === null ? `${m.right}%` : `${Math.floor(part * 100)}%`}</span>
+              <span className="setting-detail model-card">{m.card} GB card</span>
+            </button>
+          )
+        })}
+        {spare.map((m) => (
+          <button key={`remove ${m.name}`} className="setting-row" tabIndex={-1} data-focusable="" data-select-sound="move" onClick={() => void remove(m.name)}>
+            <span className="setting-name display">Remove {m.name}</span>
+            <span className="setting-detail">{removing === m.name ? 'Press again to remove it' : `Frees ${gb(m.size)}`}</span>
+          </button>
+        ))}
+      </div>
+    </div>
+  )
+}
+
 /** What a model is, for choosing: its size, and whether it can do more than talk. */
 const modelDetail = (m: LocalModel, server: LocalServerFound): string =>
   [m.size && `${(m.size / 1e9).toFixed(1)} GB`, m.tools === false && 'talks only, can’t see your library', server.here ? 'on this box' : `on ${server.name}`].filter(Boolean).join(' · ')
@@ -113,7 +190,7 @@ function LocalModels({ local, onLocal, onTypeAddress }: Pick<Props, 'local' | 'o
   const listed = local && servers.some((s) => s.url === local.url && s.models.some((m) => m.name === local.model))
   return (
     <div className="settings-group">
-      <h3 className="settings-heading display">Model</h3>
+      <h3 className="settings-heading display">Other models</h3>
       <div className="setting-list">
         {local && !listed && <Choice name={local.model} detail={`on ${new URL(local.url).hostname}`} on onPick={() => onLocal(local.url, local.model)} />}
         {servers.flatMap((s) => s.models.map((m) => <Choice key={`${s.url} ${m.name}`} name={m.name} detail={modelDetail(m, s)} on={local?.url === s.url && local.model === m.name} onPick={() => onLocal(s.url, m.name)} />))}

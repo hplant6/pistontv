@@ -31,6 +31,10 @@ describe('libraryLine', () => {
 })
 
 describe('findInLibrary', () => {
+  it('takes a kind of game as text too, titles with the word first', () => {
+    const all = [{ ...LIBRARY[2], title: 'F-Zero', genre: 'Racing' }, { ...LIBRARY[2], title: 'Racing Lagoon', genre: 'RPG' }, { ...LIBRARY[2], title: 'Tetris', genre: 'Puzzle' }]
+    expect(findInLibrary(all, { text: 'racing' }).lines.map((l) => l.split(' | ')[1])).toEqual(['Racing Lagoon', 'F-Zero'])
+  })
   it('filters by what was played, and when', () => {
     expect(numbers({ played: 'never' })).toEqual([2])
     expect(numbers({ played: 'recent' })).toEqual([0])

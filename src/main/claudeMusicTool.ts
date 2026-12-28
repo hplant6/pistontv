@@ -65,7 +65,10 @@ function shuffled<T>(items: T[]): T[] {
   return out
 }
 
-/** Matching songs as lines ("number | title | artist | album | genre | year | feel"), numbered by their place in `all`. */
+/** Songs are numbered from here, past any library's games and films: with the same numbers for both, a small model suggested songs as games. */
+export const SONGS_FROM = 500_000
+
+/** Matching songs as lines ("number | title | artist | album | genre | year | feel"), numbered by their place in `all`, from SONGS_FROM. */
 export function findMusic(all: MusicTags[], q: MusicQuery): { lines: string[]; total: number } {
   const matched = all
     .map((song, number) => ({ song, number }))
@@ -78,7 +81,7 @@ export function findMusic(all: MusicTags[], q: MusicQuery): { lines: string[]; t
   const limit = Math.min(400, Math.max(1, Math.floor(q.limit ?? 150)))
   const lines = ordered.slice(0, limit).map(({ song, number }) => {
     const { feel, guessed } = feelOf(song)
-    return [number, song.title, song.artist ?? '', song.album ?? '', song.genre ?? '', song.year ?? '', `${feel}${guessed ? '?' : ''}`].join(' | ')
+    return [SONGS_FROM + number, song.title, song.artist ?? '', song.album ?? '', song.genre ?? '', song.year ?? '', `${feel}${guessed ? '?' : ''}`].join(' | ')
   })
   return { lines, total: matched.length }
 }

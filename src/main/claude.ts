@@ -9,8 +9,9 @@ import { AI_NAME, type AssistantKind, type ClaudeEvent, type ClaudeStatus } from
 import { ASSISTANT_NAMES, assistantKind, assistantState, claudeBin, codexBin, localServer, toolEnv } from './assistant'
 import { CodexAppServer, type Params } from './codexAppServer'
 import { loadConfig } from './config'
-import { claudeTools, LIBRARY_PROMPT, runTool, swapRequest, TOOLS, type Answer } from './claudeTools'
-import { chat, fit, localError, warmModel, type ChatMessage, type LocalServer } from './localModel'
+import { claudeTools, hereNote, LIBRARY_PROMPT, runTool, swapRequest, TOOLS, type Answer } from './claudeTools'
+import { ensureOllama } from './ollamaHere'
+import { chat, fit, localError, runsHere, warmModel, type ChatMessage, type LocalServer } from './localModel'
 import { ownHelper } from './helpers'
 import { japaneseReadsKanji, speak, speechReady, stopSpeaking } from './speech'
 
@@ -625,7 +626,14 @@ export function localPrompt(kanji: boolean): string {
   return `${identity('local')}${voicePrompt(kanji).replace(
     '- Use web search when the answer depends on current or specific facts.',
     "- You have no internet: you can't look up news, weather, scores or anything current. Say so in a few words when asked, and never make such facts up. If you aren't sure of a fact, say you aren't sure."
-  )}\n\nYou are a local model running on a computer in this home; nothing said to you leaves it. You can't run commands or fix this machine, and of the settings can change only the tabs, looks, sound, controller buttons and which emulator a game opens in: say so if asked.\n\n${LIBRARY_PROMPT}\n- Never guess a number: only use one that library or music has given you in this conversation. To start something they name, look it up with library's text first, then call start straight away, without asking again. "I want to watch" or "I want to play" with a title is asking you to start it.`
+  )}\n\nYou are a local model running on a computer in this home; nothing said to you leaves it. You can't run commands or fix this machine, and of the settings can change only the tabs, looks, sound, controller buttons and which emulator a game opens in: say so if asked.\n\n${LIBRARY_PROMPT}\n- Never guess a number: only use one that library or music has given you in this conversation. To start something they name, look it up with library's text first, then call start straight away, without asking again. "I want to watch" or "I want to play" with a title is asking you to start it.
+
+The most important rules:
+- A clear request is the permission: do it with the tools now, all the way to the end. Never answer it with "Would you like me to…?" or "Shall I…?".
+- Only a tool changes anything. Never say something is done, playing, saved or hidden unless a tool has just said so in this turn.
+- Finding is only the first step. After library: start to play one, show_picks to suggest, make_playlist for a playlist. After music: play_music or make_music_playlist. After settings: change_settings. After tabs: change_tabs. After controls: change_controls.
+- "This", "it" or "here" with no name: call on_screen, never ask which.
+- When a tool says something was wrong, correct it and call it again.`
 }
 
 /** The most tools in a row for one thing said: a small model can go round in circles. */
@@ -637,12 +645,14 @@ const LAST_WORD = /^(start|replace_in_draft)$/
 export async function warmAssistant(): Promise<void> {
   if ((await assistantKind()) !== 'local') return
   const server = await localServer()
+  if (server && runsHere(server)) await ensureOllama()
   if (server) await warmModel(server).catch((err) => log(`claude: local: ${err}`))
 }
 
 async function sendToLocal(text: string): Promise<void> {
   const server = await localServer()
   if (!server) throw new Error('No local model has been chosen yet. Choose one in the settings.')
+  if (runsHere(server)) await ensureOllama()
   // Another model picked since: it carries on the conversation.
   local = { server, messages: local?.messages ?? [{ role: 'system', content: localPrompt(japaneseReadsKanji()) }], stop: null }
   // Its tools are called here, not through the server Claude uses; this gives them the TV.
@@ -661,7 +671,7 @@ async function sendToLocal(text: string): Promise<void> {
 
 async function localTurn(session: NonNullable<typeof local>, text: string, stop: AbortController): Promise<void> {
   const began = Date.now()
-  const turn: ChatMessage[] = [{ role: 'user', content: text }]
+  const turn: ChatMessage[] = [{ role: 'user', content: text + (await hereNote(text).catch(() => '')) }]
   let heard = ''
   try {
     for (let step = 0; ; step++) {

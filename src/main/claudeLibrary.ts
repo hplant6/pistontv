@@ -145,12 +145,14 @@ export function findInLibrary(entries: LibraryEntry[], query: LibraryQuery, now 
   const text = plain(query.text ?? '')
   const platform = plain(query.platform ?? '')
   const genre = plain(query.genre ?? '')
+  const titled = (e: LibraryEntry): boolean => plain(e.title).includes(text)
   const since = (days: number): string => new Date(now - days * DAY_MS).toISOString().slice(0, 10)
   const sure: { n: number; e: LibraryEntry }[] = []
   const unsure: { n: number; e: LibraryEntry }[] = []
   entries.forEach((e, n) => {
     if (query.kind && e.kind !== query.kind) return
-    if (text && !plain(e.title).includes(text)) return
+    // A word that's a kind of game, not a title: small models put "racing" here.
+    if (text && !titled(e) && !plain(e.genre ?? '').includes(text)) return
     if (platform && !plain(e.platform ?? '').includes(platform)) return
     if (genre && e.genre && !plain(e.genre).includes(genre)) return
     if (query.players && query.players > 1 && e.players && e.players < query.players) return
@@ -170,7 +172,7 @@ export function findInLibrary(entries: LibraryEntry[], query: LibraryQuery, now 
     if (!order.has(e)) order.set(e, random())
     return order.get(e)!
   }
-  const sorted = [sure, unsure].flatMap((list) => list.sort((a, b) => rank(b.e) - rank(a.e)))
+  const sorted = [sure, unsure].flatMap((list) => list.sort((a, b) => (text ? Number(titled(b.e)) - Number(titled(a.e)) : 0) || rank(b.e) - rank(a.e)))
   const limit = Math.min(MOST_LINES, Math.max(1, Math.floor(Number(query.limit) || LINES)))
   return { lines: sorted.slice(0, limit).map(({ n, e }) => libraryLine(n, e)), total: sorted.length, unsure: unsure.length }
 }

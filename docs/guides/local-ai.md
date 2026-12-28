@@ -1,31 +1,45 @@
 # Local AI on pistonTV
 
-Use an AI model running on a computer of your own in place of Claude or Codex. There's no account and no usage limit, and what you say to it stays in your home.
-
-## What you need
-
-- **Ollama** or **LM Studio** (or another program with an OpenAI-style API, such as llama.cpp's server) on the box itself or on another computer at home. That computer has to be awake when you use it.
-- **A model that can use tools**, so it can look through your library. We tested several with the kinds of things people ask Piston AI, and recommend two:
-
-| Model | Graphics card | How it did |
-|---|---|---|
-| `gemma4:12b` | 12 GB of memory | **The one to pick.** It got everything right in our tests, usually in about a second |
-| `gemma4:e4b` | 8 GB of memory | Right about 9 times in 10, usually in one to three seconds. It struggles with bigger requests, such as "only show consoles from the 90s". Use it with Ollama, where pistonTV has it think first: without that it does much worse |
-
-  With Ollama, get one by typing `ollama pull gemma4:12b` on that computer. Smaller models start the wrong thing, or say they've done something when they haven't. Models that can't use tools can still talk.
-
-A model that doesn't fit in the graphics card's memory still works, but answers very slowly.
+Run Piston AI on a model of its own, on the box itself, in place of Claude or Codex. There's no account and no usage limit, it doesn't need another computer, and what you say to it stays on the box.
 
 ## Set it up
 
-1. On the computer with the model, let other computers reach it:
-   - **Ollama:** in its settings, turn on **Expose Ollama to the network**. (Running it as a service on Linux: set `OLLAMA_HOST=0.0.0.0`.)
-   - **LM Studio:** in its server settings, turn on **Serve on Local Network**, and start the server.
-   - If its firewall asks, allow it on your **private** network only. Anyone on that network can then use the model, so don't open it to the internet.
-2. On the TV, open **Apps → Piston AI**, then its settings (the button with two sliders), and choose **Local AI** under **Runs on**.
-3. Choose **Find models at home**, then pick a model. If yours isn't found, choose **Type an address** and type the computer's address, such as `192.168.1.20`. Add `:1234` for LM Studio.
+1. Open **Apps → Piston AI**, then its settings (the button with two sliders), and choose **Local AI** under **Runs on**.
+2. Under **Models we've tested**, choose one that says **Fits this box**.
 
-Piston AI now says **Using your own model** under its name, and voice search and music use the model too.
+pistonTV downloads it and switches to it when it's ready. The first time, it also gets [Ollama](https://ollama.com), the free program that runs the models (a 1.8 GB download, most of which isn't kept unless you have an NVIDIA card). You can leave the screen while it downloads. To stop, press the model again; choose it later and the model carries on from where it was.
+
+Everything goes in your home folder. It needs no password and changes nothing in SteamOS.
+
+## Which model
+
+We gave each the same 22 requests and 10 voice searches, three times over:
+
+| Model | Requests right | Voice searches right | Graphics card | Download |
+|---|---|---|---|---|
+| `gemma4:12b` | **100%** | 100% | 12 GB | 8.0 GB |
+| `qwen3.5:4b` | **95%** | 80% | 8 GB | 3.3 GB |
+| `gemma4:e4b` | **89%** | 93% | 8 GB | 6.6 GB |
+| `gpt-oss:20b` | **88%** | 97% | 16 GB | 13.8 GB |
+| `qwen3.5:9b` | 61% | 93% | 10 GB | Not recommended |
+
+- **12 GB or more:** `gemma4:12b`.
+- **8 GB:** `qwen3.5:4b`, or `gemma4:e4b` if you mostly use voice search.
+- **Less than that, or a Steam Deck:** we don't recommend local AI. The models need more graphics memory than there is to spare.
+
+On a Radeon RX 9070 XT, the first three usually answered in about two seconds.
+
+## Games come first
+
+A model takes 5 to 13 GB of graphics memory while it's loaded. When you start a game from pistonTV, the model gives that back straight away. It loads again, in a few seconds, the next time you ask for something.
+
+## Using another model or computer
+
+Under **Other models**, **Find models at home** lists models in Ollama or LM Studio on this box or your network, and **Type an address** takes one that isn't found, such as `192.168.1.20` (add `:1234` for LM Studio). pistonTV only looks when you ask it to. The other computer has to be awake, with its program open to your network (Ollama: **Expose Ollama to the network**; LM Studio: **Serve on Local Network**). Allow that on your **private** network only.
+
+## Removing a model
+
+Models you aren't using have a **Remove** button under the list. To remove everything, delete `~/.local/share/pistontv-ollama` in Desktop Mode.
 
 ## What it can do
 
@@ -39,7 +53,7 @@ It can't search the web, so it doesn't know the news or the weather. It can't ru
 
 ## If something's wrong
 
-- **"Nothing answers at…":** the computer is asleep or off, its model program isn't running, or it isn't open to your network (step 1).
-- **The first answer is slow:** the model is loading. It stays ready for 15 minutes after you last used it.
-- **Every answer is slow:** the model is too big for its computer. Try a smaller one.
+- **"Not enough room":** free some space on the box's own drive. Models can't go on an SD card or another drive yet.
+- **The first answer is slow:** the model is loading. It stays ready for 15 minutes after you last used it, unless you start a game.
+- **"Nothing answers at…":** a model on another computer: it's asleep or off, or isn't open to your network.
 - **It talks, but can't see your library:** pick a model without **talks only** beside it, and check **Your library** in the settings.

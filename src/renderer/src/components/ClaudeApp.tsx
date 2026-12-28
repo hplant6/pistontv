@@ -164,7 +164,7 @@ const OTHER_NAMES: Record<AssistantKind, string> = { claude: 'Claude', codex: 'C
 
 /** Not installed: what to say, for Claude Code or Codex. */
 function notInstalled(status: Pick<ClaudeStatus, 'assistant'>): string {
-  if (status.assistant === 'local') return 'Local AI is a model running on a computer of yours: this box, or another at home with Ollama or LM Studio. Nothing you say leaves your home. Choose the model to begin.'
+  if (status.assistant === 'local') return 'Local AI is a model running on this box. There’s no account, and nothing you say leaves your home. Choose a model and pistonTV installs it.'
   return status.assistant === 'codex'
     ? 'Codex isn’t installed on this box. Install it from Desktop Mode or over SSH (curl -fsSL https://chatgpt.com/codex/install.sh | sh), sign in once, then open this again.'
     : 'Claude Code isn’t installed on this box. Install it from Desktop Mode or over SSH, sign in once, then open this again.'
