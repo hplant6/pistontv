@@ -3,7 +3,7 @@
 // each with its front 0.215 before its origin. The 90s are three for now: the Panasonic CT-20G13W and Pioneer Elite are to come.
 import type { Spec } from './tvSet'
 
-export type LineupTv = 'cons' | 'trin' | 'vsph' | 'cube' | 'fami' | 'prof' | 'pye' | 'emer' | 'emert' | 'mxw' | 'xbr2n' | 'aqua' | 'la60' | 'iart' | 'mdtr' | 'wega' | 'pana' | 'insig' | 'aquos' | 'xel' | 'c8000' | 'lgoled' | 'frme' | 'x900' | 'vzio' | 'lgc1' | 'lgr' | 'r95h' | 'tcl6'
+export type LineupTv = 'cons' | 'trin' | 'vsph' | 'cube' | 'fami' | 'prof' | 'pye' | 'emer' | 'mxw' | 'xbr2n' | 'asd' | 'la60' | 'iart' | 'mdtr' | 'wega' | 'vt60' | 'insig' | 'aquos' | 'xel' | 'c8000' | 'lgoled' | 'frme' | 'x900' | 'vzio' | 'lgc1' | 'lgr' | 'r95h' | 'tcl6'
 
 const set = (id: string, width: number, height: number, [x, y, w, h, z]: number[], picture: Spec['picture'], tone = 0.55): Spec & { height: number } => ({
   url: `private/tv-${id}.vtm`,
@@ -45,16 +45,14 @@ export const LINEUP_SPECS: Record<LineupTv, Spec & { height: number }> = {
   pye: { ...set('pye', 0.2498, 0.3065, [0, 0.1365, 0.184, 0.138, 0.178], 'surface', PALE), ...smoked('Pye smoked glass') },
   // Emerson's VCT120, its tape door shut.
   emer: set('emer', 0.282, 0.351, [0, 0.236, 0.203, 0.154, 0.164], 'surface'),
-  // The same with a tape in, now and then.
-  emert: set('emert', 0.282, 0.351, [0, 0.236, 0.203, 0.154, 0.164], 'surface'),
   // The 90s.
   // Bang & Olufsen's BeoVision MX 7000, in white.
   mxw: { ...set('mxw', 0.65, 0.675, [0, 0.392, 0.528, 0.396, 0.169], 'surface', PALE), ...smoked('MX contrast screen') },
   // Sony's Trinitron XBR2, KV-32XBR100.
   xbr2n: set('xbr2n', 0.828, 0.6326, [0, 0.327, 0.65, 0.488, 0.177], 'surface'),
   // The early 2000s.
-  // Sharp's round Aquos, LC-20C1.
-  aqua: set('aqua', 0.4766, 0.5574, [0, 0.3666, 0.4013, 0.2988, 0.211], 'fitted', PALE),
+  // Apple's clear Studio Display, the 17-inch tube of 2000.
+  asd: set('asd', 0.432, 0.475, [0, 0.3035, 0.325, 0.244, 0.2098], 'fitted', PALE),
   // Panasonic's TX-20LA60P.
   la60: set('la60', 0.498, 0.493, [0, 0.295, 0.408, 0.306, 0.207], 'fitted'),
   // JVC's I'Art, AV-27F803.
@@ -64,8 +62,8 @@ export const LINEUP_SPECS: Record<LineupTv, Spec & { height: number }> = {
   // The later 2000s, widescreen.
   // Sony's WEGA KD-34XBR960 (2004).
   wega: set('wega', 0.994, 0.654, [0, 0.344, 0.772, 0.442, 0.193], 'fitted'),
-  // Panasonic's TX-76DT30A.
-  pana: set('pana', 0.849, 0.558, [0, 0.302, 0.664, 0.376, 0.193], 'fitted', PALE),
+  // Panasonic's last great plasma, the TC-P60VT60 (2013).
+  vt60: set('vt60', 1.428, 0.917, [0, 0.5085, 1.327, 0.747, 0.2147], 'fitted'),
   // Insignia's NS-30HTV (2006).
   insig: set('insig', 0.796, 0.5492, [0, 0.2995, 0.666, 0.375, 0.195], 'fitted', PALE),
   // Sharp's Aquos LC-30HV2 (2002).
@@ -103,9 +101,9 @@ export const LINEUPS = {
   // The 90s.
   crt90: ['crt90', 'mxw', 'xbr2n'],
   // The early 2000s.
-  crt00: ['crt00', 'aqua', 'la60', 'iart', 'mdtr'],
-  // The later 2000s, widescreen.
-  wega: ['wega', 'pana', 'insig', 'aquos', 'xel'],
+  crt00: ['crt00', 'asd', 'la60', 'iart', 'mdtr'],
+  // The later 2000s, widescreen, and a plasma from just after (Henry).
+  wega: ['wega', 'vt60', 'insig', 'aquos', 'xel'],
   // The 2010s.
   c8000: ['c8000', 'lgoled', 'frme', 'x900', 'vzio'],
   // The 2020s.
@@ -115,14 +113,14 @@ export const LINEUPS = {
 type Era = keyof typeof LINEUPS
 export const isEra = (kind: string): kind is Era => kind in LINEUPS
 
-const ERA_OF = new Map<string, Era>([['emert', 'crt80'], ...Object.entries(LINEUPS).flatMap(([era, sets]) => sets.map((s): [string, Era] => [s, era as Era]))])
+const ERA_OF = new Map<string, Era>(Object.entries(LINEUPS).flatMap(([era, sets]) => sets.map((s): [string, Era] => [s, era as Era])))
 /** The kind whose place on the stage a set takes: its era's, or its own. */
 export const eraOf = <K extends string>(kind: K): Exclude<K, LineupTv> | Era => (ERA_OF.get(kind) ?? kind) as Exclude<K, LineupTv> | Era
 
 const decks = new Map<Era, string[]>()
 const last = new Map<Era, string>()
 /** The next of an era's sets: all of them once, shuffled, before any comes again, and never one twice running. */
-export function dealTv(era: Era, random: () => number = Math.random): (typeof LINEUPS)[Era][number] | 'emert' {
+export function dealTv(era: Era, random: () => number = Math.random): (typeof LINEUPS)[Era][number] {
   let deck = decks.get(era)
   if (!deck?.length) {
     deck = [...LINEUPS[era]]
@@ -136,6 +134,5 @@ export function dealTv(era: Era, random: () => number = Math.random): (typeof LI
   }
   const dealt = deck.pop() as (typeof LINEUPS)[Era][number]
   last.set(era, dealt)
-  // The Emerson has a tape sticking out half the time (Henry).
-  return dealt === 'emer' && random() < 0.5 ? 'emert' : dealt
+  return dealt
 }
