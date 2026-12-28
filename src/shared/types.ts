@@ -1383,7 +1383,10 @@ export interface UpdateState {
   update: UpdateInfo | null
   /** The last check failed: why. */
   error: string | null
+  /** The version skipped with Skip this version. */
   dismissed: string | null
+  /** The version put off with Later, and until when (ms). */
+  later: { version: string; until: number } | null
 }
 
 /** Setup's root files gone missing (SteamOS updates discard /etc changes not on their keep list). */
@@ -2023,9 +2026,11 @@ export interface SteamTvApi {
     check(): Promise<UpdateState>
     /** Downloads and installs the update, then restarts pistonTV; resolves with an error message if it fails. */
     install(): Promise<string | null>
-    /** Later: the window doesn't open by itself again for this version. */
+    /** Later: the window opens by itself again in a few days. */
+    later(version: string): Promise<void>
+    /** Skip this version: the window doesn't open by itself again for it. */
     dismiss(version: string): Promise<void>
-    /** A newer version was found (by the check pistonTV runs every few hours). */
+    /** There's a newer version (after each check pistonTV runs, every few hours). */
     onAvailable(callback: (state: UpdateState) => void): () => void
     /** Download progress, in whole percents. */
     onProgress(callback: (percent: number) => void): () => void

@@ -87,6 +87,7 @@ import { directAppAge, installInSteam, launch, launchedIsGame, launchedName, lau
 import { EXTENSION_SITES, stageNetflixExtension } from './netflixExtension'
 import { ensureChromeFlags } from './chromeFlags'
 import { canUpdate, checkForUpdate, installUpdate, restartAfterUpdate } from './updater'
+import { LATER_MS, checkDue } from '../shared/updateOffer'
 import { installSystemUpdates, listSystemUpdates } from './systemUpdates'
 import { addIntro, INTRO_FOLDER, introSettings, removeIntro } from './intro'
 import { bootVideoSelected, refreshBootVideo, steamJustStarted } from './bootVideo'
@@ -1009,33 +1010,40 @@ const FOCUS_SETTLE_MS = 3000
 /** How often to look, while an app pistonTV opened may be running behind it. */
 const BEHIND_CHECK_MS = 2500
 
-// Updates: checked a minute after start and every few hours; see updater.ts.
-const UPDATE_EVERY_MS = 6 * 60 * 60 * 1000
+// Updates: checked a minute after start and every few hours, soon after waking if one's due; see
+// updater.ts and shared/updateOffer.ts.
+const UPDATE_TICK_MS = 60_000
+/** When the last good check was, and the last try. */
+let updateChecked = 0
+let updateTried = 0
 let update: UpdateInfo | null = null
 let updateError: string | null = null
 
 async function updateState(): Promise<UpdateState> {
   const config = await loadConfig()
-  return { current: app.getVersion(), enabled: canUpdate(config), update, error: updateError, dismissed: config.updateDismissed ?? null }
+  return { current: app.getVersion(), enabled: canUpdate(config), update, error: updateError, dismissed: config.updateDismissed ?? null, later: config.updateLater ?? null }
 }
 
 async function checkUpdates(): Promise<UpdateState> {
   const config = await loadConfig()
   if (canUpdate(config)) {
-    const before = update?.version
+    updateTried = Date.now()
     try {
       update = await checkForUpdate(config)
+      updateChecked = Date.now()
       updateError = null
     } catch (err) {
       updateError = err instanceof Error ? err.message : String(err)
     }
-    if (update && update.version !== before) win?.webContents.send('update:available', await updateState())
+    // After every check, not only the one that found it: a Later may have run out since.
+    if (update) win?.webContents.send('update:available', await updateState())
   }
   return updateState()
 }
 
 ipcMain.handle('update:get', () => updateState())
 ipcMain.handle('update:check', () => checkUpdates())
+ipcMain.handle('update:later', (_event, version: string) => saveConfig({ updateLater: { version, until: Date.now() + LATER_MS } }))
 ipcMain.handle('update:dismiss', (_event, version: string) => saveConfig({ updateDismissed: version }))
 ipcMain.handle('update:install', async (event): Promise<string | null> => {
   if (!update) return 'There is no update to install'
@@ -2055,8 +2063,9 @@ app.whenReady().then(async () => {
     // This version's Netflix extension, for Chrome to pick up (see netflixExtension.ts).
     stageNetflixExtension().catch((err) => logInput(`netflix extension: ${err}`))
     ensureChromeFlags().catch((err) => logInput(`chrome flags: ${err}`))
-    setTimeout(checkUpdates, 60_000)
-    setInterval(checkUpdates, UPDATE_EVERY_MS)
+    setInterval(() => {
+      if (checkDue(Date.now(), updateChecked, updateTried)) void checkUpdates()
+    }, UPDATE_TICK_MS)
   }
 })
 app.on('window-all-closed', () => app.quit())

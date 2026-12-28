@@ -1,36 +1,38 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import type { UpdateState } from '../../../shared/types'
+import { shouldOffer } from '../../../shared/updateOffer'
+import { isFront } from '../front'
 import { focus, useTrapClose } from '../input/focus'
+import { idleMs, keptAwake, screensaverUp } from '../input/idle'
 import { toast } from './Toast'
 
 // A newer pistonTV: what changed in each release since this one, then Update now (download,
-// swap in, restart) or Later. Opens by itself once per version, when pistonTV is in front
-// with nothing else open; Settings → General → Updates opens it any time.
+// swap in, restart), Later (asks again in three days) or Skip this version. Opens by itself
+// when pistonTV is in front with nothing else open; Settings → General → Updates opens it any time.
 
 /** Settings asks for the window (with the state it has). */
 export const OPEN_UPDATE_EVENT = 'steamtv:open-update'
+
+const FREE_CHECK_MS = 1000
+/** Nothing pressed for this long first, so a press meant for the screen doesn't land on Update now. */
+const QUIET_MS = 2000
+
+/** pistonTV is on screen with nothing over it, nobody watching something or mid-press. */
+function free(): boolean {
+  return isFront() && !screensaverUp() && !keptAwake() && !document.querySelector('[data-focus-trap]') && idleMs() > QUIET_MS
+}
 
 type Phase = { kind: 'ready' } | { kind: 'downloading'; percent: number } | { kind: 'restarting' } | { kind: 'failed'; message: string }
 
 export function UpdateDialog() {
   const [state, setState] = useState<UpdateState | null>(null)
   const [open, setOpen] = useState(false)
-  /** Found while a game or another window was in front: open when pistonTV is free. */
-  const pending = useRef<UpdateState | null>(null)
-
-  const tryOpen = useCallback(() => {
-    const next = pending.current
-    if (!next?.update || !document.hasFocus() || document.querySelector('[data-focus-trap]')) return
-    pending.current = null
-    setState(next)
-    setOpen(true)
-  }, [])
+  /** One was found, and its window hasn't opened yet: waiting for pistonTV to be free. */
+  const [waiting, setWaiting] = useState(false)
 
   useEffect(() => {
     const offer = (next: UpdateState): void => {
-      if (!next.update || next.dismissed === next.update.version) return
-      pending.current = next
-      tryOpen()
+      if (shouldOffer(next, Date.now())) setWaiting(true)
     }
     // One found before this window loaded counts too.
     window.steamtv.updates.get().then(offer)
@@ -39,17 +41,41 @@ export function UpdateDialog() {
       setState((event as CustomEvent<UpdateState>).detail)
       setOpen(true)
     }
-    window.addEventListener('focus', tryOpen)
     window.addEventListener(OPEN_UPDATE_EVENT, fromSettings)
     return () => {
       off()
-      window.removeEventListener('focus', tryOpen)
       window.removeEventListener(OPEN_UPDATE_EVENT, fromSettings)
     }
-  }, [tryOpen])
+  }, [])
+
+  // Looked for rather than waited for: a film, a window or the screensaver closing has no event of its own.
+  useEffect(() => {
+    if (!waiting || open) return
+    let stopped = false
+    const timer = setInterval(async () => {
+      if (!free()) return
+      // As it is now: it may have been put off since, or a newer one found.
+      const next = await window.steamtv.updates.get()
+      if (stopped || !free()) return
+      setWaiting(false)
+      if (!shouldOffer(next, Date.now())) return
+      setState(next)
+      setOpen(true)
+    }, FREE_CHECK_MS)
+    return () => {
+      stopped = true
+      clearInterval(timer)
+    }
+  }, [waiting, open])
+
+  const close = useCallback(() => {
+    // Answered: a check that ended while it was open doesn't open it again.
+    setWaiting(false)
+    setOpen(false)
+  }, [])
 
   if (!open || !state?.update) return null
-  return <Update state={state} onClose={() => setOpen(false)} />
+  return <Update state={state} onClose={close} />
 }
 
 function Update({ state, onClose }: { state: UpdateState; onClose: () => void }) {
@@ -60,9 +86,15 @@ function Update({ state, onClose }: { state: UpdateState; onClose: () => void })
 
   const later = useCallback(() => {
     if (busy) return
-    window.steamtv.updates.dismiss(update.version)
+    window.steamtv.updates.later(update.version)
     onClose()
   }, [busy, update.version, onClose])
+
+  const skip = (): void => {
+    window.steamtv.updates.dismiss(update.version)
+    onClose()
+    toast(`Skipped ${update.version}. It's still in Settings → General → Updates`)
+  }
 
   useTrapClose(later)
 
@@ -91,7 +123,7 @@ function Update({ state, onClose }: { state: UpdateState; onClose: () => void })
         ? 'Restarting pistonTV…'
         : phase.kind === 'failed'
           ? `Couldn't update: ${phase.message}`
-          : `You have ${update.current}. The download is ${Math.round(update.size / 1e6)} MB.`
+          : `You have ${update.current}. The download is ${Math.round(update.size / 1e6)} MB. Later asks again in three days.`
 
   return (
     <div className="dialog-backdrop">
@@ -122,6 +154,9 @@ function Update({ state, onClose }: { state: UpdateState; onClose: () => void })
           </button>
           <button className="dialog-button display" tabIndex={-1} data-focusable="" data-select-sound="move" disabled={busy} onClick={later}>
             Later
+          </button>
+          <button className="dialog-button display" tabIndex={-1} data-focusable="" data-select-sound="move" disabled={busy} onClick={skip}>
+            Skip this version
           </button>
         </div>
       </div>

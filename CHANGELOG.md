@@ -57,10 +57,12 @@ groups of `- ` points. Collect changes under `## Unreleased` until then.
 
 ### Changed
 - Handhelds' screens stay off until you pick a game.
+- The update window waits until you're done with your game or film. **Later** asks again in three days, and **Skip this version** stops asking until the next one.
 - The 3D models have softer shadows and truer details.
 
 ### Fixed
 - Opening a tab with over a thousand games could freeze pistonTV.
+- A box that sleeps between uses could take days to notice an update. pistonTV now looks soon after waking.
 - Play next on an album waits for the album you're on to finish.
 - New albums show up when you open the Music tab.
 - A game with no screenshot shows its details at once.

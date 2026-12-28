@@ -549,8 +549,10 @@ export interface Config extends TabLayouts {
   arcadeSplit?: boolean
   /** What Arcade gathers besides its boards (its Customize → Systems). */
   arcadeExtras?: ArcadeExtra[]
-  /** An update's version whose window was put off with Later: it doesn't open by itself again. */
+  /** The update skipped with Skip this version: its window doesn't open by itself again. */
   updateDismissed?: string
+  /** The update put off with Later, and when (ms) its window may open by itself again. */
+  updateLater?: { version: string; until: number }
   /** The setup damage (SetupDamage's missing parts, joined) whose repair window was put off with Later. */
   repairDismissed?: string
   /** Testing the updater: a releases JSON (URL or file, shaped as GitHub's API) in place of GitHub's. */

@@ -34,7 +34,13 @@ If Gaming Mode starts in Steam instead of pistonTV:
 
 ## Updating pistonTV
 
-pistonTV checks GitHub for new versions. When there is one, **Settings → General → Updates** shows it with what's new. Choose it, and pistonTV downloads the new version, swaps it in and restarts on its own.
+pistonTV checks GitHub for new versions every six hours, and soon after the box wakes if it's been longer. When there is one, a window shows what's new, once you're done with your game or film:
+
+- **Update now** downloads the new version, swaps it in and restarts pistonTV on its own.
+- **Later** asks again in three days.
+- **Skip this version** doesn't ask again until the version after it.
+
+The update is always in **Settings → General → Updates** too, even one you skipped.
 
 You can also update by hand: download the new **vaporTV.AppImage** from the [releases page](https://github.com/hplant6/pistontv/releases/latest) in Desktop Mode and run it.
 
