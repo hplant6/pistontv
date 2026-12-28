@@ -40,7 +40,7 @@ Each tab with a list down its left shows its own console turning slowly at the t
 
 ## Game art
 
-**Settings → Theme → Game art** chooses how games look in every tab; a tab's **Filters** can choose differently for that one.
+**Settings → Theme → Game art** chooses how the selected game is shown. It's there with the **List** and **Cover grid** layouts, and a tab's **Filters** can choose differently for that tab. Two of the choices:
 
 - **Physical media** shows a game's box with the disc, cartridge, tape, floppy or card it came on, in its real size and color.
 - **Media only** shows that by itself, turning over now and then.

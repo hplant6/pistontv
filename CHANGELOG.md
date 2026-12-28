@@ -21,7 +21,7 @@ groups of `- ` points. Collect changes under `## Unreleased` until then.
 
 ### Things to look at
 - **Console Museum**, a new screensaver: over 100 consoles, handhelds, computers and arcade cabinets, each with its story.
-- **Physical media**, a new look for your games: the box with its disc, cartridge, tape or card, each in its real size and color. Or choose Media only. Settings → Theme → Game art.
+- **Physical media**, a new look for your games: the box with its disc, cartridge, tape or card, each in its real size and color. Or choose Media only. Settings → Theme → Game art, with the List or Cover grid layout.
 - **Every console has its own controller** beside it.
 - **New arcade cabinets** for driving, motorcycle, light gun and four-player games, and a cocktail table for the early ones.
 - **The album you're playing turns on the record player** in the Music tab.
