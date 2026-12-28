@@ -340,12 +340,12 @@ const ASSETS = [
   { from: 'models/mastersystem.glb', to: 'mastersystem.vtm', name: 'Master System model' },
   { from: 'models/jaguar.glb', to: 'jaguar.vtm', name: 'Atari Jaguar model' },
   // The Claude app's four talking robots, our own design (~/pistontv-models/robothead: Piston's tron2/live.sh; omni/go.sh live green;
-  // Robo Pal's john/go.sh "gold on live"; the Blue robot's blue/go.sh "off live").
+  // Robo Pal's john/go.sh "gold on live"; B.U.D.D.Y.'s blue/go.sh "off live").
   // (models/claude-head.glb, the helmet before them, isn't used.)
   { from: 'models/claude-chrome.glb', to: 'claude-chrome.vtm', name: 'Claude Piston robot', keepAttributes: true },
   { from: 'models/claude-dome.glb', to: 'claude-dome.vtm', name: 'Claude dome robot', keepAttributes: true },
   { from: 'models/claude-pal.glb', to: 'claude-pal.vtm', name: 'Claude Robo Pal', keepAttributes: true },
-  { from: 'models/claude-blue.glb', to: 'claude-blue.vtm', name: 'Claude Blue robot', keepAttributes: true },
+  { from: 'models/claude-blue.glb', to: 'claude-blue.vtm', name: 'Claude B.U.D.D.Y.', keepAttributes: true },
   { from: 'models/vhs-pile.glb', to: 'vhs-pile.vtm', name: 'VHS tapes model', keepAttributes: true },
   { from: 'models/planar3.glb', to: 'planar3.vtm', name: 'Turntable model', keepAttributes: true },
   // What the handhelds' screens show (their home screens), laid on the models' screens.

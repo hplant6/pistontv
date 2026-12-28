@@ -1,7 +1,7 @@
 import * as THREE from 'three'
 import { type DomeFace, clear, halo, LIGHT_OVER, noDots } from './domeFace'
 
-// The Blue robot: a white home robot of the 1980s with a big blue visor. Behind it, two lamps in reflectors of seven rings,
+// B.U.D.D.Y. (Henry's name for him): a white home robot of the 1980s with a big blue visor. Behind it, two lamps in reflectors of seven rings,
 // and a ribbed light bar for a mouth. He has no lids or lips: his eyes close like an iris, ring by ring, light ripples out
 // through the rings while he thinks, and the bar opens from its middle with the words. Parts are named in Blender
 // (~/pistontv-models/robothead/blue: blue.py, live.py), in millimetres, Y up, facing +Z. Beacon's is BlueFace.swift: change

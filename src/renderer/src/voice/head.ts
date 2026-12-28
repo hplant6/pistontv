@@ -35,7 +35,7 @@ const STAGING: Record<ClaudeRobot, Staging> = {
   dome: { model: 'private/claude-dome.vtm', camera: [0.11, 0.235, 0.64], lookAt: [0, 0.128, 0], room: 0.92, key: 0.9, flanks: 0 },
   // Robo Pal from his right, to see an ear wheel turn.
   pal: { model: 'private/claude-pal.vtm', camera: [0.15, 0.19, 0.64], lookAt: [0, 0.128, 0], room: 1.1, key: 1.2, flanks: 1.1 },
-  // The Blue robot from a little above, to see his shoulders.
+  // B.U.D.D.Y. from a little above, to see his shoulders.
   blue: { model: 'private/claude-blue.vtm', camera: [0.13, 0.205, 0.64], lookAt: [0, 0.126, 0], room: 0.95, key: 1, flanks: 0 }
 }
 
@@ -222,7 +222,7 @@ export async function makeHead(renderer: THREE.WebGLRenderer, robot: ClaudeRobot
       material.toneMapped = false
     }
   })
-  // The dome robot, Robo Pal and the Blue robot turn at their necks (`turner`); Piston on its turntable, nodding on top of its neck.
+  // The dome robot, Robo Pal and B.U.D.D.Y. turn at their necks (`turner`); Piston on its turntable, nodding on top of its neck.
   const turner = robot === 'dome' ? domeFace(gltf.scene) : robot === 'pal' ? palFace(gltf.scene, scene) : robot === 'blue' ? blueFace(gltf.scene) : null
   const turntable = turner ? null : gltf.scene.getObjectByName('Turn')
   if (!turner) gltf.scene.rotation.y = BASE_TURN

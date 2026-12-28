@@ -93,7 +93,7 @@ export function halo(): THREE.CanvasTexture {
   return new THREE.CanvasTexture(canvas)
 }
 
-/** A face that turns itself, at its own neck (the Dome robot's, Robo Pal's and the Blue robot's). */
+/** A face that turns itself, at its own neck (the Dome robot's, Robo Pal's and B.U.D.D.Y.'s). */
 export interface DomeFace extends MachineFace {
   /** How it holds itself: yaw, pitch (+ looks down) and roll, in radians. */
   hold(yaw: number, pitch: number, roll: number): void

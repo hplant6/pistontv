@@ -62,7 +62,7 @@ The button with two sliders opens the app's settings, in place of the conversati
 - **Runs on**: Claude, Codex or Local AI.
 - **Voice**: three robots (Bolt, an old-school robot; Cyborg, almost human; and Trio, three voices in a chord) and 28 people, British and American. Pick one and it says hello.
 - **Your library**: whether Piston AI can see it, for voice search and suggestions.
-- **When Piston AI speaks**: what moves on the left while Piston AI thinks and talks: **Piston** (two cameras for eyes, on a turntable, with a voice meter for a mouth), the **Dome robot** (red eyes under a smoked dome, a row of green bulbs for a mouth), **Robo Pal** (stoplights for eyes behind a red visor, gold ears that turn while he thinks), the **Blue robot** (ringed lamps behind a blue visor that ripple while he thinks), **Orb**, **Wave** or **Scope**. The robots' mouths follow the words.
+- **When Piston AI speaks**: what moves on the left while Piston AI thinks and talks: **Piston** (two cameras for eyes, on a turntable, with a voice meter for a mouth), the **Dome robot** (red eyes under a smoked dome, a row of green bulbs for a mouth), **Robo Pal** (stoplights for eyes behind a red visor, gold ears that turn while he thinks), **B.U.D.D.Y.** (ringed lamps behind a blue visor that ripple while he thinks), **Orb**, **Wave** or **Scope**. The robots' mouths follow the words.
 
 ### The voice
 
