@@ -129,6 +129,13 @@ async function isOllama(url: string): Promise<boolean> {
   return is
 }
 
+/**
+ * How much Ollama lets a model think first. Most just answer, which is quicker. gpt-oss can't stop, only think little.
+ * Gemma 4 E4B says it's done things it hasn't unless it thinks (24 of 66 requests right without, 59 with: 2026-12-27);
+ * not for the quick asks (JSON), which it gets right without and which have only seconds.
+ */
+export const thinks = (model: string, json = false): boolean | 'low' => (/gpt-oss/.test(model) ? 'low' : /gemma-?4\S*e4b/i.test(model) && !json)
+
 /** One reply to the messages so far: its words (also handed over as they come) and the tools it wants used. */
 export async function chat(server: LocalServer, messages: ChatMessage[], options: ChatOptions = {}): Promise<{ text: string; calls: ToolCall[] }> {
   const ollama = await isOllama(server.url)
@@ -157,8 +164,7 @@ export async function chat(server: LocalServer, messages: ChatMessage[], options
                 m.role === 'tool' ? { role: 'tool', content: m.content, tool_name: m.call.name } : m.role === 'assistant' ? { role: m.role, content: m.content, ...(m.calls?.length && { tool_calls: m.calls.map((c) => ({ function: { name: c.name, arguments: c.args } })) }) } : m
               ),
               stream: true,
-              // gpt-oss can't stop thinking, only think little; the others can just answer.
-              think: /gpt-oss/.test(server.model) ? 'low' : false,
+              think: thinks(server.model, options.json),
               keep_alive: '15m',
               options: { num_ctx: CONTEXT },
               ...(tools?.length && { tools }),

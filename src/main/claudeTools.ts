@@ -640,6 +640,10 @@ const named = (list: LibraryEntry[], n: unknown): LibraryEntry => {
   return entry
 }
 
+/** Above a list of matches. In words for a lone one: small models took the 1 of "1 in all" for its number, and started the wrong game. */
+export const matchesHead = (shown: number, total: number, note = ''): string =>
+  `${total === 1 ? 'One match' : shown < total ? `${shown} of ${total} matches` : `${total} matches`}${note && ` (${note})`}. Each line starts with its number:`
+
 /** Runs a tool; what it returns is for Claude to read. */
 export async function callTool(name: string, args: Record<string, unknown>): Promise<string> {
   if (CHANGE_TOOLS.has(name)) return changeTool(name, args)
@@ -655,7 +659,7 @@ export async function callTool(name: string, args: Record<string, unknown>): Pro
       if (!Object.keys(query).length) return libraryOverview(all)
       const { lines, total, unsure } = findInLibrary(all, query)
       if (!lines.length) return 'Nothing matches. Try fewer filters.'
-      return `${lines.length < total ? `${lines.length} of ${total} shown` : `${total} in all`}${unsure ? ` (${unsure} matched without a recorded genre or number of players, listed last)` : ''}\n${lines.join('\n')}`
+      return `${matchesHead(lines.length, total, unsure ? `${unsure} matched without a recorded genre or number of players, listed last` : '')}\n${lines.join('\n')}`
     }
     case 'show_picks': {
       const asked = (Array.isArray(args.picks) ? args.picks : []).slice(0, MOST_PICKS) as { number?: unknown; reason?: unknown }[]
@@ -727,7 +731,7 @@ async function musicTool(name: string, args: Record<string, unknown>): Promise<s
     if (!Object.keys(args).length) return musicOverview(all)
     const { lines, total } = findMusic(all, args as MusicQuery)
     if (!lines.length) return 'No songs match. Try fewer filters, or the overview for the genres there are.'
-    return `${lines.length < total ? `${lines.length} of ${total} shown` : `${total} in all`}\n${lines.join('\n')}`
+    return `${matchesHead(lines.length, total)}\n${lines.join('\n')}`
   }
   const picked = [...new Set((Array.isArray(args.numbers) ? args.numbers : []).map((n) => songNamed(all, n)))]
   if (!picked.length) throw new ToolError('Give at least one song number.')

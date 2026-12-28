@@ -1,7 +1,7 @@
 import { createServer, type Server } from 'node:http'
 import type { AddressInfo } from 'node:net'
 import { afterEach, describe, expect, it } from 'vitest'
-import { chat, fit, localError, localModels, neighbours, nearest, serverUrl, withoutThinking, type ChatMessage } from './localModel'
+import { chat, fit, localError, localModels, neighbours, nearest, serverUrl, thinks, withoutThinking, type ChatMessage } from './localModel'
 
 let server: Server | null = null
 afterEach(() => new Promise<void>((done) => (server ? server.close(() => done()) : done())).then(() => void (server = null)))
@@ -26,6 +26,20 @@ async function serve(answers: Record<string, string | ((body: Record<string, unk
   return { url: `http://127.0.0.1:${(server!.address() as AddressInfo).port}`, asked }
 }
 const hello: ChatMessage[] = [{ role: 'system', content: 'Be brief.' }, { role: 'user', content: 'Hi' }]
+
+describe('which models think first', () => {
+  it('lets Gemma 4 E4B think in a conversation, not for a quick ask', () => {
+    for (const model of ['gemma4:e4b', 'batiai/gemma4-e4b:q4', 'google/gemma-4-e4b']) {
+      expect(thinks(model)).toBe(true)
+      expect(thinks(model, true)).toBe(false)
+    }
+  })
+  it('has the others just answer, and gpt-oss think little', () => {
+    for (const model of ['gemma4:12b', 'qwen3.5:4b']) expect(thinks(model)).toBe(false)
+    expect(thinks('gpt-oss:20b')).toBe('low')
+  })
+})
+
 const TOOL = { name: 'library', description: 'Looks', inputSchema: { type: 'object' } }
 
 describe('serverUrl', () => {
