@@ -38,6 +38,15 @@ Each console's tab shows that console in 3D, turning slowly in its list on the l
 
 Each tab with a list down its left shows its own console turning slowly at the top of the list: a Steam Deck on Steam, a Taito Egret 29 cabinet on Arcade, a pile of VHS tapes on Video, and each console on its own tab. On the **More** screen, the tile you rest on turns too. **Spinning consoles** in [Performance](#performance) switches them off, leaving just each console's logo.
 
+## Game art
+
+**Settings → Theme → Game art** chooses how games look in every tab; a tab's **Filters** can choose differently for that one.
+
+- **Physical media** shows a game's box with the disc, cartridge, tape, floppy or card it came on, in its real size and color.
+- **Media only** shows that by itself, turning over now and then.
+
+They use the pictures ES-DE has scraped (its physical media). A game without one gets its title written on in marker pen.
+
 ## Performance
 
 **Settings → Performance** sets how hard pistonTV works your machine, like a game's graphics settings. At the top, **Made for** picks everything below it at once:

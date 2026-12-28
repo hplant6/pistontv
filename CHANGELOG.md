@@ -8,80 +8,42 @@ groups of `- ` points. Collect changes under `## Unreleased` until then.
 
 ## 2.0.0
 
-### Added
-- **Make your own tabs.** Gather any systems you like in one tab: all your Sega consoles, say, or every handheld. Give it a name and a logo, and choose whether the systems in it keep their own tabs as well. Settings → Tabs → New tab.
-- **Arcade can split into its boards**, a tab for each one you have games for: Model 2, NAOMI, CPS2 and the rest. It's one switch in Settings → Tabs, off to begin with. Or go the other way and have Neo Geo, LaserDisc, Pinball and Type X games join the Arcade tab, in its Customize → Systems.
-- **Meet Piston AI.** The Claude app has a name of its own, a new tile and a face to go with it. It runs on Claude, Codex or your own model, and shows which under its name. Nothing you've set up changes.
-- **Two robots for Piston AI**, built like the hardware of the 1970s and 80s. Piston has two studio cameras for eyes and stands on a turntable: it swings round to think, its lenses close down as it concentrates and open wide when it's pleased, and its voice shows on a fluorescent meter. The Dome robot has glowing red eyes under a smoked dome, on a ringed neck, with a row of green bulbs for a mouth. Pick one in the app's settings, under When Piston AI speaks.
-- **Ask for the tabs you want.** Tell Piston AI "only show consoles from the 90s" or "put all the Sega ones in one tab" and it shows you the new top bar to apply. Say "put it back", or press Undo, and everything's as it was.
-- **Tell your TV what you're in the mood for.** Ask Piston AI for a backdrop, a theme, a layout or quieter music and it's done. Say "make it feel like 1985" and choose from a couple of looks. You see each change on the screen as it's made, and "put it back" undoes it.
-- **Setups.** Save how your tabs, looks and sound are under a name, like "90s night", then say the name to go back to it. They're in **Settings → Setups** too.
-- **Ask Piston AI to change playlists, favorites and buttons.** "Add this game to Co-op Night", "swap the favorite and playlist buttons". New buttons go back by themselves unless you keep them.
-- **Piston thinks on screen.** While he works something out, his eyes turn into green computer terminals with his thoughts typing in, then back into eyes to answer.
-- **Find out why a game won't start.** If one closes as it opens, pistonTV now says so, and what's wrong if it can tell: a missing BIOS, a damaged file, an emulator that isn't there. Ask Piston AI to look further, and it can try another emulator for you.
-- **Piston AI knows what you're looking at.** "What's this game like?", "more like this one" and "hide this tab" all work.
-- **Local AI.** Run Piston AI on a model on the box itself, in place of Claude or Codex: private, with no account and no other computer needed. Choose one from a chart of the models we've tested, with how each did and whether it fits your graphics card, and pistonTV installs it. It talks, suggests from your library, changes pistonTV, and powers voice search and music, and it makes room when you start a game. Models in Ollama or LM Studio on another computer at home work too. Choose it in Piston AI's settings, under Runs on.
-- **Console Museum**, a new screensaver: over 100 consoles, handhelds, computers and arcade cabinets one at a time on bright flat colors, each with its name, maker, year and the story of why it mattered (or didn't). The camera makes one long, slow move over each, a different kind every time, and left and right step through them. It's in Settings → Screensaver. The very first console, the 1972 Odyssey, is among them.
-- **Two new looks for a game's art**: Physical media shows its box with the disc, floppy, tape, cartridge or card that came in it, and Media only that by itself, turning over now and then to show its other side. Each is its real size and colour: black PlayStation discs, blue PS2 CDs, the GameCube's small ones, the PSP's UMD, 3.5-, 5.25- and 3-inch floppies, Famicom disks and LaserDiscs. They're printed with the pictures ES-DE has scraped (its physical media), or a title written on in marker pen. Settings → Theme → Game art, or a tab's Filters. Nintendo's and Sega's cartridges are here, from the NES and Genesis to the Game Boy Advance and Game Gear, in the shape and colour of each game's own (a gold Zelda, a black Killer Instinct, Electronic Arts' with the yellow tab). Home computers have their cassettes, with the reels and tape behind the window: the Spectrum, ZX81, Oric, Atom, PET, Dragon 32 and Thomson, and any Commodore 64, Amstrad or BBC game whose picture or file says it came on tape. The cards are here as well, with their gold contacts: HuCards for the PC Engine, TurboGrafx-16 and SuperGrafx, and the DS, 3DS, Switch (red for the Switch 2), PS Vita, N-Gage and Palm. Then Atari's (the 2600, 5200, 7800, XE, Lynx and Jaguar), the Neo Geo and Neo Geo Pocket, MSX with its tapes and floppies, the see-through WonderSwan, ColecoVision, Intellivision and GX4000. And the small ones: Vectrex, Odyssey 2, Supervision, Game Master, Gamate, Mega Duck, Game.com, Pokémon mini, Super A’Can, V.Smile, Super Cassette Vision, PV-1000, CreatiVision, Channel F, Arcadia, Astrocade, Adam and Atari 800.
-- **Sega's consoles have their controllers**: the Genesis and both Mega Drives, Sega CD, 32X, Master System, SG-1000, both Saturns, Dreamcast and LaserActive each turn with their own pad plugged in.
-- **Nintendo's too**: the NES, Super Nintendo, Super Famicom, Nintendo 64 and GameCube have their pads plugged in, the Wii its Remote and the Wii U its GamePad.
-- **And NEC's**: the PC Engine, TurboGrafx-16, TurboDuo and PC-FX have their pads plugged in.
-- **Sony's and Microsoft's**: the PlayStation, PS2 and Xbox have their pads plugged in, and the PS3, PS4 and Xbox 360 their wireless ones in front. The white Xbox 360 no longer glares in the screensaver.
-- **Atari's**: the 2600 and XE Game System have their joysticks, the 7800 its Pro-Line, and the Jaguar and Jaguar CD their keypad controller, all plugged in.
-- **SNK's**: the Neo Geo has its big arcade stick, and the Neo Geo CD its pad with the four coloured buttons, plugged in.
-- **3DO, CD-i and Amiga CD32**: each has its own pad, plugged in. The CD-i's little front door is open to show its sockets, and the CD32 gained the controller ports on its side.
-- **Odyssey 2, Vectrex, GX4000, V.Smile and Steam Machine**: each has its own controller, plugged in. The Vectrex's has its coiled cable, and the Steam Machine's is the wireless 2026 Steam Controller. Every console now has one.
-- **Ten of those controllers have been rebuilt to be truer to shape**: PlayStation, PS2, PS3, PS4, Xbox, Xbox 360, GameCube, Nintendo 64, Dreamcast and Steam Controller, with the right grips, triggers and undersides. The dark specks some controllers had are gone too.
-- **The album you're playing is on the record player** in the Music tab: its cover is the record's label, turning at 33⅓ while the song plays and winding down when you pause. The record player is a new one too, a gloss black Rega Planar 3.
-- The Video tab has a new pile of tapes: eight brands of blank tape from a 1980s that never was, and a few home recordings.
-- **TIC-80** tab: games in roms/tic80 open in RetroArch's TIC-80, no BIOS needed. It has a turning red and gold AYANEO Pocket Micro, and in the 3D game view each game's clip plays on its screen.
-- **Commodore CDTV** tab, for Commodore's CD player with an Amiga inside: games in roms/cdtv open in RetroArch's PUAE, zipped or not. It needs the CDTV's ROMs in RetroArch's system folder. It has a turning CDTV of its own with its remote.
-- **Acorn Archimedes** tab, for the British computer that began ARM: disks in roms/archimedes open in RetroArch's MAME. It needs the computer's own ROMs, MAME's aa3000.zip and aa310.zip, in the same folder, and MAME still counts it as unfinished, so some games may not run. It has a turning A3000 of its own.
-- **Jaguar CD** tab: games in roms/atarijaguarcd open in BigPEmu, CloneCD (.ccd) dumps too. It has a turning Jaguar of its own with the CD drive on top.
-- **Gamate** and **Game Master** tabs, for two of the Game Boy's rivals of 1990: games in roms/gamate and roms/gmaster open in RetroArch's MAME, which needs each handheld's own ROMs beside its games. Both have a turning model whose screen plays the games' clips.
-- **LaserDisc Arcade** tab, for Dragon's Lair and the other film games: the folders in roms/laserdisc or roms/daphne open in Hypseus Singe, which most need their machine's own ROMs for. Their clips play on an arcade cabinet of their own.
-- **Pinball** tab: tables in roms/vpinball open in Visual Pinball. It has a pinball machine of its own, the kind with a monitor in its head, and a table's clip plays at the back of its playfield.
-- **Taito Type X** tab, for the arcade board that was a Windows PC: games in roms/type-x, a folder for each, open under Proton. It has a turning Vewlix cabinet of its own, whose wide screen plays the games' clips and whose sign shows each game's logo.
-- **Commodore PET** tab, for the all-in-one of 1977: disks, tapes and programs in roms/pet open in RetroArch's VICE, no ROMs needed. Its games' clips play on a blue-faced PET 2001's own screen.
-- **TRS-80** tab: programs and disks in roms/trs-80 open in RetroArch's MAME. It needs the computer's own ROMs, MAME's trs80l2.zip, in the same folder, and MAME still counts it as unfinished, so some games may not run. Clips play on a Model I's own monitor.
-- **BBC Micro** tab: disks in roms/bbcmicro open in RetroArch's B2, no ROMs needed, zipped or not. It has a turning Model B of its own.
-- **Bally Astrocade** tab: games in roms/astrocde open in RetroArch's MAME, which needs the console's own ROM, MAME's astrocde.zip, in the same folder. It has a turning console of its own with its two hand grips.
-- **Acorn Atom** tab: disks and tapes in roms/atom open in RetroArch's MAME, and pistonTV types the command that starts them. A game that comes as several files is listed once. It needs the computer's own ROMs, MAME's atom.zip and atom_discpack.zip, in the same folder. It has a turning Atom of its own.
-- **Palm** tab: programs and memory cards in roms/palm open in RetroArch's Mu, which needs the m515's ROM in RetroArch's system folder. Pocket PC games, which many Palm collections hold, are left out. Its games play on a Palm V of its own.
-- Driving games in the Arcade tab play on a sit-down racing cabinet, whatever board they're for. It has the shape of the best-loved one of 1994, with its bucket seat, dials, four view buttons, gear lever and pedals, and its sign lights up with each game's logo.
-- Games for four at once in the Arcade tab play on a wide four-player cabinet, its sticks and buttons a color for each player.
-- Pac-Man, Galaga, Space Invaders and other early games in the Arcade tab play on a sit-down cocktail table, seen from above.
-- Motorcycle games in the Arcade tab play on a bike to sit on, on its own base with a coin tower: the screen's in its windshield, and the game's logo is lit on the back.
-- Light gun games in the Arcade tab play on a twin cabinet of their own, whatever board they're for: a red side and a blue one, each with its screen, gun and pedal.
-- WonderSwan games in roms/wonderswan play on the first WonderSwan, in see-through black, not the Color.
-- **Amstrad CPC** tab: disks and tapes in roms/amstradcpc open in RetroArch's Caprice32. It has a turning CPC 464 of its own, tape deck and all.
-- **Flash** tab: .swf games in roms/flash open in Ruffle, full-screen, with a controller's buttons as the keys most of them use. They play on a white MacBook of 2006.
-- **Symbian** tab: .sis games in roms/symbian open in EKA2L1; pistonTV installs each on the emulated phone and starts it. They play on a yellow Nokia 3650.
-- **CreatiVision** tab: games in roms/crvision open in RetroArch's JollyCV, which needs bioscv.rom in RetroArch's system folder. It has a turning console of its own, its two controllers docked to make the keyboard.
-- **V.Smile** tab: games in roms/vsmile open in RetroArch's MAME, which needs the console's own ROM, MAME's vsmile.zip, in the same folder. It has a turning console of its own, in orange and purple.
-- **TI-99/4A** tab: cartridges (.rpk) in roms/ti99 open in RetroArch's MAME, which needs the computer's own ROMs, MAME's ti99_4a.zip, in the same folder. It has a turning computer of its own, in brushed metal.
-- **Dreamcast VMU** tab, for the memory card's own little games: those in roms/vmu open in RetroArch's VeMUlator, no BIOS needed. Their clips play on a VMU's own screen.
-- **Atari XEGS** tab: the games in roms/atarixe, on the Atari 800's tab until now, have one of their own, with a turning XEGS, its pastel buttons and its keyboard.
-- **ZX81** tab: tapes in roms/zx81 open in RetroArch's EightyOne, no BIOS needed. It has a turning ZX81 of its own, every keyword on its keys.
-- **Thomson MO5** tab, for the French schools' computers: tapes, disks and cartridges in roms/moto open in RetroArch's Theodore, no BIOS needed. It has a turning MO5 of its own.
-- **Dragon 32** tab, for the Welsh one: tapes and cartridges in roms/dragon32 open in RetroArch's MAME, and pistonTV types the command that starts a tape. It needs the computer's own ROMs, MAME's dragon32.zip and dragon_fdc.zip, in the same folder. It has a turning Dragon of its own.
-- **PocketStation** tab, for the PlayStation's memory card with a screen: its little games (.gme) in roms/pocketstation open in RetroArch's MAME, which needs the card's own ROM, pockstat.zip, in the same folder. Their clips play on a PocketStation's own screen.
-- **Coleco Adam** tab: Digital Data Packs, disks and cartridges in roms/adam open in RetroArch's MAME, which needs the computer's own ROMs in the same folder. It has a turning Adam of its own, with its keyboard and both tape drives.
-- **Commodore Plus/4** tab: disks, tapes and programs in roms/plus4 open in RetroArch's VICE, no BIOS needed. It has a turning Plus/4 of its own.
-- **Oric** tab: tapes and disks in roms/oric open in RetroArch's MAME, and pistonTV types the command that loads a tape. It needs the computer's own ROM, MAME's orica.zip, in the same folder. It has a turning Oric Atmos of its own, red underside and all.
-- A 1970s TV, Zenith's orange portable of 1977, plays the clips of Channel F, Atari 2600, Odyssey 2 and Intellivision games.
+### Tabs, your way
+- **Make your own tabs.** Gather any systems in one tab: all your Sega consoles, say, or every handheld. Settings → Tabs → New tab.
+- **Arcade can split into its boards**, such as Model 2, NAOMI and CPS2, with one switch in Settings → Tabs.
+
+### Piston AI
+- **The Claude app is now Piston AI**, with two robots to choose from: Piston, with studio cameras for eyes, and the Dome robot. It runs on Claude, Codex or a model of your own. Nothing you've set up changes.
+- **Local AI.** Run it on the box itself: private, with no account. Pick a model from a chart of the ones we've tested and pistonTV installs it. For graphics cards with 8 GB or more. It's new, so please tell us how it goes.
+- **Change pistonTV by asking.** "Only show consoles from the 90s", "make it feel like 1985", "add this game to Co-op Night". Say "put it back" to undo it.
+- **Setups.** Save your tabs, looks and sound under a name, and say the name to go back to them.
+- **Find out why a game won't start.** pistonTV says what's wrong if it can tell, and Piston AI can look further or try another emulator.
+
+### Things to look at
+- **Console Museum**, a new screensaver: over 100 consoles, handhelds, computers and arcade cabinets, each with its story.
+- **Physical media**, a new look for your games: the box with its disc, cartridge, tape or card, each in its real size and color. Or choose Media only. Settings → Theme → Game art.
+- **Every console has its own controller** beside it.
+- **New arcade cabinets** for driving, motorcycle, light gun and four-player games, and a cocktail table for the early ones.
+- **The album you're playing turns on the record player** in the Music tab.
+
+### New systems
+- **Consoles:** Jaguar CD, Commodore CDTV, CreatiVision, V.Smile, Bally Astrocade, Atari XEGS.
+- **Handhelds:** TIC-80, Gamate, Game Master, Palm, Symbian, Dreamcast VMU, PocketStation.
+- **Computers:** Acorn Archimedes, Acorn Atom, BBC Micro, Commodore PET, Commodore Plus/4, TRS-80, Amstrad CPC, TI-99/4A, ZX81, Thomson MO5, Dragon 32, Coleco Adam, Oric.
+- **And more:** LaserDisc Arcade, Pinball, Taito Type X, Flash.
+- Some need their own ROMs. The emulators guide says which, and where games go.
 
 ### Changed
-- **The handhelds are switched off until you pick a game.** Every one, from the Game Boy to the Switch, has a dark screen that comes on with the game's picture, where some showed a home screen or a pale LCD first. The 3DS's two screens come on together.
-- **The 3D models have been gone over one by one.** Softer, cleaner shadows on nearly all of them, and no more power cables trailing from the backs of the computers and consoles. The Switch 2 has its real curved triggers, the WonderSwan Color a proper see-through shell with its insides showing, the white MacBook its gloss, and the Xbox 360 lettering you can read.
-- The LaserDisc Arcade tab uses the arcade cabinet, with its own sign.
+- Handhelds' screens stay off until you pick a game.
+- The 3D models have softer shadows and truer details.
 
 ### Fixed
-- **Play next on an album plays all of it once the album you're on has finished**, rather than cutting in after the current song. A single song still plays straight after the one that's on. Both Play next buttons turn gold with a tick while what you picked is lined up, and one song on repeat no longer keeps it from ever playing.
-- A game with no scraped screenshot shows its logo, facts and video at once, rather than waiting while one is looked for online.
-- **New albums show up when you open the Music tab.** pistonTV looks for added music each time, not only when half an hour has gone by, and Look for new music now always takes a fresh look.
-- Opening a tab with over a thousand games (PICO-8's, say) could freeze pistonTV: every card's picture was loaded at once. They load as they come near the screen.
-- The Sharp X68000, Sharp X1 and Atari 5200 have their controller's drawing on the More screen, not a broken image.
+- Opening a tab with over a thousand games could freeze pistonTV.
+- Play next on an album waits for the album you're on to finish.
+- New albums show up when you open the Music tab.
+- A game with no screenshot shows its details at once.
+- Music playlists could fail to save the first time pistonTV started.
+- The Sharp X68000, Sharp X1 and Atari 5200 have their controller's picture on the More screen.
 
 ## 1.5.0
 
