@@ -8,8 +8,12 @@ columns of covers in place of the names, the case and TV scene on the right unch
 - **Where it's chosen:** a third layout, **Cover grid**, beside Sections and List: Settings → Theme → Layout (the
   default), Settings → Tabs → View (A cycles Default → Sections → List → Cover grid), the tab's Customize → View, and
   List's Filters → View.
-- **Which tabs:** the game tabs (every console, Steam, Arcade) and Video. Music, Apps, Home and More have no poster
+- **Which tabs:** the game tabs (every console, Steam, Arcade), Video and Home. Music, Apps and More have no poster
   art, so Cover grid shows them as List (`hasGrid` in theme.ts).
+- **Home (2026-12-28):** as Home in List (the selected game's art behind), but each list is a row of covers of its own,
+  two in view: left and right along the row, up and down between lists, each where it was left. The names across the
+  top (tabs) were tried first: with covers needing left and right too, changing lists took up to four presses. Posters
+  five to a row, albums four, app tiles three. The right stick goes a rowful.
 - **Layout:** the title and facts take one line each; the line moves up to 420px; two rows of covers (168×252, four
   columns, 240px apart: Henry, after the first cut had three) sit between it and the count. The selected cover is lit and 6% larger, the rest dimmed to 40%, as Alpha's.
 - **Moving:** left/right go along the row and bring out the Lists/Filters only from its ends; up/down go a row (up

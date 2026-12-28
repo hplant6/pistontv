@@ -39,6 +39,24 @@ const GRID_COLS = 4
 const GRID_TOP = 446
 const GRID_ROW = 252 + 28
 
+/** Home's Cover grid (Henry 2026-12-28): each list a row of covers of its own, one above the other, two in view. Each
+    kind of cover has its cell: how far apart they are, and how many show whole (a sliver of the next says there's more). */
+const ROWS_TOP = 400
+const ROWS_GAP = 284
+const ROW_SHAPES = {
+  poster: { cell: 172, whole: 5 },
+  square: { cell: 224, whole: 4 },
+  wide: { cell: 290, whole: 3 }
+}
+export interface CoverRow<T> {
+  id: string
+  name: string
+  /** As ListView's, for this list: where its row was left. */
+  placeKey: string
+  items: T[]
+  shape: keyof typeof ROW_SHAPES
+}
+
 /** The right stick's page: the names in view (List), or two rows of covers (Cover grid). */
 const LIST_PAGE = UPCOMING + 1
 
@@ -127,6 +145,8 @@ interface Props<T extends Entry> {
   grid?: boolean
   /** Home (Henry 2026-12-28): the lists' names in a row across the top, left and right going from one to the next, in place of the console's logo and the panels. */
   headings?: boolean
+  /** Home's Cover grid: every list as its own row of covers (with grid). Left and right along the row, up and down between lists. */
+  rows?: CoverRow<T>[]
   /** What's behind everything (Home: the selected entry's art, filling the screen). */
   backdrop?: (item: T | null) => ReactNode
   /** The tab's Customize, at the foot of the Lists panel (as at the foot of Sections' left bar). */
@@ -146,7 +166,7 @@ const PAD_ICON = (
   </svg>
 )
 
-export function ListView<T extends Entry>({ placeKey, tab, items, logo, consoleName, empty, lists, list, onList, menus: ownMenus, viewTab, useSelected, keyOf = (i) => i.id, coverOf, countIcon = PAD_ICON, onNearEnd, art, noFavorites, grid = false, headings = false, backdrop, onCustomize }: Props<T>) {
+export function ListView<T extends Entry>({ placeKey, tab, items, logo, consoleName, empty, lists, list, onList, menus: ownMenus, viewTab, useSelected, keyOf = (i) => i.id, coverOf, countIcon = PAD_ICON, onNearEnd, art, noFavorites, grid = false, headings = false, rows, backdrop, onCustomize }: Props<T>) {
   const stickers = useCoverStickers(viewTab ?? tab)
   // How the tab looks (View, Game art, Stickers) is its Customize's View page (Henry 2026-12-15); a tab with no
   // Customize (More) keeps View here, its way back to Sections.
@@ -155,7 +175,9 @@ export function ListView<T extends Entry>({ placeKey, tab, items, logo, consoleN
       ? [...ownMenus, { id: 'view', label: 'View', value: grid ? 'grid' : 'list', options: hasGrid(viewTab) ? [...VIEW_OPTIONS, GRID_OPTION] : VIEW_OPTIONS, onPick: (id) => flipTabView(viewTab, id as TabLayout) }]
       : ownMenus
   const [index, setIndex] = useState(() => Math.min(places.get(placeKey) ?? 0, Math.max(0, items.length - 1)))
-  const at = Math.min(index, Math.max(0, items.length - 1))
+  /** The list `index` is for: a list just switched to goes by its own saved place until the effect below has set it. */
+  const placed = useRef(placeKey)
+  const at = Math.min(placed.current === placeKey ? index : (places.get(placeKey) ?? 0), Math.max(0, items.length - 1))
   const item = items[at] ?? null
   const selected = useSelected(item, viewTab ?? tab)
   const title = useRef<HTMLButtonElement>(null)
@@ -193,8 +215,6 @@ export function ListView<T extends Entry>({ placeKey, tab, items, logo, consoleN
     requestAnimationFrame(() => title.current && focus(title.current))
   }
 
-  /** The list `index` is for: a list just switched to still has the last one's until the effect below finds its own place. */
-  const placed = useRef(placeKey)
   useEffect(() => {
     if (placed.current === placeKey && items.length) places.set(placeKey, at)
     // The covers around it, so the next box is ready when the cursor gets there, even held down (Henry 2026-12-14:
@@ -252,15 +272,17 @@ export function ListView<T extends Entry>({ placeKey, tab, items, logo, consoleN
     const onDirection = (event: Event): void => {
       const direction = (event as CustomEvent<Direction>).detail
       // Home: left and right go to the list beside, each where it was left; up from any list's first, the top bar.
+      // As rows of covers, the other way round: left and right along the row, up and down the list above or below.
       if (headings) {
-        if (direction === 'left' || direction === 'right') {
-          const next = listBeside(direction === 'right' ? 1 : -1)
-          if (!next) return
+        const between = rows ? direction === 'up' || direction === 'down' : direction === 'left' || direction === 'right'
+        const step = direction === 'right' || direction === 'down' ? 1 : -1
+        const next = between ? listBeside(step) : undefined
+        if (next) {
           play('move')
           return onList(next.id)
         }
-        if (direction === 'down') return move(Math.min(items.length - 1, at + 1))
-        if (at > 0) return move(at - 1)
+        if (!between && (rows || step > 0 || at > 0)) return move(Math.max(0, Math.min(items.length - 1, at + step)))
+        if (direction !== 'up') return
         const bar = document.querySelector<HTMLElement>('.nav .nav-tab.active')
         if (bar) focus(bar)
         return
@@ -295,13 +317,22 @@ export function ListView<T extends Entry>({ placeKey, tab, items, logo, consoleN
     }
     window.addEventListener(OWN_DIRECTION_EVENT, onDirection)
     return () => window.removeEventListener(OWN_DIRECTION_EVENT, onDirection)
-  }, [owning, at, items.length, menus.length, grid, list, lists, placeKey])
+  }, [owning, at, items.length, menus.length, grid, rows, list, lists, placeKey])
 
   // The right stick, while the list has the cursor (Henry 2026-12-13: long lists): up/down a page, left/right a letter.
   useEffect(() => {
     if (!owning) return
     const onJump = (event: Event): void => {
       const direction = (event as CustomEvent<Direction>).detail
+      // Home's rows: left and right a rowful.
+      if (rows) {
+        const row = rows.find((r) => r.id === list)
+        if (!row || direction === 'up' || direction === 'down') return
+        const to = Math.max(0, Math.min(items.length - 1, at + (direction === 'right' ? 1 : -1) * ROW_SHAPES[row.shape].whole))
+        if (to === at) return
+        play('move')
+        return setIndex(to)
+      }
       const page = grid ? GRID_COLS * 2 : LIST_PAGE
       let next = at
       if (direction === 'down') next = Math.min(items.length - 1, at + page)
@@ -316,7 +347,7 @@ export function ListView<T extends Entry>({ placeKey, tab, items, logo, consoleN
     }
     window.addEventListener(JUMP_EVENT, onJump)
     return () => window.removeEventListener(JUMP_EVENT, onJump)
-  }, [owning, at, items, grid])
+  }, [owning, at, items, grid, rows, list])
   useEffect(() => {
     if (!jumped) return
     const t = setTimeout(() => setJumped(null), 700)
@@ -417,13 +448,13 @@ export function ListView<T extends Entry>({ placeKey, tab, items, logo, consoleN
   const favorites = items.filter((i) => i.favorite).length
   const place = lists.find((l) => l.id === list)?.name
   return (
-    <div className={`list-view${grid ? ' list-grid' : ''}${panel ? ` with-${panel}` : ''}`} {...(owning ? { 'data-own-directions': '' } : {})}>
+    <div className={`list-view${grid ? ' list-grid' : ''}${rows ? ' list-rows' : ''}${panel ? ` with-${panel}` : ''}`} {...(owning ? { 'data-own-directions': '' } : {})}>
       {backdrop?.(item)}
       {/* Everything on the left, as one: the lists' column pushes it over as it comes out. */}
       <div className="list-main">
         {/* List (Henry 2026-12-14): the console's logo and its model turning beside it stay top left, over the title, as
             they were; Cover grid's two-line titles need that space, so there they go top right. */}
-        {headings && <ListHeadings lists={lists} list={list} />}
+        {headings && !rows && <ListHeadings lists={lists} list={list} />}
         {!grid && !headings && (
           <div className="list-console list-console-left">
             {logo ? <img src={logo} alt={consoleName} /> : <span className="display">{consoleName}</span>}
@@ -474,7 +505,7 @@ export function ListView<T extends Entry>({ placeKey, tab, items, logo, consoleN
         </div>
         {/* A 1px line between the title's facts and the names (Henry). */}
         <div className="list-rule" aria-hidden="true" />
-        {grid ? <CoverGrid items={items} at={at} keyOf={keyOf} coverOf={coverOf} /> : (
+        {rows ? <CoverRows rows={rows} list={list} at={at} keyOf={keyOf} coverOf={coverOf} /> : grid ? <CoverGrid items={items} at={at} keyOf={keyOf} coverOf={coverOf} /> : (
         <ol className="list-names" aria-label="Next">
           {near.map((next, n) => {
             const d = from + n - at
@@ -500,6 +531,8 @@ export function ListView<T extends Entry>({ placeKey, tab, items, logo, consoleN
             {jumped.letter}
           </div>
         )}
+        {/* Home's rows of covers say it all themselves. */}
+        {!rows && (
         <p className="list-count">
           {/* Home shows no counts (Henry 2026-12-28). */}
           {!headings && countIcon}
@@ -516,10 +549,11 @@ export function ListView<T extends Entry>({ placeKey, tab, items, logo, consoleN
             <DpadIcon leftRight /> {headings ? 'Switch lists' : menus.length ? 'Lists and filters' : 'Lists'}
           </span>
         </p>
+        )}
       </div>
       {/* The console's logo top right, its model turning slowly beside it (Henry 2026-12-14: moved from the top
           left, to make room for the list's name over the title); put away while a panel's out, as the box is. */}
-      {grid && (
+      {grid && !headings && (
         <div className="list-console">
           {spinning && <ConsoleSpin tab={tab} className={`side-bar-model list-model${inScene ? ' in-scene' : ''}`} />}
           {logo ? <img src={logo} alt={consoleName} /> : <span className="display">{consoleName}</span>}
@@ -599,6 +633,53 @@ function CoverGrid<T extends Entry>({ items, at, keyOf, coverOf }: { items: T[];
         )
       })}
     </ol>
+  )
+}
+
+/**
+ * Home's Cover grid: each list by name over its own row of covers. The list you're in is the upper of the two in view (the
+ * lower, for the last), its name in the accent; the selected cover lit and a little larger, the rest darkened. A row slides
+ * only when the cursor leaves the covers in view, and stays where it was left.
+ */
+function CoverRows<T extends Entry>({ rows, list, at, keyOf, coverOf }: { rows: CoverRow<T>[]; list: string; at: number; keyOf: (item: T) => string; coverOf?: (item: T) => string | undefined }) {
+  const current = rows.findIndex((r) => r.id === list)
+  const top = Math.max(0, Math.min(current, rows.length - 2))
+  /** Each row's first cover in view. */
+  const starts = useRef(new Map<string, number>())
+  return (
+    <div className="cover-rows" aria-hidden="true">
+      {rows.map((row, n) => {
+        const r = n - top
+        if (r < -1 || r > 2) return null
+        const { cell, whole } = ROW_SHAPES[row.shape]
+        const here = n === current ? at : Math.min(places.get(row.placeKey) ?? 0, row.items.length - 1)
+        const was = starts.current.get(row.id) ?? 0
+        const start = Math.max(0, Math.min(here < was ? here : here >= was + whole ? here - whole + 1 : was, row.items.length - whole))
+        starts.current.set(row.id, start)
+        const first = Math.max(0, start - 1)
+        return (
+          <section key={row.id} className={`cover-row ${row.shape}`} data-on={n === current ? '' : undefined} data-r={r < 0 ? 'past' : r > 1 ? 'next' : 'row'} style={{ transform: `translateY(${ROWS_TOP + r * ROWS_GAP}px)` }}>
+            <h3 className="list-heading display" data-on={n === current ? '' : undefined}>
+              {row.name}
+            </h3>
+            <ol>
+              {row.items.slice(first, start + whole + 1).map((entry, k) => {
+                const i = first + k
+                const cover = coverOf?.(entry)
+                return (
+                  <li key={keyOf(entry)} data-on={n === current && i === at ? '' : undefined} data-past={i < start ? '' : undefined} style={{ transform: `translateX(${(i - start) * cell}px)` }}>
+                    <span className="list-cover-art">
+                      {cover ? <img src={cover} alt="" decoding="async" /> : <span className="list-cover-name">{entry.title}</span>}
+                      {entry.favorite && <span className="list-cover-star">★</span>}
+                    </span>
+                  </li>
+                )
+              })}
+            </ol>
+          </section>
+        )
+      })}
+    </div>
   )
 }
 

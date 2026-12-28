@@ -67,8 +67,8 @@ const SHELF_PICTURES: ShelfPicture[] = ['art', 'screenshot', 'video', 'cover']
 /** How the game tabs are laid out: stacked sections with the left bar, or one list (list view). */
 export type TabLayout = 'sections' | 'list' | 'grid'
 const LAYOUTS: TabLayout[] = ['sections', 'list', 'grid']
-/** The tabs whose art isn't poster-shaped (albums, app tiles, the home rows, consoles): Cover grid is List there. */
-const NO_GRID = new Set(['music', 'apps', 'home', 'more'])
+/** The tabs whose art isn't poster-shaped (albums, app tiles, consoles): Cover grid is List there. */
+const NO_GRID = new Set(['music', 'apps', 'more'])
 /** Whether a tab offers Cover grid (Henry 2026-12-13: poster art only, three columns of it). */
 export const hasGrid = (tab: string): boolean => !NO_GRID.has(tab)
 /** List or Cover grid: the list view either way. */

@@ -14,10 +14,10 @@ import { useHomeTop, useShelfPicture, useTabLayout } from '../theme'
 import { HomeList } from './HomeList'
 import { usePageScroll } from './usePageScroll'
 
-/** Home: in List (Settings → Theme → Layout), the list view's (HomeList); otherwise its rows. */
+/** Home: in List or Cover grid (Settings → Theme → Layout), the list view's (HomeList); otherwise its rows. */
 export function Home({ data, onNavigate }: { data: HomeData; onNavigate: (screen: Screen) => void }) {
   const layout = useTabLayout('home')
-  return layout === 'list' ? <HomeList data={data} onNavigate={onNavigate} /> : <HomeSections data={data} onNavigate={onNavigate} />
+  return layout !== 'sections' ? <HomeList data={data} onNavigate={onNavigate} grid={layout === 'grid'} /> : <HomeSections data={data} onNavigate={onNavigate} />
 }
 
 function HomeSections({ data, onNavigate }: { data: HomeData; onNavigate: (screen: Screen) => void }) {

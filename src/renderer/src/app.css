@@ -10565,8 +10565,9 @@ button {
   overflow: hidden;
   pointer-events: none;
   transition: opacity 600ms var(--ease-focus);
-  /* In from under the bar, slowly: some fanart has film bars of its own, whose edge (about 150px down) this hides. */
-  mask-image: linear-gradient(to bottom, transparent 130px, rgb(0 0 0 / 0.35) 220px, #000 400px);
+  /* In from under the bar, slowly: some fanart has film bars of its own, whose edge (about 150px down) this hides. And out
+     at the foot, to the theme's own moving backdrop, which has the bottom third (Henry 2026-12-28). */
+  mask-image: linear-gradient(to bottom, transparent 130px, rgb(0 0 0 / 0.35) 220px, #000 380px, #000 440px, rgb(0 0 0 / 0.5) 620px, rgb(0 0 0 / 0.15) 740px, transparent 840px);
 }
 
 /* Nothing to show for this one (an app): the theme's own backdrop. */
@@ -10576,7 +10577,6 @@ button {
 
 .home-backdrop .spotlight-shade {
   background:
-    linear-gradient(to top, rgb(var(--base-rgb) / 0.94) 0, rgb(var(--base-rgb) / 0.8) 15%, rgb(var(--base-rgb) / 0) 50%),
     linear-gradient(to right, rgb(var(--base-rgb) / 0.92) 0, rgb(var(--base-rgb) / 0.8) 34%, rgb(var(--base-rgb) / 0.42) 64%, rgb(var(--base-rgb) / 0.3) 100%);
 }
 
@@ -10682,6 +10682,129 @@ button {
 
 .list-cover[data-r='past'],
 .list-cover[data-r='next'] {
+  opacity: 0;
+}
+
+/* Home's Cover grid (CoverRows): two lists in view, each its name over a row of covers. No names across the top, so the
+   title and line sit higher than the other tabs'. */
+.list-rows .list-head {
+  bottom: calc(1080px - 356px);
+}
+
+.list-rows .list-rule {
+  top: 376px;
+}
+
+.cover-rows {
+  position: absolute;
+  /* 32px of room before the covers (at 96px) for the selected one, grown. */
+  left: 64px;
+  top: 0;
+  width: 980px;
+  height: 1080px;
+  overflow: hidden;
+  pointer-events: none;
+  /* The cover past the last whole one fades out: there's more that way. */
+  mask-image: linear-gradient(to right, #000 910px, transparent 976px);
+}
+
+.cover-row {
+  position: absolute;
+  left: 32px;
+  top: 0;
+  transition: transform 300ms cubic-bezier(0.2, 0.7, 0.2, 1), opacity 260ms ease-out;
+}
+
+.cover-row:not([data-r='row']),
+.cover-row li[data-past] {
+  opacity: 0;
+}
+
+.cover-row .list-heading {
+  margin: 0;
+}
+
+.cover-row ol {
+  position: relative;
+  height: 210px;
+  margin: 18px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cover-row li {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  transition: transform 260ms cubic-bezier(0.2, 0.7, 0.2, 1), opacity 200ms ease-out;
+}
+
+/* Tiles are shorter than the row: up under its name. */
+.cover-row.wide li {
+  top: 0;
+  bottom: auto;
+}
+
+.cover-row img {
+  display: block;
+  max-width: 152px;
+  max-height: 210px;
+  border-radius: 6px;
+  box-shadow: 0 10px 24px rgb(0 0 0 / 0.5);
+}
+
+.cover-row.square img {
+  max-width: 204px;
+  max-height: 204px;
+}
+
+/* Filled, as the tiles on Home in Sections: some are drawn wider than 16:9. */
+.cover-row.wide img {
+  width: 270px;
+  height: 152px;
+  max-width: none;
+  object-fit: cover;
+}
+
+.cover-row .list-cover-name {
+  width: 148px;
+  height: 210px;
+}
+
+.cover-row.square .list-cover-name {
+  width: 204px;
+  height: 204px;
+}
+
+.cover-row.wide .list-cover-name {
+  width: 270px;
+  height: 152px;
+}
+
+/* Over a picture, so the covers you're not on are darkened, not see-through. */
+.cover-row .list-cover-art::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 6px;
+  background: rgb(var(--base-rgb) / 0.6);
+  transition: opacity 260ms ease-out;
+}
+
+/* The row you're in a little brighter than the other. */
+.cover-row[data-on] .list-cover-art::after {
+  opacity: 0.75;
+}
+
+.cover-row li[data-on] {
+  z-index: 1;
+}
+
+.cover-row li[data-on] .list-cover-art {
+  scale: 1.06;
+}
+
+.cover-row li[data-on] .list-cover-art::after {
   opacity: 0;
 }
 

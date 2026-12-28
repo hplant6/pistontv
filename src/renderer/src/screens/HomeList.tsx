@@ -108,9 +108,10 @@ function HomeBackdrop({ entry }: { entry: HomeEntry | null }) {
  * Home in List (Settings → Theme → Layout; reworked with Henry 2026-12-28, from the Shelf over two columns): what
  * Home has as lists, their names in a row across the top, left and right going between them; the selected game's art
  * fills the screen, with its console, TV and case in front. A plays, Y stars, as anywhere. Lists with nothing in them
- * aren't there.
+ * aren't there. In Cover grid (Henry 2026-12-28), no names across the top: each list is a row of covers, up and
+ * down going between them.
  */
-export function HomeList({ data, onNavigate }: { data: HomeData; onNavigate: (screen: Screen) => void }) {
+export function HomeList({ data, onNavigate, grid }: { data: HomeData; onNavigate: (screen: Screen) => void; grid: boolean }) {
   const watching = useContinueWatching()
   const music = useMusicEntries()
   const lists = useMemo((): HomeListing[] => {
@@ -160,6 +161,8 @@ export function HomeList({ data, onNavigate }: { data: HomeData; onNavigate: (sc
         tab="home"
         viewTab="home"
         headings
+        grid={grid}
+        rows={grid ? lists.map((l) => ({ id: l.id, name: l.name, placeKey: `home:${l.id}`, items: l.items, shape: l.id === 'apps' ? ('wide' as const) : l.id === 'music' ? ('square' as const) : ('poster' as const) })) : undefined}
         backdrop={(entry) => <HomeBackdrop entry={entry} />}
         items={list.items}
         useSelected={useHomeSelected}
