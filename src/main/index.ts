@@ -49,6 +49,8 @@ import { claudeLook, isRobot, voiceName, type ClaudeLook } from '../shared/claud
 import { onLateSnap, spotlightDetails } from './spotlight'
 import { onSteamTrailer, STEAM_TRAILERS, stopSteamTrailers } from './library/steamTrailers'
 import { defaultMediaRoot, hasEsdeData, mediaDir as esdeMediaDir } from './library/esde'
+import { chooseMatch, matchesFor, matchOf, onScraper, pauseScraperWhile, scrapeLibrary, scraperStatus, scrapeSoon, setClips, signIn as scraperSignIn, signOut as scraperSignOut } from './library/screenscraper'
+import { forgetScraped, screenScraperFolder } from './library/screenscraperStore'
 import { SECTION_STYLES, type SectionStyle, type TabSection } from '../shared/tabSections'
 import { endTranslation, installVoice, japaneseVoiceInstalled, japaneseWav, quietTranslator, stopJapaneseVoice, saveTranslatorSettings, say, setTranslatorListeners, setTranslatorOpen, translate, translatorStatus } from './addons/translator'
 import { smartSearch } from './claudeSearch'
@@ -380,9 +382,13 @@ ipcMain.handle('tabSections:set', (_event, tab: string, sections: TabSection[]) 
 )
 
 // The Spotlight layout: the focused game's big picture, logo and description.
-// Whether ES-DE has scraped data here: Settings → Theme offers the Shelf only then.
+// Whether games' details have been scraped here: Settings → Theme offers the Shelf only then.
 ipcMain.handle('esde:available', () => hasEsdeData())
-ipcMain.handle('spotlight:details', async (_event, id: string) => spotlightDetails(await loadConfig(), String(id)))
+ipcMain.handle('spotlight:details', async (_event, id: string) => {
+  // Not looked up yet: it goes next.
+  scrapeSoon(String(id))
+  return spotlightDetails(await loadConfig(), String(id))
+})
 
 // The translator (an extra): its screen talks to Claude Code and VOICEVOX through translator.ts.
 setTranslatorListeners((event) => toWindow('translator:event', event), logInput)
@@ -394,6 +400,22 @@ onArtProgress((progress) => win && !win.isDestroyed() && win.webContents.send('a
 onLateSnap((id) => win && !win.isDestroyed() && win.webContents.send('spotlight:changed', id))
 onSteamTrailer((appid) => win && !win.isDestroyed() && win.webContents.send('spotlight:changed', `steam:${appid}`))
 ipcMain.handle('art:progress', () => artProgress())
+// ScreenScraper (Settings → Artwork): the account, how it's getting on, and a game's match by hand.
+onScraper({
+  updated: () => win && !win.isDestroyed() && win.webContents.send('art:updated'),
+  changed: (id) => win && !win.isDestroyed() && win.webContents.send('spotlight:changed', id),
+  status: (status) => win && !win.isDestroyed() && win.webContents.send('scraper:status', status)
+})
+ipcMain.handle('scraper:status', () => scraperStatus())
+ipcMain.handle('scraper:signIn', (_event, user: string, password: string) => scraperSignIn(String(user).trim(), String(password)))
+ipcMain.handle('scraper:signOut', () => scraperSignOut())
+ipcMain.handle('scraper:setClips', (_event, on: boolean) => setClips(!!on))
+ipcMain.handle('scraper:match', async (_event, id: string) => {
+  const game = await emulatedGame(await loadConfig(), id)
+  return game ? matchOf(game) : { offered: false }
+})
+ipcMain.handle('scraper:matches', async (_event, id: string, query?: string) => matchesFor((await artTarget(id)).game, query))
+ipcMain.handle('scraper:choose', async (_event, id: string, match: string | null) => chooseMatch((await artTarget(id)).game, match))
 // The Claude app's Japanese is said by the translator's voice too, once it's downloaded.
 if (EXTRAS) setJapaneseVoice((text) => (japaneseVoiceInstalled() ? japaneseWav(text) : Promise.resolve(null)), japaneseVoiceInstalled)
 const extrasOnly = (): void => {
@@ -1564,6 +1586,7 @@ function fillArt(): void {
       fillEmulatedArt('services', config.steamGridDbKey, async () => serviceArtGames(), updated)
       fillShortcutArt(config, updated)
       fillSteamStoreArt(config, updated)
+      if (!screenshotMode()) scrapeLibrary()
     }
   )
 }
@@ -1782,7 +1805,9 @@ ipcMain.handle('game:setEmulator', async (_event, id: string, emulator: string) 
 })
 ipcMain.handle('game:delete', async (_event, id: string) => {
   const config = await loadConfig()
+  const game = await emulatedGame(config, id)
   await deleteGame(config, id)
+  if (game) await forgetScraped(id, game.platform).catch(() => {})
   await forgetGame(id)
   await forgetInPlaylists(id)
   const drop = (map: Record<string, string> | undefined): Record<string, string> => Object.fromEntries(Object.entries(map ?? {}).filter(([key]) => key !== id))
@@ -1832,7 +1857,7 @@ function settingsSummary(c: Config): Record<string, unknown> {
     if (v != null) out[`${key}Count`] = Array.isArray(v) ? v.length : typeof v === 'object' ? Object.keys(v as object).length : 1
   }
   out.mediaServers = (c.mediaServers ?? []).map((s) => (s as { kind?: string }).kind ?? '?')
-  const SET = ['steamGridDbKey', 'braveSearchKey', 'weather', 'googlePhotos', 'googleDrive', 'musicFolder', 'steamRoot', 'romRoot', 'retroarch', 'dolphin', 'pcsx2', 'rpcs3', 'cemu', 'duckstation', 'ppsspp', 'xemu', 'xenia', 'ryujinx', 'updateFeed']
+  const SET = ['steamGridDbKey', 'screenScraper', 'braveSearchKey', 'weather', 'googlePhotos', 'googleDrive', 'musicFolder', 'steamRoot', 'romRoot', 'retroarch', 'dolphin', 'pcsx2', 'rpcs3', 'cemu', 'duckstation', 'ppsspp', 'xemu', 'xenia', 'ryujinx', 'updateFeed']
   out.set = SET.filter((key) => record[key] != null && record[key] !== '')
   return out
 }
@@ -1897,7 +1922,7 @@ app.whenReady().then(async () => {
   // Local files the page may load: game art, the background-music folder and screensaver photos.
   // ES-DE's media folder (box art, fanart, logos, screenshots it scraped) too: where it is is read once here.
   const esdeMedia = await esdeMediaDir()
-  handleArtScheme(() => [pico8Root(config), esdeMedia, defaultMediaRoot(), STEAM_TRAILERS, join(root, 'appcache'), join(root, 'userdata'), ART_CACHE, CUSTOM_TILES, ps3.hdd0, ps3.discs, musicFolder(config), INTRO_FOLDER, BACKDROP_FOLDER, MUSIC_COVERS, ARTIST_PHOTOS, ...screensaverFolders(config)], wasOpened)
+  handleArtScheme(() => [pico8Root(config), esdeMedia, defaultMediaRoot(), screenScraperFolder(), STEAM_TRAILERS, join(root, 'appcache'), join(root, 'userdata'), ART_CACHE, CUSTOM_TILES, ps3.hdd0, ps3.discs, musicFolder(config), INTRO_FOLDER, BACKDROP_FOLDER, MUSIC_COVERS, ARTIST_PHOTOS, ...screensaverFolders(config)], wasOpened)
   media.handleMediaScheme()
   if (setupMode) return createWindow()
   if (EXTRAS) startDriveSync()
@@ -1949,6 +1974,8 @@ app.whenReady().then(async () => {
     // gamescope switching back to it (from an app, or on waking), which left the music paused.
     // Sent every check (the page decides what's news); logged when it changes.
     let front: boolean | null = null
+    // A game on screen has the network and the drive to itself.
+    pauseScraperWhile(() => front === false)
     registerDiagnostics('gamescope', async () => ({
       pistonTVInFront: front,
       inFrontNow: await foreground.frontState(),

@@ -768,6 +768,33 @@ export interface CollectionRow {
   aside?: boolean
 }
 
+/** How ScreenScraper is getting on (Settings → Artwork). */
+export interface ScraperStatus {
+  /** This build may use it (it has pistonTV's own credentials). */
+  available: boolean
+  /** Who's signed in. */
+  user: string | null
+  /** Gameplay clips are fetched too. */
+  clips: boolean
+  working: boolean
+  /** Why it stopped: a wrong password, the day's lookups used up, the site too busy, this version turned away, or no answer. */
+  trouble: 'login' | 'quota' | 'closed' | 'busy' | 'refused' | 'offline' | null
+  /** This run's games: gone through, in all, and found. */
+  done: number
+  total: number
+  found: number
+  /** The account's lookups today, and how many it may have. */
+  today?: number
+  perDay?: number
+}
+/** A game on ScreenScraper that one of yours might be. */
+export interface ScraperMatch {
+  id: string
+  name: string
+  year?: number
+  publisher?: string
+}
+
 /** Rows: a sideways-scrolling row of poster cards per collection. Grid: wide cards, scrolling down. */
 /** 'spotlight': an old saved layout (Spotlight was removed); read as rows. */
 export type SteamLayout = 'rows' | 'grid' | 'spotlight'
@@ -1348,6 +1375,20 @@ export interface SteamTvApi {
   /** Raises (1) or lowers (-1) the system volume a step; the new level (0–100), or null if it couldn't. */
   stepVolume(direction: 1 | -1): Promise<{ level: number; muted: boolean } | null>
   getSettings(): Promise<Settings>
+  /** ScreenScraper: console games' details, pictures and clips, with the person's own account. */
+  scraper: {
+    status(): Promise<ScraperStatus>
+    onStatus(callback: (status: ScraperStatus) => void): () => void
+    /** Checks the account, keeps it and starts; throws in words for the person. */
+    signIn(user: string, password: string): Promise<ScraperStatus>
+    signOut(): Promise<ScraperStatus>
+    setClips(on: boolean): Promise<ScraperStatus>
+    /** What a game's matched to, and whether matching it can be offered. */
+    match(id: string): Promise<{ offered: boolean; name?: string; none?: boolean }>
+    matches(id: string, query?: string): Promise<ScraperMatch[]>
+    /** The right game, by hand; null for none of them. */
+    choose(id: string, match: string | null): Promise<void>
+  }
   /** Artwork window for console games: SteamGridDB matches, covers, and choosing one by hand. */
   art: {
     /** The background downloads now. */
@@ -1715,7 +1756,7 @@ export interface SteamTvApi {
   spotlight(id: string): Promise<SpotlightDetails>
   /** A game's details changed (a Steam trailer arrived): asked again when next wanted. */
   onSpotlightChanged(callback: (id: string) => void): () => void
-  /** Whether ES-DE has scraped descriptions or media on this box (Settings offers the Shelf only then). */
+  /** Whether games' descriptions or media have been scraped on this box, by ES-DE or pistonTV (Settings offers the Shelf only then). */
   esdeAvailable(): Promise<boolean>
   /** A GitHub issue link (and its QR code) for a bug report. */
   makeBugReport(input: BugReportInput): Promise<BugReport>

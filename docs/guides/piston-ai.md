@@ -90,7 +90,7 @@ You can also ask it to:
 - **Start something**: "play the second one", "put on Elf". The conversation closes and it opens.
 - **Make a playlist**: "make a playlist of short co-op games". It's saved as a row on Home.
 
-Games scraped with ES-DE have their genre and number of players, which helps. For the rest, Piston AI goes by what it knows of the game.
+Games with details from ScreenScraper or ES-DE have their genre and number of players, which helps. For the rest, Piston AI goes by what it knows of the game.
 
 To turn it off, open the app's settings and choose **Off** under **Your library**.
 

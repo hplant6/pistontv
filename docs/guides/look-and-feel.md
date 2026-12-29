@@ -48,7 +48,7 @@ Each tab with a list down its left shows its own console turning slowly at the t
 - **Physical media** shows a game's box with the disc, cartridge, tape, floppy or card it came on, in its real size and color.
 - **Media only** shows that by itself, turning over now and then.
 
-They use the pictures ES-DE has scraped (its physical media). A game without one gets its title written on in marker pen.
+They use the pictures from ScreenScraper (Settings → Artwork), or those ES-DE has scraped. A game without one gets its title written on in marker pen.
 
 ## Performance
 

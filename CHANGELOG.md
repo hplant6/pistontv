@@ -12,6 +12,10 @@ groups of `- ` points. Collect changes under `## Unreleased` until then.
 - **Make your own tabs.** Gather any systems in one tab: all your Sega consoles, say, or every handheld. Settings → Tabs → New tab.
 - **Arcade can split into its boards**, such as Model 2, NAOMI and CPS2, with one switch in Settings → Tabs.
 
+### Your games' details
+- **ScreenScraper is built in.** Sign in with your own free ScreenScraper.fr account in Settings → Artwork, and pistonTV fetches each console game's story, year, players and rating, with its box, logo, fanart, screenshots, and cartridge or disc. Gameplay clips too, if you switch them on. Thank you to ScreenScraper and everyone who adds to it.
+- **Fix its details**, on a console game's Start menu, picks the right game when it's been taken for another.
+
 ### Piston AI
 - **The Claude app is now Piston AI**, with four robots to choose from: Piston, with studio cameras for eyes, the Dome robot, Robo Pal, with stoplights for eyes, and B.U.D.D.Y., whose eyes ripple while he thinks. It runs on Claude, Codex or a model of your own. Nothing you've set up changes.
 - **Eight robot voices**, from Bolt, the old-school one, to Aria, who sings, and Baron, a villain with an echo.

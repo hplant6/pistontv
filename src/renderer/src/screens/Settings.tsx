@@ -21,6 +21,7 @@ import { HelpSettings } from '../components/HelpSettings'
 import { TabsSettings } from '../components/TabsSettings'
 import { ClockSettings } from '../components/ClockSettings'
 import { BluetoothSettings } from '../components/Bluetooth'
+import { ScreenScraperSettings } from '../components/ScreenScraperSettings'
 import { TvSettings } from '../components/TvSettings'
 import { WifiSettings } from '../components/Wifi'
 import { GooglePhotosSettings } from '../components/GooglePhotos'
@@ -230,14 +231,14 @@ function BackdropRow({ label, detail, selected, onSelect, children }: { label: s
 
 /** What can fill the Shelf, in the order Settings lists them. */
 const SHELF_PICTURES: { id: ShelfPicture; name: string; detail: string }[] = [
-  { id: 'art', name: 'Art', detail: 'A wide picture of the game: its banner, or the fanart ES-DE scraped' },
+  { id: 'art', name: 'Art', detail: 'A wide picture of the game: its banner, or its fanart' },
   { id: 'screenshot', name: 'Screenshot', detail: 'The game in play' },
-  { id: 'video', name: 'Video', detail: 'A clip of the game in play, muted, from ES-DE (its art until the clip starts)' },
+  { id: 'video', name: 'Video', detail: 'A clip of the game in play, muted (its art until the clip starts)' },
   { id: 'cover', name: 'Box art', detail: 'The game’s cover, whole, over its own colours' }
 ]
 
 /**
- * Home's Shelf (either theme): the switch, and what fills it. Only where ES-DE has scraped the
+ * Home's Shelf (either theme): the switch, and what fills it. Only where ScreenScraper or ES-DE has scraped the
  * pictures it needs. A game without the kind picked gets its art.
  */
 function ShelfSettings() {
@@ -253,7 +254,7 @@ function ShelfSettings() {
   return (
     <div className="settings-group">
       <h3 className="settings-heading display">Shelf</h3>
-      <p className="settings-help">The selected game across the top of Home: its name, details and a synopsis on the left, its logo on the right (from ES-DE).</p>
+      <p className="settings-help">The selected game across the top of Home: its name, details and a synopsis on the left, its logo on the right.</p>
       <div className="setting-list" data-focus-memory="settings-home-shelf">
         <ToggleRow label="Shelf" detail={on ? 'On: the top of Home shows the selected game' : 'Off: Home starts with your Recents row'} on={on} onToggle={() => setShelf(!on)} />
         {on &&
@@ -944,6 +945,8 @@ export function Settings({ onNavigate }: { onNavigate: (screen: Screen) => void 
             {settings && <KeyRow service="SteamGridDB" hint={settings.steamGridDbKeyHint} onSave={saveKey} />}
           </div>
         </div>
+
+        <ScreenScraperSettings />
 
         <div className="settings-group">
           <h3 className="settings-heading display">Steam trailers</h3>

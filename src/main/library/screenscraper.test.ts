@@ -1,0 +1,219 @@
+import { mkdir, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { deflateRawSync, crc32 } from 'node:zlib'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+
+const home = vi.hoisted(() => ({ dir: '' }))
+vi.mock('electron', () => ({ app: { getPath: () => home.dir, isPackaged: false }, ipcMain: { handle: () => {} } }))
+vi.mock('./screenscraperDev', () => ({ screenScraperDev: () => ({ devid: 'DEV-ID', devpassword: 'DEV-SECRET' }) }))
+const library = vi.hoisted(() => ({ games: [] as unknown[] }))
+vi.mock('./systems', () => ({ allGames: async () => [...library.games] }))
+const saved = vi.hoisted(() => ({ config: {} as Record<string, unknown> }))
+vi.mock('../config', () => ({
+  loadConfig: async () => saved.config,
+  saveConfig: async (change: unknown) => void Object.assign(saved.config, typeof change === 'function' ? change(saved.config) : change)
+}))
+vi.mock('../history', () => ({ readFavorites: async () => [], readHistory: async () => ({}) }))
+
+const PNG = Buffer.from('\x89PNG\r\n\x1a\n picture', 'latin1')
+const MP4 = Buffer.from('\0\0\0\x18ftypmp42 clip', 'latin1')
+const media = (type: string, region?: string, format = 'png') => ({ type, parent: 'jeu', url: `https://neoclone.screenscraper.fr/api2/mediaJeu.php?devid=DEV-ID&devpassword=DEV-SECRET&ssid=me&sspassword=MY-SECRET&media=${type}(${region ?? ''})`, region, format, size: '900' })
+const SSUSER = { id: 'me', maxthreads: '1', requeststoday: '5', maxrequestsperday: '20000', maxrequestspermin: '3000', requestskotoday: '0', maxrequestskoperday: '2000' }
+const SONIC = {
+  id: '3',
+  notgame: 'false',
+  noms: [{ region: 'ss', text: 'Sonic The Hedgehog 2' }, { region: 'jp', text: 'Sonic 2 JP' }],
+  systeme: { id: '1', text: 'Megadrive' },
+  editeur: { text: 'SEGA' },
+  developpeur: { text: 'Sonic Team' },
+  joueurs: { text: '1-2' },
+  note: { text: '16' },
+  synopsis: [{ langue: 'fr', text: 'Un hérisson' }, { langue: 'en', text: 'Tails &amp; Sonic&#039;s race' }],
+  dates: [{ region: 'jp', text: '1992-11-21' }, { region: 'us', text: '1993-01-02' }],
+  genres: [{ principale: '0', noms: [{ langue: 'en', text: 'Action' }] }, { principale: '1', noms: [{ langue: 'en', text: 'Platform' }] }],
+  rom: { romregions: 'wor' },
+  medias: [media('box-2D', 'jp'), media('box-2D', 'us'), media('wheel-hd', 'wor'), media('ss', 'wor'), media('fanart'), media('support-2D', 'eu'), media('video-normalized', undefined, 'mp4'), { ...media('box-2D', 'us'), parent: 'editeur' }, { ...media('sstitle'), url: 'https://elsewhere.example/steal' }]
+}
+
+let asked: URL[] = []
+let answer: (url: URL) => Response
+const json = (response: object): Response => new Response(JSON.stringify({ response: { ssuser: SSUSER, ...response } }))
+const usual = (url: URL): Response => {
+  if (url.pathname.endsWith('ssuserInfos.php')) return json({})
+  if (url.pathname.endsWith('mediaVideoJeu.php')) return new Response(MP4)
+  if (url.pathname.endsWith('mediaJeu.php')) return new Response(PNG)
+  if (url.pathname.endsWith('jeuInfos.php')) return url.searchParams.get('romnom')?.startsWith('Sonic') || url.searchParams.get('gameid') === '3' ? json({ jeu: SONIC }) : new Response('Erreur : Rom/Iso/Dossier non trouvée !', { status: 404 })
+  return json({ jeux: [{}] })
+}
+
+const game = (name: string, title = name) => ({ id: `genesis:${name}.md`, title, platform: 'genesis', artKey: `genesis:${title}`, path: join(home.dir, 'roms', `${name}.md`) })
+let sonic: ReturnType<typeof game>
+const errors: string[] = []
+
+beforeEach(async () => {
+  vi.resetModules()
+  home.dir = await mkdtemp(join(tmpdir(), 'pistontv-ss-'))
+  process.env.STEAMTV_SCREENSCRAPER = join(home.dir, 'store')
+  process.env.STEAMTV_ESDE_HOME = join(home.dir, 'no-es-de')
+  await mkdir(join(home.dir, 'roms'))
+  sonic = game('Sonic The Hedgehog 2 (USA)', 'Sonic The Hedgehog 2')
+  await writeFile(sonic.path, 'sega')
+  saved.config = {}
+  library.games = [sonic]
+  asked = []
+  answer = usual
+  vi.stubGlobal('fetch', async (url: string | URL) => {
+    asked.push(new URL(url))
+    return answer(new URL(url))
+  })
+  errors.length = 0
+  vi.spyOn(console, 'error').mockImplementation((...args) => void errors.push(args.join(' ')))
+})
+afterEach(async () => {
+  vi.unstubAllGlobals()
+  vi.restoreAllMocks()
+  delete process.env.STEAMTV_SCREENSCRAPER
+  delete process.env.STEAMTV_ESDE_HOME
+  await rm(home.dir, { recursive: true, force: true })
+})
+
+const done = async () => {
+  const { scraperStatus } = await import('./screenscraper')
+  await vi.waitFor(async () => expect((await scraperStatus()).working).toBe(false), { timeout: 4000 })
+  return scraperStatus()
+}
+const everything = async (dir: string): Promise<string> => {
+  const files = await readdir(dir, { recursive: true, withFileTypes: true }).catch(() => [])
+  return (await Promise.all(files.filter((f) => f.isFile()).map((f) => readFile(join(f.parentPath, f.name), 'latin1')))).join('\n')
+}
+
+describe('ScreenScraper', () => {
+  it('signs in, gets each game’s details and pictures, and shows them where ES-DE’s would', async () => {
+    const { signIn } = await import('./screenscraper')
+    await signIn('me', 'MY-SECRET')
+    expect(await done()).toMatchObject({ user: 'me', done: 1, total: 1, found: 1, trouble: null })
+    const { gameMedia, gameText, gameFacts, hasEsdeData } = await import('./esde')
+    expect(await gameText(sonic)).toEqual({ genre: 'Platform', year: 1993, description: "Tails & Sonic's race", developer: 'Sonic Team', publisher: 'SEGA', players: '1-2', rating: 0.8 })
+    expect((await gameFacts('genesis', [sonic])).get(sonic.id)).toEqual({ genre: 'Platform', year: 1993 })
+    const files = await gameMedia(sonic, ['covers', 'marquees', 'screenshots', 'fanart', 'physicalmedia', 'titlescreens', 'videos'])
+    // (No clip until they're switched on; the title screen's address wasn't ScreenScraper's.)
+    expect(Object.keys(files).sort()).toEqual(['covers', 'fanart', 'marquees', 'physicalmedia', 'screenshots'])
+    expect(asked.some((url) => url.hostname === 'elsewhere.example')).toBe(false)
+    // The American box, for a file marked (USA).
+    expect(asked.filter((url) => url.searchParams.get('media')?.startsWith('box-2D')).map((url) => url.searchParams.get('media'))).toEqual(['box-2D(us)'])
+    expect(await hasEsdeData()).toBe(true)
+  })
+
+  it('keeps no password with what it fetched, nor in its errors', async () => {
+    const { signIn } = await import('./screenscraper')
+    await signIn('me', 'MY-SECRET')
+    await done()
+    expect(await everything(join(home.dir, 'store'))).not.toMatch(/SECRET|DEV-ID|https?:/)
+    answer = () => {
+      throw new TypeError(`Failed to fetch https://api.screenscraper.fr/?devpassword=DEV-SECRET&sspassword=MY-SECRET`)
+    }
+    await expect(signIn('me', 'MY-SECRET')).rejects.toThrow('ScreenScraper didn’t answer.')
+    expect(errors.join('\n')).not.toMatch(/SECRET/)
+  })
+
+  it('looks each game up once, a game it doesn’t know too', async () => {
+    library.games = [sonic, game('Homebrew Thing')]
+    const { signIn, scrapeLibrary } = await import('./screenscraper')
+    await signIn('me', 'x')
+    expect(await done()).toMatchObject({ done: 2, found: 1 })
+    const before = asked.length
+    scrapeLibrary(true)
+    await done()
+    expect(asked.length).toBe(before)
+    const { forgetScraped } = await import('./screenscraperStore')
+    await forgetScraped(sonic.id, 'genesis')
+    const { gameMedia } = await import('./esde')
+    expect(await gameMedia(sonic)).toEqual({})
+  })
+
+  it('fetches clips once they’re switched on, without looking the game up again', async () => {
+    const { signIn, setClips } = await import('./screenscraper')
+    await signIn('me', 'x')
+    await done()
+    asked = []
+    await setClips(true)
+    await done()
+    expect(asked.filter((url) => url.pathname.endsWith('jeuInfos.php'))).toEqual([])
+    const { gameMedia } = await import('./esde')
+    expect((await gameMedia(sonic, ['videos'])).videos).toMatch(/\.mp4$/)
+  })
+
+  it('says when the name or password is wrong, and keeps neither', async () => {
+    answer = () => new Response('Erreur de login : Vérifier les identifiants utilisateurs !', { status: 403 })
+    const { signIn } = await import('./screenscraper')
+    await expect(signIn('me', 'nope')).rejects.toThrow('ScreenScraper doesn’t know that name and password.')
+    expect(saved.config.screenScraper).toBeUndefined()
+  })
+
+  it('stops for the day when its lookups are used up, and isn’t asked again by opening a tab', async () => {
+    library.games = [sonic, game('Sonic 3')]
+    answer = (url) => (url.pathname.endsWith('jeuInfos.php') ? new Response('Votre quota', { status: 430 }) : usual(url))
+    const { signIn, scrapeLibrary } = await import('./screenscraper')
+    await signIn('me', 'x')
+    expect(await done()).toMatchObject({ trouble: 'quota', done: 0, total: 2 })
+    const before = asked.length
+    scrapeLibrary()
+    await done()
+    expect(asked.length).toBe(before)
+  })
+
+  it('lets a game be matched by hand, ahead of what was there', async () => {
+    library.games = []
+    const odd = game('hack')
+    const { signIn, chooseMatch, matchOf } = await import('./screenscraper')
+    await signIn('me', 'x')
+    await done()
+    await chooseMatch(odd, '3')
+    expect(await matchOf(odd)).toEqual({ offered: true, name: 'Sonic The Hedgehog 2', none: false })
+    await chooseMatch(odd, null)
+    expect(await matchOf(odd)).toMatchObject({ none: true })
+    const { gameMedia, gameText } = await import('./esde')
+    expect(await gameMedia(odd)).toEqual({})
+    expect(await gameText(odd)).toBeUndefined()
+  })
+
+  it('knows a file by its checksum, a zipped one by what’s inside', async () => {
+    const { romOf } = await import('./screenscraper')
+    expect(await romOf(sonic)).toMatchObject({ name: 'Sonic The Hedgehog 2 (USA).md', size: 4, crc: crc32('sega').toString(16).toUpperCase().padStart(8, '0'), md5: expect.stringMatching(/^[0-9A-F]{32}$/) })
+    const data = Buffer.from('a cartridge')
+    const packed = deflateRawSync(data)
+    const name = Buffer.from('Game.md')
+    const local = Buffer.alloc(30)
+    local.writeUInt32LE(0x04034b50, 0)
+    local.writeUInt16LE(name.length, 26)
+    const entry = Buffer.alloc(46)
+    entry.writeUInt32LE(0x02014b50, 0)
+    entry.writeUInt32LE(crc32(data), 16)
+    entry.writeUInt32LE(packed.length, 20)
+    entry.writeUInt32LE(data.length, 24)
+    entry.writeUInt16LE(name.length, 28)
+    const end = Buffer.alloc(22)
+    end.writeUInt32LE(0x06054b50, 0)
+    end.writeUInt16LE(1, 10)
+    end.writeUInt32LE(entry.length + name.length, 12)
+    end.writeUInt32LE(local.length + name.length + packed.length, 16)
+    const path = join(home.dir, 'roms', 'Game (USA).zip')
+    await writeFile(path, Buffer.concat([local, name, packed, entry, name, end]))
+    expect(await romOf({ ...sonic, path })).toEqual({ name: 'Game (USA).zip', size: data.length, crc: crc32(data).toString(16).toUpperCase().padStart(8, '0') })
+    expect(await romOf({ id: 'ps3:BLUS30443', platform: 'ps3', title: 'Demon’s Souls', path: undefined })).toEqual({ name: 'Demon’s Souls', serial: 'BLUS30443' })
+  })
+
+  it('takes only the same title from a search', async () => {
+    const { titleKey } = await import('./screenscraperApi')
+    expect(titleKey('The Legend of Zelda: Breath of the Wild')).toBe(titleKey('Legend of Zelda, The - Breath of the Wild'))
+    expect(titleKey('Final Fantasy VII (USA)')).toBe(titleKey('Final Fantasy 7'))
+    expect(titleKey('Killzone')).not.toBe(titleKey('Killzone 2'))
+  })
+
+  it('waits for midnight in France when the day’s lookups are gone', async () => {
+    const { nextDay } = await import('./screenscraper')
+    const at = Date.UTC(2026, 11, 28, 22, 30)
+    expect(new Date(nextDay(at)).toISOString()).toBe('2026-12-28T23:10:00.000Z')
+  })
+})

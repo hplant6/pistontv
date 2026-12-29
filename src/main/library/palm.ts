@@ -12,8 +12,11 @@ const DATA = join(homedir(), '.local', 'share', 'steamtv', 'palm')
 const PROGRAM = /\.(prc|pqa|pdb)$/i
 const CARD = /\.(img|bin)$/i
 
-/** The names of the files in a zip, read off its end; undefined when it can't be read. */
-export async function zipNames(path: string): Promise<string[] | undefined> {
+/** The names of the files in a zip; undefined when it can't be read. */
+export const zipNames = (path: string): Promise<string[] | undefined> => zipEntries(path).then((entries) => entries?.map((entry) => entry.name))
+
+/** The files in a zip, each with its size and checksum, read off its end (nothing's unpacked); undefined when it can't be read. */
+export async function zipEntries(path: string): Promise<{ name: string; size: number; crc: string }[] | undefined> {
   const file = await openFile(path).catch(() => undefined)
   if (!file) return undefined
   try {
@@ -23,13 +26,17 @@ export async function zipNames(path: string): Promise<string[] | undefined> {
     const end = tail.lastIndexOf(Buffer.from('PK\x05\x06'))
     if (end < 0 || end + 22 > tail.length) return undefined
     const list = await read(tail.readUInt32LE(end + 16), tail.readUInt32LE(end + 12))
-    const names: string[] = []
+    const entries: { name: string; size: number; crc: string }[] = []
     for (let at = 0; at + 46 <= list.length && list.readUInt32LE(at) === 0x02014b50; ) {
       const length = list.readUInt16LE(at + 28)
-      names.push(list.toString('utf8', at + 46, at + 46 + length))
+      entries.push({
+        name: list.toString('utf8', at + 46, at + 46 + length),
+        size: list.readUInt32LE(at + 24),
+        crc: list.readUInt32LE(at + 16).toString(16).toUpperCase().padStart(8, '0')
+      })
       at += 46 + length + list.readUInt16LE(at + 30) + list.readUInt16LE(at + 32)
     }
-    return names
+    return entries
   } catch {
     return undefined
   } finally {

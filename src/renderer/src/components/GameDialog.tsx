@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
-import type { AppDetails, GameOptions, PlaylistPlace, SteamGameDetails } from '../../../shared/types'
+import type { AppDetails, GameOptions, PlaylistPlace, ScraperMatch, SteamGameDetails } from '../../../shared/types'
 import calendar from '../assets/calendar.svg'
 import clock from '../assets/clock.svg'
 import drive from '../assets/drive.svg'
@@ -26,7 +26,7 @@ const APP_CARD = /^(app|shortcut):/
 /** Delete waits this long for its second press. */
 const CONFIRM_MS = 4000
 
-type Step = 'menu' | 'emulator' | 'rename' | 'playlists' | 'newPlaylist'
+type Step = 'menu' | 'emulator' | 'rename' | 'playlists' | 'newPlaylist' | 'match' | 'matchSearch'
 
 const message = (err: unknown): string =>
   (err instanceof Error ? err.message : String(err)).replace(/^Error invoking remote method '[^']+': (Error: )?/, '')
@@ -368,6 +368,12 @@ function Game({ id, card, start, onClose }: { id: string; card: HTMLElement; sta
   }
   const [confirming, setConfirming] = useState(false)
   const [busy, setBusy] = useState(false)
+  // ScreenScraper's match for it, and the others it might be (null while they're looked up).
+  const [match, setMatch] = useState<{ offered: boolean; name?: string; none?: boolean } | null>(null)
+  const [matches, setMatches] = useState<ScraperMatch[] | null>(null)
+  useEffect(() => {
+    window.steamtv.scraper.match(id).then(setMatch, () => undefined)
+  }, [id])
   const playlists = usePlaylistCount(id, step)
 
   useEffect(() => {
@@ -381,18 +387,18 @@ function Game({ id, card, start, onClose }: { id: string; card: HTMLElement; sta
   const backToMenu = useCallback(() => setStep('menu'), [])
   useCloseKeys(
     onClose,
-    step === 'emulator' || (step === 'playlists' && start === 'menu') ? backToMenu : undefined,
-    step === 'rename' || step === 'newPlaylist'
+    step === 'emulator' || step === 'match' || (step === 'playlists' && start === 'menu') ? backToMenu : undefined,
+    step === 'rename' || step === 'newPlaylist' || step === 'matchSearch'
   )
 
   // The cursor starts on the first row, or on the emulator in use (Playlists places its own).
   useEffect(() => {
-    if (!options || step === 'rename' || step === 'newPlaylist' || step === 'playlists') return
+    if (!options || step === 'rename' || step === 'newPlaylist' || step === 'matchSearch' || step === 'playlists') return
     const el =
       (step === 'emulator' && panel.current?.querySelector<HTMLElement>('[aria-checked="true"]')) ||
       panel.current?.querySelector<HTMLElement>('[data-focusable]')
     if (el) focus(el)
-  }, [options, step])
+  }, [options, step, matches])
 
   useEffect(() => {
     if (!confirming) return
@@ -434,6 +440,28 @@ function Game({ id, card, start, onClose }: { id: string; card: HTMLElement; sta
     window.dispatchEvent(new CustomEvent(ARTWORK_EVENT, { detail: card }))
   }
 
+  const findMatches = (query?: string): void => {
+    setMatches(null)
+    setStep('match')
+    window.steamtv.scraper.matches(id, query).then(setMatches, (err: unknown) => {
+      toast(message(err))
+      setStep('menu')
+    })
+  }
+
+  const chooseMatch = (chosen: ScraperMatch | null): void => {
+    if (busy) return
+    setBusy(true)
+    if (chosen) toast(`Getting ${chosen.name} from ScreenScraper`)
+    window.steamtv.scraper
+      .choose(id, chosen?.id ?? null)
+      .then(() => {
+        toast(chosen ? `Matched to ${chosen.name}` : 'ScreenScraper’s details are off this game')
+        onClose()
+      })
+      .catch(fail)
+  }
+
   const remove = (): void => {
     if (!options || busy) return
     if (!confirming) return setConfirming(true)
@@ -458,6 +486,17 @@ function Game({ id, card, start, onClose }: { id: string; card: HTMLElement; sta
       />
     )
 
+  if (step === 'matchSearch' && options)
+    return (
+      <OnScreenKeyboard
+        title="Find it on ScreenScraper"
+        prompt="The game’s name"
+        initial={options.title}
+        onDone={(name) => (name.trim() ? findMatches(name.trim()) : setStep('match'))}
+        onCancel={() => setStep('match')}
+      />
+    )
+
   if (step === 'newPlaylist' && options)
     return <NewPlaylistKeyboard gameId={id} gameTitle={options.title} place={newPlace} onDone={(made) => (made ? onClose() : setStep('playlists'))} />
 
@@ -469,7 +508,7 @@ function Game({ id, card, start, onClose }: { id: string; card: HTMLElement; sta
       title={options?.title}
       cover={options?.cover}
       facts={options ? [...playFacts(options.playtime, options.lastPlayed), [drive, 'Size', size(options.files.bytes)]] : undefined}
-      heading={step === 'emulator' ? 'Choose emulator' : step === 'playlists' ? 'Playlists' : 'Game settings'}
+      heading={step === 'emulator' ? 'Choose emulator' : step === 'playlists' ? 'Playlists' : step === 'match' ? 'Which game is it?' : 'Game settings'}
       error={error}
       footer={options && step === 'playlists' && <NewPlaylistButtons gameId={id} onNew={newPlaylist} />}
     >
@@ -492,6 +531,7 @@ function Game({ id, card, start, onClose }: { id: string; card: HTMLElement; sta
               () => (options.emulators.length > 1 ? setStep('emulator') : toast(`No other emulator for this game is installed`))
             )}
             {row('Change artwork', options.cover ? 'Replace the cover' : 'No cover yet', replaceArt)}
+            {match?.offered && row('Fix its details', match.name ? `ScreenScraper has it as ${match.name}` : match.none ? 'ScreenScraper didn’t know it' : 'Find it on ScreenScraper', () => findMatches())}
             {recentsRow(id, options.title, options.lastPlayed, onClose)}
             {row(
               confirming ? 'Press A again to delete' : 'Delete files',
@@ -500,6 +540,22 @@ function Game({ id, card, start, onClose }: { id: string; card: HTMLElement; sta
                 : confirming && `${options.files.count} ${options.files.count === 1 ? 'file' : 'files'} · ${size(options.files.bytes)} · can’t be undone`,
               remove,
               confirming ? ' danger' : ''
+            )}
+          </>
+        )}
+        {step === 'match' && (
+          <>
+            {busy && <p className="dialog-message">Getting its details and pictures…</p>}
+            {!busy && !matches && <p className="dialog-message">Asking ScreenScraper…</p>}
+            {!busy && matches && (
+              <>
+                {matches.length === 0 && <p className="dialog-message">Nothing by that name.</p>}
+                {matches.map((m) => (
+                  <div key={m.id}>{row(m.name, [m.year, m.publisher].filter(Boolean).join(' · '), () => chooseMatch(m))}</div>
+                ))}
+                {row('Search by another name', '', () => setStep('matchSearch'))}
+                {row('None of these', 'Leave ScreenScraper’s details off it', () => chooseMatch(null))}
+              </>
             )}
           </>
         )}

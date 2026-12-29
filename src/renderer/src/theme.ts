@@ -204,15 +204,21 @@ export function useTheme(): ThemeId {
   return theme
 }
 
-// Whether ES-DE has scraped data on this box (asked once): the Shelf is offered, and shown, only then.
+// Whether games' details have been scraped on this box, by ES-DE or pistonTV: the Shelf is offered, and shown, only then.
 let esde = false
-void (typeof window !== 'undefined' && window.steamtv?.esdeAvailable ? window.steamtv.esdeAvailable() : Promise.resolve(false)).then((found) => {
-  if (!found) return
-  esde = true
-  window.dispatchEvent(new Event(THEME_CHANGED_EVENT))
-}, () => undefined)
+function askScraped(): void {
+  if (esde || typeof window === 'undefined' || !window.steamtv?.esdeAvailable) return
+  window.steamtv.esdeAvailable().then((found) => {
+    if (!found || esde) return
+    esde = true
+    window.dispatchEvent(new Event(THEME_CHANGED_EVENT))
+  }, () => undefined)
+}
+askScraped()
+// ScreenScraper's first finds may bring it while pistonTV is open.
+if (typeof window !== 'undefined') window.steamtv?.scraper?.onStatus((status) => status.found > 0 && askScraped())
 
-/** Whether ES-DE has scraped data here (the Shelf's pictures), re-rendering once that's known. */
+/** Whether games' details have been scraped here (the Shelf's pictures), re-rendering once that's known. */
 export function useEsde(): boolean {
   const [found, setFound] = useState(esde)
   useEffect(() => {
@@ -223,7 +229,7 @@ export function useEsde(): boolean {
   return found
 }
 
-/** Slate's Top of Home as it shows: a saved Shelf without ES-DE's pictures is the starting point's. */
+/** Slate's Top of Home as it shows: a saved Shelf without scraped pictures is the starting point's. */
 export function shownHome(home: ThemeHome): ThemeHome {
   return home === 'shelf' && !esde ? (SLATE_DEFAULT.home === 'shelf' ? 'rows' : SLATE_DEFAULT.home) : home
 }

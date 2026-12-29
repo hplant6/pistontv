@@ -10,6 +10,7 @@ What pistonTV sends over the internet, what it keeps on the box, and how to clea
 | Your location, if you haven't chosen one | ipwho.is | Your internet address, which it turns into a rough location (usually your town) |
 | Choosing a place in Settings | Open-Meteo | The name you type |
 | Game art | SteamGridDB, the libretro thumbnail library, and Brave or DuckDuckGo image search when you search for art | The game's name, plus your API key for SteamGridDB or Brave if you added one |
+| Console games' details, pictures and clips, if you sign in to ScreenScraper | ScreenScraper.fr | The game's file name, size and checksum (or its title), and your ScreenScraper name and password. They're kept in pistonTV's settings on this machine |
 | Artists' photos on the Music tab | Deezer | Each artist's name |
 | Updates | GitHub | A check for a newer release; GitHub sees your internet address, as any website does |
 | Voice search | Hugging Face, once | The speech model downloads the first time. What you say is turned into words on the box. Without Claude Code, those words go nowhere |

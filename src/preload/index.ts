@@ -1,5 +1,5 @@
 import { contextBridge, ipcRenderer } from 'electron'
-import type { ClaudeEvent, SpokenLine, ClaudeLoginState, GooglePhotosProgress, MusicIndexStatus, SteamTvApi, TranslatorEvent, UpdateState, VoicePurpose, VoiceState, ArtProgress } from '../shared/types'
+import type { ClaudeEvent, SpokenLine, ClaudeLoginState, GooglePhotosProgress, MusicIndexStatus, ScraperStatus, SteamTvApi, TranslatorEvent, UpdateState, VoicePurpose, VoiceState, ArtProgress } from '../shared/types'
 
 const api: SteamTvApi = {
   isSteamDeck: ipcRenderer.sendSync('device:isSteamDeck') === true,
@@ -398,6 +398,20 @@ const api: SteamTvApi = {
     const listener = (_event: Electron.IpcRendererEvent, id: string): void => callback(id)
     ipcRenderer.on('spotlight:changed', listener)
     return () => ipcRenderer.removeListener('spotlight:changed', listener)
+  },
+  scraper: {
+    status: () => ipcRenderer.invoke('scraper:status'),
+    onStatus: (callback) => {
+      const listener = (_event: unknown, status: ScraperStatus): void => callback(status)
+      ipcRenderer.on('scraper:status', listener)
+      return () => void ipcRenderer.removeListener('scraper:status', listener)
+    },
+    signIn: (user, password) => ipcRenderer.invoke('scraper:signIn', user, password),
+    signOut: () => ipcRenderer.invoke('scraper:signOut'),
+    setClips: (on) => ipcRenderer.invoke('scraper:setClips', on),
+    match: (id) => ipcRenderer.invoke('scraper:match', id),
+    matches: (id, query) => ipcRenderer.invoke('scraper:matches', id, query),
+    choose: (id, match) => ipcRenderer.invoke('scraper:choose', id, match)
   },
   esdeAvailable: () => ipcRenderer.invoke('esde:available'),
   consoles: {

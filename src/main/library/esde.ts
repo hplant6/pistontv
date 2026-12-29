@@ -3,12 +3,12 @@ import { readdir, readFile, stat } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { basename, extname, join } from 'node:path'
 import { mainGenre } from '../../shared/genres'
+import { hasScraped, scrapedFiles, scrapedGame, type ScrapedGame } from './screenscraperStore'
 
 // What ES-DE's scrapers saved about each game: its gamelist.xml per system (genre, release year,
 // description, who made it) and the pictures and videos in its downloaded_media folder (box art,
-// fanart, the logo it calls a marquee, screenshots). Read, never changed. A stand-in for scraping
-// ourselves (ScreenScraper) until pistonTV has its own developer access: a game ES-DE hasn't
-// scraped just has none of it.
+// fanart, the logo it calls a marquee, screenshots). Read, never changed. What pistonTV scraped itself
+// (screenscraper.ts) fills in whatever ES-DE hasn't, here, so everything that shows one shows the other.
 
 /** ES-DE's folders for each tab's games, where its names differ (or there are several). */
 const SYSTEMS: Record<string, string[]> = {
@@ -141,7 +141,25 @@ function matcher<T extends { path: string; name: string }>(entries: T[]): (game:
 }
 
 /** Each game's genre and year where ES-DE has them, by id: matched by its file's name, else its title. */
-export async function gameFacts(platform: string, games: Lookup[]): Promise<Map<string, GameFacts>> {
+export async function gameFacts(platform: string, games: (Lookup & { platform?: string })[]): Promise<Map<string, GameFacts>> {
+  const facts = await esdeFacts(platform, games)
+  for (const game of games) {
+    const own = await scrapedGame({ id: game.id, platform: game.platform ?? platform })
+    if (!own?.genre && !own?.year) continue
+    const { genre, year } = merged(facts.get(game.id), own)
+    facts.set(game.id, { genre, year })
+  }
+  return facts
+}
+
+/** ES-DE's words about a game with pistonTV's own filling the gaps (a match made by hand goes first). */
+function merged(esde: GameText | undefined, own: ScrapedGame): GameText {
+  const [first, second] = own.manual ? [own, esde] : [esde, own]
+  const of = <K extends keyof GameText>(key: K): GameText[K] => first?.[key] ?? second?.[key]
+  return { genre: of('genre'), year: of('year'), description: of('description'), developer: of('developer'), publisher: of('publisher'), players: of('players'), rating: of('rating') }
+}
+
+async function esdeFacts(platform: string, games: Lookup[]): Promise<Map<string, GameFacts>> {
   const entries = (await Promise.all((SYSTEMS[platform] ?? [platform]).map(readGamelist))).flat().filter((e) => e.genre || e.year)
   const facts = new Map<string, GameFacts>()
   if (!entries.length) return facts
@@ -172,11 +190,21 @@ export async function gameTexts(games: (Lookup & { platform: string })[]): Promi
       if (entry) texts.set(game.id, entry)
     }
   }
+  for (const game of games) {
+    const own = await scrapedGame(game)
+    if (own?.gameId) texts.set(game.id, merged(texts.get(game.id), own))
+  }
   return texts
 }
 
-/** Everything ES-DE's gamelist says about one game (for the Spotlight and the details), or nothing. */
+/** Everything known about one game (for the Spotlight and the details), or nothing. */
 export async function gameText(game: Lookup & { platform: string }): Promise<GameText | undefined> {
+  const [esde, own] = await Promise.all([esdeText(game), scrapedGame(game)])
+  return own?.gameId ? merged(esde, own) : esde
+}
+
+/** What ES-DE's gamelist says about it. */
+export async function esdeText(game: Lookup & { platform: string }): Promise<GameText | undefined> {
   const entries = (await Promise.all(systemsFor(game).map(readGamelist))).flat()
   const entry = entries.length ? matcher(entries)(game) : undefined
   if (!entry) return undefined
@@ -229,8 +257,15 @@ function mediaFinder(dir: string): Promise<(game: Lookup) => { path: string } | 
 
 export type GameMedia = Partial<Record<MediaKind, string>>
 
-/** The files ES-DE has for a game, by kind (paths on disk). */
+/** The files there are for a game, by kind (paths on disk): ES-DE's, and pistonTV's own where it has none (first, for a match made by hand). */
 export async function gameMedia(game: Lookup & { platform: string }, kinds: MediaKind[] = ['covers', 'fanart', 'marquees', 'screenshots']): Promise<GameMedia> {
+  const [esde, record] = await Promise.all([esdeMedia(game, kinds), scrapedGame(game)])
+  const own = scrapedFiles(game.platform, record, kinds)
+  return record?.manual ? { ...esde, ...own } : { ...own, ...esde }
+}
+
+/** The files ES-DE has for a game. */
+export async function esdeMedia(game: Lookup & { platform: string }, kinds: MediaKind[]): Promise<GameMedia> {
   const root = await mediaDir()
   const media: GameMedia = {}
   // Every kind at once: the first time, each is a folder to read, slow on a network drive.
@@ -270,11 +305,12 @@ export function forgetMedia(): void {
   mediaCache.clear()
 }
 
-/** Whether ES-DE has scraped anything here: a gamelist with a description, or media. Kept a minute. */
+/** Whether anything's been scraped here: by pistonTV, or a gamelist with a description or media of ES-DE's. Kept a minute. */
 let available: { at: number; value: Promise<boolean> } | null = null
 export function hasEsdeData(): Promise<boolean> {
   if (available && Date.now() - available.at < 60_000) return available.value
   const value = (async () => {
+    if (await hasScraped()) return true
     const media = await mediaDir()
     for (const system of await readdir(media).catch(() => [])) {
       if ((await readdir(join(media, system)).catch(() => [])).length) return true

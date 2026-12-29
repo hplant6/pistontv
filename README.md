@@ -128,6 +128,7 @@ Each console's tab shows that console turning slowly at the top of its list on t
 
 **Art**
 - Covers from [SteamGridDB](https://www.steamgriddb.com/) (with a free API key) and the libretro thumbnails, and what [ES-DE](https://es-de.org/) has scraped, if you use it
+- Every console game's story, year, players and rating, with its box, logo, fanart, screenshots and gameplay clip, from [ScreenScraper](https://www.screenscraper.fr/) (with your own free account, in **Settings → Artwork**)
 - Pick any game's art by hand: SteamGridDB, RetroArch's box art, or a web image search (with a free [Brave Search API](https://brave.com/search/api/) key, added in **Settings → Artwork**)
 
 **Around the room**

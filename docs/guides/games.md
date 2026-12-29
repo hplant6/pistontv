@@ -129,6 +129,7 @@ Press **Start** on a console game. It shows its playtime, when you last played i
 | **Change name** | Rename it, if the file name reads badly |
 | **Change emulator** | Open it in a different emulator or RetroArch core, where there's more than one |
 | **Change artwork** | Pick its cover from SteamGridDB, RetroArch's box art, or a web search |
+| **Fix its details** | Choose the right game on ScreenScraper, if you're signed in to it |
 | **Delete files** | Remove it from the drive. Press **A** twice; it can't be undone |
 
 Press **Start** on a **Steam** game for its playtime, when you last played it, its achievements and its size, then:

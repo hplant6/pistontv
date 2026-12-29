@@ -19,6 +19,7 @@ import { OnScreenKeyboard } from './Keyboard'
 import { LocationDialog, WEATHER_CHANGED_EVENT } from './LocationDialog'
 import { MediaServerSettings } from './MediaServerSettings'
 import { openTerminal, TERMINAL_CLOSED_EVENT, TERMINAL_CLOSE_EVENT } from './TerminalApp'
+import { ScreenScraperSignIn, useScraper } from './ScreenScraperSettings'
 import { toast } from './Toast'
 import { assistantNow, assistantProgram, setAssistant, useAssistant } from '../assistant'
 
@@ -46,7 +47,7 @@ const SLIDES = ['welcome', 'art', 'consoles', 'video', 'music', 'claude'] as con
 type Slide = (typeof SLIDES)[number]
 
 /** Another window over the slides: one at a time holds the cursor. */
-type Over = 'location' | 'key' | 'folder-games' | 'share-video' | 'folder-video' | 'share-music' | 'phone' | 'copy-music' | 'terminal' | null
+type Over = 'location' | 'key' | 'scraper' | 'folder-games' | 'share-video' | 'folder-video' | 'share-music' | 'phone' | 'copy-music' | 'terminal' | null
 
 /** Each slide's state, for its badge: connected (and what), or not yet (null). */
 type Status = Record<Slide, string | null>
@@ -54,8 +55,9 @@ type Status = Record<Slide, string | null>
 const plural = (n: number, one: string): string => `${n.toLocaleString()} ${one}${n === 1 ? '' : 's'}`
 
 async function readStatus(): Promise<Status> {
-  const [settings, location, folders, accounts, sources, claude, consoles] = await Promise.all([
+  const [settings, scraper, location, folders, accounts, sources, claude, consoles] = await Promise.all([
     window.steamtv.getSettings(),
+    window.steamtv.scraper.status().catch(() => null),
     window.steamtv.location.get(),
     window.steamtv.media.localFolders().catch(() => []),
     window.steamtv.media.accounts().catch(() => []),
@@ -68,7 +70,7 @@ async function readStatus(): Promise<Status> {
   const videos = [videoFolders && plural(videoFolders, 'folder'), ...accounts.map((a) => a.serverName)].filter(Boolean)
   return {
     welcome: location.place ? `Weather for ${location.place}` : null,
-    art: settings.steamGridDbKeyHint ? 'SteamGridDB connected' : null,
+    art: [settings.steamGridDbKeyHint && 'SteamGridDB', scraper?.user && 'ScreenScraper'].filter(Boolean).join(' and ').replace(/.+/, '$& connected') || null,
     consoles: consolesReady(consoles),
     video: videos.length ? videos.join(' · ') : null,
     music: songs ? `${plural(songs, 'song')} in your library` : null,
@@ -156,7 +158,7 @@ function Slides({ onClose }: { onClose: () => void }) {
           </div>
           <div className="onboarding-body">
             {slide === 'welcome' && <WelcomeSlide onPlace={() => setOver('location')} />}
-            {slide === 'art' && <ArtSlide connected={!!connected} onKey={() => setOver('key')} />}
+            {slide === 'art' && <ArtSlide keyed={!!status?.art?.includes('SteamGridDB')} onKey={() => setOver('key')} onScraper={() => setOver('scraper')} />}
             {slide === 'consoles' && <ConsolesSlide onChoose={() => setOver('folder-games')} />}
             {slide === 'video' && <VideoSlide onShare={() => setOver('share-video')} onFolder={() => setOver('folder-video')} onChange={recheck} />}
             {slide === 'music' && <MusicSlide onShare={() => setOver('share-music')} onPhone={() => setOver('phone')} onCopy={() => setOver('copy-music')} />}
@@ -177,6 +179,7 @@ function Slides({ onClose }: { onClose: () => void }) {
         </OverStage>
       )}
       {over === 'key' && <KeyWindow onClose={back} />}
+      {over === 'scraper' && <ScreenScraperSignIn onClose={back} />}
       {over === 'folder-games' && (
         <OverStage>
           <FolderPicker onClose={back} />
@@ -299,17 +302,25 @@ function WelcomeSlide({ onPlace }: { onPlace: () => void }) {
   )
 }
 
-/** 2. Art for your games: a SteamGridDB key (a free account), got on a phone from the QR code. */
-function ArtSlide({ connected, onKey }: { connected: boolean; onKey: () => void }) {
+/** 2. Art for your games: a SteamGridDB key (a free account), got on a phone from the QR code, and a ScreenScraper account for console games. */
+function ArtSlide({ keyed, onKey, onScraper }: { keyed: boolean; onKey: () => void; onScraper: () => void }) {
+  const scraper = useScraper()
   const { url, steps } = KEY_SERVICES.steamgriddb
   return (
     <Page
       title="Art for your games"
-      intro="pistonTV gets covers, logos and wide banners for your games and apps from SteamGridDB. Its key is free and takes a minute: get it on your phone, then type it in here."
+      intro="pistonTV gets covers, logos and wide banners for your games and apps from SteamGridDB. Its key is free and takes a minute: get it on your phone, then type it in here. A ScreenScraper account, free too, adds each console game’s story, logo and screenshots."
     >
       <KeyHelp url={url} steps={steps} />
       <div className="setting-list">
-        <Row label={connected ? 'Change the API key' : 'Add API key'} detail="Free from SteamGridDB" onSelect={onKey} />
+        <Row label={keyed ? 'Change the API key' : 'Add API key'} detail="Free from SteamGridDB" onSelect={onKey} />
+        {scraper?.available && (
+          <Row
+            label={scraper.user ? 'Change ScreenScraper account' : 'Sign in to ScreenScraper'}
+            detail="Console games’ stories, logos and screenshots · free at screenscraper.fr"
+            onSelect={onScraper}
+          />
+        )}
       </div>
     </Page>
   )
