@@ -18,12 +18,13 @@ describe('the loader’s engine', () => {
     for (const pose of turn) expect(pose.ring.y - ENGINE.ring.radius - ENGINE.ring.line / 2).toBeGreaterThan(pose.foot)
   })
 
-  it('keeps the circle out of the ring’s hole, its ends under the ring', () => {
-    const { circle, ring } = ENGINE
-    const crank = -turn[0].ring.y
-    const away = Math.sqrt(circle.radius ** 2 + crank ** 2 - 2 * circle.radius * crank * Math.cos((circle.open * Math.PI) / 180))
-    expect(away).toBeGreaterThan(ring.radius - ring.line / 2 + 1)
-    expect(away).toBeLessThan(ring.radius + ring.line / 2 - 1)
+  it('sits in the middle of its box', () => {
+    const { box, walls, circle } = ENGINE
+    const over = walls.top - walls.line / 2 - box.y
+    const under = box.y + box.height - (circle.radius + circle.line / 2)
+    const dip = box.y + box.height - Math.max(...turn.map((pose) => pose.ring.y + ENGINE.ring.radius + ENGINE.ring.line / 2))
+    expect(over).toBeGreaterThan(dip)
+    expect(over).toBeLessThan(under)
   })
 
   it('lights the ridges at the top of the stroke, and carries on without a jump', () => {

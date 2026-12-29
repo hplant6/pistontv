@@ -1498,39 +1498,32 @@ button {
 }
 
 /* The pen's 12px dots on a 20px-radius path, scaled up for a TV. */
-/* pistonTV's loader (PistonLoader.tsx): a brown piston, its walls and circle a shade off the panels, its ridges the
-   logo's stripes (Henry 2026-12-29). Slate has its greys, and one accent, so there the ridges are three shades of it. */
+/* pistonTV's loader (PistonLoader.tsx): white at different strengths, so it shows on any backdrop, its ridges the
+   logo's stripes (Henry 2026-12-29). Slate has one accent, so there they're three shades of it. */
 .piston-loader {
   --ridge-low: #ffc420;
   --ridge-middle: #ee960d;
   --ridge-top: #e15a3a;
-  --engine-frame: #544434;
   flex: none;
   display: block;
-  color: #75624f;
+  color: var(--color-text);
 }
 
 :root[data-theme='slate'] .piston-loader {
   --ridge-low: var(--color-accent);
   --ridge-middle: color-mix(in srgb, var(--color-accent) 80%, black);
   --ridge-top: color-mix(in srgb, var(--color-accent) 60%, black);
-  --engine-frame: color-mix(in srgb, var(--color-text) 24%, var(--color-base));
-  color: color-mix(in srgb, var(--color-text) 45%, var(--color-base));
-}
-
-.piston-loader-frame {
-  stroke: var(--engine-frame);
 }
 
 .piston-loader-ridge {
   fill: var(--ridge-low);
 }
 
-.piston-loader-ridge:nth-of-type(3) {
+.piston-loader-ridge:nth-of-type(2) {
   fill: var(--ridge-middle);
 }
 
-.piston-loader-ridge:nth-of-type(4) {
+.piston-loader-ridge:nth-of-type(3) {
   fill: var(--ridge-top);
 }
 
@@ -11273,8 +11266,8 @@ button {
   margin-top: 0;
 }
 
-/* The artwork indicator (ArtProgress.tsx): a frosted pill in the bottom-right corner, out of
-   the toast's way (bottom middle), while covers and tiles download. */
+/* The artwork indicator (ArtProgress.tsx): a slim frosted pill in the bottom-right corner, out of
+   the toast's way (bottom middle), while covers and tiles download. The piston leads. */
 .art-progress {
   position: absolute;
   right: 36px;
@@ -11283,9 +11276,8 @@ button {
   display: flex;
   align-items: center;
   gap: 16px;
-  min-width: 340px;
-  padding: 14px 22px 14px 16px;
-  border-radius: var(--card-radius);
+  padding: 8px 28px 8px 22px;
+  border-radius: 999px;
   background: var(--frost-fill);
   backdrop-filter: var(--frost-blur);
   box-shadow: var(--frost-shadow);
@@ -11330,25 +11322,39 @@ button {
   font-size: var(--text-small);
 }
 
+.art-progress:has(.lookups-ring) {
+  padding-right: 13px;
+}
+
+/* As tall as with the piston. */
+.art-progress.done {
+  min-height: 70px;
+}
+
 .art-progress-text {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 9px;
   min-width: 0;
 }
 
-.art-progress-title {
-  font-size: var(--text-body);
-}
-
-.art-progress-detail {
+/* What it's doing, and how far it's got at the line's end; wide enough that the pill keeps its size as it counts. */
+.art-progress-line {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 20px;
+  min-width: 270px;
   font-size: var(--text-small);
-  opacity: 0.7;
   white-space: nowrap;
 }
 
+.art-progress-count {
+  font-variant-numeric: tabular-nums;
+  opacity: 0.7;
+}
+
 .art-progress-bar {
-  width: 260px;
   height: 4px;
   border-radius: 2px;
   overflow: hidden;
@@ -11412,38 +11418,8 @@ button {
   background: #e5484d;
 }
 
-/* The corner's overlay while ScreenScraper's at work: a pill. The piston leads; the lookups left are quieter, in
-   the text's own color (Henry 2026-12-29). */
-.art-progress.scraping {
-  min-width: 0;
-  padding: 8px 13px 8px 22px;
-  border-radius: 999px;
-}
-
-.scraping .art-progress-text {
-  gap: 9px;
-}
-
-.scraping .art-progress-bar {
-  width: 100%;
-}
-
-/* What it's doing, and how far it's got at the line's end; wide enough that the pill keeps its size as it counts. */
-.art-progress-line {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 20px;
-  min-width: 270px;
-  font-size: var(--text-small);
-  white-space: nowrap;
-}
-
-.art-progress-count {
-  font-variant-numeric: tabular-nums;
-  opacity: 0.7;
-}
-
+/* The lookups left, at the end of the corner's pill while it scrapes: quieter than the piston, in the text's own
+   color (Henry 2026-12-29). */
 .lookups-ring {
   --ring: color-mix(in srgb, currentColor 75%, transparent);
   position: relative;

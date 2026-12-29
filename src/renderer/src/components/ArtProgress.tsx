@@ -1,14 +1,15 @@
 import { useEffect, useRef, useState } from 'react'
 import type { ArtProgress as Progress } from '../../../shared/types'
+import { artTitle } from '../artTitle'
 import { LookupsRing } from './LookupsLeft'
 import { PistonLoader } from './PistonLoader'
 import { useScraper } from './ScreenScraperSettings'
 
-// The artwork indicator: a small pill in the bottom-right corner while covers, app tiles and
-// artist photos download in the background ("Getting artwork · SNES · 120 of 800"), so a
-// card showing only its name reads as "on its way", not "missing". It waits a moment before
-// showing (a few covers that arrive at once don't flash it), and says "Artwork up to date"
-// briefly when it's done. While ScreenScraper's at work, it's slimmer, with how many of the day's lookups are left (Henry 2026-12-29). The counts come from main (artProgress.ts).
+// The artwork indicator: a slim pill in the bottom-right corner while covers, app tiles, artist photos and
+// ScreenScraper's details download in the background ("Getting SNES artwork · 120 of 800"), so a card showing only
+// its name reads as "on its way", not "missing". It waits a moment before showing (a few covers that arrive at once
+// don't flash it), and says "Artwork up to date" briefly when it's done. The same pill whatever's being got (Henry
+// 2026-12-29); ScreenScraper's ends with the day's lookups left. The counts come from main (artProgress.ts).
 
 /** Not shown for downloads over this quickly. */
 const SHOW_AFTER_MS = 800
@@ -65,27 +66,10 @@ export function ArtProgress() {
   if (view.kind === 'hidden') return null
   const done = view.kind === 'done'
   const p = view.kind === 'working' ? view.progress : null
-  const count = view.kind === 'done' ? view.count : 0
-  const fraction = p && p.total ? p.done / p.total : 1
-  // ScreenScraper's: slimmer, with how many of the day's lookups are left in a ring at its end.
-  if (p && scraper?.working && scraper.perDay)
-    return (
-      <div className="art-progress scraping" role="status" aria-live="polite">
-        <PistonLoader height={54} />
-        <span className="art-progress-text">
-          <span className="art-progress-line">
-            <span>Scraping games</span>
-            <span className="art-progress-count">
-              {p.done.toLocaleString('en-US')} of {p.total.toLocaleString('en-US')}
-            </span>
-          </span>
-          <span className="art-progress-bar">
-            <span style={{ width: `${Math.round(fraction * 100)}%` }} />
-          </span>
-        </span>
-        <LookupsRing status={scraper} />
-      </div>
-    )
+  const fraction = p?.total ? p.done / p.total : 0
+  // ScreenScraper's has how many of the day's lookups are left at its end, once it's said.
+  const scraping = !!p && (p.label === 'ScreenScraper' || !!scraper?.working)
+  const count = view.kind === 'done' ? `${view.count.toLocaleString('en-US')} checked` : `${view.progress.done.toLocaleString('en-US')} of ${view.progress.total.toLocaleString('en-US')}`
   return (
     <div className={`art-progress${done ? ' done' : ''}`} role="status" aria-live="polite">
       {done ? (
@@ -96,14 +80,15 @@ export function ArtProgress() {
         <PistonLoader height={54} />
       )}
       <span className="art-progress-text">
-        <span className="art-progress-title">{done ? 'Artwork up to date' : 'Getting artwork'}</span>
-        <span className="art-progress-detail">
-          {p ? `${p.label} · ${p.done.toLocaleString('en-US')} of ${p.total.toLocaleString('en-US')}` : `${count.toLocaleString('en-US')} checked`}
+        <span className="art-progress-line">
+          <span className="art-progress-title">{done ? 'Artwork up to date' : scraping ? 'Scraping games' : artTitle(p!.label)}</span>
+          <span className="art-progress-count">{count}</span>
         </span>
         <span className="art-progress-bar">
           <span style={{ width: `${Math.round(fraction * 100)}%` }} />
         </span>
       </span>
+      {scraping && scraper && <LookupsRing status={scraper} />}
     </div>
   )
 }

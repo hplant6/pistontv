@@ -8,7 +8,7 @@ const home = vi.hoisted(() => ({ dir: '' }))
 vi.mock('electron', () => ({ app: { getPath: () => home.dir, isPackaged: false }, ipcMain: { handle: () => {} } }))
 vi.mock('./screenscraperDev', () => ({ screenScraperDev: () => ({ devid: 'DEV-ID', devpassword: 'DEV-SECRET' }) }))
 const library = vi.hoisted(() => ({ games: [] as unknown[], lists: undefined as unknown[] | undefined }))
-vi.mock('./systems', () => ({ gamesByConsole: async () => library.lists ?? [{ id: 'genesis', label: 'Genesis', games: [...library.games] }] }))
+vi.mock('./systems', () => ({ gamesOnTab: async (_config: unknown, tab: string) => (tab === 'custom:mine' ? [library.games[0]] : []), gamesByConsole: async () => library.lists ?? [{ id: 'genesis', label: 'Genesis', games: [...library.games] }] }))
 const saved = vi.hoisted(() => ({ config: {} as Record<string, unknown> }))
 vi.mock('../config', () => ({
   loadConfig: async () => saved.config,
@@ -212,6 +212,37 @@ describe('ScreenScraper', () => {
     const { refreshAllowance } = await import('./screenscraper')
     expect(await refreshAllowance()).toMatchObject({ on: true, working: true })
     expect(await done()).toMatchObject({ on: false, found: 1 })
+  })
+
+  it('scrapes one tab, whichever consoles are chosen, and nothing else', async () => {
+    const other = game('Sonic Spinball (USA)')
+    await writeFile(other.path, 'spin')
+    library.games = [sonic, other]
+    const { signIn, setScraperOn, setScraperOptions, scrapePlan, scraperStatus } = await import('./screenscraper')
+    await signIn('me', 'MY-SECRET')
+    await setScraperOptions({ consoles: [] })
+    expect(await scrapePlan()).toMatchObject({ games: 0 })
+    expect(await scrapePlan('custom:mine')).toMatchObject({ games: 1 })
+    expect(await setScraperOn(true, 'custom:mine')).toMatchObject({ on: true, tab: 'custom:mine' })
+    expect(await done()).toMatchObject({ total: 1, found: 1 })
+    await vi.waitFor(async () => expect(await scraperStatus()).toMatchObject({ on: false, tab: null, consoles: [] }))
+    expect(await scrapePlan('custom:mine')).toMatchObject({ games: 0 })
+  })
+
+  it('goes back to scraping by itself after one tab, done or stopped', async () => {
+    const other = game('Sonic Spinball (USA)')
+    await writeFile(other.path, 'spin')
+    library.games = [sonic, other]
+    saved.config = { screenScraper: { user: 'me', password: 'x', auto: true, on: true, tab: 'custom:mine' } }
+    const { scrapeLibrary, scraperStatus, scrapePlan, setScraperOn } = await import('./screenscraper')
+    scrapeLibrary(true)
+    await vi.waitFor(async () => expect((await scrapePlan()).games).toBe(0), { timeout: 4000 })
+    expect(await scraperStatus()).toMatchObject({ auto: true, tab: null })
+    await done()
+    await setScraperOn(true, 'custom:mine')
+    expect(await setScraperOn(false)).toMatchObject({ auto: true, on: true, tab: null })
+    await done()
+    expect(await setScraperOn(false)).toMatchObject({ auto: false, on: false })
   })
 
   it('gets only what’s chosen, and later only what’s been added', async () => {

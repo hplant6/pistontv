@@ -3,6 +3,7 @@ import { LIBRARY_SORTS, sortItems, type LibrarySort } from '../../../shared/libr
 import { listOrder, resolveSections, type TabSection } from '../../../shared/tabSections'
 import { customTab, hasSideBar, isCustomTab, tabLabel } from '../../../shared/tabs'
 import type { CollectionRow, LibraryTab, PlaylistRow, RecentItem } from '../../../shared/types'
+import { TabScraping, useCanScrape } from '../components/TabScraping'
 import { CardRow } from '../components/CardRow'
 import { CollectionGrid, PosterGrid } from '../components/CollectionGrid'
 import { NavBar, type Screen } from '../components/NavBar'
@@ -74,6 +75,7 @@ export function Library({ screen, load, empty, onFavorite, logos, onNavigate }: 
   const [genre, setGenre] = useState(() => remembered().genres[screen] ?? ALL_GENRES)
   /** The tab's sections as saved (undefined: never changed, so from its old layout). */
   const [savedSections, setSavedSections] = useState<TabSection[] | undefined>(last?.sections)
+  const canScrape = useCanScrape()
   const [customizing, setCustomizing] = useState(false)
   /** A tab you made: its window (name, logo, systems), from Customize. Its name and systems follow as they change. */
   const [editing, setEditing] = useState(false)
@@ -274,13 +276,12 @@ export function Library({ screen, load, empty, onFavorite, logos, onNavigate }: 
           ...option,
           onToggle: () => void window.steamtv.game.setSteamSwitch(option.id, !option.on).then(() => load().then(setTab))
         }))}
-        pages={
-          screen === 'arcade'
-            ? [{ id: 'systems', name: 'Systems', content: <ArcadeExtrasPage /> }]
-            : isCustomTab(screen)
-              ? [{ id: 'systems', name: 'Systems', content: <CustomTabPage id={screen} onEdit={() => { setCustomizing(false); setEditing(true) }} /> }]
-              : undefined
-        }
+        pages={[
+          ...(screen === 'arcade' ? [{ id: 'systems', name: 'Systems', content: <ArcadeExtrasPage /> }] : []),
+          ...(isCustomTab(screen) ? [{ id: 'systems', name: 'Systems', content: <CustomTabPage id={screen} onEdit={() => { setCustomizing(false); setEditing(true) }} /> }] : []),
+          // (Steam's games have their pictures from Steam.)
+          ...(canScrape && screen !== 'steam' ? [{ id: 'scraping', name: 'Scraping', content: <TabScraping tab={screen} label={label} /> }] : [])
+        ]}
         onClose={() => setCustomizing(false)}
       />
     )

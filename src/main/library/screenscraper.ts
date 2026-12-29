@@ -201,13 +201,13 @@ export async function needOf(game: EmulatedGame, items: ScrapeItem[], now = Date
 }
 
 /** What scraping would do, as it's set. */
-export async function scrapePlan(): Promise<ScrapePlan> {
+export async function scrapePlan(tab?: string): Promise<ScrapePlan> {
   const config = await loadConfig()
   const items = itemsOf(config)
-  const chosen = config.screenScraper?.consoles
-  const { gamesByConsole } = await import('./systems')
+  const chosen = tab ? undefined : config.screenScraper?.consoles
+  const { gamesByConsole, gamesOnTab } = await import('./systems')
   const plan: ScrapePlan = { consoles: [], games: 0, lookups: 0 }
-  for (const { id, label, games } of await gamesByConsole(config)) {
+  for (const { id, label, games } of tab ? [{ id: tab, label: '', games: await gamesOnTab(config, tab) }] : await gamesByConsole(config)) {
     const known = games.filter((game) => screenScraperSystem(game))
     if (!known.length) continue
     let left = 0
@@ -261,6 +261,7 @@ export async function scraperStatus(): Promise<ScraperStatus> {
     on: active(config),
     items: itemsOf(config),
     consoles: config.screenScraper?.consoles ?? null,
+    tab: (config.screenScraper?.on && config.screenScraper.tab) || null,
     // (Stopped, it may still be finishing a game.)
     working: working && active(config),
     trouble: stopped,
@@ -345,12 +346,14 @@ async function run(mine: number): Promise<void> {
   const who = caller(config)
   if (!who || !config.screenScraper || !active(config)) return
   const items = itemsOf(config)
-  const consoles = config.screenScraper.consoles
+  const { consoles, on, tab } = config.screenScraper
   // Asked for here, not at the top: every console's list, and through them this file.
-  const { gamesByConsole } = await import('./systems')
+  const { gamesByConsole, gamesOnTab } = await import('./systems')
   const { readFavorites, readHistory } = await import('../history')
-  const [lists, favorites, history] = await Promise.all([gamesByConsole(config), readFavorites(), readHistory()])
-  const games = lists.filter(({ id }) => !consoles || consoles.includes(id)).flatMap((list) => list.games)
+  // One tab's, from its Customize window, whichever consoles are chosen; or theirs.
+  const chosen = async (): Promise<EmulatedGame[]> =>
+    on && tab ? gamesOnTab(config, tab) : (await gamesByConsole(config)).filter(({ id }) => !consoles || consoles.includes(id)).flatMap((list) => list.games)
+  const [games, favorites, history] = await Promise.all([chosen(), readFavorites(), readHistory()])
   const liked = new Set(favorites)
   // What's played and liked first.
   const rank = (game: EmulatedGame): number => (history[game.id] ?? 0) + (liked.has(game.id) ? 1e15 : 0)
@@ -438,9 +441,14 @@ async function run(mine: number): Promise<void> {
   if (mine === turn && !stopped) await finished(mine)
 }
 
-/** Gone through once: one started by hand is over. */
+/** Gone through once: one started by hand is over. After one tab's, scraping by itself carries on where it was. */
 const finished = (mine: number): Promise<unknown> =>
-  saveConfig((config) => (config.screenScraper?.on && mine === turn ? { screenScraper: { ...config.screenScraper, on: false } } : {}))
+  saveConfig((config) => {
+    const set = config.screenScraper
+    if (!set?.on || mine !== turn) return {}
+    if (set.auto && set.tab) again = true
+    return { screenScraper: { ...set, on: false, tab: undefined } }
+  })
 
 /** Ends the run for a reason the person's told, and tries again when it may have passed. */
 function stop(err: unknown): undefined {
@@ -516,15 +524,18 @@ export async function signOut(): Promise<ScraperStatus> {
 
 /** Scraping by itself, on or off; off stops what it's doing. */
 export async function setScraperAuto(auto: boolean): Promise<ScraperStatus> {
-  return setRunning({ auto, on: false })
+  return setRunning({ auto, on: false, tab: undefined })
 }
 
-/** Goes through the games once, or stops: the game it's on is finished, and nothing more is asked for, now or the next time pistonTV opens. */
-export async function setScraperOn(on: boolean): Promise<ScraperStatus> {
-  return setRunning(on ? { on } : { auto: false, on })
+/** Goes through the games once, or stops: the game it's on is finished, and nothing more is asked for, now or the next time pistonTV opens. `tab`: only that tab's games. */
+export async function setScraperOn(on: boolean, tab?: string): Promise<ScraperStatus> {
+  if (on) return setRunning({ on, tab })
+  // Stopping one tab's leaves scraping by itself as it was.
+  const set = (await loadConfig()).screenScraper
+  return setRunning(set?.on && set.tab ? { on, tab: undefined } : { auto: false, on, tab: undefined })
 }
 
-async function setRunning(change: { auto?: boolean; on: boolean }): Promise<ScraperStatus> {
+async function setRunning(change: { auto?: boolean; on: boolean; tab: string | undefined }): Promise<ScraperStatus> {
   freshTurn(true)
   await saveConfig((config) => (config.screenScraper ? { screenScraper: { ...config.screenScraper, ...change } } : {}))
   if (active(await loadConfig())) scrapeLibrary(true)

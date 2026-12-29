@@ -465,35 +465,56 @@ function shortcuts(state: PlayerState, fonts: OsdFonts): string[] {
 const ENGINE_SCALE = 1.25
 /** The logo's stripes, the lowest ridge first. */
 const RIDGES = [0xffc420, 0xee960d, 0xe15a3a]
-const PISTON = 0x75624f
-const FRAME = 0x544434
 
 /** The piston on its crank, while it loads or buffers. */
 function loader(now: number): string[] {
-  const { box, circle: wheel, ring: hoop, walls, body, ridges } = ENGINE
+  const { box, circle: wheel, ring: hoop, walls, body, ridges, strength } = ENGINE
   const pose = enginePose(now)
   const at = (x: number, y: number): Point => [OSD_W / 2 + x * ENGINE_SCALE, OSD_H / 2 + (y - box.y - box.height / 2) * ENGINE_SCALE]
-  /** A line drawn there and back, so it isn't closed across. */
-  const line = (points: Point[], width: number, rgb: number, opacity: number): string => {
-    const [first, ...rest] = [...points, ...points.slice(0, -1).reverse()].map(([x, y]) => `${n(x)} ${n(y)}`)
-    return `{\\an7\\pos(0,0)${BASE}\\bord${n((width * ENGINE_SCALE) / 2)}\\1a&HFF&\\3c${colour(rgb)}\\3a${alpha(opacity)}\\p1}m ${first} l ${rest.join(' ')}{\\p0}`
+  const outline = (points: Point[]): string => `m ${points.map(([x, y]) => `${n(x)} ${n(y)}`).join(' l ')}`
+  /** Part of a turn round a middle, clockwise from the top. */
+  const turn = (cx: number, cy: number, r: number, from = 0, to = 360): Point[] => {
+    const steps = Math.max(2, Math.ceil((to - from) / 6))
+    return Array.from({ length: steps + 1 }, (_, i) => {
+      const a = ((from + (i / steps) * (to - from)) * Math.PI) / 180
+      return at(cx + r * Math.sin(a), cy - r * Math.cos(a))
+    })
   }
-  const slab = (top: number, height: number, rgb: number, opacity: number): string => {
-    const [x, y] = at(-body.width / 2, pose.foot + top)
-    return shape(roundRect(x, y, body.width * ENGINE_SCALE, height * ENGINE_SCALE, 0), rgb, opacity)
+  const slab = (x: number, top: number, width: number, height: number): Point[] => [at(x, top), at(x + width, top), at(x + width, top + height), at(x, top + height)]
+
+  const { rod, ring: middle } = pose
+  const long = Math.hypot(rod.x2 - rod.x1, rod.y2 - rod.y1)
+  const [ux, uy] = [(rod.x2 - rod.x1) / long, (rod.y2 - rod.y1) / long]
+  const half = ENGINE.rod / 2
+  const reach = hoop.radius + hoop.line / 2
+  // The piston is see-through: one drawing, so its parts don't show where they overlap. (All
+  // go round the same way, or they'd cut each other out, as the ring's hole does.)
+  const piston = [
+    slab(-body.width / 2, pose.foot - body.height, body.width, body.height),
+    [at(rod.x1 + uy * half, rod.y1 - ux * half), at(rod.x2 + uy * half, rod.y2 - ux * half), at(rod.x2 - uy * half, rod.y2 + ux * half), at(rod.x1 - uy * half, rod.y1 + ux * half)],
+    turn(middle.x, middle.y, reach),
+    turn(middle.x, middle.y, hoop.radius - hoop.line / 2).reverse()
+  ]
+  // And the circle's left out behind it.
+  const behind = (degrees: number): boolean => {
+    const x = wheel.radius * Math.sin((degrees * Math.PI) / 180)
+    const y = -wheel.radius * Math.cos((degrees * Math.PI) / 180)
+    const along = (x - rod.x1) * ux + (y - rod.y1) * uy
+    return Math.hypot(x - middle.x, y - middle.y) < reach || (along > 0 && along < long && Math.abs((x - rod.x1) * uy - (y - rod.y1) * ux) < half)
   }
-  const round = Array.from({ length: 37 }, (_, i) => {
-    const a = ((pose.angle + wheel.open + (i / 36) * (360 - 2 * wheel.open)) * Math.PI) / 180
-    return at(wheel.radius * Math.sin(a), -wheel.radius * Math.cos(a))
-  })
-  const [hx, hy] = at(pose.ring.x, pose.ring.y)
+  const arcs: string[] = []
+  for (let from = 0; from < 360; from++) {
+    if (behind(from)) continue
+    let to = from
+    while (to < 360 && !behind(to)) to++
+    arcs.push(outline([...turn(0, 0, wheel.radius + wheel.line / 2, from, to), ...turn(0, 0, wheel.radius - wheel.line / 2, from, to).reverse()]))
+    from = to
+  }
+  const frame = [...[-walls.x, walls.x].map((x) => outline(slab(x - walls.line / 2, walls.top, walls.line, walls.bottom - walls.top))), ...arcs]
   return [
-    ...[-walls.x, walls.x].map((x) => line([at(x, walls.top), at(x, walls.bottom)], walls.line, FRAME, 1)),
-    line(round, wheel.line, FRAME, 1),
-    line([at(pose.rod.x1, pose.rod.y1), at(pose.rod.x2, pose.rod.y2)], ENGINE.rod, PISTON, 1),
-    ring(hx, hy, hoop.radius * ENGINE_SCALE, hoop.line * ENGINE_SCALE, PISTON),
-    slab(-body.height, body.height, PISTON, 1),
-    ...ridges.tops.map((top, i) => slab(top, ridges.height, RIDGES[i], 0.45 + pose.lit[i] * 0.55))
+    shape(frame.join(' '), WHITE, strength.frame),
+    shape(piston.map(outline).join(' '), WHITE, strength.piston),
+    ...ridges.tops.map((top, i) => shape(outline(slab(-body.width / 2, pose.foot + top, body.width, ridges.height)), RIDGES[i], strength.unlit + pose.lit[i] * (1 - strength.unlit)))
   ]
 }
 

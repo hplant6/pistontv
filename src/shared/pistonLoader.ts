@@ -11,10 +11,11 @@ const CRANK = 8
 const ROD = 31
 
 export const ENGINE = {
-  /** What it all fits in, at every point of the turn. */
-  box: { x: -23, y: -70.5, width: 46, height: 93 },
-  /** The circle, open where the ring's hole would show it: this many degrees each side of the ring. */
-  circle: { radius: 14, line: 4, open: 38 },
+  /** What it all fits in, at every point of the turn: as much room over the walls as under the circle and the ring's lowest. */
+  box: { x: -23, y: -72.75, width: 46, height: 93.25 },
+  circle: { radius: 14, line: 4 },
+  /** How strong each part is, in white over whatever's behind (Henry 2026-12-29). */
+  strength: { piston: 0.7, frame: 0.3, unlit: 0.5 },
   /** The ring's line runs through the middle of its band. */
   ring: { radius: 9.03, line: 6.5 },
   rod: 8.6,
@@ -27,8 +28,6 @@ export const ENGINE = {
 export interface EnginePose {
   /** The ring's middle. */
   ring: { x: number; y: number }
-  /** How far round, in degrees, clockwise from the top. */
-  angle: number
   /** Where the rod shows from (under the ring's band) and where it ends (in the body). */
   rod: { x1: number; y1: number; x2: number; y2: number }
   /** The body's foot. */
@@ -52,7 +51,6 @@ export function enginePose(ms: number): EnginePose {
   const hold = y - Math.sqrt(ROD * ROD - x * x)
   return {
     ring: { x, y },
-    angle: turn * 360,
     rod: { x1: x * 0.66, y1: y + (hold - y) * 0.34, x2: 0, y2: hold },
     foot: hold + 8,
     lit: [glow(turn, 0), glow(turn, 0.08), glow(turn, 0.16)]

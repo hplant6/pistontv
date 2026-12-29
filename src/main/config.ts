@@ -28,7 +28,7 @@ type TabLayouts = { [Tab in LayoutTab as `${Tab}Layout`]?: SteamLayout }
 
 export interface Config extends TabLayouts {
   /** The person's ScreenScraper account (Settings → Scraping); whether it scrapes by itself (default off), or has been started by hand (until it's done, or stopped); what to get (all but clips until chosen), and for which consoles (all until chosen). */
-  screenScraper?: { user: string; password: string; auto?: boolean; on?: boolean; items?: import('../shared/types').ScrapeItem[]; consoles?: string[] }
+  screenScraper?: { user: string; password: string; auto?: boolean; on?: boolean; items?: import('../shared/types').ScrapeItem[]; consoles?: string[]; tab?: string }
   /** Fetch installed Steam games' trailers from Steam's store for the list view (default on; about 6 MB a game). */
   steamTrailers?: boolean
   /** The Steam tab's Customize: free-to-play games in Not installed and New (default on), and the Not installed list (default on). */

@@ -204,6 +204,8 @@ Nothing is looked up until you say so:
 
 pistonTV works through them in the background, up to your account's daily limit, and carries on the next day with any that are left. The bar at the top shows how many of today's lookups you have left, when they start over, and how much the next run could take. While pistonTV scrapes, the corner of the screen shows how far it's got, with the lookups left in a ring at the end: **83k** is 83,000 and something.
 
+To scrape just one tab, open **Customize** on it, then **Scraping**, and choose **Scrape these games**. It goes through that tab's games once, whichever consoles you've chosen in Settings.
+
 **Stop scraping**, or switching **Automatic scraping** off, stops it after the game it's on. What it's fetched stays.
 
 If it takes a game for another one, press Start on the game and choose **Fix its details**.

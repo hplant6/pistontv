@@ -411,9 +411,9 @@ ipcMain.handle('scraper:signIn', (_event, user: string, password: string) => scr
 ipcMain.handle('scraper:signOut', () => scraperSignOut())
 ipcMain.handle('scraper:refresh', () => refreshAllowance())
 ipcMain.handle('scraper:setAuto', (_event, on: boolean) => setScraperAuto(!!on))
-ipcMain.handle('scraper:setOn', (_event, on: boolean) => setScraperOn(!!on))
+ipcMain.handle('scraper:setOn', (_event, on: boolean, tab?: string) => setScraperOn(!!on, tab ? String(tab) : undefined))
 ipcMain.handle('scraper:setOptions', (_event, change: Parameters<typeof setScraperOptions>[0]) => setScraperOptions(change ?? {}))
-ipcMain.handle('scraper:plan', () => scrapePlan())
+ipcMain.handle('scraper:plan', (_event, tab?: string) => scrapePlan(tab ? String(tab) : undefined))
 ipcMain.handle('scraper:match', async (_event, id: string) => {
   const game = await emulatedGame(await loadConfig(), id)
   return game ? matchOf(game) : { offered: false }

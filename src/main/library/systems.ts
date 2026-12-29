@@ -194,6 +194,14 @@ export async function loadConsoleTab(config: Config, tab: ConsoleTab): Promise<L
   return combinedTab([...boards, ...extras], ...layouts)
 }
 
+/** Every game on a tab, once: a console's, one of Arcade's boards, or all of a combined tab's. None for a tab without any (Steam). */
+export async function gamesOnTab(config: Config, tab: string): Promise<EmulatedGame[]> {
+  const made = config.customTabs?.find((t) => t.id === tab)
+  const systems = made ? made.systems : tab === 'arcade' ? (['arcade', ...(config.arcadeExtras ?? [])] as ConsoleTab[]) : [tab as ConsoleTab]
+  const games = (await partsOf(config, systems)).flatMap((part) => part.games)
+  return [...new Map(games.map((game) => [game.id, game])).values()]
+}
+
 /** A tab you made: its systems together. */
 export async function loadCustomTab(config: Config, id: CustomTabId): Promise<LibraryTab> {
   const tab = config.customTabs?.find((t) => t.id === id)

@@ -792,6 +792,8 @@ export interface ScraperStatus {
   items: ScrapeItem[]
   /** The consoles it's for (their tabs' ids); null for all. */
   consoles: string[] | null
+  /** The one tab it's going through (its Customize window), if that's what was started. */
+  tab: string | null
   working: boolean
   /** Why it stopped: a wrong password, the day's lookups used up, the site too busy, this version turned away, or no answer. */
   trouble: 'login' | 'quota' | 'closed' | 'busy' | 'refused' | 'offline' | null
@@ -1412,10 +1414,11 @@ export interface SteamTvApi {
     /** Scraping by itself, on or off (off stops it). */
     setAuto(on: boolean): Promise<ScraperStatus>
     /** Goes through the games once, or stops (what's been fetched stays). */
-    setOn(on: boolean): Promise<ScraperStatus>
+    setOn(on: boolean, tab?: string): Promise<ScraperStatus>
     /** What to get, or for which consoles (null: all). */
     setOptions(change: { items?: ScrapeItem[]; consoles?: string[] | null }): Promise<ScraperStatus>
-    plan(): Promise<ScrapePlan>
+    /** `tab`: for that tab's games alone, whichever consoles are chosen. */
+    plan(tab?: string): Promise<ScrapePlan>
     /** What a game's matched to, and whether matching it can be offered. */
     match(id: string): Promise<{ offered: boolean; name?: string; none?: boolean }>
     matches(id: string, query?: string): Promise<ScraperMatch[]>
