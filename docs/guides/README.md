@@ -15,7 +15,7 @@ How to get things working in pistonTV. The same guides are built into pistonTV, 
 10. [Your TV, on and off](tv.md): Having the controller turn on a Sony or Roku TV, and the box turn it off
 11. [Piston AI on pistonTV](piston-ai.md): Talking to Piston AI on the TV, signing in, and the voice search and music it powers
 12. [Local AI on pistonTV](local-ai.md): Running a model on the box itself in place of Claude or Codex
-13. [Making it yours](look-and-feel.md): Themes and layouts, game art, backdrops, the screensaver, Home, setups and background sounds
+13. [Making it yours](look-and-feel.md): Themes and layouts, game art, backdrops, the screensaver, Home, saved configurations and background sounds
 14. [The Files app](files.md): Browse the box, USB drives and SD cards; open pictures, videos and songs; copy and move files
 15. [The web browser](web-browser.md): Browse the web with the controller: the cursor, links on the D-pad, typing, and what it can't do
 16. [The Terminal](terminal.md): A command line on the TV with the controller: typing, passwords, the keys, and keeping it running

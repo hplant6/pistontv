@@ -6,7 +6,7 @@ import { ActionRow, OverStage } from './GooglePhotos'
 import { OnScreenKeyboard } from './Keyboard'
 import { toast } from './Toast'
 
-// Settings → Setups (Henry 2026-12-27): how the tabs, looks and sound are, saved under a name to come back to. The
+// Settings → Theme, Saved configurations (Henry 2026-12-27): how the tabs, looks and sound are, saved under a name to come back to. The
 // same ones the assistant saves and voice search switches to (main/setupChanges.ts).
 
 const ICONS = {
@@ -68,9 +68,9 @@ export function SetupsSettings() {
 
   return (
     <div className="settings-group setups">
-      <h3 className="settings-heading display">Setups</h3>
+      <h3 className="settings-heading display">Saved configurations</h3>
       <p className="settings-help">
-        Get pistonTV how you like it, then save it under a name: your tabs, theme, backdrops, screensaver and background music. A on one switches to it. You can also press the microphone and say its name, or ask {assistant} to
+        Get pistonTV how you like it, then save it under a name: your tabs, theme, backdrops, screensaver and background music. A on one switches to it, tabs and music too. You can also press the microphone and say its name, or ask {assistant} to
         “save this as 90s night”.
       </p>
       <div className="setting-list" data-focus-memory="settings-setups">
@@ -86,13 +86,13 @@ export function SetupsSettings() {
           </div>
         ))}
         {confirming && <p className="settings-help">{confirming.startsWith('save') ? 'Press again to save how it is now over it' : 'Press again to delete it'}</p>}
-        {before && <ActionRow label="Back to how it was" detail="As it was before you switched to a setup" onSelect={() => act(api.use('before'), 'Back to how it was')} />}
+        {before && <ActionRow label="Back to how it was" detail="As it was before you switched to a configuration" onSelect={() => act(api.use('before'), 'Back to how it was')} />}
         <ActionRow label="Save how it is now" detail="Name it on the keyboard" onSelect={() => setNaming('new')} />
       </div>
       {naming && (
         <OverStage>
           <OnScreenKeyboard
-            title={naming === 'new' ? 'New setup' : `Rename ${naming.name}`}
+            title={naming === 'new' ? 'New configuration' : `Rename ${naming.name}`}
             {...(naming === 'new' ? { prompt: 'What should it be called?' } : {})}
             initial={naming === 'new' ? '' : naming.name}
             onDone={(text) => {

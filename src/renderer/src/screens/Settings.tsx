@@ -160,12 +160,12 @@ const FAVORITES_LAYOUTS: { id: SteamLayout; name: string; detail: string }[] = [
 /** The included playlists, in the order Settings lists them before yours. */
 const INCLUDED_ORDER = ['retro', 'zabriskie']
 
-type Category = 'general' | 'theme' | 'setups' | 'tabs' | 'consoles' | 'home' | 'backdrop' | 'sounds' | 'performance' | 'screensaver' | 'controller' | 'tv' | 'wifi' | 'bluetooth' | 'artwork' | 'help'
+type Category = 'general' | 'theme' | 'tabs' | 'consoles' | 'home' | 'backdrop' | 'sounds' | 'performance' | 'screensaver' | 'controller' | 'tv' | 'network' | 'artwork' | 'help'
 
 const CATEGORIES: { id: Category; name: string }[] = [
   { id: 'general', name: 'General' },
   { id: 'theme', name: 'Theme' },
-  { id: 'setups', name: 'Setups' },
+  { id: 'artwork', name: 'Artwork' },
   { id: 'tabs', name: 'Tabs' },
   { id: 'consoles', name: 'Consoles' },
   { id: 'home', name: 'Home' },
@@ -175,9 +175,7 @@ const CATEGORIES: { id: Category; name: string }[] = [
   { id: 'performance', name: 'Performance' },
   { id: 'controller', name: 'Controller' },
   { id: 'tv', name: 'TV' },
-  { id: 'wifi', name: 'Wi-Fi' },
-  { id: 'bluetooth', name: 'Bluetooth' },
-  { id: 'artwork', name: 'Artwork' },
+  { id: 'network', name: 'Network' },
   { id: 'help', name: 'Help' }
 ]
 
@@ -302,10 +300,11 @@ export function Settings({ onNavigate }: { onNavigate: (screen: Screen) => void 
   const { name: assistantName } = useAssistant()
   const [settings, setSettings] = useState<SettingsData | null>(null)
   const [category, setCategory] = useState<Category>('general')
-  /** Wi-Fi and Bluetooth, once found missing (no adapter): left out of the categories. Asked each time
-   * Settings opens, so a dongle plugged in later shows up; shown until the answer's in, as they usually are there. */
-  const [missing, setMissing] = useState<ReadonlySet<Category>>(new Set())
-  const categories = CATEGORIES.filter((c) => !missing.has(c.id))
+  /** Wi-Fi and Bluetooth, once found missing (no adapter): left off Network, which goes too without either. Asked each
+   * time Settings opens, so a dongle plugged in later shows up; shown until the answer's in, as they usually are there. */
+  const [missing, setMissing] = useState<ReadonlySet<'wifi' | 'bluetooth'>>(new Set())
+  const noNetwork = missing.has('wifi') && missing.has('bluetooth')
+  const categories = CATEGORIES.filter((c) => c.id !== 'network' || !noNetwork)
 
   useEffect(() => {
     const load = (): void => void window.steamtv.getSettings().then(setSettings)
@@ -317,16 +316,20 @@ export function Settings({ onNavigate }: { onNavigate: (screen: Screen) => void 
 
   useEffect(() => {
     let cancelled = false
-    const absent = (category: Category) => (status: { available: boolean }) => {
+    const gone = new Set<'wifi' | 'bluetooth'>()
+    const absent = (adapter: 'wifi' | 'bluetooth') => (status: { available: boolean }) => {
       if (cancelled || status.available) return
-      // The cursor on the one going: on to the next category before it's gone.
-      if (document.activeElement?.id === `settings-category-${category}`) {
-        const at = CATEGORIES.findIndex((c) => c.id === category)
-        const next = document.getElementById(`settings-category-${CATEGORIES[at + 1].id}`)
-        if (next) focus(next)
+      gone.add(adapter)
+      if (gone.size === 2) {
+        // The cursor on Network as it goes: on to the next category before it's gone.
+        if (document.activeElement?.id === 'settings-category-network') {
+          const at = CATEGORIES.findIndex((c) => c.id === 'network')
+          const next = document.getElementById(`settings-category-${CATEGORIES[at + 1].id}`)
+          if (next) focus(next)
+        }
+        setCategory((current) => (current === 'network' ? 'general' : current))
       }
-      setCategory((current) => (current === category ? 'general' : current))
-      setMissing((m) => new Set([...m, category]))
+      setMissing(new Set(gone))
     }
     window.steamtv.wifi.status().then(absent('wifi')).catch(() => undefined)
     window.steamtv.bluetooth.status().then(absent('bluetooth')).catch(() => undefined)
@@ -596,8 +599,13 @@ export function Settings({ onNavigate }: { onNavigate: (screen: Screen) => void 
 
   const panes: Record<Category, ReactNode> = {
     general: <GeneralSettings />,
-    theme: <ThemeSettings />,
-    setups: <SetupsSettings />,
+    // Setups last: get it how you like it, then save it.
+    theme: (
+      <>
+        <ThemeSettings />
+        <SetupsSettings />
+      </>
+    ),
     tabs: <TabsSettings />,
     consoles: <ConsolesSettings />,
     home: (
@@ -933,8 +941,13 @@ export function Settings({ onNavigate }: { onNavigate: (screen: Screen) => void 
       </>
     ),
     tv: <TvSettings />,
-    wifi: <WifiSettings />,
-    bluetooth: <BluetoothSettings />,
+    // Bluetooth first: the networks around can make a long list, which would bury it.
+    network: (
+      <>
+        {!missing.has('bluetooth') && <BluetoothSettings />}
+        {!missing.has('wifi') && <WifiSettings />}
+      </>
+    ),
     artwork: (
       <>
         <div className="settings-group">

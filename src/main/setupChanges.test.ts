@@ -53,7 +53,7 @@ describe('setups', () => {
   })
 
   it('hears its name, and leaves searches alone', () => {
-    for (const said of ['90s night', '90s Night.', 'Switch to 90s night', "let's do 90s night", 'turn on 90s night mode please', 'ok put on my 90s night setup']) expect(setupHeard(saved, said)?.name, said).toBe('90s Night')
+    for (const said of ['90s night', '90s Night.', 'Switch to 90s night', "let's do 90s night", 'turn on 90s night mode please', 'ok put on my 90s night setup', 'switch to my 90s night configuration']) expect(setupHeard(saved, said)?.name, said).toBe('90s Night')
     for (const said of ['90s racing games', 'night', 'play 90s night', 'games for a 90s night in', 'save this as 90s night']) expect(setupHeard(saved, said), said).toBeNull()
   })
 })

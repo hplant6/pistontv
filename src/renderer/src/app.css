@@ -3069,7 +3069,7 @@ button {
   z-index: 1;
 }
 
-/* Settings → Setups: a name, then its three buttons side by side. */
+/* Settings → Theme, Saved configurations: a name, then its three buttons side by side. */
 .setups .customize-row {
   grid-template-columns: minmax(0, 1fr) auto auto auto;
   margin-bottom: 10px;

@@ -16,7 +16,7 @@ pistonTV recognises a remote by the name its receiver gives (one with "Sofabaton
 
 A USB remote works as soon as its receiver is plugged in.
 
-For Bluetooth, put the remote (or its hub) in pairing mode, then in pistonTV open **Settings → Bluetooth**, pick it from the list and press A. (No **Bluetooth** in Settings means pistonTV found no Bluetooth adapter: plug in a USB one and open Settings again.)
+For Bluetooth, put the remote (or its hub) in pairing mode, then in pistonTV open **Settings → Network**, pick it from the list and press A. (No **Bluetooth** there means pistonTV found no Bluetooth adapter: plug in a USB one and open Settings again.)
 
 ## What the buttons do
 
@@ -60,6 +60,6 @@ Waking over Bluetooth needs a system setting that pistonTV's setup writes (with 
 
 ## If it doesn't work
 
-- **The remote moves around pistonTV but Home, Menu or Power do nothing:** pistonTV doesn't see it as a remote. Check its name in **Settings → Bluetooth**; one without "remote" or "RC" in it is treated as a keyboard.
+- **The remote moves around pistonTV but Home, Menu or Power do nothing:** pistonTV doesn't see it as a remote. Check its name in **Settings → Network**; one without "remote" or "RC" in it is treated as a keyboard.
 - **The remote stopped waking the box after a SteamOS update:** see [When an update breaks something](updates.md).
-- **Nothing works at all:** check it's still connected in **Settings → Bluetooth** (use a controller for that). Remove it and pair again if it shows as not connected.
+- **Nothing works at all:** check it's still connected in **Settings → Network** (use a controller for that). Remove it and pair again if it shows as not connected.

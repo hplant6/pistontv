@@ -1882,7 +1882,7 @@ export interface SteamTvApi {
     /** How the tabs are laid out, their art and stickers. */
     setViews(views: Record<string, unknown>): Promise<void>
   }
-  /** Named setups (Settings → Setups, and by asking). Those that change something resolve with why not, or null. */
+  /** Named setups (Settings → Theme, and by asking). Those that change something resolve with why not, or null. */
   setups: {
     list(): Promise<{ setups: SetupRow[]; /** How it was before the first one was used, while one is. */ before: boolean }>
     save(name: string): Promise<string | null>
@@ -1988,7 +1988,7 @@ export interface SteamTvApi {
     choose(folder: DriveFolder | null): Promise<void>
     syncNow(): Promise<void>
   }
-  /** Settings → Bluetooth. Each action rejects with a message to show if it fails. */
+  /** Settings → Network, Bluetooth. Each action rejects with a message to show if it fails. */
   bluetooth: {
     status(): Promise<BluetoothStatus>
     setPowered(on: boolean): Promise<void>
@@ -2014,7 +2014,7 @@ export interface SteamTvApi {
     test(): Promise<void>
     forget(): Promise<void>
   }
-  /** Settings → Wi-Fi. Each action rejects with a message to show if it fails. */
+  /** Settings → Network, Wi-Fi. Each action rejects with a message to show if it fails. */
   wifi: {
     status(): Promise<WifiStatus>
     setEnabled(on: boolean): Promise<void>

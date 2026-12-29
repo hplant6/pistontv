@@ -7,7 +7,7 @@ import type { Config } from './config'
 import { lookLines, type LookContext } from './lookChanges'
 
 // Named setups (Henry 2026-12-27): "save this as 90s night" keeps how the tabs, looks and sound are; "90s night"
-// brings them back, by asking, by voice search or from Settings → Setups. Going into the first one remembers how
+// brings them back, by asking, by voice search or from Settings → Theme. Going into the first one remembers how
 // things were, so "back to normal" always works, whatever's been tried in between.
 
 export type SetupPart = 'tabs' | 'looks' | 'sound'
@@ -47,13 +47,13 @@ export function setupNamed(config: Config, asked: unknown): Setup | undefined {
 /** How things are now, saved under a name. One by that name is only saved over with `replace`. */
 export function saveSetup(config: Config, asked: unknown, options: { parts?: unknown; replace?: boolean } = {}, now = Date.now()): { patch: Partial<Config>; setup: Setup } {
   const name = cleanName(asked)
-  if (!plain(name)) throw new ChangeError('A setup needs a name.')
+  if (!plain(name)) throw new ChangeError('A configuration needs a name.')
   const parts = Array.isArray(options.parts) && options.parts.length ? PARTS.filter((p) => (options.parts as unknown[]).includes(p)) : PARTS
-  if (!parts.length) throw new ChangeError('A setup keeps tabs, looks or sound.')
+  if (!parts.length) throw new ChangeError('A configuration keeps tabs, looks or sound.')
   const all = config.setups ?? []
   const had = setupNamed(config, name)
-  if (had && !options.replace) throw new ChangeError(`There’s a setup called ${had.name} already.`)
-  if (!had && all.length >= MOST) throw new ChangeError(`That’s as many setups as fit (${MOST}). Delete one in Settings → Setups first.`)
+  if (had && !options.replace) throw new ChangeError(`There’s a configuration called ${had.name} already.`)
+  if (!had && all.length >= MOST) throw new ChangeError(`That’s as many configurations as fit (${MOST}). Delete one in Settings → Theme first.`)
   const setup: Setup = { id: had?.id ?? randomUUID(), name: had?.name ?? name, made: now, settings: snapshot(config, parts) }
   return { setup, patch: { setups: had ? all.map((s) => (s === had ? setup : s)) : [...all, setup] } }
 }
@@ -61,8 +61,8 @@ export function saveSetup(config: Config, asked: unknown, options: { parts?: unk
 export function renameSetup(config: Config, id: string, asked: unknown): Partial<Config> {
   const name = cleanName(asked)
   const other = setupNamed(config, name)
-  if (!plain(name)) throw new ChangeError('A setup needs a name.')
-  if (other && other.id !== id) throw new ChangeError(`There’s a setup called ${other.name} already.`)
+  if (!plain(name)) throw new ChangeError('A configuration needs a name.')
+  if (other && other.id !== id) throw new ChangeError(`There’s a configuration called ${other.name} already.`)
   return { setups: (config.setups ?? []).map((s) => (s.id === id ? { ...s, name } : s)) }
 }
 
@@ -74,11 +74,11 @@ export const removeSetup = (config: Config, id: string): Partial<Config> => ({
 /** What using one makes of the config; 'before' is how it was before the first. */
 export function useSetup(config: Config, id: string): Partial<Config> {
   if (id === 'before') {
-    if (!config.setupBefore) throw new ChangeError('No setup is in use, so there’s nothing to go back to.')
+    if (!config.setupBefore) throw new ChangeError('No configuration is in use, so there’s nothing to go back to.')
     return { ...asPatch(config.setupBefore), setupOn: undefined, setupBefore: undefined }
   }
   const setup = setupNamed(config, id)
-  if (!setup) throw new ChangeError('That setup is gone.')
+  if (!setup) throw new ChangeError('That configuration is gone.')
   return { ...asPatch(setup.settings), setupOn: setup.id, setupBefore: config.setupBefore ?? snapshot(config, PARTS) }
 }
 
@@ -93,7 +93,7 @@ const isOn = (config: Config, setup: Setup): boolean => {
 export function proposeSetup(config: Config, asked: unknown, ctx: LookContext, available: HideableTab[]): Proposal & { small: true } {
   const back = asked === 'before'
   const setup = back ? undefined : setupNamed(config, asked)
-  if (!back && !setup) throw new ChangeError(`There’s no setup called ${String(asked)}.${config.setups?.length ? ` There are: ${config.setups.map((s) => s.name).join(', ')}.` : ' None have been saved.'}`)
+  if (!back && !setup) throw new ChangeError(`There’s no configuration called ${String(asked)}.${config.setups?.length ? ` There are: ${config.setups.map((s) => s.name).join(', ')}.` : ' None have been saved.'}`)
   const id = back ? 'before' : setup!.id
   const next = { ...config, ...useSetup(config, id) }
   const place = (c: Config): { bar: HideableTab[]; more: HideableTab[] } => arrangeTabs(available, c.tabsHidden ?? [], c.tabLayout, c.arcadeSplit)
@@ -119,14 +119,14 @@ export const setupRows = (config: Config): SetupRow[] => (config.setups ?? []).m
 export function describeSetups(config: Config): string {
   const rows = setupRows(config)
   return [
-    rows.length ? `id | name | what it keeps | now\n${rows.map((s) => [s.id, s.name, s.about, s.on ? 'in use' : ''].join(' | ')).join('\n')}` : 'No setups have been saved.',
+    rows.length ? `id | name | what it keeps | now\n${rows.map((s) => [s.id, s.name, s.about, s.on ? 'in use' : ''].join(' | ')).join('\n')}` : 'No configurations have been saved.',
     config.setupBefore ? 'before | how it was before setups were used (back to normal)' : 'None is in use.'
   ].join('\n')
 }
 
 /** Words round a name that still only mean "use it". */
 const ASKING = /^(?:ok(?:ay)?\s+)?(?:please\s+)?(?:(?:let['’]?s\s+)?(?:switch|change|go|set)\s+(?:it\s+)?(?:back\s+)?(?:to|into)|(?:let['’]?s\s+)?(?:turn|put|switch)\s+on|(?:let['’]?s\s+)?(?:use|start|do|have|activate)|it['’]?s)\s+(?:the\s+|my\s+)?/i
-const AFTER = /(?:\s+(?:setup|mode|set up))?(?:\s+please)?[.!?]*$/i
+const AFTER = /(?:\s+(?:setup|mode|set up|config|configuration))?(?:\s+please)?[.!?]*$/i
 
 /** The setup asked for by name in so many words, for voice search: anything else is a search. */
 export function setupHeard(config: Config, text: string): { id: string; name: string } | null {

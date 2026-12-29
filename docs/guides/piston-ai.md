@@ -136,13 +136,13 @@ Piston AI knows which tab and which game, film or album you were last on, and th
 
 It looks only when you ask something like that.
 
-### Save a setup
+### Save a configuration
 
 Get pistonTV how you like it, then give it a name: "save this as 90s night". It keeps your tabs, theme, backdrops, screensaver and background music.
 
 - **Go back to it**: say "90s night" to Piston AI, or press the microphone anywhere and say the name.
-- **Go back to normal**: "back to normal" puts things as they were before you switched to a setup.
-- **See them all**: **Settings → Setups** has each one, to switch to, rename, save over or delete. This works without Piston AI too.
+- **Go back to normal**: "back to normal" puts things as they were before you switched to a configuration.
+- **See them all**: **Settings → Theme** has each one, under **Saved configurations**, to switch to, rename, save over or delete. This works without Piston AI too.
 
 ### Change your playlists and favorites
 

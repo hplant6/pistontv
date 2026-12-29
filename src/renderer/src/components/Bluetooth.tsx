@@ -4,7 +4,7 @@ import { focus, useTrapClose } from '../input/focus'
 import { ActionRow, errorText, OverStage } from './GooglePhotos'
 import { toast } from './Toast'
 
-// Settings → Bluetooth: pair a remote's hub, headphones or a keyboard from the couch.
+// Settings → Network, Bluetooth: pair a remote's hub, headphones or a keyboard from the couch.
 
 /** How often the list refreshes while the page is open. */
 const POLL_MS = 2000
@@ -134,7 +134,7 @@ export function BluetoothSettings() {
           device={status.devices.find((d) => d.address === chosen.address) ?? chosen}
           onAct={act}
           onClose={() => {
-            const row = document.querySelector<HTMLElement>(`.settings-pane [aria-label="${CSS.escape(chosen.name)}"]`)
+            const row = document.querySelector<HTMLElement>(`[data-focus-memory^="settings-bluetooth"] [aria-label="${CSS.escape(chosen.name)}"]`)
             setChosen(null)
             if (row) focus(row)
           }}

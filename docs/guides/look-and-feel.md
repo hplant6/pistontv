@@ -188,11 +188,11 @@ The weather's place and unit are in **Settings → General → Weather**. **Loca
 
 **Settings → Tabs** chooses which tabs are in the **Top bar** (up to nine, with Home always first), which go on the **More** screen, and which are **Off**. A picks a tab up; up and down move it. It's also where you make tabs of your own (see [Finding and organising your games](games.md)).
 
-## Setups
+## Saved configurations
 
-A setup keeps your tabs, theme, backdrops, screensaver and background music under one name, so you can have a "90s night" and go back to normal after.
+A configuration keeps your tabs, theme, backdrops, screensaver and background music under one name, so you can have a "90s night" and go back to normal after.
 
-In **Settings → Setups**, get pistonTV how you like it and choose **Save how it is now**. Pick a setup there to switch to it, rename it, save over it or delete it. **Back to how it was** undoes a switch. With [Piston AI](piston-ai.md) you can say the name instead.
+Get pistonTV how you like it, then under **Saved configurations** in **Settings → Theme** choose **Save how it is now**. Pick a configuration there to switch to it, rename it, save over it or delete it. **Back to how it was** undoes a switch. With [Piston AI](piston-ai.md) you can say the name instead.
 
 ## Sound
 

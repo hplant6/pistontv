@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useState, type ReactNode } from 'react'
 import type { ConsoleStatus } from '../../../shared/types'
 import { refreshTabs } from '../availableTabs'
 import { FilePicker } from './FilePicker'
@@ -53,10 +53,29 @@ const SOURCE_NOTE: Record<ConsoleStatus['source'], string> = {
   none: 'Not found yet'
 }
 
-/** The folder, what's in it, and (without EmuDeck) where to get it. `onChoose` opens the folder picker (FolderPicker). */
+/** One of Settings' panels, with its heading; in first-run setup, whose slide is the panel, just what's in it. */
+function Panel({ on, title, children }: { on: boolean; title: string; children: ReactNode }) {
+  if (!on) return <>{children}</>
+  return (
+    <div className="settings-group">
+      <h3 className="settings-heading display">{title}</h3>
+      {children}
+    </div>
+  )
+}
+
+/**
+ * The folder, what's in it, and (without EmuDeck) where to get it. `onChoose` opens the folder picker (FolderPicker).
+ * `list`: as Settings shows it, in panels, with each console found.
+ */
 export function ConsoleSetup({ onChoose, list = true }: { onChoose: () => void; list?: boolean }) {
   const status = useConsoleStatus()
-  if (!status) return <p className="settings-help">Looking for your games…</p>
+  if (!status)
+    return (
+      <Panel on={list} title="Games folder">
+        <p className="settings-help">Looking for your games…</p>
+      </Panel>
+    )
   const ready = status.systems.filter((s) => s.ready)
   const missing = status.systems.filter((s) => !s.ready)
   const summary = !status.exists
@@ -66,30 +85,34 @@ export function ConsoleSetup({ onChoose, list = true }: { onChoose: () => void; 
       : `${plural(status.systems.length, 'console')} with games: ${ready.length} ready${missing.length ? `, ${missing.length} need${missing.length === 1 ? 's' : ''} an emulator` : ''}. Each ready console has its own tab.`
   return (
     <>
-      <div className="setting-list">
-        <Row id="consoles-folder" label="Games folder" detail={`${status.root} · ${SOURCE_NOTE[status.source]}`} onSelect={onChoose} />
-        {status.source === 'chosen' && (
-          <Row
-            label="Find it automatically"
-            detail={status.emudeckRoot ? `Use EmuDeck’s: ${status.emudeckRoot}` : 'Look for an Emulation/roms folder'}
-            onSelect={() => void setRoot(null).then(() => toast('pistonTV finds your games folder itself again'))}
-          />
-        )}
-      </div>
-      <p className="settings-help">{summary}</p>
+      <Panel on={list} title="Games folder">
+        <div className="setting-list">
+          <Row id="consoles-folder" label="Games folder" detail={`${status.root} · ${SOURCE_NOTE[status.source]}`} onSelect={onChoose} />
+          {status.source === 'chosen' && (
+            <Row
+              label="Find it automatically"
+              detail={status.emudeckRoot ? `Use EmuDeck’s: ${status.emudeckRoot}` : 'Look for an Emulation/roms folder'}
+              onSelect={() => void setRoot(null).then(() => toast('pistonTV finds your games folder itself again'))}
+            />
+          )}
+        </div>
+        <p className="settings-help">{summary}</p>
+      </Panel>
       {!status.emudeckRoot && (
-        <>
-          <h3 className="settings-heading display">Get EmuDeck</h3>
+        <Panel on={list} title="Get EmuDeck">
+          {!list && <h3 className="settings-heading display">Get EmuDeck</h3>}
           {list && <p className="settings-help">EmuDeck sets up the emulators and the folders for your games in one go. pistonTV finds them once it’s done.</p>}
           <KeyHelp url={EMUDECK_URL} steps={EMUDECK_STEPS} />
-        </>
+        </Panel>
       )}
       {list && status.systems.length > 0 && (
-        <div className="setting-list console-list" data-focus-memory="consoles-found">
-          {[...missing, ...ready].map((s) => (
-            <Row key={s.tab} label={s.label} detail={`${plural(s.games, 'game')} · ${s.ready ? 'Ready' : `Needs ${s.emulator}`}`} />
-          ))}
-        </div>
+        <Panel on title="Consoles found">
+          <div className="setting-list console-list" data-focus-memory="consoles-found">
+            {[...missing, ...ready].map((s) => (
+              <Row key={s.tab} label={s.label} detail={`${plural(s.games, 'game')} · ${s.ready ? 'Ready' : `Needs ${s.emulator}`}`} />
+            ))}
+          </div>
+        </Panel>
       )}
     </>
   )

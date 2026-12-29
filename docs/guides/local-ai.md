@@ -46,7 +46,7 @@ Models you aren't using have a **Remove** button under the list. To remove every
 - **Talk**, and remember the conversation.
 - **Suggest, start and make playlists** from your games, films, shows and music.
 - **Voice search** by description ("the blue hedgehog one"), and **music** by kind. With a very big library this takes longer, often 5 to 15 seconds, as the model first works out what to look for.
-- **Change pistonTV**: its tabs, looks, sound, controller buttons, playlists and favorites, and save setups by name.
+- **Change pistonTV**: its tabs, looks, sound, controller buttons, playlists and favorites, and save configurations by name.
 - **Find out why a game won't start**, and try another emulator for it.
 
 It can't search the web, so it doesn't know the news or the weather. It can't run commands on the box or change pistonTV's code: that needs Claude or Codex. And smaller models make more mistakes, so check facts that matter.

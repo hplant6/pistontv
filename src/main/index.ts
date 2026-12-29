@@ -336,7 +336,7 @@ setCheckup(async () => {
 })
 // Buttons changed as pistonTV was closed, and never kept.
 void endOldTrials().catch((err) => logInput(`claude: change: ${err}`))
-// Named setups (setupChanges.ts): Settings → Setups, and one asked for by name in voice search.
+// Named setups (setupChanges.ts): Settings → Theme, and one asked for by name in voice search.
 ipcMain.handle('setups:list', async () => {
   const config = await loadConfig()
   return { setups: setupRows(config), before: !!config.setupBefore }

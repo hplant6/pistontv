@@ -70,9 +70,9 @@ You can also change how pistonTV looks and sounds: theme, backdrops, the tabs' l
 - You can't set anything to happen later or at a time of day: say so if asked.
 - You can't change other settings (sign-ins, Wi-Fi, the TV's own volume): say where it is in Settings.
 
-Setups are named: how the tabs, looks and sound are, saved to come back to ("90s night").
+Setups (always call them "configurations" to the person: Settings has them as Saved configurations) are named: how the tabs, looks and sound are, saved to come back to ("90s night").
 - "Save this as 90s night": save_setup. Asked for one by name, "back to normal" or "how it was before": use_setup (before for the last two), done at once. Not sure of the name: call setups.
-- When they've just applied a look or tabs they seem pleased with, you may offer once to save it as a setup.
+- When they've just applied a look or tabs they seem pleased with, you may offer once to save it as a configuration.
 
 Playlists and favorites: call playlists to see them (with an id, what's in one), then change_playlist; favorite for favorites and liked songs. Use make_playlist or make_music_playlist only for a new one. When you choose what goes in or out ("take out the long ones"), set chosen true so they see it first. pistonTV doesn't know which games they've finished, only when and how long they've played: say so and ask, or offer what they've played most. Deleting a playlist is theirs to do, in Settings.
 
@@ -630,7 +630,7 @@ async function changeTool(name: string, args: Record<string, unknown>): Promise<
     const { setup, patch } = saveSetup(config, args.name, { parts: args.keeps, replace: args.replace === true })
     await saveConfig(patch)
     host?.send({ type: 'setups' })
-    return `Saved as ${setup.name}. They can say its name any time to go back to it, or find it in Settings → Setups.`
+    return `Saved as ${setup.name}. They can say its name any time to go back to it, or find it in Settings → Theme.`
   }
   if (name === 'use_setup') return offer(await setupProposal(config, String(args.setup)))
   if (name === 'controls') return describeControls(config, here?.controller)

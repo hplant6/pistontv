@@ -5,7 +5,7 @@ import { ActionRow, errorText, OverStage } from './GooglePhotos'
 import { OnScreenKeyboard } from './Keyboard'
 import { toast } from './Toast'
 
-// Settings → Wi-Fi: the networks around, joining one (its password typed on the
+// Settings → Network, Wi-Fi: the networks around, joining one (its password typed on the
 // on-screen keyboard), forgetting one.
 
 /** How often the list refreshes while the page is open. */
@@ -51,9 +51,9 @@ export function WifiSettings() {
     setTimeout(refresh, 300)
   }
 
-  /** Back to a network's row, after a dialog over it closes. */
+  /** Back to a network's row, after a dialog over it closes (looked for here only: a phone's Bluetooth, on the same page, can share its hotspot's name). */
   const backTo = (ssid: string): void => {
-    const row = document.querySelector<HTMLElement>(`.settings-pane [aria-label="${CSS.escape(ssid)}"]`)
+    const row = document.querySelector<HTMLElement>(`[data-focus-memory="settings-wifi-networks"] [aria-label="${CSS.escape(ssid)}"]`)
     if (row) focus(row)
   }
 
