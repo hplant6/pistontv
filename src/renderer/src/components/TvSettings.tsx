@@ -134,8 +134,9 @@ export function TvSettings() {
       <div className="settings-group">
         <h3 className="settings-heading display">TV power and volume</h3>
         <p className="settings-help">
-          Pick up a controller and the TV comes on, on the right input; put the box to sleep and it goes off. It works over your home
-          network with Sony TVs, and TVs with Roku built in (TCL, Hisense and others). Have the TV on for this.
+          Power your TV on and control its volume with your controller. The TV also switches to pistonTV’s input, and turns off when the
+          box sleeps. Works over your home network with Sony TVs and TVs with Roku built in (TCL, Hisense and others). Turn your TV on
+          before you set it up.
         </p>
         <div className="setting-list" data-focus-memory="settings-tv-found">
           {found?.map((f) => <ActionRow key={f.id} label={`Set up ${f.name}`} detail={f.ip} onSelect={() => add(f)} />)}
