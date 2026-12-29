@@ -737,12 +737,29 @@ describe('EmuDeck', () => {
   })
 })
 
+// Steam's shortcuts.vdf: a made-up one with what a real one has (both spellings of the keys, a gap in the numbering,
+// accents, tags), and the box's own where scripts/snapshot-box.sh has copied it here.
+const boxShortcuts = 'fixtures/box/Steam/userdata/19236920/config/shortcuts.vdf'
+const madeUpShortcuts = (): Buffer => {
+  const rest = { icon: '', ShortcutPath: '', IsHidden: 0, AllowDesktopConfig: 1, AllowOverlay: 1, OpenVR: 0, LastPlayTime: 1765432100, FlatpakAppID: '' }
+  return Buffer.from(
+    dumpBinaryVdf({
+      shortcuts: {
+        '0': { appid: 4159378748, AppName: 'steamtv', Exe: '"/home/deck/Applications/steamtv.AppImage"', StartDir: '"/home/deck/Applications"', LaunchOptions: '', ...rest, tags: {} },
+        '1': { appid: 3000000001, appname: 'Netflix', exe: '"/usr/bin/flatpak"', StartDir: '"/usr/bin"', LaunchOptions: 'run old', ...rest, sortas: '', tags: { '0': 'favorite' } },
+        '2': { appid: 3000000002, AppName: 'Pokémon Émeraude', Exe: '"/home/deck/Émulation/run.sh"', StartDir: './', LaunchOptions: '-L "a core" %command%', ...rest, tags: { '0': 'GBA', '1': 'Léa' } },
+        '5': { appid: 2147483649, appname: 'Heroic', exe: 'heroic', StartDir: '', LaunchOptions: '', ...rest, tags: {} }
+      }
+    })
+  )
+}
+const shortcutFiles: [string, () => Promise<Buffer>][] = [['a made-up file', async () => madeUpShortcuts()]]
+if (existsSync(boxShortcuts)) shortcutFiles.push(["the box's file", () => readFile(boxShortcuts)])
+
 describe('installer', () => {
-  it("updates an existing shortcut in place, keeping its id", async () => {
+  it.each(shortcutFiles)('updates an existing shortcut in place, keeping its id, in %s', async (_, file) => {
     const { upsertShortcut } = await import('../installer')
-    const real = 'fixtures/box/Steam/userdata/19236920/config/shortcuts.vdf'
-    if (!existsSync(real)) return
-    const vdf = parseBinaryVdf(await readFile(real))
+    const vdf = parseBinaryVdf(await file())
     const before = Object.keys(childObject(vdf, 'shortcuts') ?? {}).length
     const { appid, updated } = upsertShortcut(vdf, '/home/deck/Applications/steamtv.AppImage')
     expect(updated).toBe(true)
@@ -2493,11 +2510,10 @@ describe('app setup', () => {
     expect(webShortcuts(['netflix'], 2)[0].launchOptions).toContain('"--force-device-scale-factor=2" "https://www.netflix.com/browse"')
   })
 
-  it("adds and updates shortcuts in Steam's real file without disturbing the rest", async () => {
-    const source = 'fixtures/box/Steam/userdata/19236920/config/shortcuts.vdf'
+  it.each(shortcutFiles)('adds and updates shortcuts without disturbing the rest, in %s', async (_, file) => {
     const dir = await mkdtemp(join(tmpdir(), 'steamtv-shortcuts-'))
     const vdf = join(dir, 'shortcuts.vdf')
-    await writeFile(vdf, await readFile(source))
+    await writeFile(vdf, await file())
     const before = childObject(parseBinaryVdf(await readFile(vdf)), 'shortcuts')!
     const entries = [...webShortcuts(['netflix']), { name: 'Crunchyroll', exe: '"flatpak"', startDir: './', launchOptions: '"run" "x"' }]
     await writeFile(join(dir, 'entries.json'), JSON.stringify(entries))
