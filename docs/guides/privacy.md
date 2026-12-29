@@ -11,6 +11,7 @@ What pistonTV sends over the internet, what it keeps on the box, and how to clea
 | Choosing a place in Settings | Open-Meteo | The name you type |
 | Game art | SteamGridDB, the libretro thumbnail library, and Brave or DuckDuckGo image search when you search for art | The game's name, plus your API key for SteamGridDB or Brave if you added one |
 | Console games' details, pictures and clips, if you sign in to ScreenScraper | ScreenScraper.fr | The game's file name, size and checksum (or its title), and your ScreenScraper name and password. They're kept in pistonTV's settings on this machine |
+| Steam games' covers, details and trailers | Steam's store | Each game's Steam number, without your Steam account |
 | Artists' photos on the Music tab | Deezer | Each artist's name |
 | Updates | GitHub | A check for a newer release; GitHub sees your internet address, as any website does |
 | Voice search | Hugging Face, once | The speech model downloads the first time. What you say is turned into words on the box. Without Claude Code, those words go nowhere |
@@ -24,6 +25,7 @@ What pistonTV sends over the internet, what it keeps on the box, and how to clea
 | Saying "this game" or "this tab" to Piston AI | Anthropic, through Claude Code | The tab you're on. The game, film or album you were last on and the song playing, too, if you've allowed suggestions |
 | Piston AI's voice | GitHub, once | The Kokoro voice downloads the first time Piston AI speaks. Replies are spoken on the box |
 | Music with Piston AI: asking for music, radio, playlists Piston AI makes, **Keep it fresh**, **A station from your likes** | Anthropic, through Claude Code | The albums in your music library (artist, album, year and genre, up to 5,000). For a playlist, also the songs on the albums it chose. For radio, also your 30 newest liked songs and thumbs down (artist and title) |
+| Codex, in place of Claude | OpenAI, through Codex | The same as Piston AI's rows above, but to OpenAI, and under your own ChatGPT account |
 | Local AI, in place of Claude | The model on this box, or another computer at home if you chose one | The same as Piston AI's rows above, but to your own model, and nothing to Anthropic. Installing a model downloads it from ollama.com, and Ollama itself from GitHub. Finding models asks the computers on your home network, only when you choose **Find models at home** |
 | Signing in to Claude | Anthropic | Your sign-in, on your phone. The code you paste goes from your phone to a page on the box, over your home network |
 | Your Emby or Jellyfin server | Your own server | Your user name and password when you sign in (once), then what you watch and where you stopped, favourites and watched marks. Finding servers asks your home network, not the internet |
@@ -63,13 +65,13 @@ Read the report over on your phone before you submit, and delete anything you'd 
 
 All of it is in your home folder. Only your account can read the settings, the network share sign-ins and the log.
 
-- `~/.config/steamtv/config.json`: your settings, including your chosen place, any API keys you added, and your media server sign-ins (the server's address, your user name and the sign-in the server gave back, never your password).
+- `~/.config/steamtv/config.json`: your settings, including your chosen place, any API keys you added, and your media server sign-ins (the server's address, your user name and the sign-in the server gave back, never your password). If you signed in to ScreenScraper, your user name and password there are in it as you typed them, so treat the file like the password itself.
 - `~/.config/steamtv/rclone.conf`: network share sign-ins (the computer, the share, your user name and password). The password is scrambled, not encrypted, so treat the file like the password itself.
 - `~/.config/steamtv`: your music's liked songs, favourite albums and thumbs down (`music-favorites.json`), your music playlists (`music-playlists.json`), and which drives and shares are in your library (`music-sources.json`).
-- `~/.local/share/steamtv`: play history (`history.json`), playtime (`playtime.json`), favourites (`favorites.json`), game playlists (`playlists.json`), the speech model and Piston AI's voice (`voice`), the network share helper (`rclone`), and photos the screensaver downloaded.
+- `~/.local/share/steamtv`: play history (`history.json`), playtime (`playtime.json`), favourites (`favorites.json`), game playlists (`playlists.json`), the speech model and Piston AI's voice (`voice`), the network share helper (`rclone`), what ScreenScraper found for your games (`screenscraper`), Steam games' trailers (`trailers`), and photos the screensaver downloaded.
 - `~/.cache/steamtv`: how the last 30 games pistonTV started went, and the end of what their emulators printed (`launches.json`), downloaded game art, the weather, the music library's index of every song (`music-index.json`) and its covers (`music-covers`), artists' photos (`artist-photos`), the background station (`background-station.json`), the last lists sent to Piston AI (`claude-search.txt`, `claude-music.txt` and `claude-music-songs.txt`), and the log of this run and the two before (`input.log`, `input.log.1`, `input.log.2`), which starts over each time pistonTV opens.
 - `~/Music`: songs sent from your phone (`From your phone`) and playlists saved as files (`Playlists`). Network shares appear under `~/Network` while they're mounted: those are the other computer's files, read-only.
-- Claude Code keeps its own files in `~/.claude`: its sign-in, and a record of each Piston AI conversation (`~/.claude/projects`).
+- Claude Code keeps its own files in `~/.claude`: its sign-in, and a record of each Piston AI conversation (`~/.claude/projects`). Codex keeps its own in `~/.codex`.
 - Streaming apps keep your sign-ins in Chrome, as a website would. Sign out inside each app to remove them.
 - The web browser keeps the pages you've visited lately (`~/.config/steamtv/browser.json`) and the sites' cookies, sign-ins and cache (`~/.config/steamtv/Partitions/browser`), apart from pistonTV's own.
 
@@ -80,6 +82,7 @@ The same folders hold files pistonTV needs to run (its Steam shortcut, the Netfl
 Some things are removed from inside pistonTV:
 
 - **A media server:** open **Settings → General → Connect your media library** and press **A** on the server to sign out. pistonTV forgets its sign-in and tells the server to forget it too.
+- **ScreenScraper:** open **Settings → Artwork** and choose **Sign out**. pistonTV forgets your user name and password. What it has already fetched stays, unless you remove it as below.
 - **The web browser's history and sign-ins:** at the bottom of its start page, choose **Clear history and sign-ins**, then again when it says **Press again to clear**.
 - **A network share:** open **+ Add music** on the Music tab (or its **Customize → Sources**), and under **Network shares** choose **Remove** *share* **on** *computer*, then again when it says **Press again to remove**. pistonTV disconnects it and deletes its sign-in.
 
@@ -96,7 +99,7 @@ To remove what pistonTV has saved about you, sign out of your media servers and 
 rm -f ~/.config/steamtv/{config,music-favorites,music-playlists,music-sources}.json ~/.config/steamtv/rclone.conf
 rm -f ~/.local/share/steamtv/{history,playtime,favorites,playlists}.json
 rm -f ~/.cache/steamtv/{input.log,input.log.1,input.log.2,music-index.json,background-station.json,weather.json,claude-search.txt,claude-music.txt,claude-music-songs.txt}
-rm -rf ~/.local/share/steamtv/screensaver ~/.cache/steamtv/art ~/.cache/steamtv/music-covers
+rm -rf ~/.local/share/steamtv/{screensaver,screenscraper,trailers} ~/.cache/steamtv/art ~/.cache/steamtv/music-covers
 ```
 
-pistonTV starts fresh the next time it opens, with the welcome tour, and downloads game art again. Your games, emulators, Steam library and music files aren't touched. Songs sent from your phone stay in `~/Music/From your phone` until you delete them.
+pistonTV starts fresh the next time it opens, with the welcome tour, and downloads game art again. For ScreenScraper's, sign in to it again. Your games, emulators, Steam library and music files aren't touched. Songs sent from your phone stay in `~/Music/From your phone` until you delete them.
