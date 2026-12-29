@@ -15,6 +15,7 @@ import { blankBoxAspect, blankPaper, CARD_YAW, isCardboard, isLongBox, loadCardb
 import { HANDHELD_TVS, loadTv, makeTv, tvFor, type TvKind, type TvSet } from './tvSet'
 import { dealTv, eraOf, isEra, LINEUP_SPECS, type LineupTv } from './tvLineup'
 import { marqueeTexture } from './marquee'
+import { sceneFade } from './sceneFade'
 import { loadConsole } from '../background/product/scene'
 import { compileScene, uploadTextures } from '../background/compileScene'
 import { PRODUCTS } from '../background/products'
@@ -752,6 +753,8 @@ function liveOf({ platform, year, media = null, hidden = false, soloBoard = fals
 
 interface Stage {
   canvas: HTMLCanvasElement
+  /** The last console's scene, dissolving into this one's (sceneFade.ts). */
+  last: HTMLCanvasElement
   set: (live: Live) => void
   show: (cover: string | undefined, platform: string, title: string, blank: boolean) => void
   showMedia: (media: BoardMedia | null) => void
@@ -834,7 +837,7 @@ function BoxCanvas(props: Props) {
     }
   }, [])
   useEffect(() => {
-    stage.current!.canvas.className = `list-box${hidden ? ' away' : ''}`
+    for (const canvas of [stage.current!.canvas, stage.current!.last]) canvas.className = `list-box${hidden ? ' away' : ''}`
   }, [hidden])
   useEffect(() => {
     stage.current!.show(cover, platform, title, blankCase)
@@ -855,6 +858,10 @@ function makeStage(): Stage {
   const canvas = document.createElement('canvas')
   canvas.className = 'list-box'
   canvas.setAttribute('aria-hidden', 'true')
+  const last = document.createElement('canvas')
+  last.className = canvas.className
+  last.setAttribute('aria-hidden', 'true')
+  last.style.opacity = '0'
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'low-power' })
   renderer.setPixelRatio(1)
   renderer.setClearColor(0x000000, 0)
@@ -940,6 +947,35 @@ function makeStage(): Stage {
   // Once a tab opened (attach), as its scene (or case) first shows.
   let arriving = arrival(calm.matches)
   let firstSeen = 0
+  /** How far the arrival has faded it up. */
+  let arrived = 1
+  // One console's scene into another's.
+  const fading = sceneFade()
+  /** The new console's case is in (or it has none); and when it was asked for. */
+  let caseIn = true
+  let changedAt = 0
+  /** All of the new scene's there (set as it's drawn). */
+  let complete = false
+  const showScene = ({ scene: on, picture }: { scene: number; picture: number }): void => {
+    const strength = on * arrived
+    canvas.style.opacity = strength < 1 ? String(strength) : ''
+    last.style.opacity = String(picture)
+  }
+  /** Another console next: this scene as it is, kept to dissolve from. */
+  const changeScene = (): void => {
+    if (!canvas.isConnected || !firstSeen || live.hidden || paused || calm.matches) return
+    if (fading.begin()) {
+      if (last.width !== canvas.width || last.height !== canvas.height) Object.assign(last, { width: canvas.width, height: canvas.height })
+      const ctx = last.getContext('2d')
+      ctx?.clearRect(0, 0, last.width, last.height)
+      // Drawn again just now: a WebGL canvas can only be read in the same turn.
+      renderer.render(scene, camera)
+      ctx?.drawImage(canvas, 0, 0)
+    }
+    caseIn = complete = false
+    changedAt = performance.now()
+    showScene(fading.step(changedAt, false))
+  }
   const boxes: Box[] = []
   let wanted = ''
   let dirty = true
@@ -1171,11 +1207,16 @@ function makeStage(): Stage {
     // One board at a time (fading ones overlapped and showed through each other when moving
     // fast): the shown one stays until the new cover's ready, then they swap at once, as Alpha's
     // instant fade. No cover: none.
-    const swap = (next: Box | null): void => {
+    const clear = (): void => {
       for (const box of boxes.splice(0)) {
         scene.remove(box.group)
         dispose(box)
       }
+      dirty = true
+    }
+    const swap = (next: Box | null): void => {
+      clear()
+      caseIn = true
       if (next) {
         next.id = id
         next.game = { platform: console, title, cover: url }
@@ -1203,10 +1244,10 @@ function makeStage(): Stage {
     const blankModel = look?.model === 'keep' || look?.model === 'jewel' || look?.model === 'vhs' || look?.model === 'disk' ? look.model : null
     // (An app with no tile: its name on its floppy.)
     if (!url && !(console === 'app' && inside) && !(blank && (blankModel || console === 'music' || isCardboard(console)))) return swap(null)
-    // Another system (a tab changed): the last one's case goes at once, not when the new cover's in (Henry:
-    // the previous scene showed first). Scrolling one list keeps the old case until the new one's ready.
+    // Another system: the last one's case goes at once, not when the new cover's in (Henry: the previous scene
+    // showed first); what's seen of it is its picture, dissolving (changeScene). Scrolling one list keeps the old case until the new one's ready.
     const fresh = console !== shownConsole
-    if (fresh) swap(null)
+    if (fresh) clear()
     shownConsole = console
     if (inside?.layout === 'alone' && hasMedium(console)) {
       if (!inside.ready) return
@@ -1487,11 +1528,15 @@ function makeStage(): Stage {
     frame = requestAnimationFrame(draw)
     // Put away (a panel out): the clip waits too; back, it plays on.
     if (live.hidden) {
-      canvas.style.opacity = ''
+      fading.reset()
+      arrived = 1
+      showScene({ scene: 1, picture: 0 })
       if (!clip.paused) clip.pause()
       return
     }
     if (!paused && clip.paused) playClip()
+    // Every frame, however often the scene itself is drawn.
+    if (!paused && fading.active()) showScene(fading.step(now, complete))
     if (paused || !due(now)) return
     const moving = !calm.matches
     let animating = false
@@ -1525,7 +1570,8 @@ function makeStage(): Stage {
     if (kind && tvs.has(kind) && (tvMix === 0 || !tv)) tv = tvs.get(kind)!
     const tvWant = kind && tv?.kind === kind ? 1 : 0
     if (tvMix !== tvWant) {
-      tvMix = moving ? Math.max(0, Math.min(1, tvMix + (tvWant ? 0.09 : -0.09))) : tvWant
+      // (Behind the last scene's picture, straight to where it ends up.)
+      tvMix = moving && !fading.waiting() ? Math.max(0, Math.min(1, tvMix + (tvWant ? 0.09 : -0.09))) : tvWant
       animating = true
     }
     // A held case: straight into the TV scene once its TV's in, or out as it is when the clip doesn't come.
@@ -1695,21 +1741,36 @@ function makeStage(): Stage {
       arriveLeft = left
       // Faded up with its first steps: often the page is all in by now, and it popped. By its progress, not the
       // clock: a scene's first frame can take long enough to draw to miss a timed fade.
-      canvas.style.opacity = left > 0.5 ? String((1 - left) * 2) : ''
+      arrived = Math.min(1, (1 - left) * 2)
+      if (!fading.active()) showScene({ scene: 1, picture: 0 })
       animating = true
     }
     // A clip playing: every frame drawn (its texture updates as it plays).
     if (board?.face.map instanceof THREE.VideoTexture && !clip.paused) animating = true
-    if (!animating && !dirty) return
+    if (!animating && !dirty && !fading.waiting()) return
     dirty = false
     renderer.render(scene, camera)
     pinPrograms()
+    // Now drawn: whether that was all of the new console's scene. Its case, its console and its screen's picture are
+    // each waited for, but only so long.
+    if (fading.waiting()) {
+      const late = now - changedAt
+      const something = sceneIn || !!shown?.group.visible || boxes.some((b) => b.group.visible && b.hold === undefined)
+      const consoleDue = sceneIn && !live.noConsole && consoles.get(sceneSystem()) === null
+      const pictureDue = !!board && board !== shown
+      complete = something && (caseIn || late > 900) && (!consoleDue || late > 900) && (!pictureDue || late > 500)
+    }
   }
 
   // Not while the window's hidden or a game is in front of it.
   const pause = (): void => {
     paused = true
     clip.pause()
+    // Halfway into another console's scene: straight there, not left part faded.
+    if (fading.active()) {
+      fading.reset()
+      showScene({ scene: 1, picture: 0 })
+    }
   }
   const resume = (): void => {
     paused = document.hidden
@@ -1792,7 +1853,10 @@ function makeStage(): Stage {
     emptyCases()
     // Another of its era's sets each time a tab's opened (Henry 2026-12-28).
     visit.clear()
-    host.append(canvas)
+    host.append(canvas, last)
+    fading.reset()
+    arrived = 1
+    showScene({ scene: 1, picture: 0 })
     fitPage()
     placeCamera(0)
     arriving = arrival(calm.matches)
@@ -1827,8 +1891,11 @@ function makeStage(): Stage {
     sceneWas = false
     // Wiped: the next tab mustn't open on this one's last frame.
     renderer.clear()
-    canvas.style.opacity = ''
+    fading.reset()
+    arrived = 1
+    showScene({ scene: 1, picture: 0 })
     canvas.remove()
+    last.remove()
   }
   const disposeStage = (): void => {
     disposed = true
@@ -1848,7 +1915,9 @@ function makeStage(): Stage {
   }
   return {
     canvas,
+    last,
     set: (next) => {
+      if (next.platform !== live.platform) changeScene()
       if (next.compact !== live.compact) dirty = true
       live = next
     },
