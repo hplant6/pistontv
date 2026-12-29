@@ -312,7 +312,7 @@ export function useTabLayout(tab?: string): TabLayout {
 }
 
 /**
- * Henry's stickers on games' own covers in List (Henry 2026-12-13): on by default (Settings → Theme → Stickers), each
+ * Henry's stickers on games' own covers in List (Henry 2026-12-13): on by default (Settings → Theme → Stickers on game boxes), each
  * tab on or off on its own from its Filters panel. Blank cases keep theirs either way.
  */
 export const coverStickers = (tab?: string): boolean => (tab ? state.tabStickers?.[tab] : undefined) ?? state.coverStickers !== false

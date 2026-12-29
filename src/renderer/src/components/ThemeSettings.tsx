@@ -73,9 +73,9 @@ const TITLES: Choices<'titles'> = [
   { id: 'focused', name: 'Under the cursor' }
 ]
 
-const STICKERS: { on: boolean; name: string; detail: string }[] = [
-  { on: true, name: 'On', detail: 'A badge and its price on games’ covers. A tab’s Customize can set its own' },
-  { on: false, name: 'Off', detail: 'Covers as printed. Blank cases keep their stickers' }
+const STICKERS: { on: boolean; name: string }[] = [
+  { on: true, name: 'On' },
+  { on: false, name: 'Off' }
 ]
 
 const TAB_LAYOUTS: { id: TabLayout; name: string; detail: string }[] = [
@@ -206,7 +206,10 @@ export function ThemeSettings() {
               ))}
             </div>
             {/* Henry's stickers on games' own covers (a badge and its price): the default; each tab's Filters can differ. */}
-            <h3 className="settings-heading display">Stickers</h3>
+            <h3 className="settings-heading display">Stickers on game boxes</h3>
+            <p className="settings-help">
+              Puts a badge and a price sticker on the front of your games’ boxes, like a store’s shelf. Boxes without cover art always have them. A tab can have its own choice, in its Customize.
+            </p>
             <div className="setting-list" data-focus-memory="settings-theme-stickers">
               {STICKERS.map((o) => (
                 <button
@@ -221,7 +224,6 @@ export function ThemeSettings() {
                 >
                   <span className="radio" aria-hidden="true" />
                   <span className="setting-name display">{o.name}</span>
-                  <span className="setting-detail">{o.detail}</span>
                 </button>
               ))}
             </div>

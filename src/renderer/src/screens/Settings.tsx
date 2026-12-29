@@ -160,7 +160,7 @@ const FAVORITES_LAYOUTS: { id: SteamLayout; name: string; detail: string }[] = [
 /** The included playlists, in the order Settings lists them before yours. */
 const INCLUDED_ORDER = ['retro', 'zabriskie']
 
-type Category = 'general' | 'theme' | 'tabs' | 'consoles' | 'home' | 'sounds' | 'performance' | 'controls' | 'network' | 'artwork' | 'help'
+type Category = 'general' | 'theme' | 'tabs' | 'consoles' | 'home' | 'sounds' | 'screensaver' | 'performance' | 'controls' | 'network' | 'artwork' | 'help'
 
 const CATEGORIES: { id: Category; name: string }[] = [
   { id: 'general', name: 'General' },
@@ -170,6 +170,7 @@ const CATEGORIES: { id: Category; name: string }[] = [
   { id: 'consoles', name: 'Consoles' },
   { id: 'home', name: 'Home' },
   { id: 'sounds', name: 'Audio' },
+  { id: 'screensaver', name: 'Screensaver' },
   { id: 'performance', name: 'Performance' },
   { id: 'controls', name: 'Controls' },
   { id: 'network', name: 'Network' },
@@ -690,7 +691,7 @@ export function Settings({ onNavigate }: { onNavigate: (screen: Screen) => void 
     </>
   )
 
-  /** Theme’s screensaver panels. */
+  /** Settings → Screensaver. */
   const screensaverPanels = (
     <>
       <div className="settings-group">
@@ -796,7 +797,6 @@ export function Settings({ onNavigate }: { onNavigate: (screen: Screen) => void 
       <>
         <ThemeSettings />
         {backdropPanels}
-        {screensaverPanels}
         <SetupsSettings />
       </>
     ),
@@ -892,6 +892,7 @@ export function Settings({ onNavigate }: { onNavigate: (screen: Screen) => void 
         </div>
       </>
     ),
+    screensaver: screensaverPanels,
     performance: <PerformanceSettings />,
     controls: (
       <>

@@ -1,6 +1,6 @@
 import type { ScreensaverClockSpot, ScreensaverStyle } from './types'
 
-// The screensavers on offer: Settings → Theme's lists, and what the assistant can choose from.
+// The screensavers on offer: Settings → Screensaver's lists, and what the assistant can choose from.
 
 export const SCREENSAVER_STYLES: { id: ScreensaverStyle; name: string; detail: string }[] = [
   { id: 'slideshow', name: 'Slideshow', detail: 'Game art and photos' },

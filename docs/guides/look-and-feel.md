@@ -71,7 +71,7 @@ A tab can have a layout of its own: open **Settings → Tabs** and look under **
 | **Media only** | The disc, cartridge, tape, floppy or card by itself, turning over now and then |
 | **Screenshot** | A still of the game |
 
-**Stickers** puts a badge and a price on games' covers.
+**Stickers on game boxes** puts a badge and a price sticker on the front of games' boxes.
 
 The clips, screenshots and pictures of discs and cartridges come from [ScreenScraper](emulators.md) (**Settings → Artwork**), or from ES-DE if you've scraped with it. A disc or cartridge without a picture gets its title written on in marker pen. Steam games' clips are their trailers: **Get Steam trailers**, in **Settings → Artwork**, turns those on or off.
 
@@ -121,7 +121,7 @@ Once you've added one, **Your videos** is a backdrop like the others: the defaul
 
 ## Screensaver
 
-The screensaver starts when nothing has been pressed for a while, only while pistonTV is on screen. Any button wakes it. Set it up in **Settings → Theme**.
+The screensaver starts when nothing has been pressed for a while, only while pistonTV is on screen. Any button wakes it. Set it up in **Settings → Screensaver**.
 
 - **Test the screensaver** starts it now as you've set it up.
 - **Screensaver** sets when it starts: **Off**, or after **5**, **10**, **15** or **30 minutes**.

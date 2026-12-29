@@ -193,7 +193,7 @@ function ViewPage({ tab, label }: { tab: string; label: string }) {
           ))}
         {hasStickers && (
           <div className="customize-group">
-            <h3 className="settings-heading display">Stickers</h3>
+            <h3 className="settings-heading display">Stickers on game boxes</h3>
             <span className="customize-group-note">Price tags and badges on the cases</span>
           </div>
         )}
