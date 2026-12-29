@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { aperture, barLight, COLUMNS, ROWS, sweep } from './machineFace'
+import { aperture, barLight, COLUMNS, ROWS, shutters, sweep } from './machineFace'
 
 const rows = Array.from({ length: ROWS }, (_, r) => r)
 const columns = Array.from({ length: COLUMNS }, (_, c) => c)
@@ -34,4 +34,16 @@ it('the irises open wide when it is glad or listening and close down to think', 
   expect(aperture({ ...f, widen: 0.6 }, 0)).toBeGreaterThan(1.15)
   expect(aperture({ ...f, thinking: true }, 0)).toBeLessThan(0.5)
   expect(aperture({ ...f, happy: 1, widen: 1 }, 0)).toBe(1.75)
+})
+
+it('blinks as an eye, and never while its eyes are screens', () => {
+  const dt = 1 / 60
+  expect(shutters(0, 0.4, false, dt)).toBe(0.4)
+  // Caught shut as it starts to think: open again in a few frames, and it stays open.
+  let shut = 1
+  for (let i = 0; i < 3; i++) shut = shutters(shut, 1, true, dt)
+  expect(shut).toBe(0)
+  expect(shutters(0, 1, true, dt)).toBe(0)
+  // Back to eyes in the middle of a blink: it closes, not jumps.
+  expect(shutters(0, 1, false, dt)).toBeCloseTo(0.5)
 })

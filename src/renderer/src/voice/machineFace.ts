@@ -54,6 +54,12 @@ export function aperture(f: Pick<Feeling, 'happy' | 'widen' | 'thinking' | 'spea
   return Math.min(1.75, 1 + 0.75 * f.happy + 0.38 * f.widen + (f.speaking ? 0.3 * voice : 0))
 }
 
+/** How far shut its shutters may be with the screens on: any further and they come through the glass (they reach 65 mm out, it's at 60). */
+const CLEAR = 0.4
+
+/** How far shut the shutters go next, 0 to 1: with the blink, but open and staying open while the eyes are screens. */
+export const shutters = (shut: number, blink: number, screens: boolean, dt: number): number => shut + clamp((screens ? 0 : blink) - shut, -30 * dt, 30 * dt)
+
 export function machineFace(root: THREE.Object3D): MachineFace {
   const part = (name: string): THREE.Object3D => {
     const o = root.getObjectByName(name)
@@ -94,12 +100,17 @@ export function machineFace(root: THREE.Object3D): MachineFace {
   const lit = new Float32Array(COLUMNS * ROWS)
   let open = 1
   let low = 70
+  let shut = 0
+  /** How far on the screens are, 0 to 1. */
+  let on = 0
 
   return {
     apply(f, t, dt) {
-      screens.update(f.thinking, f.still, t, dt)
+      shut = shutters(shut, f.blink, f.thinking || on > 0, dt)
+      // The screens wait for a blink that had begun.
+      on = screens.update(f.thinking && (on > 0 || shut < CLEAR), f.still, t, dt)
       const voice = Math.max(f.open, f.round * 0.8, f.wide * 0.7)
-      const b = f.blink
+      const b = shut
       // Thinking, it hunts for focus: the iris breathes and the knobs turn with it, a little at a time.
       const hunt = f.thinking && !f.still ? Math.sin(t * 1.7) + 0.5 * Math.sin(t * 4.1) : 0
       open = ease(open, aperture(f, voice) + 0.07 * hunt, dt, f.happy > 0.3 ? 11 : 6)
