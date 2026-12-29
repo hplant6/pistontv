@@ -13,7 +13,7 @@ vi.mock('./config', () => ({
     config = JSON.parse(JSON.stringify({ ...config, ...changes }))
   }
 }))
-const { applyChange, endOldTrials, keepChange, onTrial, propose, registerStore, setChangeListener, undoChange } = await import('./appChanges')
+const { applyChange, endOldTrials, keepChange, onTrial, propose, registerStore, setChangeListener, undoable, undoChange } = await import('./appChanges')
 const offer = (patch: object) => propose({ card: { title: 'T', lines: [] }, patch: () => patch as never })
 
 describe('changes', () => {
@@ -61,9 +61,8 @@ describe('changes', () => {
   it('one on trial goes back by itself, unless it’s kept; and as pistonTV starts, if it was closed', async () => {
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
     const buttons = (n: number) => propose({ card: { title: 'T', lines: [] }, patch: () => ({ controls: { select: n } }) as never, trial: true }).id
-    const settle = async (): Promise<void> => {
-      for (let i = 0; i < 40; i++) await new Promise((r) => setImmediate(r))
-    }
+    // They take turns: once this one's been turned down, any before it is done.
+    const settle = (): Promise<unknown> => undoChange('none').catch(() => {})
     config = { controls: { select: 0 } }
     await applyChange(buttons(5))
     await expect(applyChange(buttons(6))).rejects.toThrow('waiting to be kept')
@@ -85,5 +84,19 @@ describe('changes', () => {
     await endOldTrials()
     expect(config).toEqual({ controls: { select: 7 } })
     vi.useRealTimers()
+  })
+
+  it('takes turns: several at once are all kept, and one put back meanwhile stays put back', async () => {
+    config = { a: 0, b: 0, c: 0, d: 0 }
+    const set = (key: string): string => propose({ card: { title: key, lines: [] }, patch: () => ({ [key]: 1 }) as never }).id
+    const first = set('a')
+    await applyChange(first)
+    await Promise.all([undoChange(first), ...['b', 'c', 'd'].map((k) => applyChange(set(k)))])
+    expect(config).toEqual({ a: 0, b: 1, c: 1, d: 1 })
+    expect((await undoable()).slice(0, 3).map((d) => d.title)).toEqual(['d', 'c', 'b'])
+    expect((await undoable()).some((d) => d.id === first)).toBe(false)
+    // One that can't be done doesn't hold up the next.
+    await expect(applyChange('nothing')).rejects.toThrow('gone')
+    await expect(undoChange()).resolves.toBe('d')
   })
 })

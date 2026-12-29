@@ -65,6 +65,14 @@ async function keep(list: Done[]): Promise<void> {
   await rename(`${FILE}.tmp`, FILE)
 }
 
+/** One at a time: a trial putting itself back while another is applied would save over it, and lose track of what can be undone. */
+let queue: Promise<unknown> = Promise.resolve()
+function inTurn<T>(job: () => Promise<T>): Promise<T> {
+  const mine = queue.then(job)
+  queue = mine.catch(() => {})
+  return mine
+}
+
 const newId = (): string => `c${Date.now().toString(36)}${Math.floor(Math.random() * 1296).toString(36)}`
 
 function update(change: AppChange, state: AppChange['state']): AppChange {
@@ -119,7 +127,9 @@ async function writeData(values: Record<string, unknown>): Promise<void> {
 }
 
 /** Does it, keeping how things were. The other cards offered with it stay, to try instead. */
-export async function applyChange(id: string): Promise<AppChange> {
+export const applyChange = (id: string): Promise<AppChange> => inTurn(() => apply(id))
+
+async function apply(id: string): Promise<AppChange> {
   const proposal = proposals.get(id)
   if (!proposal) throw new ChangeError('That one is gone (pistonTV has restarted since). Ask again.')
   const { change } = proposal
@@ -168,7 +178,9 @@ function endTrial(id: string): void {
 }
 
 /** Kept: the one on trial. */
-export async function keepChange(id = trial?.id): Promise<string> {
+export const keepChange = (id = trial?.id): Promise<string> => inTurn(() => keepTrial(id))
+
+async function keepTrial(id: string | undefined): Promise<string> {
   const past = await history()
   const last = id && trial?.id === id ? past.find((d) => d.id === id) : undefined
   if (!last) throw new ChangeError('There’s nothing waiting to be kept: it may have been put back already.')
@@ -189,10 +201,14 @@ export async function endOldTrials(): Promise<void> {
 }
 
 /** Puts back how things were: the last change, or the one named. `anyway`: over changes made by hand since. */
-export async function undoChange(id?: string, anyway = false, timedOut = false): Promise<string> {
+export const undoChange = (id?: string, anyway = false, timedOut = false): Promise<string> => inTurn(() => undo(id, anyway, timedOut))
+
+async function undo(id: string | undefined, anyway: boolean, timedOut: boolean): Promise<string> {
   const past = await history()
   const last = id ? past.find((d) => d.id === id) : past.at(-1)
   if (!last) throw new ChangeError(id ? 'That one has been undone already.' : 'There’s nothing to undo.')
+  // Kept just as its time ran out.
+  if (timedOut && !last.trial) throw new ChangeError('That one has been kept.')
   const dataKeys = Object.keys(last.data?.before ?? {})
   if (!anyway) {
     const same = isDeepStrictEqual(pick(await loadConfig(), last.keys), last.after) && (!last.data || isDeepStrictEqual(await readData(dataKeys), last.data.after))
