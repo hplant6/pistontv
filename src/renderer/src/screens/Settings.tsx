@@ -1,7 +1,7 @@
 import { ConsolesSettings } from '../components/ConsoleSetup'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { setShelf, setShelfPicture, shelfOn, type ShelfPicture, THEME_CHANGED_EVENT, useEsde, useShelfPicture } from '../theme'
-import type { BackdropStyle, BackdropTime, RecentsTab, ScreensaverClockSpot, ScreensaverSources, ScreensaverStyle, MusicKind, Settings as SettingsData, SteamLayout } from '../../../shared/types'
+import type { BackdropStyle, BackdropTime, MuseumShows, RecentsTab, ScreensaverClockSpot, ScreensaverSources, ScreensaverStyle, MusicKind, Settings as SettingsData, SteamLayout } from '../../../shared/types'
 import { MUSIC_CHANGED_EVENT } from '../components/BackgroundMusic'
 import { BACKDROP_TIMES, backdropCost, BACKDROPS, backdropName, CUSTOM_BACKDROP, DOT_WAVE_COLORS, DOT_WAVE_SPEEDS, HEX_FIELD_COLORS, DIAMOND_COLORS, DRIFT_SPEEDS, TIMED_BACKDROPS, TUNNEL_COLORS } from '../../../shared/backdropChoices'
 import { KeyHelp } from '../components/KeyHelp'
@@ -25,7 +25,7 @@ import { ScreenScraperSettings } from '../components/ScreenScraperSettings'
 import { TvSettings } from '../components/TvSettings'
 import { WifiSettings } from '../components/Wifi'
 import { GooglePhotosSettings } from '../components/GooglePhotos'
-import { CLOCK_SPOTS, SCREENSAVER_DELAYS, SCREENSAVER_STYLES } from '../../../shared/screensaverChoices'
+import { CLOCK_SPOTS, MUSEUM_SHOWS, SCREENSAVER_DELAYS, SCREENSAVER_STYLES } from '../../../shared/screensaverChoices'
 import { SetupsSettings } from '../components/SetupsSettings'
 import { SETTINGS_CHANGED_EVENT } from '../settingsChanged'
 import { SCREENSAVER_EVENT } from '../components/Screensaver'
@@ -454,6 +454,12 @@ export function Settings({ onNavigate }: { onNavigate: (screen: Screen) => void 
     window.steamtv.setScreensaverStyle(style)
   }
 
+  const chooseMuseumShows = (shows: MuseumShows): void => {
+    if (!settings || settings.museumShows === shows) return
+    setSettings({ ...settings, museumShows: shows })
+    window.steamtv.setMuseumShows(shows)
+  }
+
   const chooseScreensaverClock = (spot: ScreensaverClockSpot): void => {
     if (!settings || settings.screensaverClock === spot) return
     setSettings({ ...settings, screensaverClock: spot })
@@ -844,6 +850,23 @@ export function Settings({ onNavigate }: { onNavigate: (screen: Screen) => void 
                   detail={c.detail}
                   selected={settings.screensaverClock === c.id}
                   onSelect={() => chooseScreensaverClock(c.id)}
+                />
+              ))}
+            </div>
+          </div>
+        )}
+
+        {settings?.screensaverStyle === 'museum' && (
+          <div className="settings-group">
+            <h3 className="settings-heading display">Consoles shown</h3>
+            <div className="setting-list" data-focus-memory="settings-screensaver-museum">
+              {MUSEUM_SHOWS.map((m) => (
+                <ChoiceRow
+                  key={m.id}
+                  label={m.name}
+                  detail={m.detail}
+                  selected={settings.museumShows === m.id}
+                  onSelect={() => chooseMuseumShows(m.id)}
                 />
               ))}
             </div>

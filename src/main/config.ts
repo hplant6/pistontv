@@ -5,7 +5,7 @@ import { chmod, mkdir, readFile, rename, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import type { ArcadeExtra, ArcadeRow } from '../shared/arcade'
 import type { Combos, Controls, KeyBinds } from '../shared/controls'
-import type { BackdropStyle, MediaKind, BackdropTime, ClockCorners, ConsoleBackdropQuality, ConsoleTab, CustomTab, HideableTab, LayoutTab, MusicBar, ThemeId, ThemeOptions, MusicVolume, VisualizerLook, CoverMotion, VisualizerPower, Playlist, TabArrangement, RecentsTab, ScreensaverClockSpot, ScreensaverSources, ScreensaverStyle, SteamLayout } from '../shared/types'
+import type { MuseumShows, BackdropStyle, MediaKind, BackdropTime, ClockCorners, ConsoleBackdropQuality, ConsoleTab, CustomTab, HideableTab, LayoutTab, MusicBar, ThemeId, ThemeOptions, MusicVolume, VisualizerLook, CoverMotion, VisualizerPower, Playlist, TabArrangement, RecentsTab, ScreensaverClockSpot, ScreensaverSources, ScreensaverStyle, SteamLayout } from '../shared/types'
 
 /** A media server signed in to (media/servers.ts). */
 export interface MediaAccount {
@@ -93,6 +93,8 @@ export interface Config extends TabLayouts {
   /** Minutes of no input before the screensaver; 0 turns it off. */
   screensaverDelay?: number
   screensaverStyle?: ScreensaverStyle
+  /** Console Museum's machines: all (default), or only those you have games for. */
+  museumShows?: MuseumShows
   /** Where the big clock sits (default moving, against burn-in). */
   screensaverClock?: ScreensaverClockSpot
   /** Your photos' date and album over them in the slideshow (default on). */

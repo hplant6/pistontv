@@ -56,7 +56,9 @@ export function tour<T extends { color: string }>(all: T[], after: T | null, ran
   let last = after
   while (left.length) {
     const at = left.findIndex((e) => e.color !== last?.color && e !== last)
-    last = left.splice(Math.max(0, at), 1)[0]
+    // Only its colour left: another machine, at least.
+    const other = at < 0 ? left.findIndex((e) => e !== last) : at
+    last = left.splice(Math.max(0, other), 1)[0]
     out.push(last)
   }
   return out

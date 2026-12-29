@@ -67,6 +67,7 @@ const api: SteamTvApi = {
   getScreensaver: () => ipcRenderer.invoke('screensaver:get'),
   setScreensaverDelay: (minutes) => ipcRenderer.invoke('settings:screensaverDelay', minutes),
   setScreensaverStyle: (style) => ipcRenderer.invoke('settings:screensaverStyle', style),
+  setMuseumShows: (shows) => ipcRenderer.invoke('settings:museumShows', shows),
   setScreensaverClock: (spot) => ipcRenderer.invoke('settings:screensaverClock', spot),
   setScreensaverDetails: (on) => ipcRenderer.invoke('settings:screensaverDetails', on),
   photoTaken: (url) => ipcRenderer.invoke('screensaver:photoTaken', url),

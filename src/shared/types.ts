@@ -1116,6 +1116,8 @@ export interface Settings {
   screensaverDetails: boolean
   screensaverSources: ScreensaverSources
   screensaverFolder: string
+  /** Which machines Console Museum shows. */
+  museumShows: MuseumShows
   /** Last 4 characters of the SteamGridDB key, or null if none is set. */
   steamGridDbKeyHint: string | null
   /** The first-launch SteamGridDB key window has been shown. */
@@ -1126,6 +1128,9 @@ export interface Settings {
 
 /** What the screensaver shows: a slideshow, the backdrop with a big clock, or a clock with the weather. */
 export type ScreensaverStyle = 'slideshow' | 'backdrop' | 'consoles' | 'studio' | 'museum' | 'clock'
+
+/** Console Museum's machines: every one there's a model of, or only those you have games for. */
+export type MuseumShows = 'all' | 'yours'
 
 /** Where the big clock sits (backdrop and clock styles): moving every minute so it can't burn in, or held still. */
 export type ScreensaverClockSpot = 'moving' | 'topLeft' | 'bottomLeft' | 'center'
@@ -1159,6 +1164,8 @@ export interface ScreensaverData {
   clockSpot: ScreensaverClockSpot
   /** Show your photos' date and album. */
   photoDetails: boolean
+  /** Console Museum showing only yours: the tabs with games in them, even switched off. Null: every machine. */
+  museumTabs: string[] | null
   /** For the slideshow, in no particular order (empty for the other styles). */
   photos: ScreensaverPhoto[]
 }
@@ -1847,6 +1854,7 @@ export interface SteamTvApi {
   getScreensaver(): Promise<ScreensaverData>
   setScreensaverDelay(minutes: number): Promise<void>
   setScreensaverStyle(style: ScreensaverStyle): Promise<void>
+  setMuseumShows(shows: MuseumShows): Promise<void>
   setScreensaverClock(spot: ScreensaverClockSpot): Promise<void>
   setScreensaverDetails(on: boolean): Promise<void>
   /** When a screensaver photo (by URL) was taken, from its EXIF; null if unknown. */

@@ -138,6 +138,8 @@ The screensaver starts when nothing has been pressed for a while, only while pis
 
 For every style but Slideshow and Console Museum, **Clock position** puts the clock in the **Top left**, **Bottom left** or **Center**, or **Moving**, a new spot every minute. Moving is safest for OLED TVs.
 
+With Console Museum, **Consoles shown** picks **All consoles**, every one in pistonTV's collection, or **Only yours**, the systems you have games for (even if their tab is switched off).
+
 ### The slideshow
 
 **Slideshow pictures** chooses what's mixed in:

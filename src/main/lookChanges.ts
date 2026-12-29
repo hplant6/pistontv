@@ -1,7 +1,7 @@
 import { BACKDROP_TIMES, BACKDROPS, DIAMOND_COLORS, DOT_WAVE_COLORS, DOT_WAVE_SPEEDS, DRIFT_SPEEDS, HEX_FIELD_COLORS, TUNNEL_COLORS } from '../shared/backdropChoices'
 import { clampLevel, LEVEL_FROM_VOLUME } from '../shared/musicLevel'
 import { COVER_MOTIONS, VISUALIZERS } from '../shared/musicLooks'
-import { CLOCK_SPOTS, SCREENSAVER_DELAYS, SCREENSAVER_STYLES } from '../shared/screensaverChoices'
+import { CLOCK_SPOTS, MUSEUM_SHOWS, SCREENSAVER_DELAYS, SCREENSAVER_STYLES } from '../shared/screensaverChoices'
 import { SLATE_STYLES, slateOptions, styleFor, THEME_BACKDROPS, THEME_CHOICES, type ThemeId, type ThemeOptions } from '../shared/theme'
 import type { BackdropStyle, CustomBackdrop, HideableTab, MusicKind, MusicTrack } from '../shared/types'
 import { ChangeError, type Proposal } from './appChanges'
@@ -244,6 +244,7 @@ export function lookSettings(ctx: LookContext): LookSetting[] {
       read: (c) => String(c.screensaverDelay ?? DEFAULT_SCREENSAVER_DELAY),
       write: (_c, v) => ({ screensaverDelay: Number(v) })
     },
+    one('museum_shows', 'Console Museum shows', 'museumShows', MUSEUM_SHOWS, 'all', 'only with the Console Museum screensaver'),
     one('screensaver_clock', 'Screensaver’s clock', 'screensaverClock', CLOCK_SPOTS, 'moving'),
     ...(
       [

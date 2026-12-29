@@ -17,7 +17,7 @@ export const SETUP_KEYS: Record<SetupPart, (keyof Config)[]> = {
   tabs: ['tabLayout', 'tabsHidden', 'arcadeSplit'],
   looks: [
     'theme', 'themeOptions', 'views', 'backdrop', 'backdropFile', 'homeBackdrop', 'tabBackdrops', 'backdropTime', 'driftSpeed', 'tunnelColors', 'dotWaveColor', 'dotWaveSpeed', 'hexFieldColor', 'diamondColor',
-    'screensaverStyle', 'screensaverDelay', 'screensaverClock', 'screensaverSources', 'screensaverDetails', 'musicVisualizer', 'musicCoverMotion'
+    'screensaverStyle', 'museumShows', 'screensaverDelay', 'screensaverClock', 'screensaverSources', 'screensaverDetails', 'musicVisualizer', 'musicCoverMotion'
   ],
   sound: ['music', 'musicLevel', 'ambience', 'ambienceLevel']
 }

@@ -2,6 +2,7 @@ import { Fragment, useEffect, useRef, useState } from 'react'
 import type { ConsoleBackdropQuality } from '../../../shared/types'
 import { EXHIBITS, MUSEUM_COLORS, type Exhibit } from '../background/museum/exhibits'
 import { nextMove, tour } from '../background/museum/moves'
+import { exhibitsFor } from '../background/museum/yours'
 import type { Museum } from '../background/museum/scene'
 import { useGpuGeneration } from '../background/gpuRecovery'
 import { onScreensaverStep } from '../input/idle'
@@ -39,9 +40,9 @@ function nameSize(name: string): number {
 /**
  * The Console Museum screensaver (Henry 2026-12-26): the collection one at a time on flat bright colours, as the website's
  * models page shows them: the name, who made it and when, and its story, while the camera moves slowly over the model.
- * Left and right step through. `otherwise` if nothing can be shown (a build without the models, no WebGL).
+ * Left and right step through. `tabs`: only the machines those tabs are for (null: every one). `otherwise` if nothing can be shown (a build without the models, no WebGL).
  */
-export function MuseumShow({ clock, logo, otherwise }: { clock: React.ReactNode; logo: React.ReactNode; otherwise: React.ReactNode }) {
+export function MuseumShow({ tabs, clock, logo, otherwise }: { tabs: string[] | null; clock: React.ReactNode; logo: React.ReactNode; otherwise: React.ReactNode }) {
   const holder = useRef<HTMLDivElement>(null)
   const generation = useGpuGeneration()
   const [quality, setQuality] = useState<ConsoleBackdropQuality | null>(null)
@@ -77,7 +78,7 @@ export function MuseumShow({ clock, logo, otherwise }: { clock: React.ReactNode;
       if (t.at >= t.order.length) {
         const after = t.order.at(-1) ?? null
         // The one just seen is kept, to step back to.
-        t.order = [...(after ? [after] : []), ...tour(EXHIBITS, after)]
+        t.order = [...(after ? [after] : []), ...tour(exhibitsFor(EXHIBITS, tabs), after)]
         t.at = after ? 1 : 0
       }
       const exhibit = t.order[t.at]
@@ -121,7 +122,7 @@ export function MuseumShow({ clock, logo, otherwise }: { clock: React.ReactNode;
       museum?.stop()
       canvas.remove()
     }
-  }, [quality, generation])
+  }, [quality, generation, tabs])
 
   if (failed) return <>{otherwise}</>
   const exhibit = on?.exhibit

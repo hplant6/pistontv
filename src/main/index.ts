@@ -11,7 +11,7 @@ import home from '../../fixtures/home.json'
 import { EXTRAS } from '../shared/build'
 import { DEFAULT_COMBOS, resolveCombos, resolveControls, resolveKeys, type Combos, type Controls, type KeyBinds } from '../shared/controls'
 import { sunTimes, type SunTimes } from '../shared/sun'
-import type { AnyTab, AppDetails, AssistantKind, ClaudeLoginState, LocalServerFound, ConsoleTab, CustomTabId, LibraryTab, TabsShown, TabSystem, MediaChoice, MediaPlayback, MediaLibrary, MediaServer, MediaSort, PlaylistChoice, PlaylistPlace, SearchContext, GameOptions, SteamGameDetails, PlaceMatch, Playlist, TemperatureUnit, BackdropStyle, BrowseKind, ConsoleStatus, CustomBackdrop, DriveFolder, InstallOptions, ScreensaverClockSpot, ScreensaverSources, ScreensaverStyle, BackdropTime, ClockCorners, ConsoleBackdropQuality, HomeData, LaunchKind, LayoutTab, VisualizerLook, CoverMotion, VisualizerPower, MusicKind, MusicVolume, PowerAction, RecentsTab, Settings, SteamLayout, TabArrangement, UpdateInfo, UpdateState, HideableTab, VoicePurpose, BugReportInput, TranslatorSettings, TvPatch, ThemeId, ThemeOptions } from '../shared/types'
+import type { AnyTab, AppDetails, AssistantKind, ClaudeLoginState, LocalServerFound, ConsoleTab, CustomTabId, LibraryTab, TabsShown, TabSystem, MediaChoice, MediaPlayback, MediaLibrary, MediaServer, MediaSort, PlaylistChoice, PlaylistPlace, SearchContext, GameOptions, SteamGameDetails, PlaceMatch, Playlist, TemperatureUnit, BackdropStyle, BrowseKind, ConsoleStatus, CustomBackdrop, DriveFolder, InstallOptions, MuseumShows, ScreensaverClockSpot, ScreensaverSources, ScreensaverStyle, BackdropTime, ClockCorners, ConsoleBackdropQuality, HomeData, LaunchKind, LayoutTab, VisualizerLook, CoverMotion, VisualizerPower, MusicKind, MusicVolume, PowerAction, RecentsTab, Settings, SteamLayout, TabArrangement, UpdateInfo, UpdateState, HideableTab, VoicePurpose, BugReportInput, TranslatorSettings, TvPatch, ThemeId, ThemeOptions } from '../shared/types'
 import { slateOptions } from '../shared/theme'
 import { clampLevel, LEVEL_FROM_VOLUME } from '../shared/musicLevel'
 import { configPath, loadConfig, recentsLayout, retireConsoleBackdrops, saveConfig, type Config } from './config'
@@ -1268,6 +1268,7 @@ ipcMain.handle('settings:get', async (): Promise<Settings> => {
     keys: resolveKeys(config.keys),
     screensaverDelay: config.screensaverDelay ?? DEFAULT_SCREENSAVER_DELAY,
     screensaverStyle: screensaverStyle(config),
+    museumShows: config.museumShows ?? 'all',
     screensaverClock: config.screensaverClock ?? 'moving',
     screensaverDetails: config.screensaverDetails ?? true,
     screensaverSources: screensaverSources(config),
@@ -1506,7 +1507,10 @@ ipcMain.handle('music:get', async () => {
   return currentMusic(config, await musicPlaylists(), await backgroundSongs(musicChoices(config).music).catch(() => null))
 })
 ipcMain.handle('music:trackUrl', async (_event, file: string) => trackUrl(await loadConfig(), file))
-ipcMain.handle('screensaver:get', async () => screensaverData(await loadConfig()))
+ipcMain.handle('screensaver:get', async () => {
+  const config = await loadConfig()
+  return screensaverData(config, () => tabsWithContent(config))
+})
 ipcMain.handle('screensaver:photoTaken', async (_event, url: string) => photoTaken(await loadConfig(), url))
 ipcMain.handle('settings:sleepOnControllerOff', (_event, on: boolean) => saveConfig({ sleepOnControllerOff: on }))
 ipcMain.handle('settings:controls', (_event, controls: Controls) => saveConfig({ controls: resolveControls(controls) }))
@@ -1524,6 +1528,7 @@ ipcMain.handle('settings:steamTrailers', async (_event, on: boolean) => {
   if (!on) stopSteamTrailers()
 })
 ipcMain.handle('settings:screensaverStyle', (_event, style: ScreensaverStyle) => saveConfig({ screensaverStyle: style }))
+ipcMain.handle('settings:museumShows', (_event, shows: MuseumShows) => saveConfig({ museumShows: shows }))
 ipcMain.handle('settings:screensaverClock', (_event, spot: ScreensaverClockSpot) => saveConfig({ screensaverClock: spot }))
 ipcMain.handle('settings:screensaverDetails', (_event, on: boolean) => saveConfig({ screensaverDetails: on }))
 ipcMain.handle('settings:screensaverSources', (_event, sources: ScreensaverSources) => saveConfig({ screensaverSources: sources }))
@@ -1839,7 +1844,7 @@ function settingsSummary(c: Config): Record<string, unknown> {
   const out: Record<string, unknown> = {}
   const CHOICES = [
     'theme', 'backdrop', 'homeBackdrop', 'tabBackdrops', 'backdropTime', 'driftSpeed', 'tunnelColors', 'dotWaveColor', 'dotWaveSpeed', 'hexFieldColor', 'diamondColor', 'consoleBackdropQuality', 'spinningConsoles', 'studioMotion', 'backdropQuality', 'panelEffects', 'performanceDetected',
-    'music', 'musicVolume', 'musicLevel', 'musicBar', 'musicVisualizer', 'musicCoverMotion', 'musicVisualizerPower', 'ambience', 'ambienceVolume', 'ambienceLevel', 'screensaverDelay', 'screensaverStyle', 'screensaverClock', 'introVideo',
+    'music', 'musicVolume', 'musicLevel', 'musicBar', 'musicVisualizer', 'musicCoverMotion', 'musicVisualizerPower', 'ambience', 'ambienceVolume', 'ambienceLevel', 'screensaverDelay', 'screensaverStyle', 'museumShows', 'screensaverClock', 'introVideo',
     'claudeModel', 'claudeSpeak', 'claudeLibrary', 'claudeVoice', 'claudeHead', 'claudeRobot', 'claudeVisual', 'sleepOnControllerOff', 'sleepWarning', 'steamTrailers', 'recentDays', 'recentLimit', 'welcomeSeen', 'favoritesLayout'
   ]
   for (const key of CHOICES) if (key in record) out[key] = choice(record[key])

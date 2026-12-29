@@ -149,7 +149,8 @@ export function screensaverSources(config: Config): ScreensaverSources {
   return { ...DEFAULT_SOURCES, ...config.screensaverSources }
 }
 
-export async function screensaverData(config: Config): Promise<ScreensaverData> {
+/** `tabsWithGames` is only asked when they're needed. */
+export async function screensaverData(config: Config, tabsWithGames: () => Promise<string[]>): Promise<ScreensaverData> {
   const style = screensaverStyle(config)
   const sources = screensaverSources(config)
   const photos =
@@ -167,6 +168,7 @@ export async function screensaverData(config: Config): Promise<ScreensaverData> 
     style,
     clockSpot: config.screensaverClock ?? 'moving',
     photoDetails: config.screensaverDetails ?? true,
+    museumTabs: style === 'museum' && config.museumShows === 'yours' ? await tabsWithGames() : null,
     photos
   }
 }

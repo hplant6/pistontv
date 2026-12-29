@@ -77,6 +77,7 @@ export function Screensaver() {
   const [style, setStyle] = useState<ScreensaverStyle>('slideshow')
   const [clockSpot, setClockSpot] = useState<ScreensaverClockSpot>('moving')
   const [details, setDetails] = useState(true)
+  const [museumTabs, setMuseumTabs] = useState<string[] | null>(null)
   const delay = useRef(0)
 
   useEffect(() => onScreensaver(setUp), [])
@@ -92,6 +93,7 @@ export function Screensaver() {
         setStyle(data.style)
         setClockSpot(data.clockSpot)
         setDetails(data.photoDetails)
+        setMuseumTabs(data.museumTabs)
         setScreensaverUp(true)
       })
     }
@@ -142,7 +144,7 @@ export function Screensaver() {
     return (
       <div className="screensaver">
         {/* No models in this build, or no WebGL: the clock alone. */}
-        <MuseumShow clock={<ScreensaverClock className="screensaver-clock" />} logo={<ScreensaverLogo />} otherwise={<><DriftingClock spot={clockSpot} /><ScreensaverLogo /></>} />
+        <MuseumShow tabs={museumTabs} clock={<ScreensaverClock className="screensaver-clock" />} logo={<ScreensaverLogo />} otherwise={<><DriftingClock spot={clockSpot} /><ScreensaverLogo /></>} />
       </div>
     )
   }

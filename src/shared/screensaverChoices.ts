@@ -1,4 +1,4 @@
-import type { ScreensaverClockSpot, ScreensaverStyle } from './types'
+import type { MuseumShows, ScreensaverClockSpot, ScreensaverStyle } from './types'
 
 // The screensavers on offer: Settings → Screensaver's lists, and what the assistant can choose from.
 
@@ -9,6 +9,12 @@ export const SCREENSAVER_STYLES: { id: ScreensaverStyle; name: string; detail: s
   { id: 'studio', name: 'Console Studio', detail: 'Your consoles one at a time in the amber studio, the camera coming down onto each' },
   { id: 'museum', name: 'Console Museum', detail: 'Over 100 consoles, handhelds and computers on bright colors, with the story of each' },
   { id: 'clock', name: 'Clock & weather', detail: 'On black' }
+]
+
+/** Console Museum's machines (all until chosen). */
+export const MUSEUM_SHOWS: { id: MuseumShows; name: string; detail: string }[] = [
+  { id: 'all', name: 'All consoles', detail: 'Every one in pistonTV’s collection' },
+  { id: 'yours', name: 'Only yours', detail: 'The systems you have games for' }
 ]
 
 export const CLOCK_SPOTS: { id: ScreensaverClockSpot; name: string; detail: string }[] = [
