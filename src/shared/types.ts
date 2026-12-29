@@ -784,6 +784,8 @@ interface ScrapedSize {
   bytes: number
   /** How many were deleted, and aren't fetched again until they're asked for. */
   removed: number
+  /** Fanart that can be made smaller: how many, and about how much room it frees. */
+  shrink?: { files: number; bytes: number }
 }
 /** What scraping has put on the drive, biggest first. */
 export interface ScrapedStorage {
@@ -809,6 +811,8 @@ export interface ScraperStatus {
   available: boolean
   /** Who's signed in. */
   user: string | null
+  /** Fanart being made smaller. */
+  shrinking?: { done: number; total: number }
   /** It scrapes by itself: every game that's missing something, and new ones as they're added. */
   auto: boolean
   /** Under way: by itself, or started by hand and neither done nor stopped. */
@@ -1448,6 +1452,8 @@ export interface SteamTvApi {
     storage(tab?: string): Promise<ScrapedStorage>
     /** Deletes these kinds; everywhere, it switches them off too. */
     remove(kinds: ScrapedKind[], where: ScrapedWhere): Promise<ScraperStatus>
+    /** Makes the large fanart smaller, every picture kept: how many it did, and the room that freed. */
+    shrink(where: ScrapedWhere): Promise<{ files: number; bytes: number }>
     /** Fetches deleted ones again, a lookup each. `run`: the tab to go through for it. */
     getAgain(kinds: ScrapedKind[], where: ScrapedWhere, run?: string): Promise<ScraperStatus>
     /** What a game's matched to, and whether matching it can be offered. */

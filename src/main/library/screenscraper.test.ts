@@ -353,7 +353,7 @@ describe('ScreenScraper', () => {
       const { scrapedStorage } = await import('./scrapedStorage')
       const all = await scrapedStorage()
       expect(all.kinds.map(({ kind }) => kind).sort()).toEqual(['covers', 'fanart', 'marquees', 'physicalmedia', 'screenshots'])
-      expect(all.kinds.find(({ kind }) => kind === 'fanart')).toEqual({ kind: 'fanart', files: 2, bytes: 2 * PNG.length, removed: 0 })
+      expect(all.kinds.find(({ kind }) => kind === 'fanart')).toMatchObject({ files: 2, bytes: 2 * PNG.length, removed: 0, shrink: { files: 2 } })
       expect(all.consoles).toMatchObject([{ id: 'genesis', label: 'Genesis', platforms: ['genesis'] }])
       expect(all.free).toBeGreaterThan(0)
       expect((await scrapedStorage('custom:mine')).kinds.find(({ kind }) => kind === 'fanart')).toMatchObject({ files: 1 })
@@ -413,6 +413,38 @@ describe('ScreenScraper', () => {
       expect(await readFile(sonic.path, 'utf8')).toBe('sega')
       await removeScraped(['fanart'], { platforms: [] })
       expect((await scrapedStorage()).kinds.find(({ kind }) => kind === 'fanart')).toMatchObject({ files: 1 })
+    })
+
+    it('shrinks large fanart, keeping every picture and leaving what can’t be', async () => {
+      await begin()
+      await done()
+      const { shrinkScraped } = await import('./screenscraper')
+      const { scrapedStorage } = await import('./scrapedStorage')
+      const { gameMedia } = await import('./esde')
+      const JPG = Buffer.from('\xff\xd8\xff', 'latin1')
+      expect(await shrinkScraped({}, () => null)).toEqual({ files: 0, bytes: 0 })
+      expect((await picture('fanart')).every((name) => name.endsWith('.png'))).toBe(true)
+      // One tab's first, then the rest.
+      expect(await shrinkScraped({ tab: 'custom:mine' }, () => JPG)).toEqual({ files: 1, bytes: PNG.length - JPG.length })
+      expect((await picture('fanart')).map((name) => name.slice(-4)).sort()).toEqual(['.jpg', '.png'])
+      const shown = (await gameMedia(sonic, ['fanart'])).fanart!
+      expect(await readFile(shown)).toEqual(JPG)
+      expect((await scrapedStorage()).kinds.find(({ kind }) => kind === 'fanart')).toMatchObject({ files: 2, removed: 0, shrink: { files: 1 } })
+      await shrinkScraped({}, () => JPG)
+      expect((await picture('fanart')).every((name) => name.endsWith('.jpg'))).toBe(true)
+      expect((await scrapedStorage()).kinds.find(({ kind }) => kind === 'fanart')!.shrink).toBeUndefined()
+      expect(await picture('covers')).toHaveLength(2)
+      // Nothing's fetched again for it.
+      const { scrapePlan } = await import('./screenscraper')
+      expect(await scrapePlan()).toMatchObject({ games: 0 })
+    })
+
+    it('keeps a picture that was deleted while it was being shrunk deleted', async () => {
+      await begin()
+      await done()
+      const { removeScraped, shrinkScraped } = await import('./screenscraper')
+      await Promise.all([shrinkScraped({}, () => Buffer.from('\xff\xd8\xff', 'latin1')), removeScraped(['fanart'], {})])
+      expect(await picture('fanart')).toEqual([])
     })
 
     it('waits for the game in hand, so it can’t bring back what was deleted', async () => {

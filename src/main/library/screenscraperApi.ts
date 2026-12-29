@@ -367,8 +367,8 @@ export async function fetchMedia(media: FoundMedia, kind: MediaKind): Promise<{ 
   const url = new URL(media.url)
   if (kind !== 'videos' && media.size > BIG) {
     for (const [name, value] of Object.entries(TYPES[kind].most)) url.searchParams.set(name, value)
-    // A box is a photograph, with no see-through parts: far smaller this way.
-    if (kind === 'covers') url.searchParams.set('outputformat', 'jpg')
+    // Photographs, with no see-through parts: far smaller this way.
+    if (kind === 'covers' || kind === 'fanart') url.searchParams.set('outputformat', 'jpg')
   }
   let status: number
   let bytes: Buffer

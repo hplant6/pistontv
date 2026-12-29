@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { fileSize } from '../../../shared/fileSize'
-import type { ScrapedKind, ScrapedStorage, ScrapedWhere } from '../../../shared/types'
+import type { ScrapedKind, ScrapedStorage, ScrapedWhere, ScraperStatus } from '../../../shared/types'
 import { focus, useTrapClose } from '../input/focus'
 import { errorText, OverStage } from './GooglePhotos'
 import { ITEMS, useScraper } from './ScreenScraperSettings'
@@ -18,7 +18,8 @@ const removedOf = (kinds: Kinds): number => kinds.reduce((sum, kind) => sum + ki
 const files = (count: number): string => `${n(count)} ${count === 1 ? 'file' : 'files'}`
 
 /** What a kind's row says: its size, or that it was deleted. */
-const sizeLine = ({ files: count, bytes, removed }: Kinds[number]): string => (count ? `${files(count)} · ${fileSize(bytes)}` : `${n(removed)} deleted`)
+const sizeLine = ({ kind, files: count, bytes, removed }: Kinds[number], shrinking?: ScraperStatus['shrinking']): string =>
+  kind === 'fanart' && shrinking ? (shrinking.total ? `Shrinking ${n(shrinking.done)} of ${n(shrinking.total)}` : 'Shrinking…') : (count ? `${files(count)} · ${fileSize(bytes)}` : `${n(removed)} deleted`)
 
 /** Where pistonTV shows each kind, and what's there instead without it (Henry 2026-12-29). */
 const USES: Record<ScrapedKind, { used: string; without: string }> = {
@@ -49,12 +50,15 @@ function useStorage(tab?: string): { storage: ScrapedStorage | null; reload: () 
     const next = await window.steamtv.scraper.storage(tab).catch(() => null)
     if (next && mine === latest.current) setStorage(next)
   }, [tab])
-  // Measured on opening, and again as a run starts or ends.
-  const working = !!useScraper()?.working
+  // Measured on opening, and again as a run starts or ends, and once shrinking has.
+  const status = useScraper()
+  const working = !!status?.working
+  const shrinking = !!status?.shrinking
   useEffect(() => {
-    void reload()
+    // (Not part way through shrinking, with some pictures there twice.)
+    if (!shrinking) void reload()
     return () => void latest.current++
-  }, [reload, working])
+  }, [reload, working, shrinking])
   return { storage, reload }
 }
 
@@ -90,6 +94,7 @@ function StorageBar({ kinds }: { kinds: Kinds }) {
 /** Settings → Scraping → Storage. */
 export function ScrapedStorageSettings() {
   const { storage, reload } = useStorage()
+  const shrinking = useScraper()?.shrinking
   const [asking, setAsking] = useState<Asking | null>(null)
   const [browsing, setBrowsing] = useState(false)
   if (!storage?.kinds.length) return null
@@ -98,7 +103,7 @@ export function ScrapedStorageSettings() {
     <div className="settings-group">
       <h3 className="settings-heading display">Storage</h3>
       <p className="settings-help">
-        What scraping has put on this drive. Choose a kind to delete all of it. Your games, ES-DE’s files and any cover you picked yourself are never touched.
+        What scraping has put on this drive. Choose a kind to see what it’s for and delete all of it. Your games, ES-DE’s files and any cover you picked yourself are never touched.
       </p>
       <div className="lookups-left storage-total">
         <span className="lookups-left-text">
@@ -111,7 +116,7 @@ export function ScrapedStorageSettings() {
       </div>
       <div className="setting-list" data-focus-memory="settings-scraped-storage">
         {kinds.map((kind) => (
-          <Row key={kind.kind} id={`storage-${kind.kind}`} kind={kind.kind} name={nameOf(kind.kind)} detail={sizeLine(kind)} onClick={() => setAsking({ kinds: [kind], where: {} })} />
+          <Row key={kind.kind} id={`storage-${kind.kind}`} kind={kind.kind} name={nameOf(kind.kind)} detail={sizeLine(kind, shrinking)} onClick={() => setAsking({ kinds: [kind], where: {} })} />
         ))}
         <Row id="storage-consoles" name="By console" detail={`${n(consoles.length)} ${consoles.length === 1 ? 'console' : 'consoles'}`} onClick={() => setBrowsing(true)} />
       </div>
@@ -143,10 +148,11 @@ export function ScrapedStorageSettings() {
 /** One place's kinds, and everything at once. */
 function KindRows({ kinds, where, place, run, onAsk, onFocus }: Asking & { onAsk: (asking: Asking) => void; onFocus?: (el: HTMLElement) => void }) {
   const here = kinds.filter((kind) => kind.files)
+  const shrinking = useScraper()?.shrinking
   return (
     <>
       {kinds.map((kind) => (
-        <Row key={kind.kind} id={`storage-here-${kind.kind}`} kind={kind.kind} name={nameOf(kind.kind)} detail={sizeLine(kind)} onFocus={onFocus} onClick={() => onAsk({ kinds: [kind], where, place, run })} />
+        <Row key={kind.kind} id={`storage-here-${kind.kind}`} kind={kind.kind} name={nameOf(kind.kind)} detail={sizeLine(kind, shrinking)} onFocus={onFocus} onClick={() => onAsk({ kinds: [kind], where, place, run })} />
       ))}
       {here.length > 1 && (
         <Row id="storage-here-all" name="Everything" detail={`${files(filesOf(here))} · ${fileSize(bytesOf(here))}`} onFocus={onFocus} onClick={() => onAsk({ kinds: here, where, place, run })} />
@@ -247,6 +253,10 @@ function AskDialog({ kinds, where, place, run, reload, onClose }: Asking & { rel
   // For one place, only while its kind is still being scraped: getting it back would switch it on for every console.
   const off = !!place && !!status && ids.some((kind) => !status.items.includes(kind))
   const again = gone > 0 && kinds.length === 1 && !!status?.user && !off
+  // Fanart that can be made smaller instead; or is being.
+  const shrinking = kinds.length === 1 && kinds[0].kind === 'fanart' && !!status?.shrinking
+  const shrink = kinds.length === 1 && !shrinking ? kinds[0].shrink : undefined
+  const forPlace = place ? ` for ${place}` : ''
   useTrapClose(onClose, !busy)
   // The safe one first.
   useEffect(() => {
@@ -259,6 +269,17 @@ function AskDialog({ kinds, where, place, run, reload, onClose }: Asking & { rel
       .then(() => toast(done), (err: unknown) => toast(errorText(err)))
       .then(reload)
       .finally(onClose)
+  }
+  // It takes a minute or so: the window closes, and the row says how far it's got.
+  const shrinkNow = (): void => {
+    void window.steamtv.scraper
+      .shrink(where)
+      .then(
+        (done) => toast(done.files ? `${n(done.files)} ${done.files === 1 ? 'picture' : 'pictures'} shrunk. ${fileSize(done.bytes)} freed` : 'None could be made smaller'),
+        () => toast('Shrinking stopped early. Every picture is still there')
+      )
+      .then(reload)
+    onClose()
   }
   const button = (label: string, onClick: () => void, first = false) => (
     <button className="dialog-button display" tabIndex={-1} data-focusable="" {...(first && { 'data-first': '' })} onClick={() => !busy && onClick()}>
@@ -275,13 +296,16 @@ function AskDialog({ kinds, where, place, run, reload, onClose }: Asking & { rel
     <OverStage>
       <div className="dialog-backdrop">
         <div className="dialog-panel storage-ask" ref={panel} data-focus-trap="">
-          <h2 className="section-label display">{here.length ? `Delete ${what}${place ? ` for ${place}` : ''}?` : `${nameOf(kinds[0].kind)}${place ? ` for ${place}` : ''}`}</h2>
+          <h2 className="section-label display">{here.length && !shrinking ? `${shrink ? 'Shrink or delete' : 'Delete'} ${what}${forPlace}?` : `${nameOf(kinds[0].kind)}${forPlace}`}</h2>
           <dl className="storage-uses">
             {kinds.length === 1 && line('Used for', USES[kinds[0].kind].used)}
-            {kinds.length === 1 && line('Without it', USES[kinds[0].kind].without)}
-            {here.length > 0 && line('Frees up', `${fileSize(bytesOf(here))}, from ${files(filesOf(here))}.`)}
+            {shrinking && line('Now', 'It’s being shrunk. Every picture stays.')}
+            {shrink && line('Shrink', `Frees about ${fileSize(shrink.bytes)}. Every picture stays, as big and sharp on the TV: ${n(shrink.files)} large ${shrink.files === 1 ? 'file is' : 'files are'} saved as ${shrink.files === 1 ? 'a JPEG' : 'JPEGs'}.`)}
+            {shrink && line('Delete', `Frees ${fileSize(bytesOf(here))}. Games show a screenshot instead, or the colors of the box.`)}
+            {!shrink && !shrinking && kinds.length === 1 && line('Without it', USES[kinds[0].kind].without)}
+            {!shrink && !shrinking && here.length > 0 && line('Frees up', `${fileSize(bytesOf(here))}, from ${files(filesOf(here))}.`)}
             {here.length > 0 && kinds.length > 1 && line('What stays', 'Stories, facts and ratings.')}
-            {here.length > 0 && line('After that', place ? 'It isn’t fetched again unless you ask for it here.' : 'It’s switched off in What to scrape too, so it doesn’t come back.')}
+            {here.length > 0 && !shrinking && line(shrink ? 'If deleted' : 'After that', place ? 'It isn’t fetched again unless you ask for it here.' : 'It’s switched off in What to scrape too, so it doesn’t come back.')}
             {gone > 0 && kinds.length === 1 && line('Deleted', `${files(gone)}${here.length ? ' already' : ''}.`)}
             {gone > 0 &&
               kinds.length === 1 &&
@@ -295,9 +319,10 @@ function AskDialog({ kinds, where, place, run, reload, onClose }: Asking & { rel
               )}
           </dl>
           <div className="storage-ask-buttons">
-            {button(busy ? 'One moment…' : here.length ? 'Keep' : 'Close', onClose, true)}
+            {button(busy ? 'One moment…' : here.length && !shrinking ? 'Keep' : 'Close', onClose, true)}
             {again && button('Get these again', () => act(window.steamtv.scraper.getAgain(ids, where, run), 'Getting them again'))}
-            {here.length > 0 && button('Delete', () => act(window.steamtv.scraper.remove(ids, where), `Deleted. ${fileSize(bytesOf(here))} freed`))}
+            {shrink && button('Shrink', shrinkNow)}
+            {here.length > 0 && !shrinking && button('Delete', () => act(window.steamtv.scraper.remove(ids, where), `Deleted. ${fileSize(bytesOf(here))} freed`))}
           </div>
         </div>
       </div>

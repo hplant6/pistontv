@@ -1,4 +1,4 @@
-import { readdir, rm, stat, statfs } from 'node:fs/promises'
+import { readdir, readFile, rename, rm, stat, statfs, writeFile } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 import type { ScrapedKind, ScrapedStorage, ScrapedWhere } from '../../shared/types'
@@ -14,10 +14,17 @@ import { changeScraped, mediaFolder, scrapedPlatforms, scrapedRecords, screenScr
 
 export const SCRAPED_KINDS: ScrapedKind[] = ['covers', 'marquees', 'screenshots', 'titlescreens', 'fanart', 'physicalmedia', 'videos']
 
-type Sizes = Map<ScrapedKind, { files: number; bytes: number; removed: number }>
+type Sizes = Map<ScrapedKind, { files: number; bytes: number; removed: number; shrink?: { files: number; bytes: number } }>
 const none = (): Sizes => new Map(SCRAPED_KINDS.map((kind) => [kind, { files: 0, bytes: 0, removed: 0 }]))
 const listed = (sizes: Sizes): ScrapedStorage['kinds'] =>
   [...sizes].map(([kind, size]) => ({ kind, ...size })).filter((size) => size.files || size.removed).sort((a, b) => b.bytes - a.bytes || b.removed - a.removed)
+
+/** What a photograph's PNG loses as a JPEG (a sample of 2,142: 1.70 GB came to 0.30). */
+const SHRINKS_BY = 0.82
+const isLarge = (name: string | undefined): name is string => !!name?.endsWith('.png')
+function canShrink(size: { shrink?: { files: number; bytes: number } }, files: number, bytes: number): void {
+  if (files) size.shrink = { files: (size.shrink?.files ?? 0) + files, bytes: (size.shrink?.bytes ?? 0) + bytes }
+}
 
 const sizeOf = (path: string): Promise<number | null> => stat(path).then((info) => (info.isFile() ? info.size : null), () => null)
 
@@ -38,8 +45,11 @@ async function folderSize(dir: string, deep = false): Promise<{ files: number; b
 async function platformSizes(platform: string): Promise<Sizes> {
   const sizes = none()
   await Promise.all(SCRAPED_KINDS.map(async (kind) => Object.assign(sizes.get(kind)!, await folderSize(mediaFolder(platform, kind)))))
-  for (const record of Object.values(await scrapedRecords(platform)))
+  for (const record of Object.values(await scrapedRecords(platform))) {
     for (const kind of Object.keys(record.removed ?? {}) as MediaKind[]) sizes.get(kind)!.removed++
+    const bytes = isLarge(record.media.fanart) ? await sizeOf(join(mediaFolder(platform, 'fanart'), record.media.fanart)) : null
+    if (bytes) canShrink(sizes.get('fanart')!, 1, Math.round(bytes * SHRINKS_BY))
+  }
   return sizes
 }
 
@@ -63,6 +73,7 @@ async function tabSizes(tab: string): Promise<Sizes> {
         if (bytes === null) continue
         sizes.get(kind)!.files++
         sizes.get(kind)!.bytes += bytes
+        if (kind === 'fanart' && isLarge(name)) canShrink(sizes.get(kind)!, 1, Math.round(bytes * SHRINKS_BY))
       }
       for (const kind of Object.keys(record?.removed ?? {}) as ScrapedKind[]) sizes.get(kind)!.removed++
     }
@@ -100,6 +111,7 @@ export async function scrapedStorage(tab?: string): Promise<ScrapedStorage> {
         total.files += size.files
         total.bytes += size.bytes
         total.removed += size.removed
+        if (size.shrink) canShrink(total, size.shrink.files, size.shrink.bytes)
       }
   }
   const bytes = (kinds: ScrapedStorage['kinds']): number => kinds.reduce((sum, kind) => sum + kind.bytes, 0)
@@ -139,6 +151,71 @@ export async function deleteScraped(kinds: ScrapedKind[], where: ScrapedWhere): 
     // A whole console's: the folder, and with it anything a deleted game or a stop halfway left in it.
     if (ids) for (const file of files) await rm(file, { force: true })
     else for (const kind of kinds) await rm(mediaFolder(platform, kind), { recursive: true, force: true })
+  }
+}
+
+/** Records are written once for this many, not at every picture. */
+const AT_ONCE = 20
+const pause = (ms: number): Promise<void> => new Promise((done) => setTimeout(done, ms))
+
+/**
+ * Makes the large fanart smaller: PNGs saved as JPEGs, as big on screen, each checked before the old one's deleted.
+ * One that can't be is left as it is. `smaller` is asked for here, not at the top, as only the app itself has it.
+ */
+export async function shrinkFanart(where: ScrapedWhere, progress: (done: number, total: number) => void, smaller?: (bytes: Buffer) => Buffer | null): Promise<{ files: number; bytes: number }> {
+  smaller ??= (await import('./smallPicture')).asJpeg
+  const all: { platform: string; id: string; name: string }[] = []
+  for (const [platform, ids] of await meant(where))
+    for (const [id, { media }] of Object.entries(await scrapedRecords(platform))) if ((!ids || ids.has(id)) && isLarge(media.fanart)) all.push({ platform, id, name: media.fanart })
+  const freed = { files: 0, bytes: 0 }
+  progress(0, all.length)
+  for (let at = 0; at < all.length; ) {
+    const { platform } = all[at]
+    const made = new Map<string, { was: string; is: string; saves: number }>()
+    const upTo = at + AT_ONCE
+    for (; at < upTo && all[at]?.platform === platform; at++) {
+      const { id, name } = all[at]
+      const folder = mediaFolder(platform, 'fanart')
+      const bytes = await readFile(join(folder, name)).catch(() => null)
+      const jpeg = bytes && smaller(bytes)
+      if (jpeg) {
+        const is = name.replace(/\.png$/, '.jpg')
+        try {
+          await writeFile(join(folder, `${is}.tmp`), jpeg)
+          await rename(join(folder, `${is}.tmp`), join(folder, is))
+        } catch (err) {
+          // No room, say: those done before it are kept, and the rest stay as they were.
+          await rm(join(folder, `${is}.tmp`), { force: true })
+          await swap(platform, made, freed)
+          throw err
+        }
+        made.set(id, { was: name, is, saves: bytes.length - jpeg.length })
+      }
+      // The app's other work gets a turn between pictures.
+      await pause(10)
+    }
+    await swap(platform, made, freed)
+    progress(at, all.length)
+  }
+  return freed
+}
+
+/** The records name the new pictures first, then the old ones go: a stop anywhere leaves every game with one. */
+async function swap(platform: string, made: Map<string, { was: string; is: string; saves: number }>, freed: { files: number; bytes: number }): Promise<void> {
+  const swapped = new Set<string>()
+  await changeScraped(platform, (record, id) => {
+    const picture = made.get(id)
+    // (Not one that's been matched to another game, or deleted, meanwhile.)
+    if (!picture || record.media.fanart !== picture.was) return undefined
+    swapped.add(id)
+    return { ...record, media: { ...record.media, fanart: picture.is } }
+  })
+  for (const [id, { was, is, saves }] of made) {
+    const done = swapped.has(id)
+    await rm(join(mediaFolder(platform, 'fanart'), done ? was : is), { force: true })
+    if (!done) continue
+    freed.files++
+    freed.bytes += saves
   }
 }
 

@@ -49,7 +49,7 @@ import { claudeLook, isRobot, voiceName, type ClaudeLook } from '../shared/claud
 import { onLateSnap, spotlightDetails } from './spotlight'
 import { onSteamTrailer, STEAM_TRAILERS, stopSteamTrailers } from './library/steamTrailers'
 import { defaultMediaRoot, hasEsdeData, mediaDir as esdeMediaDir } from './library/esde'
-import { chooseMatch, getScrapedAgain, matchesFor, matchOf, onScraper, pauseScraperWhile, refreshAllowance, removeScraped, scrapeLibrary, scraperStatus, scrapeSoon, scrapePlan, setScraperAuto, setScraperOn, setScraperOptions, signIn as scraperSignIn, signOut as scraperSignOut } from './library/screenscraper'
+import { chooseMatch, getScrapedAgain, matchesFor, matchOf, onScraper, pauseScraperWhile, refreshAllowance, removeScraped, scrapeLibrary, scraperStatus, scrapeSoon, scrapePlan, shrinkScraped, setScraperAuto, setScraperOn, setScraperOptions, signIn as scraperSignIn, signOut as scraperSignOut } from './library/screenscraper'
 import { SCRAPED_KINDS, scrapedStorage } from './library/scrapedStorage'
 import { forgetScraped, screenScraperFolder } from './library/screenscraperStore'
 import { SECTION_STYLES, type SectionStyle, type TabSection } from '../shared/tabSections'
@@ -421,10 +421,11 @@ const scrapedKinds = (kinds: unknown): ScrapedKind[] => SCRAPED_KINDS.filter((ki
 const scrapedWhere = (where: ScrapedWhere): ScrapedWhere => {
   if (where?.tab !== undefined) return { tab: String(where.tab) }
   if (where?.platforms !== undefined) return { platforms: [where.platforms].flat().map(String) }
-  if (!where || Object.keys(where).length) throw new Error('Nothing was deleted: it isn’t clear which games.')
+  if (!where || Object.keys(where).length) throw new Error('Nothing was changed: it isn’t clear which games.')
   return {}
 }
 ipcMain.handle('scraper:remove', (_event, kinds: unknown, where: ScrapedWhere) => removeScraped(scrapedKinds(kinds), scrapedWhere(where)))
+ipcMain.handle('scraper:shrink', (_event, where: ScrapedWhere) => shrinkScraped(scrapedWhere(where)))
 ipcMain.handle('scraper:getAgain', (_event, kinds: unknown, where: ScrapedWhere, run?: string) => getScrapedAgain(scrapedKinds(kinds), scrapedWhere(where), run ? String(run) : undefined))
 ipcMain.handle('scraper:match', async (_event, id: string) => {
   const game = await emulatedGame(await loadConfig(), id)

@@ -417,6 +417,7 @@ const api: SteamTvApi = {
     plan: (tab) => ipcRenderer.invoke('scraper:plan', tab),
     storage: (tab) => ipcRenderer.invoke('scraper:storage', tab),
     remove: (kinds, where) => ipcRenderer.invoke('scraper:remove', kinds, where),
+    shrink: (where) => ipcRenderer.invoke('scraper:shrink', where),
     getAgain: (kinds, where, run) => ipcRenderer.invoke('scraper:getAgain', kinds, where, run),
     match: (id) => ipcRenderer.invoke('scraper:match', id),
     matches: (id, query) => ipcRenderer.invoke('scraper:matches', id, query),

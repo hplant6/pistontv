@@ -11,7 +11,7 @@ import { esdeMedia, esdeText, type MediaKind } from './esde'
 import { zipEntries } from './palm'
 import { allowanceAge, checkAccount, clipMedia, currentAllowance, fetchMedia, findById, findByRom, findByTitle, forgetAllowance, pickMedia, sameTitle, ScraperError, type Caller, type FoundGame, type Rom, type Trouble } from './screenscraperApi'
 import { screenScraperDev } from './screenscraperDev'
-import { deleteScraped, SCRAPED_KINDS, wantScraped } from './scrapedStorage'
+import { deleteScraped, SCRAPED_KINDS, shrinkFanart, wantScraped } from './scrapedStorage'
 import { keepScraped, mediaFolder, saveScraped, scrapedGame, type ScrapedGame } from './screenscraperStore'
 import { regionOrder, screenScraperSystem } from './screenscraperSystems'
 
@@ -267,6 +267,7 @@ export async function scraperStatus(): Promise<ScraperStatus> {
     tab: (config.screenScraper?.on && config.screenScraper.tab) || null,
     // (Stopped, it may still be finishing a game.)
     working: working && active(config),
+    ...(shrinking && { shrinking }),
     trouble: stopped,
     ...counts,
     today: allowance?.today,
@@ -345,6 +346,7 @@ export function scrapeLibrary(now = false): void {
 }
 
 async function run(mine: number): Promise<void> {
+  await tidying
   const config = await loadConfig()
   const who = caller(config)
   if (!who || !config.screenScraper || !active(config)) return
@@ -576,21 +578,53 @@ export async function setScraperOptions(change: { items?: ScrapeItem[]; consoles
   return status
 }
 
+/** Deleting and shrinking, one at a time; scraping waits for them (run). */
+let tidying: Promise<unknown> = Promise.resolve()
+function tidy<T>(job: () => Promise<T>): Promise<T> {
+  const mine = tidying.then(async () => {
+    freshTurn(true)
+    while (inHand.size) await Promise.allSettled(inHand)
+    return job()
+  })
+  tidying = mine.catch(() => {})
+  return mine.finally(async () => {
+    if (active(await loadConfig())) scrapeLibrary(true)
+    tell.updated()
+  })
+}
+
+/** Fanart being made smaller, how far along. */
+let shrinking: { done: number; total: number } | undefined
+
+/** Makes the large fanart smaller, every picture kept: everywhere, or for some consoles or one tab. */
+export function shrinkScraped(where: ScrapedWhere, smaller?: (bytes: Buffer) => Buffer | null): Promise<{ files: number; bytes: number }> {
+  return tidy(async () => {
+    try {
+      return await shrinkFanart(
+        where,
+        (done, total) => {
+          shrinking = { done, total }
+          void scraperStatus().then((status) => tell.status(status))
+        },
+        smaller
+      )
+    } finally {
+      shrinking = undefined
+      tell.status(await scraperStatus())
+    }
+  })
+}
+
 /**
  * Deletes these kinds of picture or clip: everywhere (then they're not fetched any more either), or for some
  * consoles or one tab. Scraping stops for it once the games in hand are done, then carries on.
  */
 export async function removeScraped(kinds: ScrapedKind[], where: ScrapedWhere): Promise<ScraperStatus> {
-  freshTurn(true)
-  while (inHand.size) await Promise.allSettled(inHand)
-  try {
+  await tidy(async () => {
     if (!where.tab && !where.platforms)
       await saveConfig((config) => (config.screenScraper ? { screenScraper: { ...config.screenScraper, items: itemsOf(config).filter((item) => !(kinds as ScrapeItem[]).includes(item)) } } : {}))
     await deleteScraped(kinds, where)
-  } finally {
-    if (active(await loadConfig())) scrapeLibrary(true)
-    tell.updated()
-  }
+  })
   const status = await scraperStatus()
   tell.status(status)
   return status
