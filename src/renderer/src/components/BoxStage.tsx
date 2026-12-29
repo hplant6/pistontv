@@ -441,7 +441,7 @@ const TV: Record<Exclude<TvKind, LineupTv>, Place> = {
   // Its seat before it: further back, and turned to show the screen past it.
   racecab: { width: 0.505, x: -0.118, z: -0.02, yaw: -0.36 },
   guncab: { width: 0.72, x: -0.118, z: -0.02, yaw: -0.36 },
-  bikecab: { width: 0.92, x: -0.118, z: -0.02, yaw: -0.6 },
+  bikecab: { width: 0.92, x: -0.118, z: -0.02, yaw: -0.36 },
   fourcab: { width: 0.51, x: -0.118, z: -0.02, yaw: -0.36 },
   cocktail: { width: 0.56, x: -0.118, z: 0, yaw: -0.42 },
   // Its picture's deep under its head: turned less than its length asks for, to keep the picture in view.

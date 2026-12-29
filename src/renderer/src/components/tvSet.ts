@@ -271,20 +271,20 @@ const SPECS: Record<TvKind, Spec> = {
     marquee: { x: 0, y: 1.935, z: 0, w: 1.432, h: 0.292, tilt: 0, material: 'GC marquee' }
   },
   bikecab: {
-    // The arcade's motorcycle games on a bike to sit on and lean: the shape and sizes of Sega's 1985 Hang-On ride-on, traced
-    // from its flyer, its name and livery our own (Henry 2026-12-26). It has no sign over it: the game's logo is on the
-    // base's back plate, where Sega put its own.
+    // The arcade's motorcycle games on a twin with a bike and a screen each: the shape and sizes of Sega's 1995 Manx TT
+    // Twin, from its manual's drawings and photos, its name and livery our own (Henry 2026-12-28). The clip plays on both
+    // screens (one material, each with its own UVs 0..1).
     url: 'private/bikecab.vtm',
-    width: 1.61,
+    width: 1.971,
     bottom: 0,
-    screen: { x: 0, y: 1.13, w: 0.388, h: 0.291, z: -0.543 },
+    screen: { x: 0, y: 1.087, w: 0.552, h: 0.414, z: -0.496 },
     picture: 'surface',
     screenMaterial: 'BK Screen',
     // As the upright's.
     shine: 0.02,
-    reflect: { 'BK inside': 0.12 },
+    reflect: { 'BK bezel wall': 0.12 },
     tone: 0.9,
-    marquee: { x: 0, y: 0.114, z: 0.79, w: 1.096, h: 0.128, tilt: 0, material: 'BK marquee' }
+    marquee: { x: 0, y: 1.797, z: 0, w: 1.746, h: 0.394, tilt: 0, material: 'BK marquee' }
   },
   fourcab: {
     // The arcade's games for four at once, on the wide upright Konami made for them (Turtles, The Simpsons, X-Men): from

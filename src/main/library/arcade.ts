@@ -175,7 +175,7 @@ const SHOOTING = new Set(
   ].flatMap((sets) => sets.split(' '))
 )
 
-/** Motorcycle games played with handlebars, by set or by parent's: on a ride-on bike, whatever board they're for (Henry 2026-12-26). */
+/** Motorcycle games played with handlebars, by set or by parent's: on the twin with two bikes, whatever board they're for (Henry 2026-12-26). */
 const RIDING = new Set(
   'hangon hangonp hangonjr shangon enduror gprider manxtt motoraid harley coolridr wldrider suzuka8h suzuk8h2 cybrcycc 500gp motoxgo motofren radikalb kikstart stuntcyc'.split(' ')
 )

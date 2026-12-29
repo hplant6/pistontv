@@ -306,7 +306,7 @@ const ASSETS = [
   { from: 'models/channelf2.glb', to: 'channelf2.vtm', name: 'Channel F System II model', keepAttributes: true },
   { from: 'models/wonderswan.glb', to: 'wonderswan.vtm', name: 'WonderSwan model', keepAttributes: true },
   { from: 'models/guncab.glb', to: 'guncab.vtm', name: 'Twin gun arcade cabinet model', keepAttributes: true, textureSize: 2048 },
-  { from: 'models/bikecab.glb', to: 'bikecab.vtm', name: 'Ride-on motorcycle arcade cabinet model', keepAttributes: true, textureSize: 2048 },
+  { from: 'models/bikecab.glb', to: 'bikecab.vtm', name: 'Twin motorcycle arcade cabinet model', keepAttributes: true, textureSize: 2048 },
   { from: 'models/fourcab.glb', to: 'fourcab.vtm', name: 'Four-player arcade cabinet model', keepAttributes: true, textureSize: 2048 },
   { from: 'models/cocktail.glb', to: 'cocktail.vtm', name: 'Cocktail table arcade model', keepAttributes: true, textureSize: 2048 },
   { from: 'models/racecab.glb', to: 'racecab.vtm', name: 'Racing arcade cabinet model', keepAttributes: true, textureSize: 2048 },
