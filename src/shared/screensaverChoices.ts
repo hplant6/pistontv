@@ -5,10 +5,10 @@ import type { MuseumShows, ScreensaverClockSpot, ScreensaverStyle } from './type
 export const SCREENSAVER_STYLES: { id: ScreensaverStyle; name: string; detail: string }[] = [
   { id: 'slideshow', name: 'Slideshow', detail: 'Game art and photos' },
   { id: 'backdrop', name: 'Living backdrop', detail: 'The backdrop with a big clock' },
-  { id: 'consoles', name: 'Consoles', detail: 'Each of your consoles in turn, 5 seconds apiece' },
-  { id: 'studio', name: 'Console Studio', detail: 'Your consoles one at a time in the amber studio, the camera coming down onto each' },
-  { id: 'museum', name: 'Console Museum', detail: 'Over 100 consoles, handhelds and computers on bright colors, with the story of each' },
-  { id: 'clock', name: 'Clock & weather', detail: 'On black' }
+  { id: 'consoles', name: 'Consoles', detail: 'Each of your consoles in turn' },
+  { id: 'studio', name: 'Console Studio', detail: 'Your consoles, one by one in an amber studio' },
+  { id: 'museum', name: 'Console Museum', detail: 'Over 100 machines, each with its story' },
+  { id: 'clock', name: 'Clock & weather', detail: 'The time and temperature on black' }
 ]
 
 /** Console Museum's machines (all until chosen). */

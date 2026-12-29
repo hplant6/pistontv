@@ -125,7 +125,7 @@ The screensaver starts when nothing has been pressed for a while, only while pis
 
 - **Test the screensaver** starts it now as you've set it up.
 - **Screensaver** sets when it starts: **Off**, or after **5**, **10**, **15** or **30 minutes**.
-- **Screensaver style** sets what it shows:
+- **Screensaver style** sets what it shows. Each one's own options are drop-downs at the end of its row:
 
 | Style | What it shows |
 |---|---|
@@ -136,21 +136,21 @@ The screensaver starts when nothing has been pressed for a while, only while pis
 | **Console Museum** | Over 100 consoles, handhelds, computers and arcade cabinets on bright colors, each with its story. Left and right step through them |
 | **Clock & weather** | The clock and temperature, on black |
 
-For every style but Slideshow and Console Museum, **Screensaver clock** puts the clock in the **Top left**, **Bottom left** or **Center**, or **Moving**, a new spot every minute. Moving is safest for OLED TVs.
+**Clock**, on every style but Slideshow and Console Museum, puts the clock in the **Top left**, **Bottom left** or **Center**, or **Moving**, a new spot every minute. Moving is safest for OLED TVs. It's one setting, shared by the styles that have it.
 
-With Console Museum, **Consoles shown** picks **All consoles**, every one in pistonTV's collection, or **Only yours**, the systems you have games for (even if their tab is switched off).
+**Shows**, on Console Museum, picks **All consoles**, every one in pistonTV's collection, or **Only yours**, the systems you have games for (even if their tab is switched off).
 
 ### The slideshow
 
-**Slideshow pictures** chooses what's mixed in:
+**Pictures**, on Slideshow's row, chooses what's mixed in. Press **A** to tick or untick each, then **B** to close it:
 
 - **Game art**: banners from your Steam and console games.
 - **Steam screenshots**: ones you take in games.
 - **Your photos**: pictures in your screensaver folder, `~/Pictures/Screensaver`. Each folder inside it is shown as an album.
 
-Switch on **Photo details** to show when each of your photos was taken, and its album. While the slideshow runs, the D-pad steps back and forward through the pictures without ending it.
+Turn on **Photo dates** to show when each of your photos was taken, and its album. While the slideshow runs, the D-pad steps back and forward through the pictures without ending it.
 
-With nothing switched on, or nothing to show, you get the clock instead.
+With nothing ticked, or nothing to show, you get the clock instead.
 
 ## Home
 
@@ -212,8 +212,8 @@ Background sound plays in two layers: music, with **ambience** under it. Both ar
 
 ## If something's wrong
 
-- **A setting described here isn't there:** some only show while they apply. **Screensaver clock** only for styles other than Slideshow and Console Museum, and **Your videos** only once you've added one.
+- **A setting described here isn't there:** some only show while they apply. **Your videos**, for one, only once you've added a video.
 - **The backdrop or consoles are slow or stutter:** in **Settings → Performance**, pick **Average computer** or **Slow computer**, or turn down one setting at a time.
 - **A backdrop doesn't show and the sea is there instead:** that backdrop couldn't run on this machine, so pistonTV put the sea in its place.
 - **The weather is for the wrong town:** choose your town in **Settings → General → Weather → Location**.
-- **Your photos aren't in the slideshow:** check they're in `~/Pictures/Screensaver` and **Your photos** is on under **Slideshow pictures**.
+- **Your photos aren't in the slideshow:** check they're in `~/Pictures/Screensaver` and **Your photos** is ticked under Slideshow's **Pictures**.

@@ -7,7 +7,7 @@ import { BACKDROP_TIMES, backdropCost, BACKDROPS, backdropName, CUSTOM_BACKDROP,
 import { KeyHelp } from '../components/KeyHelp'
 import { KEY_SERVICES } from '../components/KeyPrompt'
 import { PerformanceSettings } from '../components/PerformanceSettings'
-import { RowSelect } from '../components/RowSelect'
+import { RowChecks, RowSelect } from '../components/RowSelect'
 import { AmbienceVolumeSlider, MusicVolumeSlider } from '../components/MusicVolumeSlider'
 import { AddMusicRow } from '../components/AddMusic'
 import { AddBackdropRow } from '../components/AddBackdrop'
@@ -200,18 +200,23 @@ function SettingsPane({ backTo, children }: { backTo: string; children: ReactNod
 
 
 
-const SCREENSAVER_SOURCES: { id: keyof ScreensaverSources; name: string; detail: string }[] = [
-  { id: 'gameArt', name: 'Game art', detail: 'Banners from your Steam and console games' },
-  { id: 'screenshots', name: 'Steam screenshots', detail: 'Ones you take in games' },
-  { id: 'photos', name: 'Your photos', detail: 'Your screensaver folder' }
+const ON_OFF: { id: 'on' | 'off'; name: string }[] = [
+  { id: 'on', name: 'On' },
+  { id: 'off', name: 'Off' }
 ]
 
-/** One single-choice row (a radio), styled like the layout options. */
+/** What Slideshow can mix: banners from your games, screenshots taken in Steam, and your screensaver folder. */
+const SCREENSAVER_SOURCES: { id: keyof ScreensaverSources; name: string }[] = [
+  { id: 'gameArt', name: 'Game art' },
+  { id: 'screenshots', name: 'Steam screenshots' },
+  { id: 'photos', name: 'Your photos' }
+]
+
 /**
- * Settings → Theme: a backdrop to choose (a radio, like ChoiceRow), with its own options as
+ * Settings → Theme's backdrops and the screensavers: one to choose (a radio, like ChoiceRow), with its own options as
  * drop-downs at the end of the row; the row's two or three parts are side by side for the cursor.
  */
-function BackdropRow({ label, detail, selected, onSelect, children }: { label: string; detail?: string; selected: boolean; onSelect: () => void; children?: ReactNode }) {
+function OptionsRow({ label, detail, selected, onSelect, children }: { label: string; detail?: string; selected: boolean; onSelect: () => void; children?: ReactNode }) {
   return (
     <div className={`setting-row backdrop-row${selected ? ' on' : ''}`}>
       <button className="backdrop-choice" tabIndex={-1} role="radio" aria-checked={selected} aria-label={label} data-focusable="" data-select-sound="move" onClick={onSelect}>
@@ -261,6 +266,7 @@ function ShelfSettings() {
   )
 }
 
+/** One single-choice row (a radio), styled like the layout options. */
 function ChoiceRow({
   label,
   subtitle,
@@ -488,6 +494,20 @@ export function Settings({ onNavigate }: { onNavigate: (screen: Screen) => void 
     window.steamtv.setScreensaverDetails(!settings.screensaverDetails)
   }
 
+  /** A screensaver's own options, as drop-downs at the end of its row. The clock's spot is one setting for all that have it. */
+  const screensaverOptions = (style: ScreensaverStyle): ReactNode => {
+    if (!settings) return null
+    if (style === 'slideshow')
+      return (
+        <>
+          <RowChecks id="screensaver-pictures" label="Pictures" on={settings.screensaverSources} options={SCREENSAVER_SOURCES} onToggle={toggleScreensaverSource} />
+          <RowSelect id="screensaver-details" label="Photo dates" value={settings.screensaverDetails ? 'on' : 'off'} options={ON_OFF} onPick={toggleScreensaverDetails} />
+        </>
+      )
+    if (style === 'museum') return <RowSelect id="screensaver-museum" label="Shows" value={settings.museumShows} options={MUSEUM_SHOWS} onPick={chooseMuseumShows} />
+    return <RowSelect id={`screensaver-clock-${style}`} label="Clock" value={settings.screensaverClock} options={CLOCK_SPOTS} onPick={chooseScreensaverClock} />
+  }
+
   const chooseScreensaverDelay = (minutes: number): void => {
     if (!settings || settings.screensaverDelay === minutes) return
     setSettings({ ...settings, screensaverDelay: minutes })
@@ -621,19 +641,19 @@ export function Settings({ onNavigate }: { onNavigate: (screen: Screen) => void 
         <div className="setting-list cost-list" data-focus-memory="settings-backdrop-style">
           {settings &&
             BACKDROPS.map((b) => (
-              <BackdropRow key={b.id} label={b.name} detail={backdropCost(b.id)} selected={settings.backdrop === b.id} onSelect={() => chooseBackdrop(b.id)}>
+              <OptionsRow key={b.id} label={b.name} detail={backdropCost(b.id)} selected={settings.backdrop === b.id} onSelect={() => chooseBackdrop(b.id)}>
                 {backdropOptions(b.id)}
-              </BackdropRow>
+              </OptionsRow>
             ))}
           {settings && settings.customBackdrops.length > 0 && (
-            <BackdropRow
+            <OptionsRow
               label={CUSTOM_BACKDROP.name}
               detail={backdropCost('custom')}
               selected={settings.backdrop === 'custom'}
               onSelect={() => chooseBackdrop('custom')}
             >
               {backdropOptions('custom')}
-            </BackdropRow>
+            </OptionsRow>
           )}
         </div>
       </div>
@@ -733,85 +753,21 @@ export function Settings({ onNavigate }: { onNavigate: (screen: Screen) => void 
 
       <div className="settings-group">
         <h3 className="settings-heading display">Screensaver style</h3>
-        <p className="settings-help">What the screensaver shows.</p>
-        <div className="setting-list" data-focus-memory="settings-screensaver-style">
+        <p className="settings-help">
+          What the screensaver shows. Each one’s own options are at the end of its row. On an OLED TV, keep the clock on Moving: one that stays put can mark the
+          screen. Slideshow’s Your photos are the ones in {settings?.screensaverFolder ?? '~/Pictures/Screensaver'}.
+        </p>
+        <div className="setting-list cost-list" data-focus-memory="settings-screensaver-style">
           {settings &&
             SCREENSAVER_STYLES.map((st) => (
-              <ChoiceRow
-                key={st.id}
-                label={st.name}
-                detail={st.detail}
-                selected={settings.screensaverStyle === st.id}
-                onSelect={() => chooseScreensaverStyle(st.id)}
-              />
+              <OptionsRow key={st.id} label={st.name} detail={st.detail} selected={settings.screensaverStyle === st.id} onSelect={() => chooseScreensaverStyle(st.id)}>
+                {screensaverOptions(st.id)}
+              </OptionsRow>
             ))}
         </div>
       </div>
 
-      {settings && settings.screensaverStyle !== 'slideshow' && settings.screensaverStyle !== 'museum' && (
-        <div className="settings-group">
-          <h3 className="settings-heading display">Screensaver clock</h3>
-          <p className="settings-help">Where the clock sits on the screensaver. On an OLED TV, choose Moving: a clock that stays put can mark the screen.</p>
-          <div className="setting-list" data-focus-memory="settings-screensaver-clock">
-            {CLOCK_SPOTS.map((c) => (
-              <ChoiceRow
-                key={c.id}
-                label={c.name}
-                detail={c.detail}
-                selected={settings.screensaverClock === c.id}
-                onSelect={() => chooseScreensaverClock(c.id)}
-              />
-            ))}
-          </div>
-        </div>
-      )}
-
-      {settings?.screensaverStyle === 'museum' && (
-        <div className="settings-group">
-          <h3 className="settings-heading display">Consoles shown</h3>
-          <div className="setting-list" data-focus-memory="settings-screensaver-museum">
-            {MUSEUM_SHOWS.map((m) => (
-              <ChoiceRow
-                key={m.id}
-                label={m.name}
-                detail={m.detail}
-                selected={settings.museumShows === m.id}
-                onSelect={() => chooseMuseumShows(m.id)}
-              />
-            ))}
-          </div>
-        </div>
-      )}
-
-      {settings?.screensaverStyle === 'slideshow' && (
-        <div className="settings-group">
-          <h3 className="settings-heading display">Slideshow pictures</h3>
-          <p className="settings-help">Mixed together. With none on, or nothing to show, you get the clock instead.</p>
-          <div className="setting-list" data-focus-memory="settings-screensaver-sources">
-            {SCREENSAVER_SOURCES.map((src) => (
-              <ToggleRow
-                key={src.id}
-                label={src.name}
-                detail={src.id === 'photos' ? settings.screensaverFolder : src.detail}
-                on={settings.screensaverSources[src.id]}
-                onToggle={() => toggleScreensaverSource(src.id)}
-              />
-            ))}
-          </div>
-          <p className="settings-help">The D-pad steps back and forward through the pictures without ending the screensaver.</p>
-          <div className="setting-list" data-focus-memory="settings-screensaver-details">
-            <ToggleRow
-              label="Photo details"
-              detail="When your photos were taken, and their album"
-              on={settings.screensaverDetails}
-              onToggle={toggleScreensaverDetails}
-            />
-          </div>
-        </div>
-      )}
-
       <GooglePhotosSettings />
-
     </>
   )
 

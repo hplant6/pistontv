@@ -3725,6 +3725,38 @@ button {
   transform: rotate(180deg);
 }
 
+/* A drop-down of things to tick: a box before each name, filled when it's on. */
+.side-bar-sort-option.row-check {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.row-check-box {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border: 2px solid rgb(var(--warm-rgb) / 0.5);
+  border-radius: 6px;
+}
+
+.row-check[aria-checked='true'] .row-check-box {
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+}
+
+.row-check[aria-checked='true'] .row-check-box::after {
+  content: '';
+  width: 7px;
+  height: 13px;
+  margin-top: -4px;
+  border: solid #000;
+  border-width: 0 3px 3px 0;
+  transform: rotate(45deg);
+}
+
 /* Its menu hangs over everything on the stage (Settings' panes included). */
 .row-select-anchor {
   z-index: 950;
