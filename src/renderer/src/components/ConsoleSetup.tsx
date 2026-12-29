@@ -86,6 +86,7 @@ export function ConsoleSetup({ onChoose, list = true }: { onChoose: () => void; 
   return (
     <>
       <Panel on={list} title="Games folder">
+        {list && <p className="settings-help">Where pistonTV looks for your games: a folder with one inside it for each console.</p>}
         <div className="setting-list">
           <Row id="consoles-folder" label="Games folder" detail={`${status.root} · ${SOURCE_NOTE[status.source]}`} onSelect={onChoose} />
           {status.source === 'chosen' && (
@@ -107,6 +108,7 @@ export function ConsoleSetup({ onChoose, list = true }: { onChoose: () => void; 
       )}
       {list && status.systems.length > 0 && (
         <Panel on title="Consoles found">
+          <p className="settings-help">The consoles with games in that folder, and whether each one’s emulator is installed.</p>
           <div className="setting-list console-list" data-focus-memory="consoles-found">
             {[...missing, ...ready].map((s) => (
               <Row key={s.tab} label={s.label} detail={`${plural(s.games, 'game')} · ${s.ready ? 'Ready' : `Needs ${s.emulator}`}`} />

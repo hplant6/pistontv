@@ -146,7 +146,7 @@ export function TabsSettings() {
       {group(
         'bar',
         'Top bar',
-        `Up to ${BAR_ROOM} tabs, with Home always first and More last. A picks a tab up; up and down move it, here or into More or Off. Moving one up into a full bar sends its last tab to More.`,
+        `The tabs along the top of the screen: up to ${BAR_ROOM}, with Home always first and More last. A picks a tab up; up and down move it, here or down into More screen or Hidden tabs. Moving one up into a full bar sends its last tab to More.`,
         places.bar,
         <div className="setting-row tab-row fixed">
           <MoveIcon className="tab-grip" />
@@ -154,8 +154,8 @@ export function TabsSettings() {
           <span className="setting-detail">Always first</span>
         </div>
       )}
-      {group('more', 'More', 'Any number of tabs, as tiles on the More screen: the More tab at the end of the bar opens it.', places.more)}
-      {group('off', 'Off', "Tabs you don't use. Consoles appear in this list once they have games, and so do Arcade’s boards, which start here.", places.off)}
+      {group('more', 'More screen', 'Tabs that aren’t in the top bar. They show as tiles on the More screen, which the More tab at the end of the bar opens. It holds any number.', places.more)}
+      {group('off', 'Hidden tabs', 'Tabs that don’t show anywhere. Move one up to bring it back. Arcade’s boards start here once they have games.', places.off)}
       <TabViews tabs={['home', ...places.bar, 'more', ...places.more]} />
     </>
   )
@@ -168,7 +168,7 @@ const NEXT_VIEW = (view: TabLayout | null, tab: string): TabLayout | null =>
   view === null ? 'sections' : view === 'sections' ? 'list' : view === 'list' && hasGrid(tab) ? 'grid' : null
 
 /**
- * Settings → Tabs → View (Henry 2026-12-13): each tab's layout, Sections or List, or the default (Settings → Theme →
+ * Settings → Tabs → Tab layouts (Henry 2026-12-13): each tab's layout, Sections or List, or the default (Settings → Theme →
  * Layout). A steps through them; it's kept at once. The tabs in the bar, then More and the tabs in it.
  */
 function TabViews({ tabs }: { tabs: string[] }) {
@@ -181,8 +181,8 @@ function TabViews({ tabs }: { tabs: string[] }) {
   const fallback = VIEW_NAME[tabLayout()]
   return (
     <div className="settings-group">
-      <h3 className="settings-heading display">View</h3>
-      <p className="settings-help">{`Sections, List or Cover grid, tab by tab. Default follows Settings → Theme → Layout (now ${fallback}). A changes it; each tab's own Customize window can too.`}</p>
+      <h3 className="settings-heading display">Tab layouts</h3>
+      <p className="settings-help">{`Gives a tab its own layout: Sections, List or Cover grid. Default follows Settings → Theme → Layout (now ${fallback}). A changes it; each tab's own Customize window can too.`}</p>
       <div className="setting-list" data-focus-memory="settings-tabs-view">
         {tabs.map((id) => {
           const view = tabView(id)

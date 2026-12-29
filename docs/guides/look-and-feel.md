@@ -44,7 +44,7 @@ Each tab shows its own console turning slowly in 3D: an arcade cabinet on Arcade
 **Settings → Theme** changes how all of pistonTV looks.
 
 - **pistonTV** is the warm charcoal and amber one it comes with.
-- **Slate** is clean and modern. Under **Start from**, pick **Glass**, **Tonal** or **Flat**, then change anything below it: colours, panels, corners, font, the top bar, spacing and more.
+- **Slate** is clean and modern. Under **Slate style**, pick **Glass**, **Tonal** or **Flat**, then change anything below it: colours, panels, corners, font, the top bar, spacing and more.
 
 ### Layout
 
@@ -56,7 +56,7 @@ Each tab shows its own console turning slowly in 3D: an arcade cabinet on Arcade
 | **List** | One list of names. The game you're on is shown large, with its box, its console and a TV |
 | **Cover grid** | As List, with covers in place of the names |
 
-A tab can have a layout of its own: open **Settings → Tabs** and look under **View**, or use the tab's **Customize → View**. [Finding and organising your games](games.md) says how to get around each one.
+A tab can have a layout of its own: open **Settings → Tabs** and look under **Tab layouts**, or use the tab's **Customize → View**. [Finding and organising your games](games.md) says how to get around each one.
 
 ### Game art
 
@@ -81,7 +81,7 @@ Games play on a television from their console's own decade, with more than 30 be
 
 ## Performance
 
-**Settings → Performance** sets how hard pistonTV works your machine, like a game's graphics settings. At the top, **Made for** picks everything below it at once:
+**Settings → Performance** sets how hard pistonTV works your machine, like a game's graphics settings. At the top, **Performance preset** picks everything below it at once:
 
 | Preset | For | Sets |
 |---|---|---|
@@ -161,8 +161,8 @@ With nothing switched on, or nothing to show, you get the clock instead.
 These are for the **Sections** layout. In **List** and **Cover grid**, Home shows the same things as lists (see [Finding and organising your games](games.md)).
 
 - **Shelf**: the game you're on, across the top of Home, with its story and logo. It's offered once you have games with details from ScreenScraper or ES-DE. Choose what fills it: **Art**, **Screenshot**, **Video** or **Box art**.
-- **Home recents layout**: **Rows** (poster art, scroll sideways) or **Grid** (wide art, scroll down).
-- **Favorite apps layout**: **Carousel** (one row, scroll sideways) or **Grid** (two rows, scroll down). To choose which apps are there, open the **Apps** tab, pick an app and press **Y** to put it on Home or take it off.
+- **Recently used**: **Rows** (poster art, scroll sideways) or **Grid** (wide art, scroll down).
+- **Favorite apps**: **Carousel** (one row, scroll sideways) or **Grid** (two rows, scroll down). To choose which apps are there, open the **Apps** tab, pick an app and press **Y** to put it on Home or take it off.
 - **Game playlists**: your own lists of games, each a row on Home, a list on a console's tab, or both. Pick one to choose where it shows (**Show on**) and to take games out; **New playlist** makes one. Press **X** on a game to put it in one.
 
 Two more rows turn up on their own:
@@ -170,9 +170,9 @@ Two more rows turn up on their own:
 - **Continue watching**: films and episodes you're part way through, from your own folders or a media server (see [The Video tab](video.md)).
 - **Music**: your liked songs, favourite albums and any playlist you've set to **Show on Home** (see [The Music tab](music.md)).
 
-### The info panels
+### The top bar's corners
 
-**Left info panel** and **Right info panel** (the top bar's two corners) each show one of these, or **Nothing**. Each choice shows how it will look.
+**Top bar, left corner** and **Top bar, right corner** each show one of these, or **Nothing**. Each choice shows how it will look.
 
 - **Temperature & date**
 - **Time**
@@ -184,11 +184,11 @@ Two more rows turn up on their own:
 
 **CPU & GPU temperature** chooses **Celsius** or **Fahrenheit** for those two.
 
-The weather's place and unit are in **Settings → General → Weather**. **Location** is guessed from your internet address; choose it to type a town or city instead, or go back to **Automatic**. **Temperature** is **Automatic** (by country), **Fahrenheit** or **Celsius**.
+The weather's place and unit are in **Settings → General → Weather**. **Location** is guessed from your internet address; choose it to type a town or city instead, or go back to **Automatic**. **Weather temperature** is **Automatic** (by country), **Fahrenheit** or **Celsius**.
 
 ## Tabs
 
-**Settings → Tabs** chooses which tabs are in the **Top bar** (up to nine, with Home always first), which go on the **More** screen, and which are **Off**. A picks a tab up; up and down move it. It's also where you make tabs of your own (see [Finding and organising your games](games.md)).
+**Settings → Tabs** chooses which tabs are in the **Top bar** (up to nine, with Home always first), which go on the **More** screen, and which are under **Hidden tabs**. A picks a tab up; up and down move it. It's also where you make tabs of your own (see [Finding and organising your games](games.md)).
 
 ## Saved configurations
 
@@ -208,7 +208,7 @@ Background sound plays in two layers: music, with **ambience** under it. Both ar
 
 ## The intro
 
-**Settings → General → Intro** chooses the short video that plays as pistonTV starts: **pistonTV**, **Off**, or one of your own. Put a video in `~/Videos/pistonTV Intros` (on a box that had pistonTV before its rename, still `~/Videos/vaporTV Intros`) and it's listed there too.
+**Settings → General → Startup intro** chooses the short video that plays as pistonTV starts: **pistonTV**, **Off**, or one of your own. Put a video in `~/Videos/pistonTV Intros` (on a box that had pistonTV before its rename, still `~/Videos/vaporTV Intros`) and it's listed there too.
 
 ## If something's wrong
 

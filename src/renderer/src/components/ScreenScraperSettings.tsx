@@ -114,7 +114,7 @@ export function ScreenScraperSettings() {
   )
   return (
     <div className="settings-group">
-      <h3 className="settings-heading display">ScreenScraper</h3>
+      <h3 className="settings-heading display">Game details: ScreenScraper</h3>
       <p className="settings-help">
         Each console game’s story, players and rating, with its box, logo, screenshots, and cartridge or disc, from{' '}
         <strong>ScreenScraper.fr</strong>, a database its members build. It’s free, with an account of your own:

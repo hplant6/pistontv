@@ -136,6 +136,7 @@ export function GeneralSettings() {
       <VideoSources inSettings />
       <div className="settings-group">
         <h3 className="settings-heading display">Weather</h3>
+        <p className="settings-help">The town pistonTV shows the weather for, in the top bar and on the screensaver. It’s guessed until you choose one.</p>
         <div className="setting-list" data-focus-memory="settings-weather">
           <button
             id="settings-weather-location"
@@ -154,7 +155,8 @@ export function GeneralSettings() {
       </div>
 
       <div className="settings-group">
-        <h3 className="settings-heading display">Temperature</h3>
+        <h3 className="settings-heading display">Weather temperature</h3>
+        <p className="settings-help">Fahrenheit or Celsius for the weather. The CPU and GPU have their own choice, in Settings → Home.</p>
         <div className="setting-list" data-focus-memory="settings-units">
           {location &&
             UNITS.map((u) => (
@@ -177,7 +179,8 @@ export function GeneralSettings() {
       </div>
 
       <div className="settings-group">
-        <h3 className="settings-heading display">Intro</h3>
+        <h3 className="settings-heading display">Startup intro</h3>
+        <p className="settings-help">The short video that plays as pistonTV opens.</p>
         <div className="setting-list" data-focus-memory="settings-intro">
           {intro?.choices.map((c) => (
             <button
@@ -205,7 +208,7 @@ export function GeneralSettings() {
 
       {yourIntros.length > 0 && (
         <div className="settings-group">
-          <h3 className="settings-heading display">Your own intros</h3>
+          <h3 className="settings-heading display">Remove an intro</h3>
           <p className="settings-help">Videos you’ve added, in {intro?.folder ?? 'the intro folder'}. Removing one deletes it from there.</p>
           <div className="setting-list" data-focus-memory="settings-intro-remove">
             {yourIntros.map((c) => (
@@ -249,13 +252,14 @@ export function GeneralSettings() {
 
       <div className="settings-group">
         <h3 className="settings-heading display">Updates</h3>
+        <p className="settings-help">Choose one to check for updates, or to install what’s been found. Other apps are the likes of Chrome, Kodi and the emulators; SteamOS itself updates in Steam’s settings.</p>
         <div className="setting-list" data-focus-memory="settings-updates">
           <button className="setting-row" tabIndex={-1} data-focusable="" data-select-sound="move" onClick={pressUpdates}>
             <span className="setting-name display">pistonTV {updates?.current ?? ''}</span>
             <span className="setting-detail">{updateDetail}</span>
           </button>
           <button className="setting-row" tabIndex={-1} data-focusable="" data-select-sound="move" onClick={pressSystem}>
-            <span className="setting-name display">Apps and system</span>
+            <span className="setting-name display">Other apps</span>
             <span className="setting-detail">{systemDetail}</span>
           </button>
         </div>

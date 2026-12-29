@@ -89,7 +89,7 @@ export const LIST_ARTS: { id: ListArt; name: string; detail: string }[] = [
   { id: 'both', name: 'Video and poster art', detail: 'The game’s box, with its gameplay video in front' },
   { id: 'video', name: 'Video', detail: 'Its gameplay video, on the TV' },
   { id: 'poster', name: 'Poster art', detail: 'The game’s box on its own' },
-  { id: 'physical', name: 'Physical media', detail: 'The game’s box with its disc, floppy, tape, cartridge or card beside it (a few systems: the box, for now)' },
+  { id: 'physical', name: 'Physical media', detail: 'The game’s box with its disc, floppy, tape, cartridge or card beside it (just the box on a few systems)' },
   { id: 'media', name: 'Media only', detail: 'Just the disc, floppy, tape, cartridge or card, turning over now and then' },
   { id: 'screenshot', name: 'Screenshot', detail: 'A still of the game in play, larger' }
 ]
@@ -141,6 +141,7 @@ export function ThemeSettings() {
     <>
       <div className="settings-group">
         <h3 className="settings-heading display">Theme</h3>
+        <p className="settings-help">pistonTV’s whole look: its colours, lettering and panels. Slate has options of its own, which show further down once it’s chosen.</p>
         <div className="setting-list" data-focus-memory="settings-theme">
           {THEMES.map((t) => (
             <button
@@ -165,7 +166,7 @@ export function ThemeSettings() {
           and in List, what shows on its right. */}
       <div className="settings-group">
         <h3 className="settings-heading display">Layout</h3>
-        <p className="settings-help">The default for every tab. Any tab can have its own in Settings → Tabs → View.</p>
+        <p className="settings-help">How Home and the tabs are arranged. This is the default for all of them; any one can have its own in Settings → Tabs, under Tab layouts.</p>
         <div className="setting-list" data-focus-memory="settings-theme-tabs">
           {TAB_LAYOUTS.map((l) => (
             <button
@@ -187,6 +188,7 @@ export function ThemeSettings() {
         {isList(layout) && (
           <>
             <h3 className="settings-heading display">Game art</h3>
+            <p className="settings-help">What’s shown for the game you’re on, in the List and Cover grid layouts. A tab can have its own, in its Customize.</p>
             <div className="setting-list" data-focus-memory="settings-theme-art">
               {LIST_ARTS.map((a) => (
                 <button
@@ -234,8 +236,8 @@ export function ThemeSettings() {
       {theme === 'slate' && (
         <>
           <div className="settings-group">
-            <h3 className="settings-heading display">Start from</h3>
-            <p className="settings-help">Sets everything below at once. Change any one of them and it’s Custom.</p>
+            <h3 className="settings-heading display">Slate style</h3>
+            <p className="settings-help">A ready-made look for Slate, which sets all of Slate’s options below at once. Change any of them and it’s Custom.</p>
             <div className="setting-list" data-focus-memory="settings-theme-style">
               {THEME_STYLES.map((s) => (
                 <button
@@ -272,9 +274,9 @@ export function ThemeSettings() {
           </div>
 
           <div className="settings-group">
-            <h3 className="settings-heading display">Surfaces</h3>
+            <h3 className="settings-heading display">Panels and cards</h3>
             <div className="setting-list" data-focus-memory="settings-theme-surfaces">
-              {select('surface', 'Panels and cards', 'Glass: see-through. Tonal: solid, tinted. Flat: solid grey', SURFACES)}
+              {select('surface', 'Material', 'Glass: see-through. Tonal: solid, tinted. Flat: solid grey', SURFACES)}
               {options.surface === 'glass' && select('blur', 'Blur', 'How much glass blurs what’s behind it', BLURS)}
               {select('corners', 'Corners', 'Of cards, tiles and panels', CORNERS)}
             </div>
@@ -291,21 +293,21 @@ export function ThemeSettings() {
           <div className="settings-group">
             <h3 className="settings-heading display">Top bar</h3>
             <div className="setting-list" data-focus-memory="settings-theme-topbar">
-              {select('nav', 'Style', 'Curve: the bar’s curved shade. Capsule: the tabs in one frosted pill. Chips: each tab its own', NAVS)}
+              {select('nav', 'Tab style', 'Curve: the bar’s curved shade. Capsule: the tabs in one frosted pill. Chips: each tab its own', NAVS)}
             </div>
           </div>
 
           <div className="settings-group">
-            <h3 className="settings-heading display">Layout</h3>
+            <h3 className="settings-heading display">Card size</h3>
             <div className="setting-list" data-focus-memory="settings-theme-layout">
               {select('density', 'Card size', 'Roomy: bigger cards, fewer across. Compact: smaller, more across', DENSITIES)}
             </div>
           </div>
 
           <div className="settings-group">
-            <h3 className="settings-heading display">Selection</h3>
+            <h3 className="settings-heading display">Selected card</h3>
             <div className="setting-list" data-focus-memory="settings-theme-selection">
-              {select('focus', 'Style', 'Lift: the card rises, with a deep shadow. Ring: an outline round it', FOCUSES)}
+              {select('focus', 'Highlight', 'Lift: the card rises, with a deep shadow. Ring: an outline round it', FOCUSES)}
               {select('grow', 'Grow', 'How much bigger the card under the cursor gets', GROWS)}
               {toggle('tilt', 'Tilt', 'The card under the cursor leans as you move', 'Cards stay flat')}
             </div>

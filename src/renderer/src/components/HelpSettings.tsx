@@ -37,6 +37,7 @@ export function HelpSettings() {
       {GUIDES.length > 0 && (
         <div className="settings-group">
           <h3 className="settings-heading display">Guides</h3>
+          <p className="settings-help">How to set up and use each part of pistonTV. Choose one to read it here.</p>
           <div className="setting-list" data-focus-memory="settings-guides">
             {GUIDES.map((guide) => (
               <button

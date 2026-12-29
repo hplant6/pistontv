@@ -8,15 +8,15 @@ The bar along the top holds **Home** and up to nine more tabs. Press **L1 / R1**
 
 When there are more tabs than fit, the rest go on the **More** screen, the last tab in the bar. It shows them as tiles, as many as you have. Rest on a console's tile and the console starts to turn. Press **A** to open one; **B** from a tab you opened there takes you back to More.
 
-To arrange them, open **Settings → Tabs**. It has three lists: **Top bar**, **More** and **Off**.
+To arrange them, open **Settings → Tabs**. It has three lists: **Top bar**, **More screen** and **Hidden tabs**.
 
 1. Pick a tab and press **A** to pick it up.
 2. Move it **up** or **down**, within its list or over into the next one.
 3. Press **A** to put it down. **B** puts it back where it was.
 
-Further down, **View** gives any tab a layout of its own (see below).
+Further down, **Tab layouts** gives any tab a layout of its own (see below).
 
-Home is always first. The top bar holds nine tabs besides Home and More; moving one up into a full bar sends the bar's last tab to More. Tabs under **Off** don't show anywhere.
+Home is always first. The top bar holds nine tabs besides Home and More; moving one up into a full bar sends the bar's last tab to More. Tabs under **Hidden tabs** don't show anywhere.
 
 ## Three layouts
 
@@ -53,18 +53,18 @@ Each list shows how many games it holds, such as **Favorites (12)**.
 **Customize**, at the bottom of a tab's list, sets out that tab. Its pages run down the left:
 
 - **Lists**: each list's style (**Spotlight**, **Carousel**, **Poster grid** or **Wide grid**), their order (**A** on a name picks it up, up and down move it), and a switch to show or hide each one. A hidden list leaves the left bar and the page, but its games stay in **All games**. Playlists can be renamed or deleted there too.
-- **View**: the tab's own layout, or **Same as default**, with its own **Game art** and **Stickers** for List and Cover grid.
+- **View**: the tab's own layout, or **Same as default**, with its own **Game art** and **Stickers on game boxes** for List and Cover grid.
 - **Backdrop**: the tab's own backdrop, or **Same as default** (see [Making it yours](look-and-feel.md)).
 
 ## Tabs of your own
 
 You can gather several systems in one tab: all your Sega consoles, say, or the handhelds.
 
-1. Open **Settings → Tabs** and choose **New tab**, under **Your tabs**.
+1. Open **Settings → Tabs** and choose **New tab**, under **Combined tabs**.
 2. Give it a name, choose its systems, and pick whose logo it shows.
 3. **Hide their own tabs** leaves those systems only on the new tab. Off, each keeps its own tab too.
 
-The new tab goes at the end of the top bar, or on the **More** screen if the bar is full. To change or delete it, choose it under **Your tabs**. Deleting a tab never touches your games, favorites or play time.
+The new tab goes at the end of the top bar, or on the **More** screen if the bar is full. To change or delete it, choose it under **Combined tabs**. Deleting a tab never touches your games, favorites or play time.
 
 ## Arcade and Neo Geo
 
@@ -171,7 +171,7 @@ If a console game closes as soon as it starts, pistonTV says so, with the reason
 
 ## If something's wrong
 
-- **A console's tab is missing:** it has no games yet, or its emulator isn't installed (see [Emulators](emulators.md)). Or it's on the **More** screen, or under **Off** in **Settings → Tabs**.
+- **A console's tab is missing:** it has no games yet, or its emulator isn't installed (see [Emulators](emulators.md)). Or it's on the **More** screen, or under **Hidden tabs** in **Settings → Tabs**.
 - **A list is missing from a tab:** it may be switched off in the tab's **Customize**. A system or Steam collection only shows once it has games.
 - **A playlist doesn't show where you expect:** check **Show on** for it in **Settings → Home → Game playlists**.
 - **A game isn't offered a playlist:** a tab playlist only takes that console's games. Use a Home playlist to mix systems.

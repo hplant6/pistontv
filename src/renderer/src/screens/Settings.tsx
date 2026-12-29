@@ -135,7 +135,7 @@ function RecentsChoice({
 }) {
   return (
     <>
-      <p className="settings-help">{tab === 'home' ? 'How Home shows Recents.' : 'Recently played:'}</p>
+      <p className="settings-help">{tab === 'home' ? 'How the games and apps you used last are laid out on Home, in the Sections layout.' : 'Recently played:'}</p>
       <div className="setting-list" data-focus-memory={`settings-recents-${tab}`}>
         {LAYOUTS.map((layout) => (
           <LayoutRow key={layout.id} layout={layout} selected={value === layout.id} onSelect={() => onChoose(tab, layout.id)} />
@@ -618,7 +618,7 @@ export function Settings({ onNavigate }: { onNavigate: (screen: Screen) => void 
     <>
       <div className="settings-group">
         <h3 className="settings-heading display">Backdrop</h3>
-        <p className="settings-help">Behind every screen. Home (in Settings → Home) and each tab (in its Customize) can have one of their own instead. A backdrop’s own options are at the end of its row. Each says how hard it works your system: on a Steam Deck the Heavy ones use the most battery.</p>
+        <p className="settings-help">The moving picture behind every screen. Home (in Settings → Home) and each tab (in its Customize) can have one of their own instead. A backdrop’s own options are at the end of its row. Each says how hard it works your system: on a Steam Deck the Heavy ones use the most battery.</p>
         <div className="setting-list cost-list" data-focus-memory="settings-backdrop-style">
           {settings &&
             BACKDROPS.map((b) => (
@@ -655,6 +655,7 @@ export function Settings({ onNavigate }: { onNavigate: (screen: Screen) => void 
 
           <div className="settings-group">
             <h3 className="settings-heading display">Remove a backdrop</h3>
+            <p className="settings-help">Deletes a picture or video you’ve added from ~/Pictures/pistonTV Backdrops.</p>
             <div className="setting-list" data-focus-memory="settings-custom-remove">
               {settings.customBackdrops.map((b) => (
                 <RemoveBackdropRow
@@ -703,7 +704,7 @@ export function Settings({ onNavigate }: { onNavigate: (screen: Screen) => void 
       <div className="settings-group">
         <h3 className="settings-heading display">Screensaver</h3>
         <p className="settings-help">
-          Starts when nothing has been pressed for a while, only while pistonTV is on screen. Any button wakes it.
+          How long pistonTV waits with nothing pressed before the screensaver starts. It only starts while pistonTV is on screen. Any button wakes it.
         </p>
         <div className="setting-list" data-focus-memory="settings-screensaver-test">
           <button
@@ -733,6 +734,7 @@ export function Settings({ onNavigate }: { onNavigate: (screen: Screen) => void 
 
       <div className="settings-group">
         <h3 className="settings-heading display">Screensaver style</h3>
+        <p className="settings-help">What the screensaver shows.</p>
         <div className="setting-list" data-focus-memory="settings-screensaver-style">
           {settings &&
             SCREENSAVER_STYLES.map((st) => (
@@ -750,6 +752,7 @@ export function Settings({ onNavigate }: { onNavigate: (screen: Screen) => void 
       {settings && settings.screensaverStyle !== 'slideshow' && settings.screensaverStyle !== 'museum' && (
         <div className="settings-group">
           <h3 className="settings-heading display">Screensaver clock</h3>
+          <p className="settings-help">Where the clock sits on the screensaver. On an OLED TV, choose Moving: a clock that stays put can mark the screen.</p>
           <div className="setting-list" data-focus-memory="settings-screensaver-clock">
             {CLOCK_SPOTS.map((c) => (
               <ChoiceRow
@@ -830,12 +833,13 @@ export function Settings({ onNavigate }: { onNavigate: (screen: Screen) => void 
         <ShelfSettings />
 
         <div className="settings-group">
-          <h3 className="settings-heading display">Home recents layout</h3>
+          <h3 className="settings-heading display">Recently used</h3>
           {settings && <RecentsChoice tab="home" value={settings.recentsLayouts.home} onChoose={chooseRecentsLayout} />}
         </div>
 
         <div className="settings-group">
-          <h3 className="settings-heading display">Favorite apps layout</h3>
+          <h3 className="settings-heading display">Favorite apps</h3>
+          <p className="settings-help">How your favorite apps are laid out on Home, in the Sections layout. To add one, press Y on it in the Apps tab.</p>
           <div className="setting-list" data-focus-memory="settings-favorites">
             {settings &&
               FAVORITES_LAYOUTS.map((l) => (
@@ -858,8 +862,8 @@ export function Settings({ onNavigate }: { onNavigate: (screen: Screen) => void 
         <ClockSettings />
 
         <div className="settings-group">
-          <h3 className="settings-heading display">Backdrop</h3>
-          <p className="settings-help">Home’s own backdrop, or the default from Settings → Theme (where each one’s options are).</p>
+          <h3 className="settings-heading display">Home backdrop</h3>
+          <p className="settings-help">The moving picture behind Home. Give it one of its own, or keep the default from Settings → Theme, where each one’s options are.</p>
           <div className="setting-list cost-list" data-focus-memory="settings-home-backdrop">
             {settings && (
               <ChoiceRow
@@ -881,7 +885,7 @@ export function Settings({ onNavigate }: { onNavigate: (screen: Screen) => void 
       <>
         <div className="settings-group">
           <h3 className="settings-heading display">Volume</h3>
-          <p className="settings-help">A on one picks it up: left and right to set it, A to put it down.</p>
+          <p className="settings-help">How loud the background music and ambience play. Press A on one to pick it up, left and right to set it, then A to put it down.</p>
           <div className="setting-list" data-focus-memory="settings-volume">
             <MusicVolumeSlider />
             {settings && <AmbienceVolumeSlider off={!settings.ambience} />}
@@ -907,7 +911,7 @@ export function Settings({ onNavigate }: { onNavigate: (screen: Screen) => void 
 
         <div className="settings-group">
           <h3 className="settings-heading display">Ambience</h3>
-          <p className="settings-help">Sounds of a place, under the music. Add a sound copies an audio file into {settings?.musicFolder ?? '~/Music'}/Ambience, to choose here.</p>
+          <p className="settings-help">Sounds of a place, such as rain, played under the music. Add a sound copies an audio file into {settings?.musicFolder ?? '~/Music'}/Ambience, to choose here.</p>
           <div className="setting-list" data-focus-memory="settings-ambience">
             {musicChoices('ambience')}
             <AddMusicRow kind="ambience" onAdded={() => window.steamtv.getSettings().then(setSettings)} />
@@ -922,10 +926,10 @@ export function Settings({ onNavigate }: { onNavigate: (screen: Screen) => void 
         <TvSettings />
 
         <div className="settings-group">
-          <h3 className="settings-heading display">Controller</h3>
+          <h3 className="settings-heading display">Controller and sleep</h3>
           <p className="settings-help">
-            With a controller that uses a wireless USB receiver, switching it off puts the box to sleep and switching it on
-            wakes it. Only while pistonTV is on screen, never during a game.
+            Switch your controller off to put the box to sleep, and on to wake it. It works with controllers that use a wireless USB
+            receiver, and only while pistonTV is on screen, never during a game.
           </p>
           <div className="setting-list" data-focus-memory="settings-controller">
             {settings && (
@@ -988,8 +992,8 @@ export function Settings({ onNavigate }: { onNavigate: (screen: Screen) => void 
     artwork: (
       <>
         <div className="settings-group">
-          <h3 className="settings-heading display">SteamGridDB</h3>
-          <p className="settings-help">Cover art for emulated games comes from SteamGridDB. Its key is free:</p>
+          <h3 className="settings-heading display">Covers and logos: SteamGridDB</h3>
+          <p className="settings-help">Gets covers, logos and wide banners for your games and apps from SteamGridDB.com. It needs a key, which is free:</p>
           <KeyHelp url={KEY_SERVICES.steamgriddb.url} steps={KEY_SERVICES.steamgriddb.steps} />
           <div className="setting-list" data-focus-memory="settings-key">
             {settings && <KeyRow service="SteamGridDB" hint={settings.steamGridDbKeyHint} onSave={saveKey} />}
@@ -1000,7 +1004,7 @@ export function Settings({ onNavigate }: { onNavigate: (screen: Screen) => void 
 
         <div className="settings-group">
           <h3 className="settings-heading display">Steam trailers</h3>
-          <p className="settings-help">Installed Steam games' trailers, from Steam's store, play in the list view (36 seconds, about 6 MB a game).</p>
+          <p className="settings-help">Downloads a trailer from Steam’s store for each Steam game you’ve installed, to play beside it in the List and Cover grid layouts (36 seconds, about 6 MB a game).</p>
           <div className="setting-list">
             {settings && (
               <button

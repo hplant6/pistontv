@@ -73,9 +73,9 @@ export function PerformanceSettings() {
   return (
     <>
       <div className="settings-group">
-        <h3 className="settings-heading display">Made for</h3>
+        <h3 className="settings-heading display">Performance preset</h3>
         <p className="settings-help">
-          Sets everything below at once, like a game’s graphics settings. Change any one of them and it’s Custom.
+          How hard pistonTV works this machine. A preset sets everything below at once, like a game’s graphics settings. Change any one of them and it’s Custom.
           {recommended && ` pistonTV picked ${TIER_NAMES[recommended].name} for this machine.`}
         </p>
         <div className="setting-list" data-focus-memory="settings-performance-preset">
@@ -108,9 +108,10 @@ export function PerformanceSettings() {
       </div>
 
       <div className="settings-group">
-        <h3 className="settings-heading display">Settings</h3>
+        <h3 className="settings-heading display">Fine-tuning</h3>
+        <p className="settings-help">Each part of the preset, to set by hand. Turn these down if pistonTV stutters or your machine runs hot.</p>
         <div className="setting-list" data-focus-memory="settings-performance">
-          <SelectRow name="Backdrop quality" detail="The live backdrops: Full draws a 4K screen at 4K where it can">
+          <SelectRow name="Backdrop quality" detail="How sharp moving backdrops are. Full draws at 4K on a 4K screen where it can">
             <RowSelect
               id="performance-backdrop"
               label="Quality"

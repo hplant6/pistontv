@@ -74,6 +74,7 @@ export function BluetoothSettings() {
     <>
       <div className="settings-group">
         <h3 className="settings-heading display">Bluetooth</h3>
+        <p className="settings-help">Connects controllers, remotes, headphones and keyboards without a cable.</p>
         <div className="setting-list" data-focus-memory="settings-bluetooth-power">
           <button
             className={`setting-row${status.powered ? ' on' : ''}`}
@@ -98,7 +99,7 @@ export function BluetoothSettings() {
         <>
           <div className="settings-group">
             <h3 className="settings-heading display">Paired devices</h3>
-            {paired.length === 0 && <p className="settings-help">None yet.</p>}
+            <p className="settings-help">{paired.length === 0 ? 'None yet.' : 'Choose one to connect it, disconnect it or forget it.'}</p>
             <div className="setting-list" data-focus-memory="settings-bluetooth-paired">
               {paired.map((device) => (
                 <ActionRow key={device.address} label={device.name} detail={deviceDetail(device, status)} onSelect={() => setChosen(device)} />
@@ -107,7 +108,7 @@ export function BluetoothSettings() {
           </div>
 
           <div className="settings-group">
-            <h3 className="settings-heading display">Add a device</h3>
+            <h3 className="settings-heading display">Add a Bluetooth device</h3>
             <p className="settings-help">Put the device in pairing mode, then search. A remote&apos;s hub (such as a Sofabaton) pairs as a keyboard.</p>
             <div className="setting-list" data-focus-memory="settings-bluetooth-find">
               <ActionRow

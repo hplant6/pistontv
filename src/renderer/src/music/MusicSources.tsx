@@ -124,7 +124,7 @@ export function MusicSources() {
         'Your media server',
         servers.length
           ? 'Music from Emby or Jellyfin, signed in to for the Video tab: played from the server, with your own.'
-          : 'Sign in to Emby or Jellyfin in Settings → General (Connect your media library): its music shows up here, and in your library, once the server has a music library.',
+          : 'Sign in to Emby or Jellyfin in Settings → General: its music shows up here, and in your library, once the server has a music library.',
         servers.map((s) =>
           s.libraries === 0 ? (
             <ActionRow key={s.path} label={s.name} detail="No music library on this server yet" onSelect={() => toast(`Add a music library on ${s.name}, then look for new music here`)} />

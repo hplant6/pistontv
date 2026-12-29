@@ -246,8 +246,8 @@ export function CombinedTabsSettings({ onChanged }: { onChanged: () => void }) {
   if (!state) return null
   return (
     <div className="settings-group">
-      <h3 className="settings-heading display">Your tabs</h3>
-      <p className="settings-help">Gather several systems in one tab, as Arcade does: all your Sega consoles, say, or the handhelds. Each system keeps a list of its own on it.</p>
+      <h3 className="settings-heading display">Combined tabs</h3>
+      <p className="settings-help">Make a tab of your own that gathers several systems, as Arcade does: all your Sega consoles, say, or the handhelds. Each system keeps a list of its own on it.</p>
       <div className="setting-list" data-focus-memory="settings-tabs-yours">
         {state.custom.map((tab) => (
           <ActionRow key={tab.id} label={tab.name} detail={systemNames(tab.systems)} onSelect={() => open(tab)} />

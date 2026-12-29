@@ -94,7 +94,7 @@ export function VideoSources({ inSettings = false }: { inSettings?: boolean }) {
         help={
           <p className="settings-help">
             Emby and Jellyfin are free apps you run on a computer or NAS that keep your films and shows organised: posters, descriptions and episode guides
-            found for you, and what you’ve watched remembered on every screen, phones too. Have one already? Sign in and everything on it shows up in this tab,
+            found for you, and what you’ve watched remembered on every screen, phones too. Have one already? Sign in and everything on it shows up in the Video tab,
             beside your folders. You don’t need one: folders work on their own.
           </p>
         }

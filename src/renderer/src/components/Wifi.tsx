@@ -105,7 +105,8 @@ export function WifiSettings() {
 
       {status.enabled && (
         <div className="settings-group">
-          <h3 className="settings-heading display">Networks</h3>
+          <h3 className="settings-heading display">Wi-Fi networks</h3>
+          <p className="settings-help">Choose one to join it, or a saved one to change its password or forget it.</p>
           <div className="setting-list" data-focus-memory="settings-wifi-networks">
             {status.networks.map((network) => (
               <ActionRow key={network.ssid} label={network.ssid} detail={networkDetail(network, status)} onSelect={() => choose(network)} />
