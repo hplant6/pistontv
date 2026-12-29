@@ -1,6 +1,6 @@
 # Making it yours
 
-Change what's behind pistonTV, what the screensaver shows, what sits in Home's corners, and the sounds under it all.
+Change pistonTV's theme and layout, what's behind it, what the screensaver shows, what sits in Home's corners, and the sounds under it all.
 
 ## Backdrops
 
@@ -37,18 +37,47 @@ Some backdrops have their own options, as drop-downs at the end of their row in 
 
 ### Consoles
 
-Each console's tab shows that console in 3D, turning slowly in its list on the left, over the tab's backdrop.
+Each tab shows its own console turning slowly in 3D: an arcade cabinet on Arcade, a pile of VHS tapes on Video, and each console on its own tab. On the **More** screen, the tile you rest on turns too. **Spinning consoles** in [Performance](#performance) switches them off, leaving just each console's logo.
 
-Each tab with a list down its left shows its own console turning slowly at the top of the list: a Steam Deck on Steam, a Taito Egret 29 cabinet on Arcade, a pile of VHS tapes on Video, and each console on its own tab. On the **More** screen, the tile you rest on turns too. **Spinning consoles** in [Performance](#performance) switches them off, leaving just each console's logo.
+## Theme and layout
 
-## Game art
+**Settings → Theme** changes how all of pistonTV looks.
 
-**Settings → Theme → Game art** chooses how the selected game is shown. It's there with the **List** and **Cover grid** layouts, and a tab's **Filters** can choose differently for that tab. Two of the choices:
+- **pistonTV** is the warm charcoal and amber one it comes with.
+- **Slate** is clean and modern. Under **Start from**, pick **Glass**, **Tonal** or **Flat**, then change anything below it: colours, panels, corners, font, the top bar, spacing and more.
 
-- **Physical media** shows a game's box with the disc, cartridge, tape, floppy or card it came on, in its real size and color.
-- **Media only** shows that by itself, turning over now and then.
+### Layout
 
-They use the pictures from ScreenScraper (Settings → Artwork), or those ES-DE has scraped. A game without one gets its title written on in marker pen.
+**Layout** sets how Home and the tabs are laid out:
+
+| Layout | What it looks like |
+|---|---|
+| **Sections** | Rows and grids down the page, with the tab's lists in a bar on the left |
+| **List** | One list of names. The game you're on is shown large, with its box, its console and a TV |
+| **Cover grid** | As List, with covers in place of the names |
+
+A tab can have a layout of its own: open **Settings → Tabs** and look under **View**, or use the tab's **Customize → View**. [Finding and organising your games](games.md) says how to get around each one.
+
+### Game art
+
+**Game art** is there with the **List** and **Cover grid** layouts, and sets what's shown beside the game you're on. A tab can have its own in **Customize → View**.
+
+| Game art | What it shows |
+|---|---|
+| **Video and poster art** | Its box, with a gameplay clip in front |
+| **Video** | A gameplay clip, playing on the TV |
+| **Poster art** | Its box |
+| **Physical media** | Its box with the disc, cartridge, tape, floppy or card it came on, in its real size and color |
+| **Media only** | The disc, cartridge, tape, floppy or card by itself, turning over now and then |
+| **Screenshot** | A still of the game |
+
+**Stickers** puts a badge and a price on games' covers.
+
+The clips, screenshots and pictures of discs and cartridges come from [ScreenScraper](emulators.md) (**Settings → Artwork**), or from ES-DE if you've scraped with it. A disc or cartridge without a picture gets its title written on in marker pen. Steam games' clips are their trailers: **Get Steam trailers**, in **Settings → Artwork**, turns those on or off.
+
+### A different TV each time
+
+Games play on a television from their console's own decade, with more than 30 between them: a wood console for the 70s, a Trinitron for the 90s, an OLED for today. One is picked as you open a tab, so it changes from visit to visit.
 
 ## Performance
 
@@ -69,6 +98,7 @@ On its first run, pistonTV looks at the machine (its graphics, processor and mem
 | **Consoles sharpness** | How sharp the Consoles screensaver draws them: **High** (full resolution), **Medium** (1080p), **Low** (softer, 30 fps) |
 | **Visualizer** | Now playing's visualizer: **Fast machine**, **Slow machine** (half the resolution, 30 fps) or **Off** |
 | **Spinning consoles** | On, or just each console's logo |
+| **Studio motion** | On, or the **Studio** backdrop holds still |
 
 On battery (a Steam Deck in your hands), backdrops draw at most 30 frames a second whatever's set.
 
@@ -126,13 +156,16 @@ With nothing switched on, or nothing to show, you get the clock instead.
 
 ### Home's rows
 
+These are for the **Sections** layout. In **List** and **Cover grid**, Home shows the same things as lists (see [Finding and organising your games](games.md)).
+
+- **Shelf**: the game you're on, across the top of Home, with its story and logo. It's offered once you have games with details from ScreenScraper or ES-DE. Choose what fills it: **Art**, **Screenshot**, **Video** or **Box art**.
 - **Home recents layout**: **Rows** (poster art, scroll sideways) or **Grid** (wide art, scroll down).
 - **Favorite apps layout**: **Carousel** (one row, scroll sideways) or **Grid** (two rows, scroll down). To choose which apps are there, open the **Apps** tab, pick an app and press **Y** to put it on Home or take it off.
 - **Game playlists**: your own lists of games, each a row on Home, a list on a console's tab, or both. Pick one to choose where it shows (**Show on**) and to take games out; **New playlist** makes one. Press **X** on a game to put it in one.
 
 Two more rows turn up on their own:
 
-- **Continue watching**: films and episodes you're part way through, once you've connected a media server (see [The Video tab](video.md)).
+- **Continue watching**: films and episodes you're part way through, from your own folders or a media server (see [The Video tab](video.md)).
 - **Music**: your liked songs, favourite albums and any playlist you've set to **Show on Home** (see [The Music tab](music.md)).
 
 ### The info panels
@@ -153,7 +186,13 @@ The weather's place and unit are in **Settings → General → Weather**. **Loca
 
 ## Tabs
 
-**Settings → Tabs** chooses which tabs are in the **Top bar** (up to nine, with Home always first), which go on the **More** screen, and which are **Off**. A picks a tab up; up and down move it.
+**Settings → Tabs** chooses which tabs are in the **Top bar** (up to nine, with Home always first), which go on the **More** screen, and which are **Off**. A picks a tab up; up and down move it. It's also where you make tabs of your own (see [Finding and organising your games](games.md)).
+
+## Setups
+
+A setup keeps your tabs, theme, backdrops, screensaver and background music under one name, so you can have a "90s night" and go back to normal after.
+
+In **Settings → Setups**, get pistonTV how you like it and choose **Save how it is now**. Pick a setup there to switch to it, rename it, save over it or delete it. **Back to how it was** undoes a switch. With [Piston AI](piston-ai.md) you can say the name instead.
 
 ## Sound
 

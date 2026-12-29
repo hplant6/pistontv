@@ -50,7 +50,8 @@ The buttons mostly do the same everywhere. Where they don't:
 ### Home and the tabs
 
 - **L1 / R1** go along the tabs in the top bar. Past the last one they stop on the power button, then go round to Settings.
-- **L2** hides a tab's list on the left for a bigger grid. Press it again to bring it back.
+- **L2** hides a tab's list on the left for a bigger grid. Press it again to bring it back. In the **List** and **Cover grid** layouts, it brings out the tab's lists.
+- The **right stick** moves quickly through a long list in those layouts: a page up or down, a letter left or right.
 - **Start** on a game opens **Game options**: rename it, pick its emulator, change its art or delete it. On a Steam game it shows its playtime, achievements and **Open in Steam**.
 - **Start** on an app shows what it opens in, when you last used it and its size, with **Update** for apps from Flathub.
 
@@ -111,7 +112,9 @@ Your buttons are kept when pistonTV updates. If an update adds a new action, it 
 
 > **Tip:** to stop waiting for a button without changing anything, press the D-pad or wait a few seconds.
 
-**Settings → Controller** also has **Sleep when switched off**: with a controller that uses a wireless USB receiver, switching it off puts the box to sleep and switching it on wakes it.
+**Settings → Controller** also has **Sleep when switched off**: with a controller that uses a wireless USB receiver, switching it off puts the box to sleep and switching it on wakes it. **Warn before sleeping** gives you five seconds to switch it back on.
+
+To have the controller turn the TV on too, see [Your TV, on and off](tv.md).
 
 ## On a keyboard
 
@@ -129,6 +132,8 @@ A USB or Bluetooth keyboard works too:
 | **L** | Show or hide a tab's list on the left |
 | **H** | Show what each button does |
 | **Menu** | Settings |
+
+You can change these too: in **Settings → Controller**, the **Keyboard** column is beside the controller's. The arrow keys always move.
 
 For TV remotes, see [TV remotes](remotes.md).
 

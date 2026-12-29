@@ -55,6 +55,7 @@ The list down the left (**L2** hides it) has:
 **A** on an album opens its page: the cover, the songs, and these buttons:
 
 - **Play all** and **Shuffle**.
+- **Play next**, while something's playing, puts it after the album that's on.
 - **Favorite** stars the album.
 - **+ Playlist** puts the whole album in a playlist.
 - **Set as background music** plays it quietly behind the menus (see **Background music**).
@@ -69,11 +70,15 @@ Playing anything opens **Now playing**: the album cover floating over the backdr
 |---|---|
 | **A** | Play / pause |
 | **D-pad left / right** | 10 seconds back / on |
-| **D-pad down** | The buttons: Stop, Previous, back 10 seconds, play/pause, on 10 seconds, Next, Shuffle, Repeat, the heart, thumbs down, radio and Controller shortcuts |
+| **D-pad down** | The buttons: Stop, Shuffle, Repeat, **Up next**, Previous, back 10 seconds, play/pause, on 10 seconds, Next, the heart, thumbs down, radio and settings |
 | **L1 / R1** | The song before / after |
 | **L2 / R2** | 10 seconds back / on |
 | **Y** | Like the song (or unlike it) |
 | **B** | Back to browsing. The music carries on |
+
+**Up next** lists the songs to come: **A** plays one, and the button to its right takes it out.
+
+The **settings** button chooses what's behind the cover and how the cover moves, and has **Controller shortcuts**. See **How it looks**.
 
 ## Favourites
 
@@ -97,7 +102,7 @@ Playlists Piston AI made, and saved stations, also have **Keep it fresh**: Pisto
 
 ## Radio and asking for music
 
-These need **Claude Code** set up on the box, and some music of your own (the included albums aren't enough). See [Piston AI on pistonTV](piston-ai.md).
+These need **Piston AI** set up, and some music of your own (the included albums aren't enough). See [Piston AI on pistonTV](piston-ai.md).
 
 - **Radio:** choose **Start radio** from a song's menu, or the radio button in Now playing. Piston AI picks songs from your library that sound like it. Press the radio button again to see the station's songs.
 - **Thumbs down** skips a song and keeps it off stations for good. New stations also take into account what you've liked.
@@ -126,7 +131,7 @@ As each song starts, a row drops down under the top bar for a few seconds with w
 
 ## How it looks
 
-The Music tab's **Customize → Look** has two groups. **Albums**: **Plastic sleeves** (where there are any) and **Show hidden albums**. **Now playing**: the **Visualizer** (Orb, Wave, Ring, Mix or None) and **Album movement** (how much the cover dances). How hard the visualizer works is **Settings → Performance → Visualizer**.
+The Music tab's **Customize → Look** has two groups. **Albums**: **Plastic sleeves** (where there are any) and **Show hidden albums**. **Now playing**: the **Visualizer** (Orb, Wave, Ring, Horizon, Scope, Nebula, Corridor, Ribbon, Lightspeed or Storm; **All** takes turns, **None** is just the cover) and **Album movement** (such as **Dance**, **Record**, where the record slides out and spins, or **None** to keep it still). Now playing's settings button has both too. How hard the visualizer works is **Settings → Performance → Visualizer**.
 
 ## Controller shortcuts
 
@@ -144,5 +149,5 @@ Change them in **Settings → Controller**.
 - **An album is split in two, or has the wrong name:** the songs' tags differ. Fix the tags on a computer, then look for new music.
 - **A share won't connect:** check the computer is on and its name or address is right. Use the account you sign in to it with. If a share says it **can't reach it now**, the computer may be asleep.
 - **Your phone can't open the code's page:** the phone must be on the same Wi-Fi as the TV.
-- **No radio button, or nothing happens when you ask for music:** that needs Claude Code on the box. See [Piston AI on pistonTV](piston-ai.md).
+- **No radio button, or nothing happens when you ask for music:** that needs Piston AI. See [Piston AI on pistonTV](piston-ai.md).
 - **No sound at all:** you may have clicked both sticks. Do it again.

@@ -19,7 +19,7 @@ If either is missing, the tab stays hidden. Nothing breaks.
 2. Download EmuDeck from [emudeck.com](https://www.emudeck.com/) and run it.
 3. Choose where your games go (the box itself, or an SD card or drive), and pick the emulators you want. **Easy Mode** installs everything pistonTV uses.
 
-EmuDeck creates an **Emulation/roms** folder with a folder for each console inside. pistonTV reads EmuDeck's settings to find it, wherever you put it. Without EmuDeck's settings it looks for an Emulation/roms folder in your home folder, then on each drive.
+EmuDeck creates an **Emulation/roms** folder with a folder for each console inside. pistonTV reads EmuDeck's settings to find it, wherever you put it. Without EmuDeck's settings it looks for an Emulation/roms folder in your home folder, then on each drive. To choose the folder yourself, open **Settings → Consoles** and pick **Games folder**. That page also lists each console you have games for, and any that still needs its emulator.
 
 You don't need EmuDeck's Steam ROM Manager or ES-DE for pistonTV, though they don't get in the way.
 
@@ -61,6 +61,7 @@ New games show up the next time you open their tab, or when you come back to pis
 | Sega CD | segacd | RetroArch (Genesis Plus GX; needs bios_CD_U.bin / _E / _J in RetroArch's system folder) | .chd, .cue, .iso |
 | TurboGrafx-16 | tg16 (HuCards), tg-cd (CDs) | RetroArch (Beetle PCE, else Beetle PCE Fast; CDs need syscard3.pce in RetroArch's system folder) | .pce, .sgx, .zip, .7z; .chd, .cue, .ccd |
 | PC Engine | pcengine (HuCards), pcenginecd (CDs) | RetroArch (Beetle PCE, as the TurboGrafx-16) | .pce, .sgx, .zip, .7z; .chd, .cue, .ccd |
+| PC-FX | pcfx | RetroArch (Beetle PC-FX), with pcfx.rom in RetroArch's system folder | .chd, .cue, .ccd |
 | SuperGrafx | supergrafx | RetroArch (Beetle SuperGrafx, else Beetle PCE) | .pce, .sgx, .chd, .cue, .ccd, .zip, .7z |
 | 3DO | 3do | RetroArch (Opera; needs a 3DO BIOS, such as panafz1.bin or panafz10.bin, in RetroArch's system folder) | .chd, .cue, .iso, .zip |
 | Amiga | amiga | RetroArch (PUAE; needs kick34005.A500, and kick40068.A1200 for AGA games, in RetroArch's system folder) | .adf, .adz, .ipf, .dms, .fdi, .hdf, .hdz, .lha, .m3u, .zip, .7z |
@@ -148,6 +149,7 @@ New games show up the next time you open their tab, or when you come back to pis
 | Nintendo 3DS | n3ds | Azahar (else Lime3DS or Citra) | decrypted .3ds, .cci, .cxi, .3dsx (install .cia files in Azahar) |
 | Game Gear | gamegear | RetroArch (Genesis Plus GX) | .gg, .zip, .7z |
 | Atari Lynx | atarilynx | RetroArch (Handy, else Beetle Lynx; both need lynxboot.img in RetroArch's system folder) | .lnx, .lyx, .o, .zip, .7z |
+| Neo Geo CD | neogeocd | RetroArch (NeoCD), with the console's BIOS (neocd_z.rom, neocd_f.rom or neocd_t.rom) and 000-lo.lo in a neocd folder in RetroArch's system folder | .chd, .cue |
 | Neo Geo | neogeo | RetroArch (FinalBurn Neo, MAME) | .zip, .7z |
 | Arcade | atomiswave, naomi, naomigd, naomi2, stv, cps, cps1–3, arcade, mame, fbneo | RetroArch (Flycast, FinalBurn Neo, MAME) | .zip, .7z |
 | Arcade: Sega Model 2 | model2 (or model2/roms) | Model 2 Emulator, under Proton | .zip |
@@ -169,7 +171,7 @@ On a TV, this table is easier to read on your phone: scan the QR code beside thi
 
 **Games on several discs.** Keep all of a game's discs in one folder named after the game. pistonTV shows it once and hands the emulator the whole set, so you can change discs from the emulator's menu.
 
-**Arcade.** pistonTV names arcade games from MAME's list, so keep the original set names (sf2.zip, not Street Fighter II.zip). Each board family opens in the RetroArch core that suits it; press **Start** on a game, then **Change emulator**, to choose a different one. The Arcade tab lists each board on its own under **Systems** (Atomiswave, NAOMI, NAOMI 2, CPS1, CPS2, CPS3 and MAME), and Capcom's games are sorted by the board they ran on, whatever folder they're in. Neo Geo sets go in the neogeo folder and get a tab of their own.
+**Arcade.** pistonTV names arcade games from MAME's list, so keep the original set names (sf2.zip, not Street Fighter II.zip). Each board family opens in the RetroArch core that suits it; press **Start** on a game, then **Change emulator**, to choose a different one. The Arcade tab lists each board on its own under **Systems** (Model 2, Model 3, Atomiswave, NAOMI, NAOMI 2, ST-V, CPS1, CPS2, CPS3 and MAME), and Capcom's games are sorted by the board they ran on, whatever folder they're in. Neo Geo sets go in the neogeo folder and get a tab of their own.
 
 ## Playing
 
@@ -185,6 +187,7 @@ Press **Start** on a console game for its options:
 - **Change name:** rename it, if the file name reads badly.
 - **Change emulator:** open it in a different emulator or RetroArch core, where there's more than one installed.
 - **Change artwork:** pick its cover from SteamGridDB, RetroArch's box art, or a web image search.
+- **Fix its details:** choose the right game on ScreenScraper, if you're signed in to it.
 - **Delete files:** remove it from the drive. Press A twice; it can't be undone.
 
 ## Covers

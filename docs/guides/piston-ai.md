@@ -2,7 +2,7 @@
 
 Piston AI is pistonTV's assistant. Talk to it through your TV, and let it make voice search and your music smarter.
 
-It runs on Claude, on Codex, or on a model of your own, and shows which under its name. This guide sets it up with Claude, through Claude Code on the box.
+It runs on Claude, on Codex, or on a model of your own, and shows which under its name. This guide sets it up with Claude, through Claude Code on the box. For Codex, install OpenAI's Codex command-line app instead, choose **Codex** under **Runs on** in Piston AI's settings, and sign in with your ChatGPT account on your phone.
 
 ## What you need
 
@@ -204,7 +204,7 @@ The music guide, [The Music tab](music.md), has the details.
 
 ## What Piston AI sees
 
-What you say, and what Piston AI reads on the box to answer, goes to Anthropic through Claude Code, under your Claude account. For voice search and music, that includes the names of your games and apps and the albums in your music library. Voice search sends those names only once you've allowed it. For suggestions, it also includes your games, films and shows, and when and how long you've played them. [Privacy](privacy.md) lists exactly what goes where.
+What you say, and what Piston AI reads on the box to answer, goes to Anthropic through Claude Code, under your Claude account (or to OpenAI, with Codex; with Local AI it stays at home). For voice search and music, that includes the names of your games and apps and the albums in your music library. Voice search sends those names only once you've allowed it. For suggestions, it also includes your games, films and shows, and when and how long you've played them. [Privacy](privacy.md) lists exactly what goes where.
 
 ## If something's wrong
 

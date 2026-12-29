@@ -9,9 +9,9 @@ pistonTV opens apps in two ways, and that changes how they're set up:
 - **Streaming websites** (Netflix, Disney+, Prime Video, Max, Hulu, Paramount+, Peacock, Tubi and Twitch) open in Google Chrome, full screen. Each one is a Steam shortcut, so that Steam can turn your controller into a mouse and keyboard for the site.
 - **Apps of their own** (YouTube, Emby, Jellyfin, Plex, Kodi and Stremio) are real programs made for a TV. pistonTV installs them from Flathub and opens them directly, with no Steam shortcut. YouTube opens in VacuumTube, a YouTube app made for TVs.
 
-You don't need the Emby or Jellyfin app to watch your own server: pistonTV's **Video** tab plays its films and shows itself, with the controller. See [The Video tab](video.md). Music from your server, and anywhere else, plays in the **Music** tab: see [Music](music.md).
+You don't need the Emby or Jellyfin app to watch your own server: pistonTV's **Video** tab plays its films and shows itself, with the controller, and videos in your own folders too. See [The Video tab](video.md). Music from your server, and anywhere else, plays in the **Music** tab: see [Music](music.md).
 
-The **Files** and **Piston AI** tiles are part of pistonTV, so they need no setting up. (Piston AI needs Claude Code on the box: see [Piston AI](piston-ai.md).)
+**Files**, **Web Browser** and **Terminal** are part of pistonTV, so they need no setting up. **Piston AI** is too, but needs Claude, Codex or a model of its own: see [Piston AI](piston-ai.md).
 
 ## The quickest way: at install
 

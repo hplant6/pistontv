@@ -4,7 +4,7 @@ Find any game in pistonTV, from the top bar to search, and keep the ones you pla
 
 ## The top bar
 
-The bar along the top holds **Home** and up to nine more tabs. Press **L1 / R1** to move between them. A tab only shows once it has something in it: a console's tab once it has games and its emulator, **Video** once you've signed in to a media server.
+The bar along the top holds **Home** and up to nine more tabs. Press **L1 / R1** to move between them. A tab only shows once it has something in it: a console's tab once it has games and its emulator, **Video** once it has something to watch.
 
 When there are more tabs than fit, the rest go on the **More** screen, the last tab in the bar. It shows them as tiles, as many as you have. Rest on a console's tile and the console starts to turn. Press **A** to open one; **B** from a tab you opened there takes you back to More.
 
@@ -14,7 +14,24 @@ To arrange them, open **Settings → Tabs**. It has three lists: **Top bar**, **
 2. Move it **up** or **down**, within its list or over into the next one.
 3. Press **A** to put it down. **B** puts it back where it was.
 
+Further down, **View** gives any tab a layout of its own (see below).
+
 Home is always first. The top bar holds nine tabs besides Home and More; moving one up into a full bar sends the bar's last tab to More. Tabs under **Off** don't show anywhere.
+
+## Three layouts
+
+Home and the tabs come in three layouts: **Sections**, **List** and **Cover grid**. **Settings → Theme → Layout** sets the one they all use, and any tab can have its own (see [Making it yours](look-and-feel.md)).
+
+### Getting around List and Cover grid
+
+- **Up and down** move through the games. In Cover grid, left and right move along a row too. Going past the end of a list carries on into the next one.
+- **Left** (or **L2**) brings out the tab's lists: All games, Recents, Favorites, your playlists and **Customize**.
+- **Right** brings out its filters, such as how it's sorted.
+- The **right stick** gets through a long list quickly: up and down go a page at a time, left and right go a letter at a time.
+
+On **Home**, List has the names of your lists across the top (Favorites, Recent, Watching, Music, Apps and your playlists): left and right switch between them. In Cover grid each one is a row of covers.
+
+The rest of this guide describes **Sections**. The same lists and options are in the other two.
 
 ## A tab's list
 
@@ -36,6 +53,7 @@ Each list shows how many games it holds, such as **Favorites (12)**.
 **Customize**, at the bottom of a tab's list, sets out that tab. Its pages run down the left:
 
 - **Lists**: each list's style (**Spotlight**, **Carousel**, **Poster grid** or **Wide grid**), their order (**A** on a name picks it up, up and down move it), and a switch to show or hide each one. A hidden list leaves the left bar and the page, but its games stay in **All games**. Playlists can be renamed or deleted there too.
+- **View**: the tab's own layout, or **Same as default**, with its own **Game art** and **Stickers** for List and Cover grid.
 - **Backdrop**: the tab's own backdrop, or **Same as default** (see [Making it yours](look-and-feel.md)).
 
 ## Tabs of your own
@@ -50,7 +68,7 @@ The new tab goes at the end of the top bar, or on the **More** screen if the bar
 
 ## Arcade and Neo Geo
 
-The **Arcade** tab's list has a **Systems** section after its playlists, one list per board: **Atomiswave**, **NAOMI**, **NAOMI 2**, **CPS1**, **CPS2**, **CPS3** and **MAME**. The logo at the top follows the system you're on.
+The **Arcade** tab's list has a **Systems** section after its playlists, one list per board: **Model 2**, **Model 3**, **Atomiswave**, **NAOMI**, **NAOMI 2**, **ST-V**, **CPS1**, **CPS2**, **CPS3** and **MAME**. The logo at the top follows the system you're on.
 
 To take a system out of the list, open **Customize** and switch it off under **Systems**. Its games stay in **All games**.
 
@@ -66,6 +84,13 @@ The **Steam** tab has the same list: **All games**, **Recents**, **Favorites**, 
 
 - **Your Steam collections.** Every one pistonTV can show is in the tab's **Customize** under **From Steam**, switched off until you switch it on. Collections that use Steam filters pistonTV can't apply yet (genres, features, a search) aren't offered.
 - **Non-Steam games**: games added to Steam from elsewhere, such as Heroic or Lutris. See [PC games](pc-games.md).
+
+It also shows games that aren't on this box yet:
+
+- **New in your library**: games you've bought lately.
+- **Not installed**: games you own but haven't installed. Press **Start** on one, then **Install**: Steam asks which drive and downloads it.
+
+To leave out **Not installed**, or free-to-play games, open the tab's **Customize**.
 
 Favorites on the Steam tab are pistonTV's own, separate from Steam's.
 
@@ -139,6 +164,10 @@ Press **Start** on a **Steam** game for its playtime, when you last played it, i
 | **Playlists** | Add it to a playlist or take it out |
 | **Open in Steam** | Its page in your Steam library |
 | **Verify files** | Steam checks the game's files and repairs any that are broken. Not for non-Steam games |
+
+## When a game won't start
+
+If a console game closes as soon as it starts, pistonTV says so, with the reason if it can see one, such as a missing BIOS. [Piston AI](piston-ai.md) can look further, or try it in another emulator. See [Emulators](emulators.md) for what each console needs.
 
 ## If something's wrong
 

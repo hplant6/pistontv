@@ -1,14 +1,33 @@
 # The Video tab
 
-Watch the films and shows on your own Emby or Jellyfin server from pistonTV: what you're part way through, what's new, and every library, played full screen with the controller.
+Watch your own films and shows from pistonTV: from folders on this TV or a drive, or from your Emby or Jellyfin server. See what you're part way through, what's new, and every library, played full screen with the controller.
 
-## How it works
+## Two places for your films
 
-pistonTV doesn't keep a film library of its own. Your **media server** (Emby or Jellyfin, on a computer or NAS at home) does that: it holds the video files, works out what each one is, and fetches its poster, summary, cast and ratings. pistonTV signs in to the server, shows what it has, and plays it.
+| What to know | Folders | A media server |
+|---|---|---|
+| **What it is** | Videos on this TV, a USB drive, an SD card or a network share | Emby or Jellyfin, free apps that run on a computer or NAS at home |
+| **What you see** | The file's name, and a still from the video or your own poster | Posters, summaries, cast and ratings, found for you |
+| **Best for** | A few videos, or trying it out | A big collection, watched in more than one room |
 
-So everything about *what's in* your library (adding films, fixing a wrong poster, a show's episodes in the wrong order) is done on the server. Everything about *watching* is done in pistonTV.
+You can use either, or both at once. Both are set up in the Video tab's **Customize → Sources**, and in **Settings → General**.
 
-## 1. Connect your server
+## Add a folder
+
+**Videos on this TV** is always there: copy videos into `~/Videos` and they show up by themselves. To add another folder:
+
+1. Open the Video tab's **Customize → Sources**, or **Settings → General**, and choose **Add a folder**.
+2. Open the folder you want, then choose **Add** at the top. Folders inside it are included.
+
+pistonTV looks for new videos every minute or so. **Look for new videos now** does it straight away.
+
+- **Films** take their name from the file or its folder, such as `Blade Runner (1982).mkv`.
+- **Episodes** are put together into shows when they're named like `Twin Peaks S01E01.mkv`, or sit in a `Season 1` folder.
+- **Posters:** put a `poster.jpg` beside a video to use it. Otherwise pistonTV takes a still from the video.
+
+To stop showing a folder, choose it and press **A** twice. The videos stay where they are.
+
+## Connect your server
 
 1. Open **Settings → General → Connect your media library**.
 2. pistonTV looks for Emby and Jellyfin servers on your network and lists them. Pick yours. If it isn't there (it's somewhere else, or your network hides it), choose **Add a server by its address** and type its address, such as `192.168.1.38` (port 8096 unless you add another).
@@ -16,11 +35,11 @@ So everything about *what's in* your library (adding films, fixing a wrong poste
 
 pistonTV keeps only the sign-in the server gives back, never your password. You can sign in to several servers: they're shown together. **Sign out** is beside each one in the same place.
 
-Once you're signed in, the **Video** tab appears in the top bar, after Apps. (Move it, or put it under More, in **Settings → Tabs**.)
+The **Video** tab is in the top bar, after Apps, once there's something to watch. (Move it, or put it under More, in **Settings → Tabs**.)
 
-## 2. Adding your own videos
+## Adding videos to your server
 
-You add films and shows to the **server**, and they turn up in pistonTV by themselves.
+You add films and shows to the **server**, and they turn up in pistonTV by themselves. Fixing a wrong poster or a show's episode order is done there too.
 
 1. Copy the video files into a folder your server's library points at (set up in the server's dashboard, under **Libraries**).
 2. Name them the way the server expects, so it can tell what they are:
@@ -44,7 +63,7 @@ The list down the left (**L2** hides it, for a bigger grid) has:
 | **Next up** | The next episode of each show you're watching |
 | **Recently added** | The newest on your server |
 | **Favorites** | What you've starred |
-| **Libraries** | Each of your server's libraries of films and shows. With several servers, each says which it's on |
+| **Libraries** | Your folders' and your server's films and shows. With several servers, each says which it's on |
 | **Playlists** | Your Video playlists, if you've made any |
 
 Big libraries load a page at a time as you scroll, so thousands of films stay quick.
@@ -69,7 +88,7 @@ Big libraries load a page at a time as you scroll, so thousands of films stay qu
 - **Y** stars or unstars it straight away.
 - **X** puts it in a playlist: a **Home** playlist (which can mix films and episodes with games) or a **Video** playlist, which gets its own list on the Video tab.
 
-Favourites and what you've watched are saved on your server, so its own apps see them too.
+For a server's films, favourites and what you've watched are saved on the server, so its own apps see them too.
 
 ## Playing
 
@@ -91,12 +110,13 @@ pistonTV draws its own controls over the picture:
 
 A TV remote works too: OK plays and pauses, left and right scrub, Back stops, and a remote's play, pause, stop, rewind and fast-forward keys do what they say.
 
-When you stop, pistonTV tells the server where you got to, so Continue watching (and the server's own apps) pick up from there.
+When you stop a server's film, pistonTV tells the server where you got to, so Continue watching (and the server's own apps) pick up from there.
 
 ## If something's wrong
 
-- **The Video tab isn't in the top bar:** you're not signed in to a server yet (see **Connect your server**), or it's under **More** or switched off in **Settings → Tabs**.
+- **The Video tab isn't in the top bar:** there's nothing to watch yet (see **Add a folder** and **Connect your server**), or it's under **More** or switched off in **Settings → Tabs**.
 - **Your server isn't found:** add it by its address. On the server's computer, its dashboard shows the address; check the box and the server are on the same network.
-- **A film is missing:** check it's in a folder one of the server's libraries points at, then scan the library on the server.
-- **Wrong poster, name or year:** fix it on the server with **Identify** (see **Adding your own videos**).
+- **A video in a folder is missing:** choose **Look for new videos now**. If the folder says **Can't find it now**, plug its drive back in.
+- **A server's film is missing:** check it's in a folder one of the server's libraries points at, then scan the library on the server.
+- **Wrong poster, name or year:** for a server's film, fix it there with **Identify** (see **Adding videos to your server**). For a folder's, rename the file, or put a `poster.jpg` beside it.
 - **A film won't play:** if mpv can't start, pistonTV plays it in its own player instead, with the server converting what the TV can't play. If nothing plays at all, use **Settings → Help → Report a problem**.

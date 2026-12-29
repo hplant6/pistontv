@@ -976,8 +976,8 @@ export function Settings({ onNavigate }: { onNavigate: (screen: Screen) => void 
           <h3 className="settings-heading display">Web image search</h3>
           <p className="settings-help">
             {EXTRAS
-              ? "X on a game, then Search the web, for any picture as its cover. Free through DuckDuckGo, which has no official API and may stop working; with a Brave Search API key it uses Brave's API instead:"
-              : 'X on a game, then Search the web, for any picture as its cover. Uses the Brave Search API (about 1,000 free searches a month):'}
+              ? "Start on a game, then Change artwork and Search the web, for any picture as its cover. Free through DuckDuckGo, which has no official API and may stop working; with a Brave Search API key it uses Brave's API instead:"
+              : 'Start on a game, then Change artwork and Search the web, for any picture as its cover. Uses the Brave Search API (about 1,000 free searches a month):'}
           </p>
           <KeyHelp url={KEY_SERVICES.brave.url} steps={KEY_SERVICES.brave.steps} />
           <div className="setting-list" data-focus-memory="settings-brave-key">

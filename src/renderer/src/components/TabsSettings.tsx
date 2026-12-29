@@ -182,7 +182,7 @@ function TabViews({ tabs }: { tabs: string[] }) {
   return (
     <div className="settings-group">
       <h3 className="settings-heading display">View</h3>
-      <p className="settings-help">{`Sections, List or Cover grid, tab by tab. Default follows Settings → Theme → Layout (now ${fallback}). A changes it; each tab's own Customize window and List's Filters can too.`}</p>
+      <p className="settings-help">{`Sections, List or Cover grid, tab by tab. Default follows Settings → Theme → Layout (now ${fallback}). A changes it; each tab's own Customize window can too.`}</p>
       <div className="setting-list" data-focus-memory="settings-tabs-view">
         {tabs.map((id) => {
           const view = tabView(id)
