@@ -19,6 +19,8 @@ export interface ScrapedGame extends GameText {
   media: Partial<Record<MediaKind, string>>
   /** The kinds already asked for, there or not: only one switched on since is asked for. */
   asked: MediaKind[]
+  /** Pictures deleted to save room (scrapedStorage.ts), not to be fetched again unless they're asked for: with all of their kind, or only here. */
+  removed?: Partial<Record<MediaKind, 'all' | 'here'>>
   /** Words it has that weren't wanted then: looked up again if they are now. */
   skipped?: ('details' | 'rating')[]
   /** It has a gameplay clip to fetch. */
@@ -36,7 +38,8 @@ type Records = Record<string, ScrapedGame>
 const shelves = new Map<string, { root: string; records: Promise<Records> }>()
 const recordsFile = (platform: string): string => join(screenScraperFolder(), 'games', `${safeName(platform)}.json`)
 
-function recordsOf(platform: string): Promise<Records> {
+function recordsOf(console: string): Promise<Records> {
+  const platform = safeName(console)
   const root = screenScraperFolder()
   const known = shelves.get(platform)
   if (known?.root === root) return known.records
@@ -77,6 +80,27 @@ export function scrapedFiles(platform: string, found: ScrapedGame | undefined, k
     if (path && existsSync(path)) media[kind] = path
   }
   return media
+}
+
+/** Every console with something here. */
+export async function scrapedPlatforms(): Promise<string[]> {
+  const [records, media] = await Promise.all(['games', 'media'].map((part) => readdir(join(screenScraperFolder(), part)).catch((): string[] => [])))
+  return [...new Set([...records.filter((name) => name.endsWith('.json')).map((name) => name.slice(0, -5)), ...media])].sort()
+}
+
+/** A console's records, by game: to look through, not to change. */
+export const scrapedRecords = (platform: string): Promise<Readonly<Record<string, ScrapedGame>>> => recordsOf(platform)
+
+/** Changes a console's records where `change` gives a new one, and writes them. */
+export async function changeScraped(platform: string, change: (record: ScrapedGame, id: string) => ScrapedGame | undefined): Promise<void> {
+  const records = await recordsOf(platform)
+  for (const [id, record] of Object.entries(records)) {
+    const next = change(record, id)
+    if (!next) continue
+    records[id] = next
+    unsaved.add(platform)
+  }
+  await saveScraped()
 }
 
 /** Whether there are any pictures here yet. */

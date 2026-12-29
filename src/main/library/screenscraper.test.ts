@@ -340,6 +340,110 @@ describe('ScreenScraper', () => {
     expect(await romOf({ id: 'ps3:BLUS30443', platform: 'ps3', title: 'Demon’s Souls', path: undefined })).toEqual({ name: 'Demon’s Souls', serial: 'BLUS30443' })
   })
 
+  describe('Storage', () => {
+    const picture = async (kind: string): Promise<string[]> => readdir(join(home.dir, 'store', 'media', 'genesis', kind)).catch(() => [])
+    const other = { ...game('Sonic Spinball'), title: 'Sonic Spinball' }
+    beforeEach(() => {
+      library.games = [sonic, other]
+    })
+
+    it('says how much room each kind takes, by console, and for one tab', async () => {
+      await begin()
+      await done()
+      const { scrapedStorage } = await import('./scrapedStorage')
+      const all = await scrapedStorage()
+      expect(all.kinds.map(({ kind }) => kind).sort()).toEqual(['covers', 'fanart', 'marquees', 'physicalmedia', 'screenshots'])
+      expect(all.kinds.find(({ kind }) => kind === 'fanart')).toEqual({ kind: 'fanart', files: 2, bytes: 2 * PNG.length, removed: 0 })
+      expect(all.consoles).toMatchObject([{ id: 'genesis', label: 'Genesis', platforms: ['genesis'] }])
+      expect(all.free).toBeGreaterThan(0)
+      expect((await scrapedStorage('custom:mine')).kinds.find(({ kind }) => kind === 'fanart')).toMatchObject({ files: 1 })
+    })
+
+    it('deletes a kind everywhere, switches it off, and leaves the rest', async () => {
+      await begin()
+      await done()
+      const { removeScraped, setScraperOn, setScraperOptions, scrapePlan } = await import('./screenscraper')
+      const { gameMedia, gameText } = await import('./esde')
+      const status = await removeScraped(['fanart'], {})
+      expect(status.items).not.toContain('fanart')
+      expect(await picture('fanart')).toEqual([])
+      expect(await picture('covers')).toHaveLength(2)
+      expect(Object.keys(await gameMedia(sonic, ['covers', 'fanart']))).toEqual(['covers'])
+      expect((await gameText(sonic))?.description).toBeTruthy()
+      asked = []
+      await setScraperOn(true)
+      await done()
+      expect(lookups()).toEqual([])
+      // Switched on again, it's wanted again.
+      await setScraperOptions({ items: [...status.items, 'fanart'] })
+      expect(await scrapePlan()).toMatchObject({ games: 2, lookups: 4 })
+    })
+
+    it('deletes for one console or tab and doesn’t fetch it again until asked', async () => {
+      await begin()
+      await done()
+      const { getScrapedAgain, removeScraped, scrapePlan, setScraperOptions } = await import('./screenscraper')
+      const { scrapedStorage } = await import('./scrapedStorage')
+      expect((await removeScraped(['fanart', 'covers'], { tab: 'custom:mine' })).items).toContain('fanart')
+      expect(await picture('fanart')).toHaveLength(1)
+      expect(await scrapePlan()).toMatchObject({ games: 0 })
+      const items = (await setScraperOptions({ items: ['details', 'covers'] })).items
+      await setScraperOptions({ items: [...items, 'fanart'] })
+      expect(await scrapePlan()).toMatchObject({ games: 0 })
+      expect((await scrapedStorage('custom:mine')).kinds.find(({ kind }) => kind === 'fanart')).toMatchObject({ files: 0, removed: 1 })
+      asked = []
+      await getScrapedAgain(['fanart'], { tab: 'custom:mine' }, 'custom:mine')
+      await done()
+      expect(lookups()).toHaveLength(2)
+      expect(await picture('fanart')).toHaveLength(2)
+      expect(await picture('covers')).toHaveLength(1)
+    })
+
+    it('clears a console’s folder whole, and never touches another’s', async () => {
+      await begin()
+      await done()
+      await mkdir(join(home.dir, 'store', 'media', 'snes', 'fanart'), { recursive: true })
+      await writeFile(join(home.dir, 'store', 'media', 'snes', 'fanart', 'left.png'), PNG)
+      await writeFile(join(home.dir, 'store', 'media', 'genesis', 'fanart', 'half.png.tmp'), PNG)
+      const { removeScraped } = await import('./screenscraper')
+      const { scrapedStorage } = await import('./scrapedStorage')
+      await removeScraped(['fanart'], { platforms: ['genesis', '../../roms'] })
+      expect(await picture('fanart')).toEqual([])
+      expect((await scrapedStorage()).consoles.map(({ id }) => id).sort()).toEqual(['genesis', 'snes'])
+      expect(await readFile(sonic.path, 'utf8')).toBe('sega')
+      await removeScraped(['fanart'], { platforms: [] })
+      expect((await scrapedStorage()).kinds.find(({ kind }) => kind === 'fanart')).toMatchObject({ files: 1 })
+    })
+
+    it('waits for the game in hand, so it can’t bring back what was deleted', async () => {
+      await begin()
+      await done()
+      const { removeScraped, setScraperAuto, setScraperOptions } = await import('./screenscraper')
+      const { gameMedia } = await import('./esde')
+      let release = (): void => {}
+      const held = new Promise<void>((resolve) => (release = resolve))
+      const real = globalThis.fetch
+      vi.stubGlobal('fetch', async (url: string | URL) => {
+        if (String(url).includes('mediaVideoJeu')) await held
+        return real(url)
+      })
+      await setScraperOptions({ items: ['details', 'videos'] })
+      asked = []
+      await setScraperAuto(true)
+      await new Promise((resolve) => setTimeout(resolve, 100))
+      let over = false
+      const removing = removeScraped(['fanart'], {}).then(() => (over = true))
+      await new Promise((resolve) => setTimeout(resolve, 50))
+      expect(over).toBe(false)
+      release()
+      await removing
+      await done()
+      expect(await gameMedia(sonic, ['fanart'])).toEqual({})
+      expect(await picture('fanart')).toEqual([])
+      expect(await picture('videos')).toHaveLength(2)
+    })
+  })
+
   it('takes only the same title from a search', async () => {
     const { titleKey } = await import('./screenscraperApi')
     expect(titleKey('The Legend of Zelda: Breath of the Wild')).toBe(titleKey('Legend of Zelda, The - Breath of the Wild'))

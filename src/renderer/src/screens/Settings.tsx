@@ -22,6 +22,7 @@ import { TabsSettings } from '../components/TabsSettings'
 import { ClockSettings } from '../components/ClockSettings'
 import { BluetoothSettings } from '../components/Bluetooth'
 import { ScreenScraperSettings } from '../components/ScreenScraperSettings'
+import { ScrapedStorageSettings } from '../components/ScrapedStorage'
 import { TvSettings } from '../components/TvSettings'
 import { WifiSettings } from '../components/Wifi'
 import { GooglePhotosSettings } from '../components/GooglePhotos'
@@ -955,6 +956,7 @@ export function Settings({ onNavigate }: { onNavigate: (screen: Screen) => void 
         </div>
 
         <ScreenScraperSettings />
+        <ScrapedStorageSettings />
 
         <div className="settings-group">
           <h3 className="settings-heading display">Steam trailers</h3>

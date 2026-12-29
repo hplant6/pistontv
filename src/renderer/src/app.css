@@ -11418,6 +11418,95 @@ button {
   background: #e5484d;
 }
 
+/* What scraping has put on the drive (ScrapedStorage.tsx): a bar split by kind, and each kind's color on its row. */
+.storage-bar {
+  display: flex;
+  gap: 3px;
+  height: 14px;
+  border-radius: 7px;
+  overflow: hidden;
+}
+
+.storage-bar > span {
+  flex: 1 1 0;
+  min-width: 3px;
+}
+
+.storage-key {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  margin-right: 16px;
+  border-radius: 5px;
+}
+
+:is(.storage-bar, .setting-name) > .fanart {
+  background: #e15a3a;
+}
+
+:is(.storage-bar, .setting-name) > .physicalmedia {
+  background: #ee960d;
+}
+
+:is(.storage-bar, .setting-name) > .marquees {
+  background: #ffc420;
+}
+
+:is(.storage-bar, .setting-name) > .covers {
+  background: #8fb35c;
+}
+
+:is(.storage-bar, .setting-name) > .screenshots {
+  background: #4fa79b;
+}
+
+:is(.storage-bar, .setting-name) > .titlescreens {
+  background: #6391cf;
+}
+
+:is(.storage-bar, .setting-name) > .videos {
+  background: #a583c9;
+}
+
+.storage-ask {
+  width: 860px;
+}
+
+/* Where a kind is shown, what's there without it, and what deleting does: a line each, divided (Henry 2026-12-29). */
+.storage-uses {
+  width: 100%;
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: var(--text-label);
+  line-height: 1.4;
+}
+
+.storage-uses > div {
+  display: grid;
+  grid-template-columns: 150px 1fr;
+  gap: 20px;
+  padding: 18px 0;
+}
+
+.storage-uses > div + div {
+  border-top: 1px solid var(--color-panel-line);
+}
+
+.storage-uses dt {
+  font-weight: 700;
+}
+
+.storage-uses dd {
+  margin: 0;
+}
+
+.storage-ask-buttons {
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+  margin-top: 8px;
+}
+
 /* The lookups left, at the end of the corner's pill while it scrapes: quieter than the piston, in the text's own
    color (Henry 2026-12-29). */
 .lookups-ring {

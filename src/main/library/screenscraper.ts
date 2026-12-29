@@ -3,7 +3,7 @@ import { createReadStream } from 'node:fs'
 import { mkdir, rename, stat, writeFile } from 'node:fs/promises'
 import { basename, dirname, join } from 'node:path'
 import { crc32 } from 'node:zlib'
-import type { ScrapeItem, ScrapePlan, ScraperMatch, ScraperStatus } from '../../shared/types'
+import type { ScrapedKind, ScrapedWhere, ScrapeItem, ScrapePlan, ScraperMatch, ScraperStatus } from '../../shared/types'
 import { startArtJob } from '../artProgress'
 import { loadConfig, saveConfig, type Config } from '../config'
 import type { EmulatedGame } from './emulated'
@@ -11,6 +11,7 @@ import { esdeMedia, esdeText, type MediaKind } from './esde'
 import { zipEntries } from './palm'
 import { allowanceAge, checkAccount, clipMedia, currentAllowance, fetchMedia, findById, findByRom, findByTitle, forgetAllowance, pickMedia, sameTitle, ScraperError, type Caller, type FoundGame, type Rom, type Trouble } from './screenscraperApi'
 import { screenScraperDev } from './screenscraperDev'
+import { deleteScraped, SCRAPED_KINDS, wantScraped } from './scrapedStorage'
 import { keepScraped, mediaFolder, saveScraped, scrapedGame, type ScrapedGame } from './screenscraperStore'
 import { regionOrder, screenScraperSystem } from './screenscraperSystems'
 
@@ -250,6 +251,8 @@ let retry: ReturnType<typeof setTimeout> | null = null
 let queue: EmulatedGame[] = []
 let clipQueue: EmulatedGame[] = []
 const counts = { done: 0, total: 0, found: 0 }
+/** The games being fetched this moment. */
+const inHand = new Set<Promise<boolean>>()
 
 export async function scraperStatus(): Promise<ScraperStatus> {
   const config = await loadConfig()
@@ -390,7 +393,9 @@ async function run(mine: number): Promise<void> {
       const one = game ?? clip
       if (!one) return
       try {
-        const found = game ? await scrapeGame(who, game, items) : await scrapeClip(who, one)
+        const fetching = game ? scrapeGame(who, game, items) : scrapeClip(who, one)
+        inHand.add(fetching)
+        const found = await fetching.finally(() => inHand.delete(fetching))
         // Stopped, or set differently, meanwhile: the game's kept, but the counts are another run's.
         if (mine !== turn) {
           if (found) tell.changed(one.id)
@@ -547,6 +552,10 @@ async function setRunning(change: { auto?: boolean; on: boolean; tab: string | u
 /** What to get, or for which consoles (null: all). A run that's on goes by it from the next game. */
 export async function setScraperOptions(change: { items?: ScrapeItem[]; consoles?: string[] | null }): Promise<ScraperStatus> {
   const { items, consoles } = change
+  // Switched on again, a kind that was deleted everywhere is wanted after all.
+  const before = itemsOf(await loadConfig())
+  const back = SCRAPED_KINDS.filter((kind) => items?.includes(kind) && !before.includes(kind))
+  if (back.length) await wantScraped(back, {}, 'all')
   await saveConfig((config) =>
     config.screenScraper
       ? {
@@ -565,6 +574,33 @@ export async function setScraperOptions(change: { items?: ScrapeItem[]; consoles
   const status = await scraperStatus()
   tell.status(status)
   return status
+}
+
+/**
+ * Deletes these kinds of picture or clip: everywhere (then they're not fetched any more either), or for some
+ * consoles or one tab. Scraping stops for it once the games in hand are done, then carries on.
+ */
+export async function removeScraped(kinds: ScrapedKind[], where: ScrapedWhere): Promise<ScraperStatus> {
+  freshTurn(true)
+  while (inHand.size) await Promise.allSettled(inHand)
+  try {
+    if (!where.tab && !where.platforms)
+      await saveConfig((config) => (config.screenScraper ? { screenScraper: { ...config.screenScraper, items: itemsOf(config).filter((item) => !(kinds as ScrapeItem[]).includes(item)) } } : {}))
+    await deleteScraped(kinds, where)
+  } finally {
+    if (active(await loadConfig())) scrapeLibrary(true)
+    tell.updated()
+  }
+  const status = await scraperStatus()
+  tell.status(status)
+  return status
+}
+
+/** Fetches what was deleted again: these kinds, everywhere, or for some consoles or one tab (`run`: the tab to go through for it). */
+export async function getScrapedAgain(kinds: ScrapedKind[], where: ScrapedWhere, run?: string): Promise<ScraperStatus> {
+  await wantScraped(kinds, where)
+  await saveConfig((config) => (config.screenScraper ? { screenScraper: { ...config.screenScraper, items: ITEMS.filter((item) => itemsOf(config).includes(item) || (kinds as ScrapeItem[]).includes(item)) } } : {}))
+  return setScraperOn(true, run)
 }
 
 async function forOne(game: EmulatedGame): Promise<{ who: Caller; system: number }> {

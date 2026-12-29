@@ -49,7 +49,8 @@ import { claudeLook, isRobot, voiceName, type ClaudeLook } from '../shared/claud
 import { onLateSnap, spotlightDetails } from './spotlight'
 import { onSteamTrailer, STEAM_TRAILERS, stopSteamTrailers } from './library/steamTrailers'
 import { defaultMediaRoot, hasEsdeData, mediaDir as esdeMediaDir } from './library/esde'
-import { chooseMatch, matchesFor, matchOf, onScraper, pauseScraperWhile, refreshAllowance, scrapeLibrary, scraperStatus, scrapeSoon, scrapePlan, setScraperAuto, setScraperOn, setScraperOptions, signIn as scraperSignIn, signOut as scraperSignOut } from './library/screenscraper'
+import { chooseMatch, getScrapedAgain, matchesFor, matchOf, onScraper, pauseScraperWhile, refreshAllowance, removeScraped, scrapeLibrary, scraperStatus, scrapeSoon, scrapePlan, setScraperAuto, setScraperOn, setScraperOptions, signIn as scraperSignIn, signOut as scraperSignOut } from './library/screenscraper'
+import { SCRAPED_KINDS, scrapedStorage } from './library/scrapedStorage'
 import { forgetScraped, screenScraperFolder } from './library/screenscraperStore'
 import { SECTION_STYLES, type SectionStyle, type TabSection } from '../shared/tabSections'
 import { endTranslation, installVoice, japaneseVoiceInstalled, japaneseWav, quietTranslator, stopJapaneseVoice, saveTranslatorSettings, say, setTranslatorListeners, setTranslatorOpen, translate, translatorStatus } from './addons/translator'
@@ -58,7 +59,7 @@ import { freshenGamePlaylists } from './playlistFresh'
 import { startClaudeLogin, stopClaudeLogin } from './claudeLogin'
 import { cancelInstall, HERE_URL, installModel, localSetup, removeModel } from './ollamaHere'
 import { findServers, localModels, runsHere, serverUrl, unloadModel } from './localModel'
-import type { Here } from '../shared/types'
+import type { Here, ScrapedKind, ScrapedWhere } from '../shared/types'
 import { removeSetup, renameSetup, saveSetup, setupHeard, setupNamed, setupParts, setupRows } from './setupChanges'
 import { applyChange, ChangeError, endOldTrials, keepChange, propose, setChangeListener, undoChange } from './appChanges'
 import { startCodexLogin, stopCodexLogin } from './codexLogin'
@@ -414,6 +415,17 @@ ipcMain.handle('scraper:setAuto', (_event, on: boolean) => setScraperAuto(!!on))
 ipcMain.handle('scraper:setOn', (_event, on: boolean, tab?: string) => setScraperOn(!!on, tab ? String(tab) : undefined))
 ipcMain.handle('scraper:setOptions', (_event, change: Parameters<typeof setScraperOptions>[0]) => setScraperOptions(change ?? {}))
 ipcMain.handle('scraper:plan', (_event, tab?: string) => scrapePlan(tab ? String(tab) : undefined))
+ipcMain.handle('scraper:storage', (_event, tab?: string) => scrapedStorage(tab ? String(tab) : undefined))
+// (Read strictly: a place that isn't understood mustn't be taken for everywhere.)
+const scrapedKinds = (kinds: unknown): ScrapedKind[] => SCRAPED_KINDS.filter((kind) => Array.isArray(kinds) && kinds.includes(kind))
+const scrapedWhere = (where: ScrapedWhere): ScrapedWhere => {
+  if (where?.tab !== undefined) return { tab: String(where.tab) }
+  if (where?.platforms !== undefined) return { platforms: [where.platforms].flat().map(String) }
+  if (!where || Object.keys(where).length) throw new Error('Nothing was deleted: it isn’t clear which games.')
+  return {}
+}
+ipcMain.handle('scraper:remove', (_event, kinds: unknown, where: ScrapedWhere) => removeScraped(scrapedKinds(kinds), scrapedWhere(where)))
+ipcMain.handle('scraper:getAgain', (_event, kinds: unknown, where: ScrapedWhere, run?: string) => getScrapedAgain(scrapedKinds(kinds), scrapedWhere(where), run ? String(run) : undefined))
 ipcMain.handle('scraper:match', async (_event, id: string) => {
   const game = await emulatedGame(await loadConfig(), id)
   return game ? matchOf(game) : { offered: false }

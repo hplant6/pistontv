@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import type { ScrapePlan, ScraperStatus } from '../../../shared/types'
 import { focus } from '../input/focus'
+import { StorageRows } from './ScrapedStorage'
 import { LookupsLeft } from './LookupsLeft'
 import { scraperLine, ScreenScraperSignIn, useScraper } from './ScreenScraperSettings'
 
@@ -74,6 +75,7 @@ export function TabScraping({ tab, label }: { tab: string; label: string }) {
           <LookupsLeft status={status} planned={status.on ? 0 : plan?.lookups} />
         </>
       )}
+      <StorageRows tab={tab} label={label} />
       {signingIn && (
         <ScreenScraperSignIn
           onClose={() => {

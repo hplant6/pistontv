@@ -31,14 +31,14 @@ export function useScraper(): ScraperStatus | null {
 }
 
 /** What can be got, in the order it's listed. */
-const ITEMS: { id: ScrapeItem; name: string; detail: string }[] = [
+export const ITEMS: { id: ScrapeItem; name: string; detail: string }[] = [
   { id: 'details', name: 'Story and facts', detail: 'What it’s about, its year, genre, players and makers' },
   { id: 'rating', name: 'Ratings', detail: 'How ScreenScraper’s members score it' },
   { id: 'covers', name: 'Box covers', detail: 'The front of its box' },
   { id: 'marquees', name: 'Logos', detail: 'The game’s name as its makers drew it' },
   { id: 'screenshots', name: 'Screenshots', detail: 'The game in play' },
   { id: 'titlescreens', name: 'Title screens', detail: 'The screen it starts on' },
-  { id: 'fanart', name: 'Fanart', detail: 'A wide picture, for the Shelf' },
+  { id: 'fanart', name: 'Fanart', detail: 'A wide picture, for backgrounds' },
   { id: 'physicalmedia', name: 'Cartridges and discs', detail: 'For Physical media, in Settings → Theme' },
   { id: 'videos', name: 'Gameplay clips', detail: 'About 5 MB a game, after everything else' }
 ]
@@ -207,7 +207,7 @@ export function ScreenScraperSettings() {
             <h4 className="settings-subheading display">What to scrape</h4>
             <p className="settings-help">
               Story and facts and Ratings come together, in a game’s first lookup. Everything else is one more lookup each, so switch off what you don’t need. Anything
-              already fetched stays.
+              already fetched stays: delete it under Storage, below.
             </p>
             <div className="setting-list" data-focus-memory="settings-scrape-items">
               {ITEMS.map((item) => (

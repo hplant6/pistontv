@@ -208,6 +208,8 @@ To scrape just one tab, open **Customize** on it, then **Scraping**, and choose 
 
 **Stop scraping**, or switching **Automatic scraping** off, stops it after the game it's on. What it's fetched stays.
 
+To see how much room it all takes, look under **Storage** in **Settings → Scraping**. Choose a kind, such as **Fanart**, to delete all of it: that also switches it off under **What to scrape**, so it doesn't come back. To delete for one console, open **By console**, or that tab's **Customize → Scraping**. Those pictures aren't fetched again unless you choose them there and then **Get these again**, which takes up to two lookups a game. Stories, facts and ratings stay, and your games, ES-DE's files and covers you picked yourself are never touched.
+
 If it takes a game for another one, press Start on the game and choose **Fix its details**.
 
 ## Finding your games

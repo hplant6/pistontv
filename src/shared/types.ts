@@ -771,6 +771,31 @@ export interface CollectionRow {
 /** What can be scraped for a game: its words (they come with its one lookup), and each kind of picture or clip (a lookup each). */
 export type ScrapeItem = 'details' | 'rating' | 'covers' | 'marquees' | 'screenshots' | 'titlescreens' | 'fanart' | 'physicalmedia' | 'videos'
 
+/** The pictures and clips scraping fetches. */
+export type ScrapedKind = Exclude<ScrapeItem, 'details' | 'rating'>
+/** Some consoles' folders, or one tab's games; neither for everything. */
+export interface ScrapedWhere {
+  platforms?: string[]
+  tab?: string
+}
+interface ScrapedSize {
+  kind: ScrapedKind
+  files: number
+  bytes: number
+  /** How many were deleted, and aren't fetched again until they're asked for. */
+  removed: number
+}
+/** What scraping has put on the drive, biggest first. */
+export interface ScrapedStorage {
+  kinds: ScrapedSize[]
+  /** By console (none for one tab's); `id` is its tab's. */
+  consoles: { id: string; label: string; platforms: string[]; kinds: ScrapedSize[] }[]
+  /** pistonTV's other downloads, for comparison. */
+  others: { label: string; files: number; bytes: number }[]
+  /** Room left on the drive, in bytes. */
+  free?: number
+}
+
 /** What scraping would do, as it's set: each console's games and how many still need something, and the most lookups those chosen would take. */
 export interface ScrapePlan {
   consoles: { id: string; label: string; games: number; left: number }[]
@@ -1419,6 +1444,12 @@ export interface SteamTvApi {
     setOptions(change: { items?: ScrapeItem[]; consoles?: string[] | null }): Promise<ScraperStatus>
     /** `tab`: for that tab's games alone, whichever consoles are chosen. */
     plan(tab?: string): Promise<ScrapePlan>
+    /** The room what's been scraped takes: all of it, or one tab's games'. */
+    storage(tab?: string): Promise<ScrapedStorage>
+    /** Deletes these kinds; everywhere, it switches them off too. */
+    remove(kinds: ScrapedKind[], where: ScrapedWhere): Promise<ScraperStatus>
+    /** Fetches deleted ones again, a lookup each. `run`: the tab to go through for it. */
+    getAgain(kinds: ScrapedKind[], where: ScrapedWhere, run?: string): Promise<ScraperStatus>
     /** What a game's matched to, and whether matching it can be offered. */
     match(id: string): Promise<{ offered: boolean; name?: string; none?: boolean }>
     matches(id: string, query?: string): Promise<ScraperMatch[]>
