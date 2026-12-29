@@ -59,7 +59,7 @@ Press **Start** on an app to see what it opens in, when you last used it and how
 
 ## Tiles without pictures
 
-pistonTV doesn't ship logos for the apps. Their tiles show the app's name until you add a free SteamGridDB key in **Settings → Artwork**. pistonTV then downloads tile art for them.
+pistonTV doesn't ship logos for the apps. Their tiles show the app's name until you add a free SteamGridDB key in **Settings → Scraping**. pistonTV then downloads tile art for them.
 
 ## If an app won't open
 

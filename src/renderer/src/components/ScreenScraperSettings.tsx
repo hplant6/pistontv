@@ -6,7 +6,7 @@ import { OnScreenKeyboard } from './Keyboard'
 import { toast } from './Toast'
 import { ToggleRow } from './ToggleRow'
 
-// Settings → Artwork → ScreenScraper: signing in with your own free account (its name, then its password, on
+// Settings → Scraping → ScreenScraper: signing in with your own free account (its name, then its password, on
 // pistonTV's keyboard), how far through your games it is, and whether gameplay clips are fetched too. The first
 // run's art slide signs in the same way. A build without pistonTV's own ScreenScraper credentials shows none of it.
 

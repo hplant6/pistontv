@@ -2521,7 +2521,7 @@ button {
   background: var(--osk-focus);
 }
 
-/* Settings → Artwork: where to get a key, the steps beside a code to scan. */
+/* Settings → Scraping: where to get a key, the steps beside a code to scan. */
 .key-help {
   display: flex;
   align-items: center;

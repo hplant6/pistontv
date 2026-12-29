@@ -43,7 +43,7 @@ Press **Y** on a game to favourite it, **X** to add it to a playlist, and **Star
 
 ## Covers
 
-Heroic usually gives a game its cover when it adds it to Steam. For a game without one, pistonTV finds a cover on [SteamGridDB](https://www.steamgriddb.com/) once you've added a free SteamGridDB key in **Settings → Artwork**. To change a cover, set it in Steam's library (Desktop Mode: right-click the game → **Manage → Set custom artwork**).
+Heroic usually gives a game its cover when it adds it to Steam. For a game without one, pistonTV finds a cover on [SteamGridDB](https://www.steamgriddb.com/) once you've added a free SteamGridDB key in **Settings → Scraping**. To change a cover, set it in Steam's library (Desktop Mode: right-click the game → **Manage → Set custom artwork**).
 
 ## If something's wrong
 

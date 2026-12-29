@@ -29,7 +29,7 @@ export async function searchWebImages(key: string, query: string): Promise<WebIm
     headers: { Accept: 'application/json', 'X-Subscription-Token': key },
     signal: AbortSignal.timeout(15000)
   })
-  if (res.status === 401 || res.status === 403 || res.status === 422) throw new Error('Brave turned the API key down. Check it in Settings → Artwork.')
+  if (res.status === 401 || res.status === 403 || res.status === 422) throw new Error('Brave turned the API key down. Check it in Settings → Scraping.')
   if (res.status === 429) throw new Error('Brave says too many searches for now. Try again in a little while.')
   if (!res.ok) throw new Error(`Brave Search didn't answer (${res.status}).`)
   const body = (await res.json()) as { results?: BraveImageResult[] }

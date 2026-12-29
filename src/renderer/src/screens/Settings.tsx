@@ -160,20 +160,20 @@ const FAVORITES_LAYOUTS: { id: SteamLayout; name: string; detail: string }[] = [
 /** The included playlists, in the order Settings lists them before yours. */
 const INCLUDED_ORDER = ['retro', 'zabriskie']
 
-type Category = 'general' | 'theme' | 'tabs' | 'consoles' | 'home' | 'sounds' | 'screensaver' | 'performance' | 'controls' | 'network' | 'artwork' | 'help'
+type Category = 'general' | 'theme' | 'tabs' | 'consoles' | 'home' | 'sounds' | 'screensaver' | 'performance' | 'controls' | 'network' | 'scraping' | 'help'
 
 const CATEGORIES: { id: Category; name: string }[] = [
   { id: 'general', name: 'General' },
   { id: 'theme', name: 'Theme' },
-  { id: 'artwork', name: 'Artwork' },
   { id: 'tabs', name: 'Tabs' },
-  { id: 'consoles', name: 'Consoles' },
   { id: 'home', name: 'Home' },
-  { id: 'sounds', name: 'Audio' },
-  { id: 'screensaver', name: 'Screensaver' },
   { id: 'performance', name: 'Performance' },
   { id: 'controls', name: 'Controls' },
+  { id: 'screensaver', name: 'Screensaver' },
+  { id: 'sounds', name: 'Audio' },
   { id: 'network', name: 'Network' },
+  { id: 'scraping', name: 'Scraping' },
+  { id: 'consoles', name: 'Consoles' },
   { id: 'help', name: 'Help' }
 ]
 
@@ -989,7 +989,7 @@ export function Settings({ onNavigate }: { onNavigate: (screen: Screen) => void 
         {!missing.has('wifi') && <WifiSettings />}
       </>
     ),
-    artwork: (
+    scraping: (
       <>
         <div className="settings-group">
           <h3 className="settings-heading display">Covers and logos: SteamGridDB</h3>

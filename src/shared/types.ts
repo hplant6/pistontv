@@ -768,7 +768,7 @@ export interface CollectionRow {
   aside?: boolean
 }
 
-/** How ScreenScraper is getting on (Settings → Artwork). */
+/** How ScreenScraper is getting on (Settings → Scraping). */
 export interface ScraperStatus {
   /** This build may use it (it has pistonTV's own credentials). */
   available: boolean

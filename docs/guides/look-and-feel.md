@@ -73,7 +73,7 @@ A tab can have a layout of its own: open **Settings → Tabs** and look under **
 
 **Stickers on game boxes** puts a badge and a price sticker on the front of games' boxes.
 
-The clips, screenshots and pictures of discs and cartridges come from [ScreenScraper](emulators.md) (**Settings → Artwork**), or from ES-DE if you've scraped with it. A disc or cartridge without a picture gets its title written on in marker pen. Steam games' clips are their trailers: **Get Steam trailers**, in **Settings → Artwork**, turns those on or off.
+The clips, screenshots and pictures of discs and cartridges come from [ScreenScraper](emulators.md) (**Settings → Scraping**), or from ES-DE if you've scraped with it. A disc or cartridge without a picture gets its title written on in marker pen. Steam games' clips are their trailers: **Get Steam trailers**, in **Settings → Scraping**, turns those on or off.
 
 ### A different TV each time
 

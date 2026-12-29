@@ -14,7 +14,7 @@ import { screenScraperDev } from './screenscraperDev'
 import { keepScraped, mediaFolder, saveScraped, scrapedGame, type ScrapedGame } from './screenscraperStore'
 import { regionOrder, screenScraperSystem } from './screenscraperSystems'
 
-// pistonTV's own scraping, from ScreenScraper: once someone's signed in with their free account (Settings → Artwork),
+// pistonTV's own scraping, from ScreenScraper: once someone's signed in with their free account (Settings → Scraping),
 // each console game is looked up in the background, once, by its file; its story, facts, box, logo, fanart, screenshots
 // and cartridge or disc are kept (screenscraperStore.ts), and its gameplay clip if those are switched on, after everything
 // else, as they're big. What ES-DE already has isn't fetched again. Steam's games are never asked for (Henry 2026-12-19).
@@ -411,7 +411,7 @@ export async function setClips(on: boolean): Promise<ScraperStatus> {
 
 async function forOne(game: EmulatedGame): Promise<{ who: Caller; system: number }> {
   const who = caller(await loadConfig())
-  if (!who) throw new Error('Sign in to ScreenScraper in Settings → Artwork first.')
+  if (!who) throw new Error('Sign in to ScreenScraper in Settings → Scraping first.')
   const system = screenScraperSystem(game)
   if (!system) throw new Error('ScreenScraper doesn’t have this system.')
   return { who, system }

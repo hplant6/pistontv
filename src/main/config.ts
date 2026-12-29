@@ -27,7 +27,7 @@ export interface MediaAccount {
 type TabLayouts = { [Tab in LayoutTab as `${Tab}Layout`]?: SteamLayout }
 
 export interface Config extends TabLayouts {
-  /** The person's ScreenScraper account (Settings → Artwork), and whether gameplay clips are fetched too (default off: about 5 MB a game). */
+  /** The person's ScreenScraper account (Settings → Scraping), and whether gameplay clips are fetched too (default off: about 5 MB a game). */
   screenScraper?: { user: string; password: string; clips?: boolean }
   /** Fetch installed Steam games' trailers from Steam's store for the list view (default on; about 6 MB a game). */
   steamTrailers?: boolean

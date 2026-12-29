@@ -242,7 +242,7 @@ function Artwork({ id, onClose }: { id: string; onClose: () => void }) {
               ))}
               {matches?.length === 0 && (
                 <p className="dialog-message">
-                  {sgdb ? 'SteamGridDB has nothing by that name.' : 'Add a SteamGridDB key in Settings → Artwork to see its matches here.'}
+                  {sgdb ? 'SteamGridDB has nothing by that name.' : 'Add a SteamGridDB key in Settings → Scraping to see its matches here.'}
                 </p>
               )}
             </div>

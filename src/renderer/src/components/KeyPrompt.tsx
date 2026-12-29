@@ -8,7 +8,7 @@ import { WELCOME_CLOSED_EVENT } from './Welcome'
 
 // A window asking for an API key pistonTV's art needs, with the QR code and steps to get one:
 // SteamGridDB once on first launch (covers, logos and tiles), and Brave Search when web image
-// search is chosen without one. Settings → Artwork has the same keys.
+// search is chosen without one. Settings → Scraping has the same keys.
 
 export type KeyService = 'steamgriddb' | 'brave'
 
@@ -92,7 +92,7 @@ export function KeyPrompt({
         <KeyHelp url={url} steps={steps} />
         <div className="setting-list">
           {button('Add API key', () => setTyping(true), `Free from ${name}`)}
-          {button('Not now', onClose, 'Settings → Artwork has it later')}
+          {button('Not now', onClose, 'Settings → Scraping has it later')}
         </div>
       </div>
     </div>

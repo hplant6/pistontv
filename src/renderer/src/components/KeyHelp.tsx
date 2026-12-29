@@ -2,7 +2,7 @@ import QRCode from 'qrcode'
 import { useEffect, useState } from 'react'
 
 /**
- * Where to get a service's API key (Settings → Artwork): the steps, and a code to scan that opens
+ * Where to get a service's API key (Settings → Scraping): the steps, and a code to scan that opens
  * the page on a phone, with its address under it for typing on a computer instead.
  */
 export function KeyHelp({ url, steps }: { url: string; steps: string[] }) {

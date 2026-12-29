@@ -82,7 +82,7 @@ The same folders hold files pistonTV needs to run (its Steam shortcut, the Netfl
 Some things are removed from inside pistonTV:
 
 - **A media server:** open **Settings → General → Connect your media library** and press **A** on the server to sign out. pistonTV forgets its sign-in and tells the server to forget it too.
-- **ScreenScraper:** open **Settings → Artwork** and choose **Sign out**. pistonTV forgets your user name and password. What it has already fetched stays, unless you remove it as below.
+- **ScreenScraper:** open **Settings → Scraping** and choose **Sign out**. pistonTV forgets your user name and password. What it has already fetched stays, unless you remove it as below.
 - **The web browser's history and sign-ins:** at the bottom of its start page, choose **Clear history and sign-ins**, then again when it says **Press again to clear**.
 - **A network share:** open **+ Add music** on the Music tab (or its **Customize → Sources**), and under **Network shares** choose **Remove** *share* **on** *computer*, then again when it says **Press again to remove**. pistonTV disconnects it and deletes its sign-in.
 

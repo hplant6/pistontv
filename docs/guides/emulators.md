@@ -192,9 +192,9 @@ Press **Start** on a console game for its options:
 
 ## Covers
 
-pistonTV finds covers on its own: from RetroArch's thumbnail collection, and from [SteamGridDB](https://www.steamgriddb.com/) once you add a free SteamGridDB key in **Settings → Artwork**. A game without a cover shows its name until it has one.
+pistonTV finds covers on its own: from RetroArch's thumbnail collection, and from [SteamGridDB](https://www.steamgriddb.com/) once you add a free SteamGridDB key in **Settings → Scraping**. A game without a cover shows its name until it has one.
 
-For each game's story, year, players and rating, with its box, logo, screenshots and cartridge or disc, sign in to [ScreenScraper](https://www.screenscraper.fr/) in **Settings → Artwork**. It's free, with an account of your own. pistonTV looks your games up in the background, up to your account's daily limit, and carries on the next day with any that are left. Turn on **Get gameplay clips** there for a clip of each game too, about 5 MB apiece. If it takes a game for another one, press Start on the game and choose **Fix its details**.
+For each game's story, year, players and rating, with its box, logo, screenshots and cartridge or disc, sign in to [ScreenScraper](https://www.screenscraper.fr/) in **Settings → Scraping**. It's free, with an account of your own. pistonTV looks your games up in the background, up to your account's daily limit, and carries on the next day with any that are left. Turn on **Get gameplay clips** there for a clip of each game too, about 5 MB apiece. If it takes a game for another one, press Start on the game and choose **Fix its details**.
 
 ## Finding your games
 

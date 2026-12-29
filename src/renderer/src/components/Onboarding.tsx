@@ -326,7 +326,7 @@ function ArtSlide({ keyed, onKey, onScraper }: { keyed: boolean; onKey: () => vo
   )
 }
 
-/** The key typed on pistonTV's keyboard, as Settings → Artwork does. */
+/** The key typed on pistonTV's keyboard, as Settings → Scraping does. */
 function KeyWindow({ onClose }: { onClose: () => void }) {
   return (
     <OnScreenKeyboard

@@ -400,7 +400,7 @@ onArtProgress((progress) => win && !win.isDestroyed() && win.webContents.send('a
 onLateSnap((id) => win && !win.isDestroyed() && win.webContents.send('spotlight:changed', id))
 onSteamTrailer((appid) => win && !win.isDestroyed() && win.webContents.send('spotlight:changed', `steam:${appid}`))
 ipcMain.handle('art:progress', () => artProgress())
-// ScreenScraper (Settings → Artwork): the account, how it's getting on, and a game's match by hand.
+// ScreenScraper (Settings → Scraping): the account, how it's getting on, and a game's match by hand.
 onScraper({
   updated: () => win && !win.isDestroyed() && win.webContents.send('art:updated'),
   changed: (id) => win && !win.isDestroyed() && win.webContents.send('spotlight:changed', id),
@@ -731,7 +731,7 @@ async function artTarget(id: string): Promise<{ config: Config; game: EmulatedGa
 
 async function artGame(id: string): Promise<{ key: string; game: EmulatedGame }> {
   const { config, game } = await artTarget(id)
-  if (!config.steamGridDbKey) throw new Error('Add a SteamGridDB key in Settings → Artwork first.')
+  if (!config.steamGridDbKey) throw new Error('Add a SteamGridDB key in Settings → Scraping first.')
   return { key: config.steamGridDbKey, game }
 }
 
@@ -1084,7 +1084,7 @@ ipcMain.handle('art:search', async (_event, id: string, query?: string) => {
 ipcMain.handle('art:webSearch', async (_event, query: string) => {
   const config = await loadConfig()
   if (config.braveSearchKey) return searchWebImages(config.braveSearchKey, query)
-  if (!EXTRAS) throw new Error('Add a Brave Search API key in Settings → Artwork to search the web.')
+  if (!EXTRAS) throw new Error('Add a Brave Search API key in Settings → Scraping to search the web.')
   return searchDuckDuckGo(query)
 })
 ipcMain.handle('art:libretro', async (_event, id: string, query?: string) => {
