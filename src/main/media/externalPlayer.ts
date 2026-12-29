@@ -217,7 +217,7 @@ export function shortcutList(controls: Controls, family: ControllerFamily, combo
   ]
 }
 
-/** A controller button (standard index) → what it does in the player, from Settings → Controller. */
+/** A controller button (standard index) → what it does in the player, from Settings → Controls. */
 function padInput(controls: Controls, button: number): PlayerInput | null {
   if (button === controls.select) return 'select'
   if (button === controls.back) return 'back'
@@ -500,7 +500,7 @@ export async function playInMpv(play: ExternalPlay, hooks: PlayerHooks): Promise
         const what = padInput(hooks.controls, button)
         if (what) input(what)
       },
-      // Held with its button, the D-pad is the TV's volume (Settings → TV).
+      // Held with its button, the D-pad is the TV's volume (Settings → Controls).
       direction: (direction: PadDirection) => {
         if (!tvVolume.holding()) input(direction)
       }

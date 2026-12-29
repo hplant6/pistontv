@@ -11,7 +11,7 @@ The box and the TV need to be on the same home network.
 
 ## Set it up
 
-1. Turn the TV on, then open **Settings → TV**.
+1. Turn the TV on, then open **Settings → Controls**. **TV power and volume** is at the top.
 2. pistonTV looks for TVs and lists what it finds. Choose **Set up** beside yours.
 3. If the TV shows a PIN, type it on pistonTV's keyboard.
 4. Check **This box's input** says the HDMI socket the box is plugged in to. Press **A** to change it.

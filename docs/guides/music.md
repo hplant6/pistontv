@@ -141,7 +141,7 @@ The Music tab's **Customize → Look** has two groups. **Albums**: **Plastic sle
 | **Both sticks** | pistonTV's sound off, then on again |
 | **L3** on the Music tab | Ask for music |
 
-Change them in **Settings → Controller**.
+Change them in **Settings → Controls**.
 
 ## If something's wrong
 

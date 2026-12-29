@@ -50,7 +50,7 @@ const REPEAT_INTERVAL = 130
 const MAX_REPEAT = 4000
 
 let held: { key: string; since: number } | null = null
-/** Settings → Controller's keyboard column. */
+/** Settings → Controls's keyboard column. */
 let keys: KeyBinds = DEFAULT_KEYS
 
 function loadKeys(): void {
@@ -117,7 +117,7 @@ export function startKeyboard(): void {
       // instead: tapped it's voice search, held it's Settings.
       event.preventDefault()
     } else {
-      // Everything else is Settings → Controller's keyboard column.
+      // Everything else is Settings → Controls's keyboard column.
       const target = targetForKey(keys, event.key)
       if (!target) return
       event.preventDefault()

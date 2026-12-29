@@ -6,7 +6,7 @@ import type { CustomBackdrop } from '../shared/types'
 import { copyInto, IMAGE, VIDEO } from './browse'
 import { artUrl } from './library/art'
 
-// Your own backdrops: pictures and videos in BACKDROP_FOLDER, added from Settings → Backdrop
+// Your own backdrops: pictures and videos in BACKDROP_FOLDER, added from Settings → Theme
 // (or put there by hand). A video plays muted on a loop; a picture holds still.
 
 // Named for vaporTV before the rename to pistonTV: a box that already has that folder keeps using it.

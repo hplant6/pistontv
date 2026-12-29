@@ -36,7 +36,7 @@ const targetName = (id: Target): string => (CONTROL_ACTIONS.find((a) => a.id ===
 const hasKey = (id: Target): id is KeyTarget => (KEY_TARGETS as string[]).includes(id)
 
 /**
- * Settings → Controller → Controls: a row per action with two columns, its controller button
+ * Settings → Controls → Buttons and keys: a row per action with two columns, its controller button
  * and its keyboard key. Choosing the controller cell waits for the next button pressed (or,
  * with no controller to hand, ← → and Enter choose one); a button another action had is
  * swapped. Choosing the keyboard cell waits for the next key; Delete clears it, an arrow
@@ -267,7 +267,7 @@ export function ControlsSettings({
 
   return (
     <div className="settings-group">
-      <h3 className="settings-heading display">Controls</h3>
+      <h3 className="settings-heading display">Buttons and keys</h3>
       <p className="settings-help">
         Choose a button or key, then press the one you want for it. For the two-button presses at the end, hold the two you want together. The D-pad, sticks and arrow keys always move
         around, and a remote’s keys (F2–F9, Back) always work.

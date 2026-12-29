@@ -9,7 +9,7 @@ const OPTION_ROOM = 64
  * A drop-down at the end of a settings row: its name and the current choice; A opens the choices
  * hanging from it (drawn over the stage, so a scrolling pane can't cut it off), and picking one
  * closes it. B closes it with nothing changed. A row's own options go in one of these, beside the
- * row's main choice (Settings → Backdrop: a backdrop's time of day, its colours).
+ * row's main choice (Settings → Theme: a backdrop's time of day, its colours).
  */
 export function RowSelect<T extends string>({
   id,

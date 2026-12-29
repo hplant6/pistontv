@@ -1,6 +1,6 @@
 import type { PadDirection } from '../media/padInput'
 
-// The TV's volume on a controller: a button held (Select, unless Settings → TV says another) with
+// The TV's volume on a controller: a button held (Select, unless Settings → Controls says another) with
 // the D-pad up or down, over anything: menus, games, films. Pure, so it can be tested.
 
 const REPEAT_DELAY_MS = 400

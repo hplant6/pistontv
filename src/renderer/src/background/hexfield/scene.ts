@@ -15,7 +15,7 @@ import type { HexFieldColor } from '../../../../shared/types'
 const WIDTH = 1920
 const HEIGHT = stageHeight()
 
-/** The colours (Settings → Backdrop): [low columns, raised ones, the warm side]. */
+/** The colours (Settings → Theme): [low columns, raised ones, the warm side]. */
 const PALETTES: Record<HexFieldColor, [number, number, number]> = {
   // The theme's (tokens.css): its accent orange on the warm brown of its panels, and the gold it
   // lights up in on hover for the warm side.

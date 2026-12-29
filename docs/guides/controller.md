@@ -74,7 +74,7 @@ When pistonTV needs text (a Wi-Fi password, a search), its keyboard slides up fr
 | **R2** | Symbols |
 | **Start** | Enter |
 
-These stay on the same buttons even if you've moved others in **Settings → Controller**. A USB or Bluetooth keyboard types into it too.
+These stay on the same buttons even if you've moved others in **Settings → Controls**. A USB or Bluetooth keyboard types into it too.
 
 ### Voice search
 
@@ -93,7 +93,7 @@ Films and shows have their own controls: **A** plays and pauses, **L2 / R2** go 
 
 ## Moving buttons
 
-You can put most actions on another button in **Settings → Controller**, under **Controls**.
+You can put most actions on another button in **Settings → Controls**, under **Buttons and keys**.
 
 1. Pick the action you want to move and press **A**. It says **Press a button…**.
 2. Press the button you want for it.
@@ -112,7 +112,7 @@ Your buttons are kept when pistonTV updates. If an update adds a new action, it 
 
 > **Tip:** to stop waiting for a button without changing anything, press the D-pad or wait a few seconds.
 
-**Settings → Controller** also has **Sleep when switched off**: with a controller that uses a wireless USB receiver, switching it off puts the box to sleep and switching it on wakes it. **Warn before sleeping** gives you five seconds to switch it back on.
+**Settings → Controls** also has **Sleep when switched off**: with a controller that uses a wireless USB receiver, switching it off puts the box to sleep and switching it on wakes it. **Warn before sleeping** gives you five seconds to switch it back on.
 
 To have the controller turn the TV on too, see [Your TV, on and off](tv.md).
 
@@ -133,13 +133,13 @@ A USB or Bluetooth keyboard works too:
 | **H** | Show what each button does |
 | **Menu** | Settings |
 
-You can change these too: in **Settings → Controller**, the **Keyboard** column is beside the controller's. The arrow keys always move.
+You can change these too: in **Settings → Controls**, the **Keyboard** column is beside the controller's. The arrow keys always move.
 
 For TV remotes, see [TV remotes](remotes.md).
 
 ## If something's wrong
 
-- **A button does the wrong thing:** check **Settings → Controller**. It may have been moved; **Reset to defaults** puts everything back.
+- **A button does the wrong thing:** check **Settings → Controls**. It may have been moved; **Reset to defaults** puts everything back.
 - **pistonTV doesn't react after closing a game:** let go of every button. pistonTV waits until nothing is held, so the press that closed the game doesn't also act here.
 - **The controller does nothing in a streaming website:** it needs a layout in Steam. See [Streaming apps](streaming-apps.md).
 - **Hold Select + Start doesn't close a game:** hold both for a full second. If it still stays open, use **Settings → Help → Report a problem**.

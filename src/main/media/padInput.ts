@@ -5,7 +5,7 @@ import { readKeys } from '../evdev'
 // own controller reading is paused) and mpv itself no longer reads controllers, so pistonTV reads
 // them here, straight from their evdev devices as Select + Start does over a game, and turns them
 // into the buttons and D-pad directions pistonTV's page knows: the standard-mapping indices
-// Settings → Controller assigns actions to.
+// Settings → Controls assigns actions to.
 
 export type PadDirection = 'up' | 'down' | 'left' | 'right'
 

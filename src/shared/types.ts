@@ -1183,7 +1183,7 @@ export interface BluetoothStatus {
   devices: BluetoothDevice[]
 }
 
-/** A TV found on the network (Settings → TV). */
+/** A TV found on the network (Settings → Controls). */
 export interface FoundTvInfo {
   id: string
   name: string
@@ -1853,7 +1853,7 @@ export interface SteamTvApi {
   photoTaken(url: string): Promise<string | null>
   setScreensaverSources(sources: ScreensaverSources): Promise<void>
   setSleepOnControllerOff(on: boolean): Promise<void>
-  /** Saves the button for each action (Settings → Controller). */
+  /** Saves the button for each action (Settings → Controls). */
   setControls(controls: Controls): Promise<void>
   setSubtitleStyle(style: SubtitleStyle): Promise<void>
   setCombos(combos: Combos): Promise<void>
@@ -1999,7 +1999,7 @@ export interface SteamTvApi {
     disconnect(address: string): Promise<void>
     forget(address: string): Promise<void>
   }
-  /** Settings → TV. Each action rejects with a message to show if it fails. */
+  /** Settings → Controls. Each action rejects with a message to show if it fails. */
   tv: {
     status(): Promise<TvStatus>
     /** TVs on the network it can control; takes a few seconds. */

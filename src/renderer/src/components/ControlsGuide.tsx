@@ -4,7 +4,7 @@ import { CONTROLS_GUIDE_EVENT } from '../input/focus'
 import { ButtonIcon, useControllerFamily } from './ButtonIcon'
 
 // R2 (by default): what every button does, in two lines along the bottom of the screen as
-// ES-DE's help bar does, with the buttons as they're set in Settings → Controller. Press it
+// ES-DE's help bar does, with the buttons as they're set in Settings → Controls. Press it
 // again to put it away; it goes by itself after a while, and when a game or app opens.
 
 const SHOW_MS = 8000

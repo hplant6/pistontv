@@ -1,5 +1,5 @@
 import { ConsolesSettings } from '../components/ConsoleSetup'
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode, useLayoutEffect } from 'react'
 import { setShelf, setShelfPicture, shelfOn, type ShelfPicture, THEME_CHANGED_EVENT, useEsde, useShelfPicture } from '../theme'
 import type { BackdropStyle, BackdropTime, RecentsTab, ScreensaverClockSpot, ScreensaverSources, ScreensaverStyle, MusicKind, Settings as SettingsData, SteamLayout } from '../../../shared/types'
 import { MUSIC_CHANGED_EVENT } from '../components/BackgroundMusic'
@@ -160,7 +160,7 @@ const FAVORITES_LAYOUTS: { id: SteamLayout; name: string; detail: string }[] = [
 /** The included playlists, in the order Settings lists them before yours. */
 const INCLUDED_ORDER = ['retro', 'zabriskie']
 
-type Category = 'general' | 'theme' | 'tabs' | 'consoles' | 'home' | 'backdrop' | 'sounds' | 'performance' | 'screensaver' | 'controller' | 'tv' | 'network' | 'artwork' | 'help'
+type Category = 'general' | 'theme' | 'tabs' | 'consoles' | 'home' | 'sounds' | 'performance' | 'controls' | 'network' | 'artwork' | 'help'
 
 const CATEGORIES: { id: Category; name: string }[] = [
   { id: 'general', name: 'General' },
@@ -169,12 +169,9 @@ const CATEGORIES: { id: Category; name: string }[] = [
   { id: 'tabs', name: 'Tabs' },
   { id: 'consoles', name: 'Consoles' },
   { id: 'home', name: 'Home' },
-  { id: 'backdrop', name: 'Backdrop' },
   { id: 'sounds', name: 'Audio' },
-  { id: 'screensaver', name: 'Screensaver' },
   { id: 'performance', name: 'Performance' },
-  { id: 'controller', name: 'Controller' },
-  { id: 'tv', name: 'TV' },
+  { id: 'controls', name: 'Controls' },
   { id: 'network', name: 'Network' },
   { id: 'help', name: 'Help' }
 ]
@@ -211,7 +208,7 @@ const SCREENSAVER_SOURCES: { id: keyof ScreensaverSources; name: string; detail:
 
 /** One single-choice row (a radio), styled like the layout options. */
 /**
- * Settings → Backdrop: a backdrop to choose (a radio, like ChoiceRow), with its own options as
+ * Settings → Theme: a backdrop to choose (a radio, like ChoiceRow), with its own options as
  * drop-downs at the end of the row; the row's two or three parts are side by side for the cursor.
  */
 function BackdropRow({ label, detail, selected, onSelect, children }: { label: string; detail?: string; selected: boolean; onSelect: () => void; children?: ReactNode }) {
@@ -305,6 +302,18 @@ export function Settings({ onNavigate }: { onNavigate: (screen: Screen) => void 
   const [missing, setMissing] = useState<ReadonlySet<'wifi' | 'bluetooth'>>(new Set())
   const noNetwork = missing.has('wifi') && missing.has('bluetooth')
   const categories = CATEGORIES.filter((c) => c.id !== 'network' || !noNetwork)
+
+  /** The categories scroll, if there are ever more than fit: the one on show stays near the middle. */
+  const categoriesView = useRef<HTMLDivElement>(null)
+  const [categoriesY, setCategoriesY] = useState(0)
+  useLayoutEffect(() => {
+    const view = categoriesView.current
+    const list = view?.firstElementChild as HTMLElement | null | undefined
+    const row = document.getElementById(`settings-category-${category}`)
+    if (!view || !list || !row) return
+    const middle = row.offsetTop + row.offsetHeight / 2 - view.clientHeight / 2
+    setCategoriesY(Math.max(0, Math.min(middle, list.offsetHeight - view.clientHeight)))
+  }, [category, categories.length])
 
   useEffect(() => {
     const load = (): void => void window.steamtv.getSettings().then(setSettings)
@@ -597,12 +606,197 @@ export function Settings({ onNavigate }: { onNavigate: (screen: Screen) => void 
     window.steamtv.setFavoritesLayout(layout).then(() => window.dispatchEvent(new Event(HOME_CHANGED_EVENT)))
   }
 
+  /** Theme’s backdrop panels. */
+  const backdropPanels = (
+    <>
+      <div className="settings-group">
+        <h3 className="settings-heading display">Backdrop</h3>
+        <p className="settings-help">Behind every screen. Home (in Settings → Home) and each tab (in its Customize) can have one of their own instead. A backdrop’s own options are at the end of its row. Each says how hard it works your system: on a Steam Deck the Heavy ones use the most battery.</p>
+        <div className="setting-list cost-list" data-focus-memory="settings-backdrop-style">
+          {settings &&
+            BACKDROPS.map((b) => (
+              <BackdropRow key={b.id} label={b.name} detail={backdropCost(b.id)} selected={settings.backdrop === b.id} onSelect={() => chooseBackdrop(b.id)}>
+                {backdropOptions(b.id)}
+              </BackdropRow>
+            ))}
+          {settings && settings.customBackdrops.length > 0 && (
+            <BackdropRow
+              label={CUSTOM_BACKDROP.name}
+              detail={backdropCost('custom')}
+              selected={settings.backdrop === 'custom'}
+              onSelect={() => chooseBackdrop('custom')}
+            >
+              {backdropOptions('custom')}
+            </BackdropRow>
+          )}
+        </div>
+      </div>
+
+      {settings && settings.customBackdrops.length > 0 && (
+        <>
+          {settings.backdropFile === 'shuffle' && (
+            <div className="settings-group">
+              <h3 className="settings-heading display">Backdrops in the shuffle</h3>
+              <p className="settings-help">Switch off any you'd rather not see. They stay in the list to loop on their own.</p>
+              <div className="setting-list" data-focus-memory="settings-custom-shuffle">
+                {settings.customBackdrops.map((b) => (
+                  <ToggleRow key={b.file} label={b.name} on={!settings.backdropShuffleOff.includes(b.file)} onToggle={() => toggleShuffled(b.file)} />
+                ))}
+              </div>
+            </div>
+          )}
+
+          <div className="settings-group">
+            <h3 className="settings-heading display">Remove a backdrop</h3>
+            <div className="setting-list" data-focus-memory="settings-custom-remove">
+              {settings.customBackdrops.map((b) => (
+                <RemoveBackdropRow
+                  key={b.file}
+                  backdrop={b}
+                  onRemoved={() =>
+                    window.steamtv.getSettings().then((next) => {
+                      setSettings(next)
+                      window.dispatchEvent(new Event(BACKDROP_CHANGED_EVENT))
+                      // The cursor goes back to the list (the row it was on has gone).
+                      requestAnimationFrame(() => {
+                        const target =
+                          document.querySelector<HTMLElement>('[data-focus-memory="settings-custom-remove"] [data-focusable]') ??
+                          document.querySelector<HTMLElement>('#settings-add-backdrop')
+                        if (target) focus(target)
+                      })
+                    })
+                  }
+                />
+              ))}
+            </div>
+          </div>
+        </>
+      )}
+
+      <div className="settings-group">
+        <h3 className="settings-heading display">Add your own backdrop</h3>
+        <p className="settings-help">Copies a picture or video into ~/Pictures/pistonTV Backdrops and shows it. Videos play muted, on a loop.</p>
+        <div className="setting-list" data-focus-memory="settings-backdrop-add">
+          <AddBackdropRow
+            onAdded={(file) =>
+              window.steamtv.getSettings().then((next) => {
+                setSettings(next)
+                chooseCustomBackdrop(file, true)
+              })
+            }
+          />
+        </div>
+      </div>
+    </>
+  )
+
+  /** Theme’s screensaver panels. */
+  const screensaverPanels = (
+    <>
+      <div className="settings-group">
+        <h3 className="settings-heading display">Screensaver</h3>
+        <p className="settings-help">
+          Starts when nothing has been pressed for a while, only while pistonTV is on screen. Any button wakes it.
+        </p>
+        <div className="setting-list" data-focus-memory="settings-screensaver-test">
+          <button
+            className="setting-row"
+            tabIndex={-1}
+            aria-label="Test the screensaver"
+            data-focusable=""
+            data-select-sound="move"
+            onClick={() => window.dispatchEvent(new CustomEvent(SCREENSAVER_EVENT, { detail: 'preview' }))}
+          >
+            <span className="setting-name display">Test the screensaver</span>
+            <span className="setting-detail">Starts it now, as chosen below · any button ends it</span>
+          </button>
+        </div>
+        <div className="setting-list" data-focus-memory="settings-screensaver">
+          {settings &&
+            SCREENSAVER_DELAYS.map((d) => (
+              <ChoiceRow
+                key={d.minutes}
+                label={d.name}
+                selected={settings.screensaverDelay === d.minutes}
+                onSelect={() => chooseScreensaverDelay(d.minutes)}
+              />
+            ))}
+        </div>
+      </div>
+
+      <div className="settings-group">
+        <h3 className="settings-heading display">Screensaver style</h3>
+        <div className="setting-list" data-focus-memory="settings-screensaver-style">
+          {settings &&
+            SCREENSAVER_STYLES.map((st) => (
+              <ChoiceRow
+                key={st.id}
+                label={st.name}
+                detail={st.detail}
+                selected={settings.screensaverStyle === st.id}
+                onSelect={() => chooseScreensaverStyle(st.id)}
+              />
+            ))}
+        </div>
+      </div>
+
+      {settings && settings.screensaverStyle !== 'slideshow' && settings.screensaverStyle !== 'museum' && (
+        <div className="settings-group">
+          <h3 className="settings-heading display">Screensaver clock</h3>
+          <div className="setting-list" data-focus-memory="settings-screensaver-clock">
+            {CLOCK_SPOTS.map((c) => (
+              <ChoiceRow
+                key={c.id}
+                label={c.name}
+                detail={c.detail}
+                selected={settings.screensaverClock === c.id}
+                onSelect={() => chooseScreensaverClock(c.id)}
+              />
+            ))}
+          </div>
+        </div>
+      )}
+
+      {settings?.screensaverStyle === 'slideshow' && (
+        <div className="settings-group">
+          <h3 className="settings-heading display">Slideshow pictures</h3>
+          <p className="settings-help">Mixed together. With none on, or nothing to show, you get the clock instead.</p>
+          <div className="setting-list" data-focus-memory="settings-screensaver-sources">
+            {SCREENSAVER_SOURCES.map((src) => (
+              <ToggleRow
+                key={src.id}
+                label={src.name}
+                detail={src.id === 'photos' ? settings.screensaverFolder : src.detail}
+                on={settings.screensaverSources[src.id]}
+                onToggle={() => toggleScreensaverSource(src.id)}
+              />
+            ))}
+          </div>
+          <p className="settings-help">The D-pad steps back and forward through the pictures without ending the screensaver.</p>
+          <div className="setting-list" data-focus-memory="settings-screensaver-details">
+            <ToggleRow
+              label="Photo details"
+              detail="When your photos were taken, and their album"
+              on={settings.screensaverDetails}
+              onToggle={toggleScreensaverDetails}
+            />
+          </div>
+        </div>
+      )}
+
+      <GooglePhotosSettings />
+
+    </>
+  )
+
   const panes: Record<Category, ReactNode> = {
     general: <GeneralSettings />,
     // Setups last: get it how you like it, then save it.
     theme: (
       <>
         <ThemeSettings />
+        {backdropPanels}
+        {screensaverPanels}
         <SetupsSettings />
       </>
     ),
@@ -642,7 +836,7 @@ export function Settings({ onNavigate }: { onNavigate: (screen: Screen) => void 
 
         <div className="settings-group">
           <h3 className="settings-heading display">Backdrop</h3>
-          <p className="settings-help">Home’s own backdrop, or the default from Settings → Backdrop (where each one’s options are).</p>
+          <p className="settings-help">Home’s own backdrop, or the default from Settings → Theme (where each one’s options are).</p>
           <div className="setting-list cost-list" data-focus-memory="settings-home-backdrop">
             {settings && (
               <ChoiceRow
@@ -656,88 +850,6 @@ export function Settings({ onNavigate }: { onNavigate: (screen: Screen) => void 
               [...BACKDROPS, ...(settings.customBackdrops.length > 0 ? [CUSTOM_BACKDROP] : [])].map((b) => (
                 <ChoiceRow key={b.id} label={b.name} detail={backdropCost(b.id)} selected={settings.homeBackdrop === b.id} onSelect={() => chooseHomeBackdrop(b.id)} />
               ))}
-          </div>
-        </div>
-      </>
-    ),
-    backdrop: (
-      <>
-        <div className="settings-group">
-          <h3 className="settings-heading display">Backdrop</h3>
-          <p className="settings-help">Behind every screen. Home (in Settings → Home) and each tab (in its Customize) can have one of their own instead. A backdrop’s own options are at the end of its row. Each says how hard it works your system: on a Steam Deck the Heavy ones use the most battery.</p>
-          <div className="setting-list cost-list" data-focus-memory="settings-backdrop-style">
-            {settings &&
-              BACKDROPS.map((b) => (
-                <BackdropRow key={b.id} label={b.name} detail={backdropCost(b.id)} selected={settings.backdrop === b.id} onSelect={() => chooseBackdrop(b.id)}>
-                  {backdropOptions(b.id)}
-                </BackdropRow>
-              ))}
-            {settings && settings.customBackdrops.length > 0 && (
-              <BackdropRow
-                label={CUSTOM_BACKDROP.name}
-                detail={backdropCost('custom')}
-                selected={settings.backdrop === 'custom'}
-                onSelect={() => chooseBackdrop('custom')}
-              >
-                {backdropOptions('custom')}
-              </BackdropRow>
-            )}
-          </div>
-        </div>
-
-        {settings && settings.customBackdrops.length > 0 && (
-          <>
-            {settings.backdropFile === 'shuffle' && (
-              <div className="settings-group">
-                <h3 className="settings-heading display">In the shuffle</h3>
-                <p className="settings-help">Switch off any you'd rather not see. They stay in the list to loop on their own.</p>
-                <div className="setting-list" data-focus-memory="settings-custom-shuffle">
-                  {settings.customBackdrops.map((b) => (
-                    <ToggleRow key={b.file} label={b.name} on={!settings.backdropShuffleOff.includes(b.file)} onToggle={() => toggleShuffled(b.file)} />
-                  ))}
-                </div>
-              </div>
-            )}
-
-            <div className="settings-group">
-              <h3 className="settings-heading display">Remove a video</h3>
-              <div className="setting-list" data-focus-memory="settings-custom-remove">
-                {settings.customBackdrops.map((b) => (
-                  <RemoveBackdropRow
-                    key={b.file}
-                    backdrop={b}
-                    onRemoved={() =>
-                      window.steamtv.getSettings().then((next) => {
-                        setSettings(next)
-                        window.dispatchEvent(new Event(BACKDROP_CHANGED_EVENT))
-                        // The cursor goes back to the list (the row it was on has gone).
-                        requestAnimationFrame(() => {
-                          const target =
-                            document.querySelector<HTMLElement>('[data-focus-memory="settings-custom-remove"] [data-focusable]') ??
-                            document.querySelector<HTMLElement>('#settings-add-backdrop')
-                          if (target) focus(target)
-                        })
-                      })
-                    }
-                  />
-                ))}
-              </div>
-            </div>
-          </>
-        )}
-
-        <div className="settings-group">
-          <h3 className="settings-heading display">Add your own</h3>
-          <p className="settings-help">Copies a picture or video into ~/Pictures/pistonTV Backdrops and shows it. Videos play muted, on a loop.</p>
-          <div className="setting-list" data-focus-memory="settings-backdrop-add">
-            <AddBackdropRow
-              onAdded={(file) =>
-                window.steamtv.getSettings().then((next) => {
-                  setSettings(next)
-                  chooseCustomBackdrop(file, true)
-                })
-              }
-            />
           </div>
         </div>
       </>
@@ -781,108 +893,10 @@ export function Settings({ onNavigate }: { onNavigate: (screen: Screen) => void 
       </>
     ),
     performance: <PerformanceSettings />,
-    screensaver: (
+    controls: (
       <>
-        <div className="settings-group">
-          <div className="setting-list" data-focus-memory="settings-screensaver-test">
-            <button
-              className="setting-row"
-              tabIndex={-1}
-              aria-label="Test the screensaver"
-              data-focusable=""
-              data-select-sound="move"
-              onClick={() => window.dispatchEvent(new CustomEvent(SCREENSAVER_EVENT, { detail: 'preview' }))}
-            >
-              <span className="setting-name display">Test the screensaver</span>
-              <span className="setting-detail">Starts it now, as chosen below · any button ends it</span>
-            </button>
-          </div>
-        </div>
+        <TvSettings />
 
-        <div className="settings-group">
-          <h3 className="settings-heading display">Screensaver</h3>
-          <p className="settings-help">
-            Starts when nothing has been pressed for a while, only while pistonTV is on screen. Any button wakes it.
-          </p>
-          <div className="setting-list" data-focus-memory="settings-screensaver">
-            {settings &&
-              SCREENSAVER_DELAYS.map((d) => (
-                <ChoiceRow
-                  key={d.minutes}
-                  label={d.name}
-                  selected={settings.screensaverDelay === d.minutes}
-                  onSelect={() => chooseScreensaverDelay(d.minutes)}
-                />
-              ))}
-          </div>
-        </div>
-
-        <div className="settings-group">
-          <h3 className="settings-heading display">Style</h3>
-          <div className="setting-list" data-focus-memory="settings-screensaver-style">
-            {settings &&
-              SCREENSAVER_STYLES.map((st) => (
-                <ChoiceRow
-                  key={st.id}
-                  label={st.name}
-                  detail={st.detail}
-                  selected={settings.screensaverStyle === st.id}
-                  onSelect={() => chooseScreensaverStyle(st.id)}
-                />
-              ))}
-          </div>
-        </div>
-
-        {settings && settings.screensaverStyle !== 'slideshow' && settings.screensaverStyle !== 'museum' && (
-          <div className="settings-group">
-            <h3 className="settings-heading display">Clock position</h3>
-            <div className="setting-list" data-focus-memory="settings-screensaver-clock">
-              {CLOCK_SPOTS.map((c) => (
-                <ChoiceRow
-                  key={c.id}
-                  label={c.name}
-                  detail={c.detail}
-                  selected={settings.screensaverClock === c.id}
-                  onSelect={() => chooseScreensaverClock(c.id)}
-                />
-              ))}
-            </div>
-          </div>
-        )}
-
-        {settings?.screensaverStyle === 'slideshow' && (
-          <div className="settings-group">
-            <h3 className="settings-heading display">Slideshow pictures</h3>
-            <p className="settings-help">Mixed together. With none on, or nothing to show, you get the clock instead.</p>
-            <div className="setting-list" data-focus-memory="settings-screensaver-sources">
-              {SCREENSAVER_SOURCES.map((src) => (
-                <ToggleRow
-                  key={src.id}
-                  label={src.name}
-                  detail={src.id === 'photos' ? settings.screensaverFolder : src.detail}
-                  on={settings.screensaverSources[src.id]}
-                  onToggle={() => toggleScreensaverSource(src.id)}
-                />
-              ))}
-            </div>
-            <p className="settings-help">The D-pad steps back and forward through the pictures without ending the screensaver.</p>
-            <div className="setting-list" data-focus-memory="settings-screensaver-details">
-              <ToggleRow
-                label="Photo details"
-                detail="When your photos were taken, and their album"
-                on={settings.screensaverDetails}
-                onToggle={toggleScreensaverDetails}
-              />
-            </div>
-          </div>
-        )}
-
-        <GooglePhotosSettings />
-
-      </>
-    ),
-    controller: (
-      <>
         <div className="settings-group">
           <h3 className="settings-heading display">Controller</h3>
           <p className="settings-help">
@@ -940,7 +954,6 @@ export function Settings({ onNavigate }: { onNavigate: (screen: Screen) => void 
         )}
       </>
     ),
-    tv: <TvSettings />,
     // Bluetooth first: the networks around can make a long list, which would bury it.
     network: (
       <>
@@ -1013,27 +1026,29 @@ export function Settings({ onNavigate }: { onNavigate: (screen: Screen) => void 
           {/* pistonTV's logo at the head of the column, above the title, its left edge on the title's (Henry 2026-12-08). */}
           <PistonLogo className="settings-logo" />
           <h2 className="settings-title display">Settings</h2>
-          <div className="settings-categories" data-focus-memory="settings-categories" data-nav-scope="">
-            {categories.map((c, i) => (
-              <button
-                key={c.id}
-                id={`settings-category-${c.id}`}
-                className={`settings-category display${c.id === category ? ' active' : ''}`}
-                tabIndex={-1}
-                data-focusable=""
-                data-select-sound="move"
-                {...(i === 0 ? { 'data-focus-default': '' } : {})}
-                data-nav-right=".settings-pane [data-focusable]"
-                // The right side follows the cursor, as on Android TV; A steps into it.
-                onFocus={() => setCategory(c.id)}
-                onClick={() => {
-                  const first = document.querySelector<HTMLElement>('.settings-pane [data-focusable]')
-                  if (first) focus(first)
-                }}
-              >
-                {c.name}
-              </button>
-            ))}
+          <div className="settings-categories-view" ref={categoriesView}>
+            <div className="settings-categories" data-focus-memory="settings-categories" data-nav-scope="" style={{ transform: `translateY(${-categoriesY}px)` }}>
+              {categories.map((c, i) => (
+                <button
+                  key={c.id}
+                  id={`settings-category-${c.id}`}
+                  className={`settings-category display${c.id === category ? ' active' : ''}`}
+                  tabIndex={-1}
+                  data-focusable=""
+                  data-select-sound="move"
+                  {...(i === 0 ? { 'data-focus-default': '' } : {})}
+                  data-nav-right=".settings-pane [data-focusable]"
+                  // The right side follows the cursor, as on Android TV; A steps into it.
+                  onFocus={() => setCategory(c.id)}
+                  onClick={() => {
+                    const first = document.querySelector<HTMLElement>('.settings-pane [data-focusable]')
+                    if (first) focus(first)
+                  }}
+                >
+                  {c.name}
+                </button>
+              ))}
+            </div>
           </div>
         </div>
         <SettingsPane key={category} backTo={`#settings-category-${category}`}>

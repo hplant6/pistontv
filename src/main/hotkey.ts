@@ -238,7 +238,7 @@ export interface HotkeyOptions {
   onClosed: () => void
   /** The combo held with pistonTV itself in front (nothing else to close): it closes its own video, if one's playing. */
   onOwnInFront?: () => void
-  /** The close combo's two buttons (standard-mapping numbers; Settings → Controller), Select + Start unless changed. */
+  /** The close combo's two buttons (standard-mapping numbers; Settings → Controls), Select + Start unless changed. */
   closeCombo?: () => [number, number]
   log: Log
 }
@@ -365,7 +365,7 @@ export function startHotkey(options: HotkeyOptions): Foreground {
 
   const watch = (path: string): void => {
     const device: Watched = { held: new Set() }
-    // Any two buttons can be the combo (Settings → Controller), the triggers too, so every button's tracked.
+    // Any two buttons can be the combo (Settings → Controls), the triggers too, so every button's tracked.
     const decoder = heldDecoder((held) => {
       device.held = held
       options.volume?.update(path, held, direction)

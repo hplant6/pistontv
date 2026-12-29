@@ -157,7 +157,7 @@ Each console's tab shows that console turning slowly at the top of its list on t
 | Select + Start (hold) | Close the game or app and return to pistonTV |
 | R3 + RT (hold) | Report a problem |
 
-All but the D-pad and sticks can be moved, two-button presses included, in **Settings → Controller**. The [controller guide](docs/guides/controller.md) has the rest.
+All but the D-pad and sticks can be moved, two-button presses included, in **Settings → Controls**. The [controller guide](docs/guides/controller.md) has the rest.
 
 ## Guides
 

@@ -16,7 +16,7 @@ const WIDTH = 1920
 const HEIGHT = stageHeight()
 
 /**
- * The dots' colours (Settings → Backdrop): three stops across the screen, left to right, slowly
+ * The dots' colours (Settings → Theme): three stops across the screen, left to right, slowly
  * sliding. Grey and orange (the theme's own) are one colour all over; the others are neon
  * gradients.
  */

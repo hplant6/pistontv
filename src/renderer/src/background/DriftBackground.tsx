@@ -7,7 +7,7 @@ import { pacer } from './pace'
 // gradient's centre is pushed by the pointer's offset from the middle of the page, some with it
 // and some against it, so the colours fold through each other as it moves. Here nobody's moving
 // a mouse, so a pretend one goes round the edges of the screen, a lap at a time, at the
-// Speed in Settings → Backdrop.
+// Speed in Settings → Theme.
 // Plain CSS: the browser draws the gradients; all this does is move the pointer (two CSS
 // variables) each frame.
 

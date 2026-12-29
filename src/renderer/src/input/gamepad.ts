@@ -62,14 +62,14 @@ export const ON_PRESS: Partial<Record<ControlAction, () => void>> = {
   nextTab: () => switchTab(1)
 }
 /**
- * The two-button presses (Settings → Controller): sound off or on (both buttons pressed),
+ * The two-button presses (Settings → Controls): sound off or on (both buttons pressed),
  * Report a problem (held a second), and closing a game or app (held; main watches that one,
  * as it works over games too). An action on a button that's part of one happens when the
  * button's let go, not pressed, and not at all if a two-button press went down meanwhile, so
  * pressing a pair doesn't also do what each button does alone.
  */
 let combos: Combos = DEFAULT_COMBOS
-/** Held with the D-pad, this button is the TV's volume (Settings → TV); main does that, over games too. Null: none. */
+/** Held with the D-pad, this button is the TV's volume (Settings → Controls); main does that, over games too. Null: none. */
 let volumeButton: number | null = null
 /** The D-pad was the volume's: it's nobody else's until it's let go. */
 let volumeTurning = false

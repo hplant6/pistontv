@@ -133,7 +133,7 @@ Playlists are your own lists of games. There are two kinds:
 
 To find any game or app by name:
 
-- On a controller, press the **left stick** (L3). You can change this button in **Settings → Controller**.
+- On a controller, press the **left stick** (L3). You can change this button in **Settings → Controls**.
 - On a TV remote, tap **Menu**. (Hold Menu for Settings.)
 
 Search opens listening. Say a game or app, such as "Metroid Prime". Say "play Halo 2" and it starts straight away, when the match is clear. Choose **Type** to type instead, or the microphone to speak again.
