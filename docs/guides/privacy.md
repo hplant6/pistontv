@@ -10,7 +10,7 @@ What pistonTV sends over the internet, what it keeps on the box, and how to clea
 | Your location, if you haven't chosen one | ipwho.is | Your internet address, which it turns into a rough location (usually your town) |
 | Choosing a place in Settings | Open-Meteo | The name you type |
 | Game art | SteamGridDB, the libretro thumbnail library, and Brave or DuckDuckGo image search when you search for art | The game's name, plus your API key for SteamGridDB or Brave if you added one |
-| Console games' details, pictures and clips, if you sign in to ScreenScraper | ScreenScraper.fr | The game's file name, size and checksum (or its title), and your ScreenScraper name and password. They're kept in pistonTV's settings on this machine |
+| Console games' details, pictures and clips, if you sign in to ScreenScraper and start scraping, or switch on Automatic scraping | ScreenScraper.fr | The game's file name, size and checksum (or its title), and your ScreenScraper name and password. They're kept in pistonTV's settings on this machine |
 | Steam games' covers, details and trailers | Steam's store | Each game's Steam number, without your Steam account |
 | Artists' photos on the Music tab | Deezer | Each artist's name |
 | Updates | GitHub | A check for a newer release; GitHub sees your internet address, as any website does |
@@ -102,4 +102,4 @@ rm -f ~/.cache/steamtv/{input.log,input.log.1,input.log.2,music-index.json,backg
 rm -rf ~/.local/share/steamtv/{screensaver,screenscraper,trailers} ~/.cache/steamtv/art ~/.cache/steamtv/music-covers
 ```
 
-pistonTV starts fresh the next time it opens, with the welcome tour, and downloads game art again. For ScreenScraper's, sign in to it again. Your games, emulators, Steam library and music files aren't touched. Songs sent from your phone stay in `~/Music/From your phone` until you delete them.
+pistonTV starts fresh the next time it opens, with the welcome tour, and downloads game art again. For ScreenScraper's, sign in to it and start scraping again. Your games, emulators, Steam library and music files aren't touched. Songs sent from your phone stay in `~/Music/From your phone` until you delete them.

@@ -7,8 +7,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 const home = vi.hoisted(() => ({ dir: '' }))
 vi.mock('electron', () => ({ app: { getPath: () => home.dir, isPackaged: false }, ipcMain: { handle: () => {} } }))
 vi.mock('./screenscraperDev', () => ({ screenScraperDev: () => ({ devid: 'DEV-ID', devpassword: 'DEV-SECRET' }) }))
-const library = vi.hoisted(() => ({ games: [] as unknown[] }))
-vi.mock('./systems', () => ({ allGames: async () => [...library.games] }))
+const library = vi.hoisted(() => ({ games: [] as unknown[], lists: undefined as unknown[] | undefined }))
+vi.mock('./systems', () => ({ gamesByConsole: async () => library.lists ?? [{ id: 'genesis', label: 'Genesis', games: [...library.games] }] }))
 const saved = vi.hoisted(() => ({ config: {} as Record<string, unknown> }))
 vi.mock('../config', () => ({
   loadConfig: async () => saved.config,
@@ -61,6 +61,7 @@ beforeEach(async () => {
   await writeFile(sonic.path, 'sega')
   saved.config = {}
   library.games = [sonic]
+  library.lists = undefined
   asked = []
   answer = usual
   vi.stubGlobal('fetch', async (url: string | URL) => {
@@ -83,6 +84,13 @@ const done = async () => {
   await vi.waitFor(async () => expect((await scraperStatus()).working).toBe(false), { timeout: 4000 })
   return scraperStatus()
 }
+/** Signs in and presses Start. */
+const begin = async () => {
+  const { signIn, setScraperOn } = await import('./screenscraper')
+  await signIn('me', 'MY-SECRET')
+  await setScraperOn(true)
+}
+const lookups = (): URL[] => asked.filter((url) => !url.pathname.endsWith('ssuserInfos.php'))
 const everything = async (dir: string): Promise<string> => {
   const files = await readdir(dir, { recursive: true, withFileTypes: true }).catch(() => [])
   return (await Promise.all(files.filter((f) => f.isFile()).map((f) => readFile(join(f.parentPath, f.name), 'latin1')))).join('\n')
@@ -90,8 +98,7 @@ const everything = async (dir: string): Promise<string> => {
 
 describe('ScreenScraper', () => {
   it('signs in, gets each game’s details and pictures, and shows them where ES-DE’s would', async () => {
-    const { signIn } = await import('./screenscraper')
-    await signIn('me', 'MY-SECRET')
+    await begin()
     expect(await done()).toMatchObject({ user: 'me', done: 1, total: 1, found: 1, trouble: null })
     const { gameMedia, gameText, gameFacts, hasEsdeData } = await import('./esde')
     expect(await gameText(sonic)).toEqual({ genre: 'Platform', year: 1993, description: "Tails & Sonic's race", developer: 'Sonic Team', publisher: 'SEGA', players: '1-2', rating: 0.8 })
@@ -107,7 +114,7 @@ describe('ScreenScraper', () => {
 
   it('keeps no password with what it fetched, nor in its errors', async () => {
     const { signIn } = await import('./screenscraper')
-    await signIn('me', 'MY-SECRET')
+    await begin()
     await done()
     expect(await everything(join(home.dir, 'store'))).not.toMatch(/SECRET|DEV-ID|https?:/)
     answer = () => {
@@ -119,8 +126,8 @@ describe('ScreenScraper', () => {
 
   it('looks each game up once, a game it doesn’t know too', async () => {
     library.games = [sonic, game('Homebrew Thing')]
-    const { signIn, scrapeLibrary } = await import('./screenscraper')
-    await signIn('me', 'x')
+    const { scrapeLibrary } = await import('./screenscraper')
+    await begin()
     expect(await done()).toMatchObject({ done: 2, found: 1 })
     const before = asked.length
     scrapeLibrary(true)
@@ -133,15 +140,113 @@ describe('ScreenScraper', () => {
   })
 
   it('fetches clips once they’re switched on, without looking the game up again', async () => {
-    const { signIn, setClips } = await import('./screenscraper')
-    await signIn('me', 'x')
+    const { setScraperOn, setScraperOptions } = await import('./screenscraper')
+    await begin()
     await done()
     asked = []
-    await setClips(true)
+    await setScraperOptions({ items: ['details', 'covers', 'videos'] })
+    await setScraperOn(true)
     await done()
     expect(asked.filter((url) => url.pathname.endsWith('jeuInfos.php'))).toEqual([])
     const { gameMedia } = await import('./esde')
     expect((await gameMedia(sonic, ['videos'])).videos).toMatch(/\.mp4$/)
+  })
+
+  it('fetches nothing until it’s started, nor after it’s stopped', async () => {
+    const { signIn, setScraperOn, scrapeLibrary, scraperStatus } = await import('./screenscraper')
+    await signIn('me', 'x')
+    scrapeLibrary(true)
+    expect(await done()).toMatchObject({ on: false, working: false })
+    expect(lookups()).toEqual([])
+    library.games = [sonic, game('Sonic 3'), game('Sonic CD')]
+    let release = (): void => {}
+    const held = new Promise<void>((resolve) => (release = resolve))
+    vi.stubGlobal('fetch', async (url: string | URL) => {
+      asked.push(new URL(url))
+      if (String(url).includes('jeuInfos')) await held
+      return answer(new URL(url))
+    })
+    await setScraperOn(true)
+    await vi.waitFor(() => expect(lookups()).toHaveLength(1))
+    expect(await setScraperOn(false)).toMatchObject({ on: false, working: false })
+    release()
+    await new Promise((resolve) => setTimeout(resolve, 100))
+    // The game it was on is finished and kept; the others aren't asked for, now or the next time the library's gone through.
+    expect(lookups().filter((url) => url.pathname.endsWith('jeuInfos.php'))).toHaveLength(1)
+    expect(await scraperStatus()).toMatchObject({ on: false, done: 0, total: 0 })
+    const before = asked.length
+    scrapeLibrary(true)
+    await done()
+    expect(asked.length).toBe(before)
+    const { gameText } = await import('./esde')
+    expect((await gameText(sonic))?.year).toBe(1993)
+  })
+
+  it('scrapes by itself once that’s switched on, and once through when it’s started by hand', async () => {
+    const { signIn, setScraperAuto, setScraperOn, scrapeLibrary } = await import('./screenscraper')
+    await signIn('me', 'x')
+    await setScraperOn(true)
+    // Started by hand: over once it's been through, so a new game waits.
+    expect(await done()).toMatchObject({ auto: false, on: false, done: 1 })
+    library.games = [sonic, game('Sonic 3')]
+    asked = []
+    scrapeLibrary(true)
+    await done()
+    expect(asked).toEqual([])
+    // By itself: that one now, and the next as it's added.
+    await setScraperAuto(true)
+    expect(await done()).toMatchObject({ auto: true, on: true, done: 1 })
+    library.games = [sonic, game('Sonic 3'), game('Sonic CD')]
+    scrapeLibrary(true)
+    expect(await done()).toMatchObject({ auto: true, on: true, done: 1 })
+    expect(await setScraperAuto(false)).toMatchObject({ auto: false, on: false })
+    library.games = [game('Sonic Spinball')]
+    asked = []
+    scrapeLibrary(true)
+    await done()
+    expect(asked).toEqual([])
+  })
+
+  it('carries on with a run pistonTV was closed in the middle of', async () => {
+    saved.config = { screenScraper: { user: 'me', password: 'x', on: true } }
+    const { refreshAllowance } = await import('./screenscraper')
+    expect(await refreshAllowance()).toMatchObject({ on: true, working: true })
+    expect(await done()).toMatchObject({ on: false, found: 1 })
+  })
+
+  it('gets only what’s chosen, and later only what’s been added', async () => {
+    const { signIn, setScraperOn, setScraperOptions, scrapePlan } = await import('./screenscraper')
+    await signIn('me', 'x')
+    await setScraperOptions({ items: ['rating', 'covers'] })
+    expect(await scrapePlan()).toMatchObject({ games: 1, lookups: 2 })
+    await setScraperOn(true)
+    await done()
+    expect(lookups().map((url) => url.searchParams.get('media') ?? 'game')).toEqual(['game', 'box-2D(us)'])
+    const { gameText } = await import('./esde')
+    expect(await gameText(sonic)).toEqual({ rating: 0.8 })
+    expect(await scrapePlan()).toMatchObject({ games: 0, lookups: 0 })
+    asked = []
+    await setScraperOptions({ items: ['details', 'rating', 'covers', 'marquees'] })
+    await setScraperOn(true)
+    expect(await done()).toMatchObject({ found: 1 })
+    expect(lookups().map((url) => url.searchParams.get('media') ?? url.searchParams.get('gameid'))).toEqual(['3', 'wheel-hd(wor)'])
+    const { gameMedia } = await import('./esde')
+    expect(Object.keys(await gameMedia(sonic)).sort()).toEqual(['covers', 'marquees'])
+    expect((await gameText(sonic))?.year).toBe(1993)
+  })
+
+  it('goes through only the consoles chosen', async () => {
+    const other = { ...game('Sonic 3'), id: 'snes:Sonic 3', platform: 'snes' }
+    library.lists = [{ id: 'genesis', label: 'Genesis', games: [sonic] }, { id: 'snes', label: 'SNES', games: [other] }]
+    const { signIn, setScraperOn, setScraperOptions, scrapePlan } = await import('./screenscraper')
+    await signIn('me', 'x')
+    await setScraperOptions({ consoles: ['snes'] })
+    expect(await scrapePlan()).toEqual({ consoles: [{ id: 'genesis', label: 'Genesis', games: 1, left: 1 }, { id: 'snes', label: 'SNES', games: 1, left: 1 }], games: 1, lookups: 7 })
+    await setScraperOn(true)
+    expect(await done()).toMatchObject({ done: 1, total: 1, consoles: ['snes'] })
+    expect(lookups().filter((url) => url.pathname.endsWith('jeuInfos.php')).map((url) => url.searchParams.get('systemeid'))).toEqual(['4'])
+    await setScraperOptions({ consoles: [] })
+    expect(await scrapePlan()).toMatchObject({ games: 0, lookups: 0 })
   })
 
   it('says when the name or password is wrong, and keeps neither', async () => {
@@ -154,8 +259,8 @@ describe('ScreenScraper', () => {
   it('stops for the day when its lookups are used up, and isn’t asked again by opening a tab', async () => {
     library.games = [sonic, game('Sonic 3')]
     answer = (url) => (url.pathname.endsWith('jeuInfos.php') ? new Response('Votre quota', { status: 430 }) : usual(url))
-    const { signIn, scrapeLibrary } = await import('./screenscraper')
-    await signIn('me', 'x')
+    const { scrapeLibrary } = await import('./screenscraper')
+    await begin()
     expect(await done()).toMatchObject({ trouble: 'quota', done: 0, total: 2 })
     const before = asked.length
     scrapeLibrary()
@@ -166,8 +271,8 @@ describe('ScreenScraper', () => {
   it('lets a game be matched by hand, ahead of what was there', async () => {
     library.games = []
     const odd = game('hack')
-    const { signIn, chooseMatch, matchOf } = await import('./screenscraper')
-    await signIn('me', 'x')
+    const { chooseMatch, matchOf } = await import('./screenscraper')
+    await begin()
     await done()
     await chooseMatch(odd, '3')
     expect(await matchOf(odd)).toEqual({ offered: true, name: 'Sonic The Hedgehog 2', none: false })
@@ -209,6 +314,29 @@ describe('ScreenScraper', () => {
     expect(titleKey('The Legend of Zelda: Breath of the Wild')).toBe(titleKey('Legend of Zelda, The - Breath of the Wild'))
     expect(titleKey('Final Fantasy VII (USA)')).toBe(titleKey('Final Fantasy 7'))
     expect(titleKey('Killzone')).not.toBe(titleKey('Killzone 2'))
+  })
+
+  it('knows how many lookups are left today, counting downloads, and forgets them at midnight in France', async () => {
+    vi.useFakeTimers({ toFake: ['Date'], now: Date.UTC(2026, 11, 28, 20, 0) })
+    try {
+      const { signIn, setScraperOn, refreshAllowance, scraperStatus } = await import('./screenscraper')
+      await signIn('me', 'x')
+      await done()
+      expect(await scraperStatus()).toMatchObject({ today: 5, perDay: 20000, resetsAt: Date.UTC(2026, 11, 28, 23, 0) })
+      await setScraperOn(true)
+      await done()
+      // The count as the game's own answer gave it, and its five pictures.
+      expect(await scraperStatus()).toMatchObject({ today: 10 })
+      asked = []
+      await refreshAllowance()
+      expect(asked).toEqual([])
+      vi.setSystemTime(Date.UTC(2026, 11, 28, 23, 1))
+      expect((await scraperStatus()).perDay).toBeUndefined()
+      expect(await refreshAllowance()).toMatchObject({ today: 5, perDay: 20000 })
+      expect(asked).toHaveLength(1)
+    } finally {
+      vi.useRealTimers()
+    }
   })
 
   it('waits for midnight in France when the day’s lookups are gone', async () => {

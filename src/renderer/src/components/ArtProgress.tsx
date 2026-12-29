@@ -1,11 +1,14 @@
 import { useEffect, useRef, useState } from 'react'
 import type { ArtProgress as Progress } from '../../../shared/types'
+import { LookupsRing } from './LookupsLeft'
+import { PistonLoader } from './PistonLoader'
+import { useScraper } from './ScreenScraperSettings'
 
 // The artwork indicator: a small pill in the bottom-right corner while covers, app tiles and
 // artist photos download in the background ("Getting artwork · SNES · 120 of 800"), so a
 // card showing only its name reads as "on its way", not "missing". It waits a moment before
 // showing (a few covers that arrive at once don't flash it), and says "Artwork up to date"
-// briefly when it's done. The counts come from main (artProgress.ts).
+// briefly when it's done. While ScreenScraper's at work, it's slimmer, with how many of the day's lookups are left (Henry 2026-12-29). The counts come from main (artProgress.ts).
 
 /** Not shown for downloads over this quickly. */
 const SHOW_AFTER_MS = 800
@@ -15,6 +18,7 @@ const DONE_MS = 2500
 type View = { kind: 'hidden' } | { kind: 'working'; progress: Progress } | { kind: 'done'; count: number }
 
 export function ArtProgress() {
+  const scraper = useScraper()
   const [view, setView] = useState<View>({ kind: 'hidden' })
   const shown = useRef(false)
   const showTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -63,11 +67,34 @@ export function ArtProgress() {
   const p = view.kind === 'working' ? view.progress : null
   const count = view.kind === 'done' ? view.count : 0
   const fraction = p && p.total ? p.done / p.total : 1
+  // ScreenScraper's: slimmer, with how many of the day's lookups are left in a ring at its end.
+  if (p && scraper?.working && scraper.perDay)
+    return (
+      <div className="art-progress scraping" role="status" aria-live="polite">
+        <PistonLoader height={54} />
+        <span className="art-progress-text">
+          <span className="art-progress-line">
+            <span>Scraping games</span>
+            <span className="art-progress-count">
+              {p.done.toLocaleString('en-US')} of {p.total.toLocaleString('en-US')}
+            </span>
+          </span>
+          <span className="art-progress-bar">
+            <span style={{ width: `${Math.round(fraction * 100)}%` }} />
+          </span>
+        </span>
+        <LookupsRing status={scraper} />
+      </div>
+    )
   return (
     <div className={`art-progress${done ? ' done' : ''}`} role="status" aria-live="polite">
-      <span className="art-progress-icon" aria-hidden="true">
-        {done ? '✓' : ''}
-      </span>
+      {done ? (
+        <span className="art-progress-icon" aria-hidden="true">
+          ✓
+        </span>
+      ) : (
+        <PistonLoader height={54} />
+      )}
       <span className="art-progress-text">
         <span className="art-progress-title">{done ? 'Artwork up to date' : 'Getting artwork'}</span>
         <span className="art-progress-detail">

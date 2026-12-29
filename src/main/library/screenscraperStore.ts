@@ -17,8 +17,10 @@ export interface ScrapedGame extends GameText {
   name?: string
   /** File names, by kind, in the console's own folder. */
   media: Partial<Record<MediaKind, string>>
-  /** The kinds already asked for, there or not: only a new one (clips switched on) is asked for again. */
+  /** The kinds already asked for, there or not: only one switched on since is asked for. */
   asked: MediaKind[]
+  /** Words it has that weren't wanted then: looked up again if they are now. */
+  skipped?: ('details' | 'rating')[]
   /** It has a gameplay clip to fetch. */
   clip?: boolean
   /** Matched by hand: goes ahead of ES-DE's, and an automatic lookup leaves it alone. */

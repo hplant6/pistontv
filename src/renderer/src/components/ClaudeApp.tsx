@@ -21,7 +21,7 @@ import { toast } from './Toast'
 import { ClaudeSettings, nextSetting } from './ClaudeSettings'
 import { errorText } from './GooglePhotos'
 import { OnScreenKeyboard } from './Keyboard'
-import { Spinner } from './LaunchOverlay'
+import { PistonLoader } from './PistonLoader'
 import { openMedia } from './MediaPoster'
 import { startLaunch } from '../launch'
 import { useSoundHold } from '../soundHold'
@@ -1132,7 +1132,7 @@ function Conversation({ onClose, question }: { onClose: () => void; question: st
         {working && !request && phase !== 'setup' && (
           <div className="claude-working" aria-live="polite">
             <span className="claude-working-spin" aria-hidden="true">
-              <Spinner />
+              <PistonLoader height={84} />
             </span>
             <span className="claude-working-text">{working}…</span>
           </div>

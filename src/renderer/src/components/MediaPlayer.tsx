@@ -8,7 +8,7 @@ import { keepAwake } from '../input/idle'
 import { play as playSound } from '../input/sounds'
 import { ButtonIcon, DpadIcon, useControllerFamily } from './ButtonIcon'
 import { MEDIA_PLAY_EVENT, MEDIA_WATCHED_EVENT } from './ContinueWatching'
-import { Spinner } from './LaunchOverlay'
+import { PistonLoader } from './PistonLoader'
 import { MUSIC_HOLD_EVENT } from '../music/musicEvents'
 import { ICONS, PlayerButton, ShortcutsPanel, stepAlong } from './PlayerControls'
 import { toggleFavorite } from './MediaDetails'
@@ -19,7 +19,7 @@ import { SOUND_HOLD_EVENT } from '../soundHold'
 // Plays a film or episode from a media server (Emby, Jellyfin) full screen, from where it was
 // left: straight from the file when Chromium can, or as HLS the server converts (hls.js). A pauses, left and right skip
 // D-pad left and right scrub along the bar, the triggers skip back or on 10 seconds, Y opens
-// Audio & subtitles, B stops. The figure eight spins while it loads or buffers. The server hears where it's
+// Audio & subtitles, B stops. The piston runs while it loads or buffers. The server hears where it's
 // got to as it plays, and where it stopped, so Continue watching (and its own apps) pick up there.
 //
 // The bar has two rows the cursor moves between: the seek bar (where it starts, so A and the
@@ -95,7 +95,7 @@ export function MediaPlayerHost() {
   if (where === 'mpv')
     return (
       <div className="media-loading-spin" style={{ position: 'fixed', inset: 0, zIndex: 50, background: '#000', display: 'grid', placeItems: 'center' }}>
-        <Spinner />
+        <PistonLoader height={140} />
       </div>
     )
   return (
@@ -532,7 +532,7 @@ function MediaPlayer({ source, itemId, fromStart, onClose }: { source: string; i
         {cuesLoading && !menu && <p className="media-subs-loading">Loading subtitles…</p>}
         {(loading || skipped) && (
           <div className="media-loading" aria-live="polite">
-            <div className="media-loading-spin">{loading && <Spinner />}</div>
+            <div className="media-loading-spin">{loading && <PistonLoader height={140} />}</div>
             {skipped && (
               <p key={skipped.key} className="media-skip display">
                 {skipped.by < 0 ? 'Rewinding' : 'Fast-forwarding'} {Math.abs(skipped.by)} seconds

@@ -67,7 +67,12 @@ export function parseAllowance(user: Record<string, unknown> | undefined): Allow
 }
 
 let allowance: Allowance | undefined
-export const currentAllowance = (): Allowance | undefined => allowance
+/** When it was last heard. */
+let heardAt = 0
+const dayInFrance = (at: number): string => new Date(at).toLocaleDateString('en-CA', { timeZone: 'Europe/Paris' })
+/** The allowance as last heard, today: yesterday's says nothing of today's (it starts over at midnight in France). */
+export const currentAllowance = (): Allowance | undefined => (allowance && dayInFrance(heardAt) === dayInFrance(Date.now()) ? allowance : undefined)
+export const allowanceAge = (): number => (currentAllowance() ? Date.now() - heardAt : Infinity)
 export const forgetAllowance = (): void => void (allowance = undefined)
 
 /** What an answer that isn't one means. */
@@ -86,6 +91,7 @@ const recent: number[] = []
 
 /** Keeps to the account's allowance: waits out a full minute, stops at the day's end. */
 async function withinAllowance(): Promise<void> {
+  allowance = currentAllowance()
   if (!allowance) return
   if (allowance.perDay && allowance.today >= allowance.perDay) throw trouble('quota')
   if (allowance.missesPerDay && allowance.missesToday >= allowance.missesPerDay) throw trouble('quota')
@@ -139,7 +145,11 @@ async function ask(caller: Caller, endpoint: string, params: Record<string, stri
     if (/non trouv/i.test(body)) return null
   }
   if (!response) throw trouble('offline')
-  allowance = parseAllowance(response.ssuser as Json | undefined) ?? allowance
+  const heard = parseAllowance(response.ssuser as Json | undefined)
+  if (heard) {
+    allowance = heard
+    heardAt = Date.now()
+  }
   return response
 }
 
@@ -375,6 +385,8 @@ export async function fetchMedia(media: FoundMedia, kind: MediaKind): Promise<{ 
     if (why === 'none') return null
     throw trouble(why)
   }
+  // A download is a lookup too; the next answer has the true count.
+  if (allowance) allowance.today++
   const ext = mediaExtension(bytes)
   return ext && (ext === 'mp4') === (kind === 'videos') ? { bytes, ext } : null
 }

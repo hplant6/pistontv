@@ -1,3 +1,4 @@
+import { ENGINE, enginePose } from '../../shared/pistonLoader'
 import { barShown, buttonsOf, menuColumns, menuRows, SKIP_S, styleReveal, type MenuColumn, type PlayerButtonId, type PlayerShortcut, type PlayerState } from './playerUi'
 import { glyphDrawing } from './buttonGlyphs'
 import { subtitleFamily, subtitleScale } from '../../shared/subtitleStyle'
@@ -460,18 +461,39 @@ function shortcuts(state: PlayerState, fonts: OsdFonts): string[] {
   return lines
 }
 
-/** The spinner: a gold quarter going round a faint ring. */
-function spinner(now: number): string[] {
-  const r = 34
-  const cx = OSD_W / 2
-  const cy = OSD_H / 2
-  const ring: Point[] = arc(r, 0, 360, 48).map(([px, py]) => [px - 12 + cx, py - 12 + cy])
-  const sweep: Point[] = arc(r, 0, 100, 16).map(([px, py]) => [px - 12 + cx, py - 12 + cy])
-  const angle = (now / 2.6) % 360
-  const path = (points: Point[]): string => `m ${points.map(([px, py]) => `${n(px)} ${n(py)}`).join(' l ')} l ${points.slice(0, -1).reverse().map(([px, py]) => `${n(px)} ${n(py)}`).join(' ')}`
+/** How big the loader is on the player: the app's is the same drawing (PistonLoader.tsx). */
+const ENGINE_SCALE = 1.25
+/** The logo's stripes, the lowest ridge first. */
+const RIDGES = [0xffc420, 0xee960d, 0xe15a3a]
+const PISTON = 0x75624f
+const FRAME = 0x544434
+
+/** The piston on its crank, while it loads or buffers. */
+function loader(now: number): string[] {
+  const { box, circle: wheel, ring: hoop, walls, body, ridges } = ENGINE
+  const pose = enginePose(now)
+  const at = (x: number, y: number): Point => [OSD_W / 2 + x * ENGINE_SCALE, OSD_H / 2 + (y - box.y - box.height / 2) * ENGINE_SCALE]
+  /** A line drawn there and back, so it isn't closed across. */
+  const line = (points: Point[], width: number, rgb: number, opacity: number): string => {
+    const [first, ...rest] = [...points, ...points.slice(0, -1).reverse()].map(([x, y]) => `${n(x)} ${n(y)}`)
+    return `{\\an7\\pos(0,0)${BASE}\\bord${n((width * ENGINE_SCALE) / 2)}\\1a&HFF&\\3c${colour(rgb)}\\3a${alpha(opacity)}\\p1}m ${first} l ${rest.join(' ')}{\\p0}`
+  }
+  const slab = (top: number, height: number, rgb: number, opacity: number): string => {
+    const [x, y] = at(-body.width / 2, pose.foot + top)
+    return shape(roundRect(x, y, body.width * ENGINE_SCALE, height * ENGINE_SCALE, 0), rgb, opacity)
+  }
+  const round = Array.from({ length: 37 }, (_, i) => {
+    const a = ((pose.angle + wheel.open + (i / 36) * (360 - 2 * wheel.open)) * Math.PI) / 180
+    return at(wheel.radius * Math.sin(a), -wheel.radius * Math.cos(a))
+  })
+  const [hx, hy] = at(pose.ring.x, pose.ring.y)
   return [
-    `{\\an7\\pos(0,0)${BASE}\\bord3\\1a&HFF&\\3c${colour(WHITE)}\\3a${alpha(0.18)}\\p1}${path(ring)}{\\p0}`,
-    `{\\an7\\pos(0,0)\\org(${cx},${cy})${BASE}\\frz${n(-angle)}\\bord3.5\\1a&HFF&\\3c${colour(ACCENT)}\\3a&H00&\\p1}${path(sweep)}{\\p0}`
+    ...[-walls.x, walls.x].map((x) => line([at(x, walls.top), at(x, walls.bottom)], walls.line, FRAME, 1)),
+    line(round, wheel.line, FRAME, 1),
+    line([at(pose.rod.x1, pose.rod.y1), at(pose.rod.x2, pose.rod.y2)], ENGINE.rod, PISTON, 1),
+    ring(hx, hy, hoop.radius * ENGINE_SCALE, hoop.line * ENGINE_SCALE, PISTON),
+    slab(-body.height, body.height, PISTON, 1),
+    ...ridges.tops.map((top, i) => slab(top, ridges.height, RIDGES[i], 0.45 + pose.lit[i] * 0.55))
   ]
 }
 
@@ -488,11 +510,11 @@ export function subtitleMargin(state: PlayerState, now: number): number {
 export function renderOsd(state: PlayerState, now: number, fonts: OsdFonts): string {
   const lines: string[] = []
   if (barShown(state, now) || state.menu) lines.push(...bar(state, fonts))
-  if (state.loading) lines.push(...spinner(now))
+  if (state.loading) lines.push(...loader(now))
   const middle = state.skipped
     ? `${state.skipped.by < 0 ? 'Rewinding' : 'Fast-forwarding'} ${Math.abs(state.skipped.by)} seconds`
     : state.note?.text
-  if (middle) lines.push(text(OSD_W / 2, OSD_H / 2 + (state.loading ? 80 : 0), 5, fonts.display, 36, WHITE, middle, '\\bord2\\3c&H000000&\\3a&H80&\\blur4\\fsp1'))
+  if (middle) lines.push(text(OSD_W / 2, OSD_H / 2 + (state.loading ? 92 : 0), 5, fonts.display, 36, WHITE, middle, '\\bord2\\3c&H000000&\\3a&H80&\\blur4\\fsp1'))
   lines.push(...shortcuts(state, fonts))
   lines.push(...menu(state, now, fonts))
   return lines.join('\n')

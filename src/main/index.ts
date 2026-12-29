@@ -49,7 +49,7 @@ import { claudeLook, isRobot, voiceName, type ClaudeLook } from '../shared/claud
 import { onLateSnap, spotlightDetails } from './spotlight'
 import { onSteamTrailer, STEAM_TRAILERS, stopSteamTrailers } from './library/steamTrailers'
 import { defaultMediaRoot, hasEsdeData, mediaDir as esdeMediaDir } from './library/esde'
-import { chooseMatch, matchesFor, matchOf, onScraper, pauseScraperWhile, scrapeLibrary, scraperStatus, scrapeSoon, setClips, signIn as scraperSignIn, signOut as scraperSignOut } from './library/screenscraper'
+import { chooseMatch, matchesFor, matchOf, onScraper, pauseScraperWhile, refreshAllowance, scrapeLibrary, scraperStatus, scrapeSoon, scrapePlan, setScraperAuto, setScraperOn, setScraperOptions, signIn as scraperSignIn, signOut as scraperSignOut } from './library/screenscraper'
 import { forgetScraped, screenScraperFolder } from './library/screenscraperStore'
 import { SECTION_STYLES, type SectionStyle, type TabSection } from '../shared/tabSections'
 import { endTranslation, installVoice, japaneseVoiceInstalled, japaneseWav, quietTranslator, stopJapaneseVoice, saveTranslatorSettings, say, setTranslatorListeners, setTranslatorOpen, translate, translatorStatus } from './addons/translator'
@@ -409,7 +409,11 @@ onScraper({
 ipcMain.handle('scraper:status', () => scraperStatus())
 ipcMain.handle('scraper:signIn', (_event, user: string, password: string) => scraperSignIn(String(user).trim(), String(password)))
 ipcMain.handle('scraper:signOut', () => scraperSignOut())
-ipcMain.handle('scraper:setClips', (_event, on: boolean) => setClips(!!on))
+ipcMain.handle('scraper:refresh', () => refreshAllowance())
+ipcMain.handle('scraper:setAuto', (_event, on: boolean) => setScraperAuto(!!on))
+ipcMain.handle('scraper:setOn', (_event, on: boolean) => setScraperOn(!!on))
+ipcMain.handle('scraper:setOptions', (_event, change: Parameters<typeof setScraperOptions>[0]) => setScraperOptions(change ?? {}))
+ipcMain.handle('scraper:plan', () => scrapePlan())
 ipcMain.handle('scraper:match', async (_event, id: string) => {
   const game = await emulatedGame(await loadConfig(), id)
   return game ? matchOf(game) : { offered: false }

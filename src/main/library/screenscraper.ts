@@ -3,24 +3,33 @@ import { createReadStream } from 'node:fs'
 import { mkdir, rename, stat, writeFile } from 'node:fs/promises'
 import { basename, dirname, join } from 'node:path'
 import { crc32 } from 'node:zlib'
-import type { ScraperMatch, ScraperStatus } from '../../shared/types'
+import type { ScrapeItem, ScrapePlan, ScraperMatch, ScraperStatus } from '../../shared/types'
 import { startArtJob } from '../artProgress'
 import { loadConfig, saveConfig, type Config } from '../config'
 import type { EmulatedGame } from './emulated'
 import { esdeMedia, esdeText, type MediaKind } from './esde'
 import { zipEntries } from './palm'
-import { checkAccount, clipMedia, currentAllowance, fetchMedia, findById, findByRom, findByTitle, forgetAllowance, pickMedia, sameTitle, ScraperError, type Caller, type FoundGame, type Rom, type Trouble } from './screenscraperApi'
+import { allowanceAge, checkAccount, clipMedia, currentAllowance, fetchMedia, findById, findByRom, findByTitle, forgetAllowance, pickMedia, sameTitle, ScraperError, type Caller, type FoundGame, type Rom, type Trouble } from './screenscraperApi'
 import { screenScraperDev } from './screenscraperDev'
 import { keepScraped, mediaFolder, saveScraped, scrapedGame, type ScrapedGame } from './screenscraperStore'
 import { regionOrder, screenScraperSystem } from './screenscraperSystems'
 
-// pistonTV's own scraping, from ScreenScraper: once someone's signed in with their free account (Settings → Scraping),
+// pistonTV's own scraping, from ScreenScraper: once someone's signed in with their free account and switched on
+// Automatic scraping or pressed Start (Settings → Scraping: nothing's fetched until then, or after Stop), for the consoles and the things they've chosen,
 // each console game is looked up in the background, once, by its file; its story, facts, box, logo, fanart, screenshots
-// and cartridge or disc are kept (screenscraperStore.ts), and its gameplay clip if those are switched on, after everything
+// and cartridge or disc are kept (screenscraperStore.ts), and its gameplay clip if those are chosen, after everything
 // else, as they're big. What ES-DE already has isn't fetched again. Steam's games are never asked for (Henry 2026-12-19).
 // Never more at once, or in a day, than the account is allowed; what's left waits for tomorrow.
 
-const PICTURES: MediaKind[] = ['covers', 'marquees', 'screenshots', 'titlescreens', 'fanart', 'physicalmedia']
+type Picture = Exclude<MediaKind, 'videos'>
+const PICTURES: Picture[] = ['covers', 'marquees', 'screenshots', 'titlescreens', 'fanart', 'physicalmedia']
+const ITEMS: ScrapeItem[] = ['details', 'rating', ...PICTURES, 'videos']
+/** Everything but clips, which are big. */
+const USUAL: ScrapeItem[] = ['details', 'rating', ...PICTURES]
+/** Whether it's to scrape: by itself, or as it's been started by hand. */
+const active = (config: Config): boolean => !!(config.screenScraper?.auto || config.screenScraper?.on)
+const itemsOf = (config: Config): ScrapeItem[] => config.screenScraper?.items ?? USUAL
+const picturesIn = (items: ScrapeItem[]): Picture[] => PICTURES.filter((kind) => items.includes(kind))
 /** A game it didn't know is asked for again after this long: the site keeps growing. */
 const MISS_RETRY = 30 * 24 * 60 * 60 * 1000
 /** Files up to this are read whole for their checksum; a disc image goes by its name and size. */
@@ -117,20 +126,43 @@ async function save(game: EmulatedGame, kind: MediaKind, source: string, file: {
   return name
 }
 
-const textOf = ({ genre, year, description, developer, publisher, players, rating, name, gameId, systemId }: FoundGame): Partial<ScrapedGame> => ({ genre, year, description, developer, publisher, players, rating, name, gameId, systemId })
+/** A game's words, those that are wanted, and which it has that aren't. */
+function textOf(found: FoundGame, items: ScrapeItem[]): Partial<ScrapedGame> {
+  const { genre, year, description, developer, publisher, players, rating, name, gameId, systemId } = found
+  return {
+    name,
+    gameId,
+    systemId,
+    ...(items.includes('details') && { genre, year, description, developer, publisher, players }),
+    ...(items.includes('rating') && { rating }),
+    skipped: (['details', 'rating'] as const).filter((item) => !items.includes(item))
+  }
+}
 
-/** Looks a game up and keeps what it finds (`found`: chosen by hand). True if there's something new to show. */
-async function scrapeGame(who: Caller, game: EmulatedGame, chosen?: FoundGame): Promise<boolean> {
+/** Looks a game up and keeps what's wanted of it (`chosen`: found by hand). True if there's something new to show. */
+async function scrapeGame(who: Caller, game: EmulatedGame, items: ScrapeItem[], chosen?: FoundGame): Promise<boolean> {
   const system = screenScraperSystem(game)
   if (!system) return false
-  const found = chosen ?? (await lookUp(who, game, system))
+  // Known already, and only wanting something chosen since: by its number, keeping what it has.
+  const record = await scrapedGame(game)
+  const before = !chosen && record?.gameId ? record : undefined
+  const found = chosen ?? (before?.gameId ? await findById(who, before.gameId, regionsFor(game)) : await lookUp(who, game, system))
   if (!found) {
-    await keepScraped(game, { at: Date.now(), media: {}, asked: [...PICTURES, 'videos'] })
+    await keepScraped(game, before ? { ...before, asked: [...PICTURES, 'videos'], skipped: [] } : { at: Date.now(), media: {}, asked: [...PICTURES, 'videos'] })
     return false
   }
-  const have = chosen ? {} : await esdeMedia(game, PICTURES)
-  const media = await fetchKinds(who, game, found, PICTURES.filter((kind) => !have[kind]))
-  await keepScraped(game, { ...textOf(found), at: Date.now(), media, asked: [...PICTURES], clip: !!pickMedia(found, 'videos', []), ...(chosen ? { manual: true } : {}) })
+  const wanted = picturesIn(items).filter((kind) => !before?.asked.includes(kind))
+  const have = chosen ? {} : await esdeMedia(game, wanted)
+  const media = await fetchKinds(who, game, found, wanted.filter((kind) => !have[kind]))
+  await keepScraped(game, {
+    ...before,
+    ...textOf(found, items),
+    at: Date.now(),
+    media: { ...before?.media, ...media },
+    asked: [...new Set<MediaKind>([...(before?.asked ?? []), ...wanted])],
+    clip: !!pickMedia(found, 'videos', []),
+    ...(chosen ? { manual: true } : {})
+  })
   return true
 }
 
@@ -143,18 +175,55 @@ async function scrapeClip(who: Caller, game: EmulatedGame): Promise<boolean> {
   return !!name
 }
 
-/** What a game still needs: looking up, or only its clip. */
-export async function needOf(game: EmulatedGame, clips: boolean, now = Date.now()): Promise<'game' | 'clip' | null> {
-  if (!screenScraperSystem(game)) return null
+/** What a game still needs of what's wanted: looking up, or only its clip; and the most lookups that takes. */
+export async function needOf(game: EmulatedGame, items: ScrapeItem[], now = Date.now()): Promise<{ need: 'game' | 'clip'; lookups: number } | null> {
+  if (!screenScraperSystem(game) || !items.length) return null
+  const clips = items.includes('videos')
   const record = await scrapedGame(game)
-  if (record && !record.gameId) return record.manual || now - record.at < MISS_RETRY ? null : 'game'
-  if (record) {
-    if (!clips || !record.clip || record.asked.includes('videos')) return null
-    return (await esdeMedia(game, ['videos'])).videos ? null : 'clip'
+  if (record?.gameId) {
+    const asked = picturesIn(items).filter((kind) => !record.asked.includes(kind))
+    const have = asked.length ? await esdeMedia(game, asked) : {}
+    const pictures = asked.filter((kind) => !have[kind]).length
+    const words = !!record.skipped?.some((item) => items.includes(item))
+    const clip = clips && !!record.clip && !record.asked.includes('videos') && !(await esdeMedia(game, ['videos'])).videos
+    if (pictures || words) return { need: 'game', lookups: 1 + pictures + (clip ? 1 : 0) }
+    return clip ? { need: 'clip', lookups: 1 } : null
   }
-  // ES-DE scraped it: nothing to add.
-  const [media, text] = await Promise.all([esdeMedia(game, ['covers', 'marquees', 'screenshots', ...(clips ? (['videos'] as const) : [])]), esdeText(game)])
-  return text?.description && media.covers && media.marquees && media.screenshots && (!clips || media.videos) ? null : 'game'
+  if (record && (record.manual || now - record.at < MISS_RETRY)) return null
+  // ES-DE scraped it: nothing to add. (Few games have every kind: judged by those most do, unless only others are wanted.)
+  const pictures = picturesIn(items)
+  const usual = pictures.filter((kind) => kind === 'covers' || kind === 'marquees' || kind === 'screenshots')
+  const [media, text] = await Promise.all([esdeMedia(game, [...pictures, 'videos']), esdeText(game)])
+  const words = (items.includes('details') && !text?.description) || (items.includes('rating') && !items.includes('details') && !text?.rating)
+  const looked = usual.length || items.includes('details') ? usual : pictures
+  if (!words && looked.every((kind) => media[kind]) && (!clips || media.videos)) return null
+  return { need: 'game', lookups: 1 + pictures.filter((kind) => !media[kind]).length + (clips && !media.videos ? 1 : 0) }
+}
+
+/** What scraping would do, as it's set. */
+export async function scrapePlan(): Promise<ScrapePlan> {
+  const config = await loadConfig()
+  const items = itemsOf(config)
+  const chosen = config.screenScraper?.consoles
+  const { gamesByConsole } = await import('./systems')
+  const plan: ScrapePlan = { consoles: [], games: 0, lookups: 0 }
+  for (const { id, label, games } of await gamesByConsole(config)) {
+    const known = games.filter((game) => screenScraperSystem(game))
+    if (!known.length) continue
+    let left = 0
+    let lookups = 0
+    for (const game of known) {
+      const need = await needOf(game, items)
+      if (!need) continue
+      left++
+      lookups += need.lookups
+    }
+    plan.consoles.push({ id, label, games: known.length, left })
+    if (chosen && !chosen.includes(id)) continue
+    plan.games += left
+    plan.lookups += lookups
+  }
+  return plan
 }
 
 // ── The whole library, in the background ──
@@ -174,7 +243,7 @@ export function onScraper(listeners: Listeners): void {
 let working = false
 let again = false
 let restedAt = 0
-/** Counts up at each sign-in, sign-out and switch: a run from before it stops. */
+/** Counts up at each sign-in, sign-out, start, stop and choice: a run from before it stops, once the game it's on is done. */
 let turn = 0
 let stopped: Trouble | null = null
 let retry: ReturnType<typeof setTimeout> | null = null
@@ -188,13 +257,37 @@ export async function scraperStatus(): Promise<ScraperStatus> {
   return {
     available: !!screenScraperDev(),
     user: config.screenScraper?.user ?? null,
-    clips: !!config.screenScraper?.clips,
-    working,
+    auto: !!config.screenScraper?.auto,
+    on: active(config),
+    items: itemsOf(config),
+    consoles: config.screenScraper?.consoles ?? null,
+    // (Stopped, it may still be finishing a game.)
+    working: working && active(config),
     trouble: stopped,
     ...counts,
     today: allowance?.today,
-    perDay: allowance?.perDay
+    perDay: allowance?.perDay,
+    resetsAt: allowance && dayEnds()
   }
+}
+
+/** How old the account's count of lookups may be before it's asked for again, when Settings shows it: the TV box may be using it too. */
+const ALLOWANCE_FRESH_MS = 5 * 60_000
+let refreshing: Promise<unknown> | null = null
+/** How it's getting on, with the day's lookups as they are now. */
+export async function refreshAllowance(): Promise<ScraperStatus> {
+  const config = await loadConfig()
+  const who = caller(config)
+  // One that was under way when pistonTV closed carries on, if nothing's set it off yet.
+  if (who && active(config)) scrapeLibrary()
+  // (Under way, every answer says.)
+  if (who && !working && !stopped && allowanceAge() > ALLOWANCE_FRESH_MS) {
+    refreshing ??= checkAccount(who)
+      .catch(() => undefined)
+      .finally(() => (refreshing = null))
+    await refreshing
+  }
+  return scraperStatus()
 }
 let statusTimer: ReturnType<typeof setTimeout> | null = null
 const report = (): void => {
@@ -205,9 +298,10 @@ const report = (): void => {
 }
 
 /** When the day's allowance starts over: midnight in France, and a little after. */
-export function nextDay(now = Date.now()): number {
+export const nextDay = (now = Date.now()): number => dayEnds(now) + 10 * 60_000
+function dayEnds(now = Date.now()): number {
   const [h, m] = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Paris', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(now).split(':').map(Number)
-  return now + ((24 * 60 - (h * 60 + m)) + 10) * 60_000
+  return now - (now % 60_000) + (24 * 60 - (h * 60 + m)) * 60_000
 }
 
 function tryLater(why: Trouble): void {
@@ -249,25 +343,31 @@ export function scrapeLibrary(now = false): void {
 async function run(mine: number): Promise<void> {
   const config = await loadConfig()
   const who = caller(config)
-  if (!who) return
-  const clips = !!config.screenScraper?.clips
+  if (!who || !config.screenScraper || !active(config)) return
+  const items = itemsOf(config)
+  const consoles = config.screenScraper.consoles
   // Asked for here, not at the top: every console's list, and through them this file.
-  const { allGames } = await import('./systems')
+  const { gamesByConsole } = await import('./systems')
   const { readFavorites, readHistory } = await import('../history')
-  const [games, favorites, history] = await Promise.all([allGames(config), readFavorites(), readHistory()])
+  const [lists, favorites, history] = await Promise.all([gamesByConsole(config), readFavorites(), readHistory()])
+  const games = lists.filter(({ id }) => !consoles || consoles.includes(id)).flatMap((list) => list.games)
   const liked = new Set(favorites)
   // What's played and liked first.
   const rank = (game: EmulatedGame): number => (history[game.id] ?? 0) + (liked.has(game.id) ? 1e15 : 0)
   queue = []
   clipQueue = []
   for (const game of games.sort((a, b) => rank(b) - rank(a))) {
-    const need = await needOf(game, clips)
+    const need = (await needOf(game, items))?.need
     if (need === 'game') queue.push(game)
     else if (need === 'clip') clipQueue.push(game)
   }
   Object.assign(counts, { done: 0, total: queue.length + clipQueue.length, found: 0 })
   stopped = null
-  if (!counts.total || mine !== turn) return
+  if (mine !== turn) return
+  if (!counts.total) {
+    await finished(mine)
+    return
+  }
   report()
   const allowance = currentAllowance() ?? (await checkAccount(who).catch((err: unknown) => stop(err)))
   if (!allowance || mine !== turn) return
@@ -287,7 +387,12 @@ async function run(mine: number): Promise<void> {
       const one = game ?? clip
       if (!one) return
       try {
-        const found = game ? await scrapeGame(who, game) : await scrapeClip(who, one)
+        const found = game ? await scrapeGame(who, game, items) : await scrapeClip(who, one)
+        // Stopped, or set differently, meanwhile: the game's kept, but the counts are another run's.
+        if (mine !== turn) {
+          if (found) tell.changed(one.id)
+          return
+        }
         strikes = 0
         counts.done++
         job.tick()
@@ -295,7 +400,7 @@ async function run(mine: number): Promise<void> {
           counts.found++
           tell.changed(one.id)
           showNew()
-          if (game && clips && (await needOf(game, true)) === 'clip') {
+          if (game && (await needOf(game, items))?.need === 'clip') {
             clipQueue.push(game)
             counts.total++
             job.add(1)
@@ -330,7 +435,12 @@ async function run(mine: number): Promise<void> {
     await saveScraped().catch((err: Error) => console.error('steamtv: saving what ScreenScraper sent:', err.message))
     if (counts.found) tell.updated()
   }
+  if (mine === turn && !stopped) await finished(mine)
 }
+
+/** Gone through once: one started by hand is over. */
+const finished = (mine: number): Promise<unknown> =>
+  saveConfig((config) => (config.screenScraper?.on && mine === turn ? { screenScraper: { ...config.screenScraper, on: false } } : {}))
 
 /** Ends the run for a reason the person's told, and tries again when it may have passed. */
 function stop(err: unknown): undefined {
@@ -365,18 +475,19 @@ export function scrapeSoon(id: string): void {
 
 // ── Settings, and one game by hand ──
 
-function freshTurn(): void {
+/** `sameAccount`: what's known of its allowance still holds. */
+function freshTurn(sameAccount = false): void {
   turn++
   stopped = null
   Object.assign(counts, { done: 0, total: 0, found: 0 })
   queue = []
   clipQueue = []
-  forgetAllowance()
+  if (!sameAccount) forgetAllowance()
   if (retry) clearTimeout(retry)
   retry = null
 }
 
-/** Checks the account with ScreenScraper, then keeps it and starts; throws (in words for the person) if it's refused. */
+/** Checks the account with ScreenScraper, then keeps it; throws (in words for the person) if it's refused. */
 export async function signIn(user: string, password: string): Promise<ScraperStatus> {
   const dev = screenScraperDev()
   if (!dev) throw new Error('This build of pistonTV can’t use ScreenScraper.')
@@ -389,8 +500,9 @@ export async function signIn(user: string, password: string): Promise<ScraperSta
     throw new Error(err instanceof ScraperError ? err.message : 'ScreenScraper didn’t answer.')
   }
   const allowance = currentAllowance()
-  freshTurn()
-  if (allowance) await saveConfig((config) => ({ screenScraper: { user, password, clips: config.screenScraper?.clips } }))
+  // (What's known of the allowance is this account's.)
+  freshTurn(true)
+  if (allowance) await saveConfig((config) => ({ screenScraper: { ...config.screenScraper, user, password } }))
   scrapeLibrary(true)
   return scraperStatus()
 }
@@ -402,11 +514,46 @@ export async function signOut(): Promise<ScraperStatus> {
   return scraperStatus()
 }
 
-export async function setClips(on: boolean): Promise<ScraperStatus> {
-  await saveConfig((config) => (config.screenScraper ? { screenScraper: { ...config.screenScraper, clips: on } } : {}))
-  freshTurn()
-  scrapeLibrary(true)
-  return scraperStatus()
+/** Scraping by itself, on or off; off stops what it's doing. */
+export async function setScraperAuto(auto: boolean): Promise<ScraperStatus> {
+  return setRunning({ auto, on: false })
+}
+
+/** Goes through the games once, or stops: the game it's on is finished, and nothing more is asked for, now or the next time pistonTV opens. */
+export async function setScraperOn(on: boolean): Promise<ScraperStatus> {
+  return setRunning(on ? { on } : { auto: false, on })
+}
+
+async function setRunning(change: { auto?: boolean; on: boolean }): Promise<ScraperStatus> {
+  freshTurn(true)
+  await saveConfig((config) => (config.screenScraper ? { screenScraper: { ...config.screenScraper, ...change } } : {}))
+  if (active(await loadConfig())) scrapeLibrary(true)
+  const status = await scraperStatus()
+  tell.status(status)
+  return status
+}
+
+/** What to get, or for which consoles (null: all). A run that's on goes by it from the next game. */
+export async function setScraperOptions(change: { items?: ScrapeItem[]; consoles?: string[] | null }): Promise<ScraperStatus> {
+  const { items, consoles } = change
+  await saveConfig((config) =>
+    config.screenScraper
+      ? {
+          screenScraper: {
+            ...config.screenScraper,
+            ...(Array.isArray(items) && { items: ITEMS.filter((item) => items.includes(item)) }),
+            ...(consoles !== undefined && { consoles: Array.isArray(consoles) ? consoles.map(String) : undefined })
+          }
+        }
+      : {}
+  )
+  if (active(await loadConfig())) {
+    freshTurn(true)
+    scrapeLibrary(true)
+  }
+  const status = await scraperStatus()
+  tell.status(status)
+  return status
 }
 
 async function forOne(game: EmulatedGame): Promise<{ who: Caller; system: number }> {
@@ -437,8 +584,9 @@ export async function chooseMatch(game: EmulatedGame, gameId: string | null): Pr
     const { who } = await forOne(game)
     const found = await findById(who, String(gameId), regionsFor(game))
     if (!found) throw new Error('ScreenScraper doesn’t have that game any more.')
-    await scrapeGame(who, game, found)
-    if ((await loadConfig()).screenScraper?.clips) await scrapeClip(who, game)
+    const items = itemsOf(await loadConfig())
+    await scrapeGame(who, game, items, found)
+    if (items.includes('videos')) await scrapeClip(who, game)
   }
   await saveScraped()
   tell.changed(game.id)

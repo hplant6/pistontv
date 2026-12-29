@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { ClaudeDraft, LayoutTab, MusicTags, PlaylistPlace, RecentItem } from '../../../shared/types'
 import { gameTab, tabLabel } from '../../../shared/tabs'
 import { playerState, toggle } from '../music/player'
+import { PistonLoader } from './PistonLoader'
 
 // A playlist Claude made, as a draft (Henry 2026-12-19): a card in the conversation to play it at
 // once, and Review, a list to keep or drop each one, hear a bit of a song, or have Claude swap one
@@ -197,8 +198,7 @@ export function DraftReview({
                   <span className="claude-review-title">{swapping ? 'Finding another…' : title}</span>
                   <span className="claude-review-sub">{swapping ? `In place of ${title}` : about}</span>
                 </span>
-                {/* The small ring the artwork toast uses: it fits the row. */}
-                {swapping && <span className="art-progress-icon claude-review-spin" aria-hidden="true" />}
+                {swapping && <PistonLoader height={48} className="claude-review-spin" />}
               </button>
               {music && (
                 <button className={`claude-review-side${previewing === i ? ' on' : ''}`} tabIndex={-1} data-focusable="" data-col="1" aria-label={previewing === i ? 'Stop the preview' : `Preview ${title}`} onClick={() => void preview(i)}>

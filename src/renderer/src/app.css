@@ -1486,6 +1486,1306 @@ button {
   flex-direction: column;
   align-items: center;
   justify-content: center;
+  gap: 56px;
+  background: rgb(var(--base-rgb) / 0.82);
+  opacity: 0;
+  transition: opacity var(--dur-focus) var(--ease-focus);
+  pointer-events: none;
+}
+
+.launch-overlay.visible {
+  opacity: 1;
+}
+
+/* The pen's 12px dots on a 20px-radius path, scaled up for a TV. */
+/* pistonTV's loader (PistonLoader.tsx): a brown piston, its walls and circle a shade off the panels, its ridges the
+   logo's stripes (Henry 2026-12-29). Slate has its greys, and one accent, so there the ridges are three shades of it. */
+.piston-loader {
+  --ridge-low: #ffc420;
+  --ridge-middle: #ee960d;
+  --ridge-top: #e15a3a;
+  --engine-frame: #544434;
+  flex: none;
+  display: block;
+  color: #75624f;
+}
+
+:root[data-theme='slate'] .piston-loader {
+  --ridge-low: var(--color-accent);
+  --ridge-middle: color-mix(in srgb, var(--color-accent) 80%, black);
+  --ridge-top: color-mix(in srgb, var(--color-accent) 60%, black);
+  --engine-frame: color-mix(in srgb, var(--color-text) 24%, var(--color-base));
+  color: color-mix(in srgb, var(--color-text) 45%, var(--color-base));
+}
+
+.piston-loader-frame {
+  stroke: var(--engine-frame);
+}
+
+.piston-loader-ridge {
+  fill: var(--ridge-low);
+}
+
+.piston-loader-ridge:nth-of-type(3) {
+  fill: var(--ridge-middle);
+}
+
+.piston-loader-ridge:nth-of-type(4) {
+  fill: var(--ridge-top);
+}
+
+.launch-label {
+  font-weight: 700;
+}
+
+/* The 24px headings inside Customize are labels, not titles: Regular. */
+.licensed-display :is(.customize-own-page, .customize-list) .settings-heading {
+  font-weight: 400;
+}
+
+/* …and the small (16px) titles get DemiBold, below. */
+
+/* …and the small (16px) titles over columns and lists (Controller / Keyboard, the sidebar's headings) too. */
+.licensed-display :is(.side-bar-customize, .side-bar-sort-button, .side-bar-sort-option, .claude-new, .media-skip, .control-columns-label, .side-bar-heading, .playlist-section) {
+  font-weight: 600;
+}
+
+/* Marvin Visions is for the header bar and titles. Everything else that used it (names in
+   lists, the Settings menu, buttons, labels) reads in Bricolage Grotesque ExtraBold, in its own case. */
+.setting-name.display,
+.settings-category.display,
+.dialog-button.display,
+.playlist-action.display,
+.search-type.display,
+.files-action.display,
+.files-paste-label.display,
+.files-viewer-name.display,
+.controls-guide-label.display,
+.control-button.display,
+.control-icon-mark.display,
+.app-tile-name.display,
+.app-setup-badge.display,
+.wide-card-title.display,
+.recent-no-art.display,
+.volume-level.display,
+.game-facts .display,
+.game-cover .display {
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-stretch: normal;
+  letter-spacing: 0.02em;
+  text-transform: none;
+}
+
+/* ── Header ─────────────────────────────────────────── */
+
+/* ── The top bar's corners (ClockCorner.tsx): a layout from Settings → Home in each ──
+   The left one's text lines up with the section titles below (37px in); the right mirrors it.
+   Sizes from Henry's Figma set: a 56px value, a 32px label or stack top, a 20px stack bottom. */
+.clock-corner {
+  position: absolute;
+  top: 24px;
+  display: flex;
+  align-items: flex-start;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.clock-corner.left {
+  left: 35.86px;
+}
+
+.clock-corner.right {
+  right: 34.99px;
+}
+
+/* Bolder than the font's heaviest weight: its sturdier text cut, with a thicker outline. */
+.clock-corner {
+  font-family: var(--font-clock);
+  font-weight: var(--clock-weight);
+  font-variation-settings: 'opsz' 10;
+  -webkit-text-stroke: 1.5px currentColor;
+}
+
+/* Marvin Visions is bold enough as drawn: no outline thickening it, no Big Shoulders axes. */
+.licensed-display .clock-corner {
+  font-variation-settings: normal;
+  -webkit-text-stroke: 0;
+}
+
+.clock-widget {
+  display: flex;
+  align-items: flex-start;
+  gap: 7.97px;
+}
+
+.clock-big {
+  font-size: var(--text-clock);
+}
+
+/* A single label beside the value (am/pm, CPU, GPU), level with its cap tops. */
+.clock-label {
+  margin-top: 6px;
+  font-size: var(--text-large);
+}
+
+/* Two lines beside the value; in the right corner they hug the value from its left. */
+.clock-stack {
+  display: flex;
+  flex-direction: column;
+  margin-top: 6px;
+}
+
+.clock-widget.right .clock-stack {
+  align-items: flex-end;
+}
+
+.clock-stack-top {
+  font-size: var(--text-large);
+}
+
+/* Tucked up under the top line, as in the Figma (its 24px line starts 31px down). */
+.clock-stack-bottom {
+  margin-top: -7px;
+  font-size: var(--text-body);
+}
+
+/* The bar as it always was: a small temperature, then the date. */
+.clock-widget.date-temp {
+  gap: 13.45px;
+}
+
+.clock-widget.date-temp .temp {
+  margin-top: 6px;
+  /* Closer to the date than the bar's other gaps: the same space as between the time and am/pm. */
+  margin-right: -5.5px;
+  font-size: var(--text-large);
+}
+
+.clock-battery-icon {
+  width: 69px;
+  height: 38px;
+  margin-top: 8px;
+  background: currentColor;
+  mask-size: contain;
+  mask-repeat: no-repeat;
+  mask-position: center;
+}
+
+.clock-battery.low {
+  color: #ff5a4f;
+}
+
+/* Settings → Home: each choice shows its layout, at three quarters of the bar's size, at the
+   row's end in place of a description. */
+.clock-preview {
+  flex: none;
+  display: flex;
+  zoom: 0.75;
+  line-height: 1.2;
+  white-space: nowrap;
+  font-family: var(--font-clock);
+  font-weight: var(--clock-weight);
+  font-variation-settings: 'opsz' 10;
+  -webkit-text-stroke: 1.5px currentColor;
+}
+
+.licensed-display .clock-preview {
+  font-variation-settings: normal;
+  -webkit-text-stroke: 0;
+}
+
+.nav {
+  position: absolute;
+  left: 30.18px;
+  top: 14.91px;
+  width: 1857.31px;
+  height: 60.11px;
+}
+
+.nav img {
+  position: absolute;
+  pointer-events: none;
+}
+
+/* The bar's shade (Henry's design, 2026-12-04): lighter than the cards, from the top of the screen
+   down to the upper curve (his drawing) and out to both edges, a soft shadow under it; the lower
+   line below, which drops to make room for the music row. */
+.nav .nav-shade {
+  position: absolute;
+  left: 5.5px;
+  top: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.nav-shade-fill {
+  d: path('M-36 -21H1.04V2H242.8C255.47 2 267.721 6.5392 277.333 14.7949L301.385 35.4535C310.996 43.7093 323.247 48.2485 335.918 48.2485H1506.71C1519.49 48.2485 1531.85 43.6289 1541.49 35.2408L1564.76 15.0077C1574.4 6.61965 1586.75 2 1599.54 2H1890V-21Z');
+  fill-opacity: 0.32;
+  filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.5));
+}
+
+/* The shade's bottom edge, along the same curve: the fill's 22% plus 20. */
+.nav-shade-edge {
+  d: path('M1.04 2H242.8C255.47 2 267.721 6.5392 277.333 14.7949L301.385 35.4535C310.996 43.7093 323.247 48.2485 335.918 48.2485H1506.71C1519.49 48.2485 1531.85 43.6289 1541.49 35.2408L1564.76 15.0077C1574.4 6.61965 1586.75 2 1599.54 2H1847.47');
+  stroke-opacity: 0.22;
+  /* Removed (Henry 2026-12-06): only the lower layer's line now. */
+  display: none;
+}
+
+/* The second layer: between the upper curve and the same curve moved straight down 11px (so the gap
+   stays even round the bends, Henry 2026-12-04), fainter than the shade; its lower
+   edge drops to make room for the music row (the row fades in after). Its 1px edge, the old
+   lower line, goes with it. */
+.nav-shade-lower,
+.nav-line-lower {
+  /* Closing: the row fades first, then the layer rises. */
+  transition:
+    d var(--dur-more) var(--ease-focus) var(--dur-more-fade),
+    fill-opacity var(--dur-focus) var(--ease-focus),
+    stroke-opacity var(--dur-focus) var(--ease-focus);
+}
+
+.nav-shade-lower {
+  d: path('M1.04 8H242.8C255.47 8 267.72 12.54 277.33 20.79L301.38 41.45C311 49.71 323.25 54.25 335.92 54.25H1506.71C1519.49 54.25 1531.85 49.63 1541.49 41.24L1564.76 21.01C1574.4 12.62 1586.75 8 1599.54 8H1847.47L1847.47 2H1599.54C1586.75 2 1574.4 6.61965 1564.76 15.0077L1541.49 35.2408C1531.85 43.6289 1519.49 48.2485 1506.71 48.2485H335.918C323.247 48.2485 310.996 43.7093 301.385 35.4535L277.333 14.7949C267.721 6.5392 255.47 2 242.8 2H1.04Z');
+  /* Clear while closed, only its line showing (Henry 2026-12-06); filled once open. */
+  fill-opacity: 0;
+  filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.4));
+}
+
+.nav-line-lower {
+  d: path('M1.04 8H242.8C255.47 8 267.72 12.54 277.33 20.79L301.38 41.45C311 49.71 323.25 54.25 335.92 54.25H1506.71C1519.49 54.25 1531.85 49.63 1541.49 41.24L1564.76 21.01C1574.4 12.62 1586.75 8 1599.54 8H1847.47');
+  /* Back, and plainer (Henry 2026-12-06, after his mockups): as clear as the bar's own edge. */
+  stroke-opacity: 0.425;
+}
+
+.nav.more-open .nav-shade-lower {
+  /* Open, its bend longer and steeper than the bar's, its top flat staying where it was (Henry's mockup, 2026-12-06). */
+  d: path('M1.04 8H256C269.61 8 282.77 14.81 293.09 27.19L318.92 58.16C329.24 70.54 342.4 77.35 356.01 77.35H1486.33C1499.94 77.35 1513.1 70.54 1523.42 58.16L1549.25 27.19C1559.57 14.81 1572.73 8 1586.34 8H1847.47L1847.47 2H1599.54C1586.75 2 1574.4 6.61965 1564.76 15.0077L1541.49 35.2408C1531.85 43.6289 1519.49 48.2485 1506.71 48.2485H335.918C323.247 48.2485 310.996 43.7093 301.385 35.4535L277.333 14.7949C267.721 6.5392 255.47 2 242.8 2H1.04Z');
+  fill-opacity: 0.17;
+  transition-delay: 0ms;
+}
+
+.nav.more-open .nav-line-lower {
+  d: path('M1.04 8H256C269.61 8 282.77 14.81 293.09 27.19L318.92 58.16C329.24 70.54 342.4 77.35 356.01 77.35H1486.33C1499.94 77.35 1513.1 70.54 1523.42 58.16L1549.25 27.19C1559.57 14.81 1572.73 8 1586.34 8H1847.47');
+  transition-delay: 0ms;
+}
+
+/* The cursor in the bar (its tabs, Settings, power): the bar grows down 14px, more solid, and its lower line
+   clears, so it's plain the cursor has left the page, even on the tab you're already on, which looks the same
+   either way (Henry 2026-12-16). The music row, if it's out, goes down with it. Slate's bars have no shade and
+   mark the cursor themselves. The same curves as above, stretched down from their tops. A screen opened
+   from the bar starts with it grown (.cursor-arriving), rather than growing again. */
+.nav-shade-fill {
+  transition:
+    d var(--dur-more) var(--ease-focus),
+    fill-opacity var(--dur-more) var(--ease-focus);
+}
+
+.nav:is(.cursor-arriving, :has(.nav-tabs :focus)) .nav-shade-fill {
+  d: path('M-36 -21H1.04V2H242.8C255.47 2 267.72 7.91 277.33 18.67L301.38 45.58C311 56.34 323.25 62.25 335.92 62.25H1506.71C1519.49 62.25 1531.85 56.23 1541.49 45.3L1564.76 18.95C1574.4 8.02 1586.75 2 1599.54 2H1890V-21Z');
+  fill-opacity: 0.5;
+}
+
+.nav:is(.cursor-arriving, :has(.nav-tabs :focus)) .nav-shade-lower {
+  d: path('M1.04 8H242.8C255.47 8 267.72 13.91 277.33 24.66L301.38 51.58C311 62.34 323.25 68.25 335.92 68.25H1506.71C1519.49 68.25 1531.85 62.23 1541.49 51.3L1564.76 24.95C1574.4 14.02 1586.75 8 1599.54 8H1847.47L1847.47 2H1599.54C1586.75 2 1574.4 8.02 1564.76 18.95L1541.49 45.3C1531.85 56.23 1519.49 62.25 1506.71 62.25H335.92C323.25 62.25 311 56.34 301.38 45.58L277.33 18.67C267.72 7.91 255.47 2 242.8 2H1.04Z');
+  transition-delay: 0ms;
+}
+
+.nav:is(.cursor-arriving, :has(.nav-tabs :focus)) .nav-line-lower {
+  d: path('M1.04 8H242.8C255.47 8 267.72 13.91 277.33 24.66L301.38 51.58C311 62.34 323.25 68.25 335.92 68.25H1506.71C1519.49 68.25 1531.85 62.23 1541.49 51.3L1564.76 24.95C1574.4 14.02 1586.75 8 1599.54 8H1847.47');
+  transition-delay: 0ms;
+}
+
+.nav.more-open:is(.cursor-arriving, :has(.nav-tabs :focus)) .nav-shade-lower {
+  d: path('M1.04 8H256C269.61 8 282.77 16.18 293.09 31.06L318.92 68.29C329.24 83.17 342.4 91.35 356.01 91.35H1486.33C1499.94 91.35 1513.1 83.17 1523.42 68.29L1549.25 31.06C1559.57 16.18 1572.73 8 1586.34 8H1847.47L1847.47 2H1599.54C1586.75 2 1574.4 8.02 1564.76 18.95L1541.49 45.3C1531.85 56.23 1519.49 62.25 1506.71 62.25H335.92C323.25 62.25 311 56.34 301.38 45.58L277.33 18.67C267.72 7.91 255.47 2 242.8 2H1.04Z');
+}
+
+.nav.more-open:is(.cursor-arriving, :has(.nav-tabs :focus)) .nav-line-lower {
+  d: path('M1.04 8H256C269.61 8 282.77 16.18 293.09 31.06L318.92 68.29C329.24 83.17 342.4 91.35 356.01 91.35H1486.33C1499.94 91.35 1513.1 83.17 1523.42 68.29L1549.25 31.06C1559.57 16.18 1572.73 8 1586.34 8H1847.47');
+}
+
+/* Its line in the bar's own warm taupe, a little clearer than its shade (Henry 2026-12-16; the accent orange, with a glow, at first). */
+.nav:is(.cursor-arriving, :has(.nav-tabs :focus)) .nav-line-lower:not(.nav-line-glow) {
+  stroke: url(#nav-shade-paint);
+  stroke-opacity: 0.8;
+}
+
+:root:not([data-nav]) :is(.nav-tabs, .nav-more-list) {
+  transition:
+    translate var(--dur-more) var(--ease-focus),
+    opacity var(--dur-more-fade) ease;
+}
+
+:root:not([data-nav]) .nav:is(.cursor-arriving, :has(.nav-tabs :focus)) .nav-tabs {
+  translate: 0 7px;
+}
+
+:root:not([data-nav]) .nav:is(.cursor-arriving, :has(.nav-tabs :focus)) .nav-more-list {
+  translate: 0 14px;
+}
+
+/* Closed, the row is see-through and untouchable. */
+.nav-more-list {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--dur-more-fade) ease;
+}
+
+/* Opening: the line drops first, then the row fades in. */
+.nav.more-open .nav-more-list {
+  opacity: 1;
+  pointer-events: auto;
+  transition: opacity var(--dur-more-fade) ease calc(var(--dur-more) * 0.7);
+}
+
+/* The second row, in the lower line's dip: NavBar sets its left and width to run from Home's left edge to More's right. */
+.nav-more-list {
+  position: absolute;
+  left: 340.82px;
+  /* Centred between the bar's shape (its foot 48.25px down the shade) and the open layer's 4px line
+     (77.35px, so its top at 75.35): 61.8px, less half its 32px (Henry 2026-12-06). */
+  top: 45.8px;
+  width: 1177px;
+  height: 32px;
+}
+
+.nav-now {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 32px;
+  box-sizing: border-box;
+  /* A little wider than the tabs above, so the lit band (below) has room round the words. */
+  width: calc(100% + 36px);
+  height: 100%;
+  margin-left: -18px;
+  padding: 0 18px;
+  border-radius: 16px;
+  transition:
+    background-color var(--dur-focus) var(--ease-focus),
+    box-shadow var(--dur-focus) var(--ease-focus);
+}
+
+/* The music button (R3) took the cursor here: no pill round the row now (Henry 2026-12-06); the
+   lower layer it sits in glows orange inside instead, and its line brightens, so it's plain the
+   buttons in it are what you're on. */
+.nav.music-selecting .nav-shade-lower {
+  fill: url(#nav-glow-paint);
+  fill-opacity: 0.088;
+}
+
+.nav.music-selecting .nav-line-lower:not(.nav-line-glow) {
+  stroke-opacity: 0.55;
+}
+
+/* The lamp's glow (as the gear and power icons'), inside the layer only (Henry 2026-12-06): a wide,
+   blurred line of its colours along the lower line, clipped to the layer, so it rises into it. */
+.nav-line-glow {
+  stroke: url(#nav-lamp-mid-paint);
+  stroke-width: 14px;
+  stroke-opacity: 0;
+  /* Its halo our accent orange (#EE960D), not the lamp's red-orange (Henry 2026-12-06). */
+  filter: blur(5px) drop-shadow(0 0 8px rgb(var(--accent-rgb) / 1)) drop-shadow(0 0 16px rgb(var(--accent-rgb) / 0.8));
+  clip-path: url(#nav-lower-clip);
+  pointer-events: none;
+}
+
+.nav.music-selecting .nav-line-glow {
+  stroke-opacity: 1;
+  /* The whole glow at 40% (Henry 2026-12-06: halved, then 20% less again). */
+  opacity: 0.4;
+}
+
+/* Now playing and the song, against the left; the song gives way (…) before the controls do. */
+.nav-now-song-part {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  white-space: nowrap;
+}
+
+.nav-now-label {
+  flex: none;
+  font-size: var(--text-body);
+  font-weight: var(--nav-weight);
+  color: var(--color-text);
+}
+
+.nav-now-song {
+  min-width: 0;
+  font-family: var(--font-body);
+  font-size: var(--text-small);
+  color: var(--color-text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* The time, then the pill of controls, against the right. */
+.nav-now-controls {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+/* How far in: the numbers don't jump about as they count. */
+.nav-now-time {
+  font-family: var(--font-body);
+  font-size: var(--text-body);
+  font-variant-numeric: tabular-nums;
+  opacity: 0.85;
+}
+
+/* Previous, Stop and Next: icons in a warm pill that sits between the bar's two lines. */
+/* The transport buttons, straight on the bar (no container behind them). */
+.nav-now-pill {
+  display: flex;
+  align-items: center;
+  height: 30px;
+}
+
+.nav-now-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-text);
+  transition:
+    color var(--dur-focus) var(--ease-focus),
+    filter var(--dur-focus) var(--ease-focus);
+}
+
+/* Under the cursor: the orange of a tab under the cursor. */
+.nav-now-icon:focus {
+  outline: none;
+  color: var(--color-accent);
+  filter: drop-shadow(0 0 6px var(--color-accent-line));
+}
+
+.nav-now-glyph {
+  width: 13px;
+  height: 13px;
+  fill: currentColor;
+}
+
+.nav-tabs {
+  position: absolute;
+  left: 340.82px;
+  /* Centred top to bottom on the bar's shade where it dips under them (the screen's top to its
+     curve, ~63px down): 6px above where the two lines had them. */
+  top: 3.09px;
+  width: 1177px;
+  padding: 0 8px;
+  /* Settings pinned to the left end, power to the right, the tabs centred between. */
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: start;
+}
+
+/* Centred with a fixed gap, so leaving out tabs (no emulator, no games) doesn't spread the
+   rest apart; 30px gaps fit all ten between the icons. */
+.nav-tab-list {
+  display: flex;
+  justify-content: center;
+  gap: 30px;
+}
+
+/* The power menu drops down from the power button. */
+.nav-power {
+  position: relative;
+  display: flex;
+}
+
+/* Settings and power sit a little further out than the bar's ends. */
+.nav-tabs > .nav-icon-tab {
+  margin-left: -20px;
+}
+
+.nav-power {
+  margin-right: -20px;
+}
+
+.nav-tab {
+  display: flex;
+  align-items: flex-start;
+  height: 27px;
+  color: var(--nav-text);
+  font-size: var(--text-label);
+  font-weight: var(--nav-weight);
+  white-space: nowrap;
+  transition:
+    color var(--dur-focus) var(--ease-focus),
+    text-shadow var(--dur-focus) var(--ease-focus);
+}
+
+/* The tab you're on: lit like the Settings gear when selected. No underline now (Henry, 2026-12-04: the bar's shade does
+   that work); its border's kept, see-through, so the words sit where they did. */
+.nav-tab.active:not(.nav-icon-tab) {
+  height: 40px;
+  border-bottom: 3px solid transparent;
+}
+
+/* A lamp turned on, as the selected gear (Henry 2026-12-07): a near-white hot core, a tight
+   yellow-orange glow round it and a wide red-orange halo. */
+.nav-tab.active {
+  color: var(--nav-active-text);
+  text-shadow: var(--nav-active-glow);
+}
+
+/* The tab the cursor is on: the theme's orange, no glow (the one you're on glows; Henry 2026-12-07,
+   was pale yellow). */
+.nav-tab:focus:not(.active) {
+  color: var(--nav-focus-text);
+  /* A theme can put the cursor's tab on a pill (Mono): drawn round the words, the bar's layout untouched. */
+  background: var(--nav-focus-fill);
+  box-shadow: 0 0 0 var(--nav-focus-pad) var(--nav-focus-fill);
+  border-radius: 2px;
+}
+
+/* Icon tabs (Settings gear, power): same colours as the text tabs. */
+.nav-icon-tab {
+  align-items: center;
+  height: 27px;
+}
+
+/* As tall as the tabs' capitals (17px drawn), with a heavier line so they match the text's weight. */
+.nav-icon {
+  width: 19.5px;
+  height: 19.5px;
+  stroke-width: 2.2;
+  transition: filter var(--dur-focus) var(--ease-focus);
+}
+
+/* The text tabs glow with text-shadow; an icon glows with a drop shadow. */
+.nav-icon-tab.active .nav-icon {
+  filter: var(--nav-icon-glow);
+}
+
+.nav-icon-tab.open {
+  color: var(--color-accent);
+}
+
+/* At rest, etched into the bar (Henry 2026-12-06): a dark groove, lit along its lower edge and shaded
+   along its upper. The cursor on it, open, or the page it's on, it lights as before. */
+/* Selected (the cursor on it, open, or the page it's on): a lamp turned on (Henry 2026-12-06, after his
+   reference): a near-white hot core, a tight yellow-orange glow round it and a wide red-orange halo. */
+.nav-icon-tab:is(.active, .open, :focus) .nav-icon {
+  color: var(--nav-active-text);
+  filter: var(--nav-active-glow-icon);
+}
+
+.nav-icon-tab:not(.active):not(.open):not(:focus) .nav-icon {
+  color: rgba(255, 255, 255, 0.15);
+  filter: drop-shadow(0 1px 0 rgb(var(--nav-edge-rgb) / 0.34)) drop-shadow(0 -1px 0 rgba(0, 0, 0, 0.5));
+}
+
+/* ── Power menu ─────────────────────────────────────── */
+
+.power {
+  position: relative;
+}
+
+.power-menu {
+  position: absolute;
+  top: 44px;
+  right: -16px;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 340px;
+  padding: 10px;
+  border-radius: var(--card-radius);
+  background: rgb(var(--footer-rgb) / 0.94);
+  box-shadow: var(--shadow-card);
+}
+
+.power-item {
+  height: 56px;
+  padding: 0 20px;
+  border-radius: 8px;
+  font-family: var(--font-display);
+  font-size: var(--text-label);
+  font-weight: var(--nav-weight);
+  font-stretch: var(--display-width);
+  text-align: left;
+  text-transform: var(--display-transform);
+  letter-spacing: 1px;
+  transition:
+    background var(--dur-focus) var(--ease-focus),
+    color var(--dur-focus) var(--ease-focus);
+}
+
+.power-item:focus {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--color-accent);
+}
+
+/* Delete game (Select's game options) waiting for its second press. */
+.setting-row.danger {
+  color: #ff6b5a;
+}
+
+/* Power Off waiting for its second press. */
+.power-item.confirm {
+  color: #ff6b5a;
+  font-size: var(--text-body);
+}
+
+
+/* ── Sections ───────────────────────────────────────── */
+
+.section-label {
+  margin: 0;
+  height: 27px;
+  font-size: var(--text-label);
+}
+
+/* The rows' and grids' titles (All games, Favorites, More) heavier: DemiBold (Henry 2026-12-06; Regular before, then Medium). */
+.licensed-display .section-label {
+  font-weight: 600;
+}
+
+.recents {
+  position: absolute;
+  left: 36px;
+  top: 118px;
+}
+
+.recents-track {
+  margin-top: 11px;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--card-gap);
+  transition: transform var(--dur-focus) var(--ease-focus);
+}
+
+.recent-card {
+  flex: none;
+  display: block;
+  width: var(--card-w);
+  border-radius: var(--card-radius);
+  overflow: hidden;
+  box-shadow: var(--tile-shadow);
+  /* Anchored near the top: there is only ~11px above the row but ~55px below it. */
+  transform-origin: 50% 50px;
+  --pivot-y: calc(50% - 50px);
+  transition:
+    scale var(--dur-focus) var(--ease-focus),
+    box-shadow var(--dur-focus) var(--ease-focus);
+}
+
+.recent-card:focus {
+  position: relative;
+  z-index: 1;
+  scale: var(--focus-scale);
+  box-shadow: var(--shadow-tile-focus);
+}
+
+.recent-art {
+  position: relative;
+  overflow: hidden;
+  height: var(--card-art-h);
+  background: var(--color-card-footer);
+}
+
+.recent-no-art {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  font-size: var(--text-label);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+/* Frosted glass's edge: a 1px gradient line (--frost-stroke) round the inside, drawn by a layer of
+   its own whose middle is masked out (the mask is the layer's alone, so the blur still works).
+   Every card and tile has it, art or not (Henry 2026-12-07): over the art, the title strip and the
+   music cards' sliding footer, so each card is its own stacking context (isolation, below) and the
+   edge can't land on a neighbour the focused card grows over. */
+.recent-card::after,
+.app-tile::after,
+.wide-card::after,
+.side-bar-sort-button::after,
+.osk-close::after,
+.music-no-cover::after,
+.music-cover-none::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  padding: 1px;
+  border-radius: inherit;
+  background: var(--frost-stroke);
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+  pointer-events: none;
+}
+
+.recent-card::after,
+.app-tile::after,
+.wide-card::after {
+  z-index: 3;
+}
+
+.recent-card,
+.app-tile,
+.wide-card {
+  position: relative;
+  isolation: isolate;
+}
+
+/* No art yet: the whole card is frosted glass, its title over the art's place and its footer on
+   the same glass, so it reads as glass rather than a black hole. */
+.recent-card:has(.recent-no-art) {
+  position: relative;
+  /* Solid, no longer glass (Henry 2026-12-05); isolate keeps the grain (::before, z-index -1) inside. */
+  background: var(--card-fill-tab);
+  isolation: isolate;
+  box-shadow: var(--tile-shadow);
+}
+
+/* Paper over the glass (Henry 2026-12-05): his cardboard texture; only its fibres and flecks show, so
+   the glass keeps its colour. Under the title and the edge. */
+/* The title strip under a card with art too (an empty card's strip is on its own grain already). */
+.recent-card:not(:has(.recent-no-art)) .recent-footer {
+  position: relative;
+  isolation: isolate;
+}
+
+.licensed-noise :is(.osk-tray, .browser-bar, .recent-card:has(.recent-no-art), .recent-card:not(:has(.recent-no-art)) .recent-footer, .app-tile-name, .wide-card-title, .music-no-cover, .music-cover-none)::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  /* At its own size. The tile is its fibres as white and its flecks as black, each as see-through
+     as it was near the grey (private-assets: cardboard.webp), so it lies on the glass as it is. */
+  background: var(--noise) 0 0 / 800px 800px;
+  opacity: 0.38;
+  pointer-events: none;
+  /* Behind the card's content, over its own glass (isolation makes the card its stacking context). */
+  z-index: -1;
+}
+
+/* TEMPORARY (Henry 2026-12-06, trying the cards see-through): no grain on the tabs' cards. Delete to bring it back. */
+.licensed-noise :is(.recent-card:has(.recent-no-art), .recent-card:not(:has(.recent-no-art)) .recent-footer, .app-tile-name, .wide-card-title, .music-no-cover, .music-cover-none)::before {
+  display: none;
+}
+
+.recent-card:has(.recent-no-art):focus {
+  box-shadow: var(--shadow-tile-focus);
+}
+
+.recent-card:has(.recent-no-art) .recent-art,
+.recent-card:has(.recent-no-art) .recent-footer {
+  background: transparent;
+}
+
+/* No art: the title straight on the fade, kept clear of the card's edges. */
+.no-art-band {
+  width: 100%;
+  padding: 48px 24px;
+}
+
+/* Wide cards are shorter, so less room round it. */
+.app-tile-name .no-art-band,
+.wide-card-title .no-art-band {
+  padding: 24px;
+}
+
+/* Henry's empty-card look (2026-12-06), on the tall cards (games, posters) and the wide ones (apps,
+   collections): the name small at the top left in the display face, glowing white like a lit sign,
+   over a huge faint copy of it that runs off the card and fades downward. Sized by the card
+   (container units), so it sits the same on every size. Music's square covers keep theirs. */
+:is(.recent-no-art, .app-tile-name, .wide-card-title):has(> .no-art-band[data-title]) {
+  position: relative;
+  container-type: size;
+}
+
+.no-art-band[data-title] {
+  position: absolute;
+  left: 5.5%;
+  right: 5.5%;
+  top: 17cqh;
+  width: auto;
+  padding: 0;
+  /* The header bar's Bold (Marvin Visions Big Bold), as the mockups. */
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-stretch: var(--display-width);
+  text-transform: var(--display-transform);
+  letter-spacing: 0.5px;
+  line-height: 1.05;
+  font-size: min(8cqh, 40px);
+  text-align: left;
+  color: #fff;
+  text-shadow:
+    0 0 2px rgba(255, 255, 255, 0.45),
+    0 0 8px rgba(255, 255, 255, 0.3),
+    0 0 18px rgba(255, 255, 255, 0.17);
+}
+
+.no-art-band[data-title]::before {
+  content: attr(data-title);
+  position: absolute;
+  left: -2px;
+  top: -15cqh;
+  white-space: nowrap;
+  font-size: 19cqh;
+  line-height: 0.85;
+  color: rgba(255, 255, 255, 0.08);
+  text-shadow: none;
+  mask-image: linear-gradient(180deg, #000 25%, transparent 95%);
+  pointer-events: none;
+}
+
+/* pistonTV's own tools (Web Browser, Terminal, Files: AppTile's TOOL_ICONS) as empty cards, with a
+   line icon in the bottom right corner, lit as the name is (Henry 2026-12-06). */
+.app-tool-icon {
+  position: absolute;
+  right: 6%;
+  bottom: 9cqh;
+  width: 26cqh;
+  height: 26cqh;
+  fill: none;
+  stroke: #fff;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.85;
+  filter: drop-shadow(0 0 2px rgba(255, 255, 255, 0.45)) drop-shadow(0 0 8px rgba(255, 255, 255, 0.3)) drop-shadow(0 0 18px rgba(255, 255, 255, 0.17));
+  pointer-events: none;
+}
+
+/* Wide: shorter, so both larger against its height, and lower down. */
+:is(.app-tile-name, .wide-card-title) > .no-art-band[data-title] {
+  top: 36cqh;
+  font-size: min(12cqh, 40px);
+}
+
+:is(.app-tile-name, .wide-card-title) > .no-art-band[data-title]::before {
+  font-size: 38cqh;
+  top: -30cqh;
+}
+
+.recent-art img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* A card with only wide art: the image centred over a blurred copy of itself. */
+.recent-art .recent-art-backdrop {
+  position: absolute;
+  inset: 0;
+  filter: blur(26px) brightness(0.55);
+  transform: scale(1.3);
+}
+
+.recent-art .recent-art-centred {
+  position: relative;
+  object-fit: contain;
+}
+
+.recent-footer {
+  height: var(--card-footer-h);
+  padding: 0 6px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  /* The empty cards' colour, not black (Henry 2026-12-04; solid 2026-12-05). */
+  background: var(--card-solid-tab);
+}
+
+/* Cards with no logo slot (Video's, Music's): their title as far in as the game cards', whose
+   titles sit after the slot (6px in, the 30px slot, the 6px gap; Henry 2026-12-06). */
+.recent-footer:not(:has(> .recent-logo)) {
+  padding-left: 42px;
+}
+
+.recent-logo {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.recent-logo img {
+  max-width: 26px;
+  max-height: 24px;
+}
+
+.recent-text {
+  min-width: 0;
+  font-family: var(--font-body);
+}
+
+.recent-title {
+  font-size: var(--text-small);
+  font-weight: 700;
+  text-transform: var(--display-transform);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.recent-date {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: -1px;
+  font-size: var(--text-small);
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+/* The clock between the date and the time played, in the text's colour. */
+.recent-playtime-icon {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  margin-left: 3px;
+  background: currentColor;
+  mask-size: contain;
+  mask-repeat: no-repeat;
+  mask-position: center;
+}
+
+.favorites {
+  position: absolute;
+  left: 36px;
+  /* The Figma's 620: a selected Recents card (grown --focus-scale) still clears the label. Moved down
+     or up by however much taller or shorter the cards are than the design's (Slate's Density). */
+  top: calc(620px + var(--card-art-h) - 348.74px);
+  width: 1865.14px;
+}
+
+/* Nothing played recently: Favorite Apps takes the Recents row's place. */
+.favorites.no-recents {
+  top: 118px;
+}
+
+/* Favorite Apps where the Figma frame has it, then your game playlists' rows below it. */
+.home-lower {
+  position: absolute;
+  left: 36px;
+  /* As .favorites: down by however much taller the Recents cards are (Slate's Density). */
+  top: calc(620px + var(--card-art-h) - 348.74px);
+  width: 1865.14px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--section-gap);
+  padding-bottom: 45px;
+}
+
+.home-lower.no-recents {
+  top: 118px;
+}
+
+.home-lower .favorites {
+  position: static;
+  width: auto;
+}
+
+/* Recents as a grid: it and Favorite Apps stack down the page. */
+.home-flow {
+  position: absolute;
+  left: 36px;
+  top: 118px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--section-gap);
+  padding-bottom: 45px;
+}
+
+.favorites.flow {
+  position: static;
+}
+
+/* The Shelf (Settings → Theme, either theme, where ES-DE has scraped): the top row's game across the top of the screen,
+   behind the bar, fading into the page; the row starts over its lower part. */
+.home-flow.home-shelf {
+  padding-top: 330px;
+}
+
+/* The Shelf's caption, down the picture's open band between the bar and Recents: about the game on
+   the left (facts, synopsis, when it was played), its logo big on the right. */
+.shelf-caption {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1848px;
+  height: 310px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 80px;
+  pointer-events: none;
+  text-shadow: 0 2px 16px rgb(var(--base-rgb) / 0.6);
+  animation: spotlight-in 500ms var(--ease-focus) both;
+}
+
+.shelf-about {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 820px;
+}
+
+.shelf-facts {
+  margin: 0;
+  font-size: var(--text-body);
+  font-weight: 600;
+  white-space: pre;
+}
+
+/* A few lines of the description: whole sentences, cut at four lines at most. */
+.shelf-synopsis {
+  margin: 0;
+  font-size: var(--text-label);
+  line-height: 1.4;
+  opacity: 0.85;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+  overflow: hidden;
+}
+
+/* The game's name over its facts, in the display font's Bold. */
+.shelf-name {
+  margin: 0;
+  font-size: var(--text-title);
+  font-weight: 700;
+  line-height: 1.08;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+
+.shelf-mark {
+  flex: none;
+  display: flex;
+  justify-content: flex-end;
+  max-width: 760px;
+}
+
+.shelf-logo {
+  max-width: 680px;
+  max-height: 240px;
+  object-fit: contain;
+  object-position: right center;
+  filter: drop-shadow(0 4px 18px rgba(0, 0, 0, 0.55));
+  /* Shown once it has loaded, not drawn in piece by piece. */
+  opacity: 0;
+  transition: opacity 300ms var(--ease-focus);
+}
+
+.shelf-logo.in {
+  opacity: 1;
+}
+
+.shelf-title {
+  margin: 0;
+  max-width: 760px;
+  text-align: right;
+  font-size: calc(var(--text-display) * 1.3);
+  font-weight: 700;
+  line-height: 1.08;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+
+.home-shelf-picture {
+  position: absolute;
+  left: -36px;
+  top: -118px;
+  width: var(--stage-w);
+  height: 700px;
+  z-index: -1;
+  pointer-events: none;
+  /* The page is cut off just under the bar (96px down): fading in from there, not a hard edge. */
+  mask-image: linear-gradient(to bottom, transparent 96px, #000 230px, #000 55%, transparent 100%);
+}
+
+/* Apps, Home's favourites and More: four wide tiles filling the row, the card gap apart
+   (the tiles grow to fill it, keeping their shape). */
+.favorites-grid {
+  margin-top: 16px;
+  display: grid;
+  --tile-w: calc((1848px - (var(--tile-cols) - 1) * var(--card-gap)) / var(--tile-cols));
+  --tile-h: calc(var(--tile-w) * 239 / 426);
+  grid-template-columns: repeat(var(--tile-cols), var(--tile-w));
+  justify-content: space-between;
+  column-gap: var(--card-gap);
+  row-gap: var(--grid-row-gap);
+}
+
+.app-tile {
+  position: relative;
+  display: block;
+  width: var(--tile-w);
+  height: var(--tile-h);
+  border-radius: var(--tile-radius);
+  overflow: hidden;
+  box-shadow: var(--tile-shadow);
+  transition:
+    scale var(--dur-focus) var(--ease-focus),
+    box-shadow var(--dur-focus) var(--ease-focus);
+}
+
+.app-tile:focus {
+  position: relative;
+  z-index: 1;
+  scale: var(--focus-scale);
+  box-shadow: var(--shadow-tile-focus);
+}
+
+.app-tile img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* An app that isn't set up on this box: dimmed, with a label saying A sets it up. */
+.app-tile.needs-setup img {
+  opacity: 0.35;
+  filter: grayscale(0.6);
+}
+
+.app-setup-badge {
+  position: absolute;
+  left: 50%;
+  bottom: 18px;
+  transform: translateX(-50%);
+  padding: 6px 18px;
+  border-radius: 999px;
+  /* Outlined (Henry 2026-12-06; frosted taupe before): a 2px light edge on nothing. */
+  background: transparent;
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.5);
+  color: #fff;
+  font-size: var(--text-body);
+  white-space: nowrap;
+}
+
+.dialog-panel > .setting-list {
+  width: 100%;
+}
+
+/* ── Toast ──────────────────────────────────────────── */
+
+.toast {
+  position: absolute;
+  left: 50%;
+  bottom: 64px;
+  max-width: 1200px;
+  padding: 16px 32px;
+  border-radius: var(--card-radius);
+  background: var(--color-card-footer);
+  box-shadow: var(--shadow-card);
+  font-family: var(--font-body);
+  font-size: var(--text-body);
+  opacity: 0;
+  transform: translate(-50%, 20px);
+  transition:
+    opacity var(--dur-focus) var(--ease-focus),
+    transform var(--dur-focus) var(--ease-focus);
+  pointer-events: none;
+}
+
+.toast.visible {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+/* The buttons and what they do (R2), in a line along the bottom as ES-DE's help bar. */
+.controls-guide {
+  position: absolute;
+  left: 50%;
+  bottom: 15px;
+  z-index: 950;
+  /* Two lines, each centred. */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: 18px 40px;
+  /* The modals' glass and soft lift. */
+  border-radius: 40px;
+  background: rgb(var(--guide-rgb) / 0.5);
+  box-shadow:
+    0 2px 6px rgba(0, 0, 0, 0.18),
+    0 30px 90px rgba(0, 0, 0, 0.38);
+  backdrop-filter: blur(30px);
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, 20px);
+  transition:
+    opacity var(--dur-focus) var(--ease-focus),
+    transform var(--dur-focus) var(--ease-focus);
+}
+
+.controls-guide.visible {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+.controls-guide-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.controls-guide-row {
+  display: flex;
+  align-items: center;
+  gap: 36px;
+}
+
+.controls-guide-plus {
+  font-size: var(--text-label);
+  font-weight: 700;
+  opacity: 0.7;
+}
+
+.controls-guide .control-icon {
+  width: 40px;
+  height: 40px;
+}
+
+.controls-guide .control-icon.wide {
+  width: 60px;
+}
+
+.controls-guide-label {
+  margin-left: 4px;
+  font-size: var(--text-label);
+  letter-spacing: 0.04em;
+}
+
+/* ── Launch overlay ─────────────────────────────────── */
+
+.launch-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
   gap: 120px;
   background: rgb(var(--base-rgb) / 0.82);
   opacity: 0;
@@ -2824,6 +4124,26 @@ button {
   line-height: 2.3;
   letter-spacing: 0.04em;
   border-bottom: 1px solid var(--color-panel-line);
+}
+
+/* A part of a longer panel (Settings → Scraping's What to scrape), in line with the rows. */
+.settings-pane .settings-subheading {
+  margin: 28px 32px 0;
+  padding-top: 28px;
+  border-top: 1px solid var(--color-panel-line);
+  font-size: var(--text-large);
+  letter-spacing: 0.04em;
+}
+
+/* Straight above rows, with no words between: a gap, so a highlighted row doesn't touch it. */
+.settings-pane .settings-subheading + .setting-list {
+  margin-top: 16px;
+}
+
+/* Who's signed in, as they typed it. */
+.setting-account {
+  color: var(--color-accent);
+  text-transform: none;
 }
 
 .settings-pane .settings-help {
@@ -4746,6 +6066,7 @@ button {
   position: absolute;
   left: 50%;
   top: 50%;
+  transform: translate(-50%, -50%);
   pointer-events: none;
 }
 
@@ -6127,8 +7448,8 @@ button {
   color: var(--color-accent);
 }
 
-/* The media player loading or buffering: the launch overlay's figure eight, in the middle; a
-   trigger's skip said under it ("Rewinding 10 seconds"), its place kept with no spinner. */
+/* The media player loading or buffering: the piston, in the middle; a
+   trigger's skip said under it ("Rewinding 10 seconds"), its place kept with no piston. */
 .media-loading {
   position: absolute;
   inset: 0;
@@ -6144,7 +7465,7 @@ button {
 .media-loading-spin {
   display: grid;
   place-items: center;
-  height: 80px;
+  height: 140px;
 }
 
 .media-skip {
@@ -6640,16 +7961,6 @@ button {
 .claude-working-spin {
   position: relative;
   flex: none;
-  /* The figure eight at 1.2×: four radii and a dot across (~110px), two radii and a dot high. */
-  width: 120px;
-  height: 72px;
-}
-
-.claude-working-spin .spinner {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  transform: scale(1.2);
 }
 
 .claude-working-text {
@@ -10007,7 +11318,7 @@ button {
   }
 }
 
-/* A turning ring while it works; a tick in the accent once it's done. */
+/* The tick in the accent, once it's done. */
 .art-progress-icon {
   flex: none;
   width: 34px;
@@ -10015,22 +11326,8 @@ button {
   display: grid;
   place-items: center;
   border-radius: 50%;
-  border: 4px solid var(--color-panel-line);
-  border-top-color: var(--color-accent);
-  animation: art-progress-spin 0.9s linear infinite;
-  font-size: var(--text-small);
-}
-
-.art-progress.done .art-progress-icon {
-  border-color: transparent;
   background: var(--color-accent);
-  animation: none;
-}
-
-@keyframes art-progress-spin {
-  to {
-    transform: rotate(360deg);
-  }
+  font-size: var(--text-small);
 }
 
 .art-progress-text {
@@ -10067,6 +11364,111 @@ button {
 
 .art-progress.done .art-progress-bar {
   display: none;
+}
+
+/* The day's ScreenScraper lookups (LookupsLeft.tsx): a bar that empties as they're used, the next run's share paler. */
+.lookups-left {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 4px 32px 28px;
+  font-family: var(--font-body);
+  font-size: var(--text-body);
+}
+
+.lookups-left-text {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+
+.lookups-left-note {
+  font-size: var(--text-small);
+  letter-spacing: 0.04em;
+  opacity: 0.8;
+}
+
+.lookups-left-bar {
+  display: flex;
+  height: 14px;
+  border-radius: 7px;
+  overflow: hidden;
+  background: var(--color-panel-line);
+}
+
+.lookups-left-bar > span {
+  height: 100%;
+  background: var(--color-accent);
+  transition: width 0.3s ease;
+}
+
+.lookups-left-bar > .planned {
+  /* A few of 100,000 would be too thin to see. */
+  min-width: 6px;
+  background: rgb(var(--accent-rgb) / 0.45);
+}
+
+.lookups-left.low .lookups-left-bar > span:not(.planned) {
+  background: #e5484d;
+}
+
+/* The corner's overlay while ScreenScraper's at work: a pill. The piston leads; the lookups left are quieter, in
+   the text's own color (Henry 2026-12-29). */
+.art-progress.scraping {
+  min-width: 0;
+  padding: 8px 13px 8px 22px;
+  border-radius: 999px;
+}
+
+.scraping .art-progress-text {
+  gap: 9px;
+}
+
+.scraping .art-progress-bar {
+  width: 100%;
+}
+
+/* What it's doing, and how far it's got at the line's end; wide enough that the pill keeps its size as it counts. */
+.art-progress-line {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 20px;
+  min-width: 270px;
+  font-size: var(--text-small);
+  white-space: nowrap;
+}
+
+.art-progress-count {
+  font-variant-numeric: tabular-nums;
+  opacity: 0.7;
+}
+
+.lookups-ring {
+  --ring: color-mix(in srgb, currentColor 75%, transparent);
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-left: 4px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.lookups-ring::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(var(--ring) 0 var(--left), var(--color-panel-line) var(--left));
+  -webkit-mask: radial-gradient(circle, transparent 19.3px, #000 20.1px);
+  mask: radial-gradient(circle, transparent 19.3px, #000 20.1px);
+}
+
+.lookups-ring.low {
+  --ring: #e5484d;
 }
 
 /* The Video tab with nothing in it yet: Add videos opens Customize → Sources. */

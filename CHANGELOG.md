@@ -13,7 +13,7 @@ groups of `- ` points. Collect changes under `## Unreleased` until then.
 - **Arcade can split into its boards**, such as Model 2, NAOMI and CPS2, with one switch in Settings → Tabs.
 
 ### Your games' details
-- **ScreenScraper is built in.** Sign in with your own free ScreenScraper.fr account in Settings → Scraping, and pistonTV fetches each console game's story, year, players and rating, with its box, logo, fanart, screenshots, and cartridge or disc. Gameplay clips too, if you switch them on. Thank you to ScreenScraper and everyone who adds to it.
+- **ScreenScraper is built in.** Sign in with your own free ScreenScraper.fr account in Settings → Scraping, choose what to get and for which consoles, and pistonTV fetches each game's story, year, players and rating, with its box, logo, fanart, screenshots, and cartridge or disc. Gameplay clips too, if you switch them on. Thank you to ScreenScraper and everyone who adds to it.
 - **Fix its details**, on a console game's Start menu, picks the right game when it's been taken for another.
 
 ### Piston AI
@@ -25,6 +25,7 @@ groups of `- ` points. Collect changes under `## Unreleased` until then.
 - **Find out why a game won't start.** pistonTV says what's wrong if it can tell, and Piston AI can look further or try another emulator.
 
 ### Things to look at
+- **A loader of our own.** The piston from pistonTV's logo runs on its crank while a game launches, a video loads or a search is on, in your theme's colors.
 - **Console Museum**, a new screensaver: over 100 consoles, handhelds, computers and arcade cabinets, each with its story. Show them all, or only the systems you have games for.
 - **Physical media**, a new look for your games: the box with its disc, cartridge, tape or card, each in its real size and color. Or choose Media only. Settings → Theme → Game art, with the List or Cover grid layout.
 - **A different TV each time.** Your games now play on more than 30 televisions, matched to their decade: a wood console or an orange Videosphere for the 70s, a Trinitron for the 90s, a rollable OLED for today. Open a console's tab and one is picked for you.

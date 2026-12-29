@@ -150,15 +150,21 @@ export const OWN_TABS = CONSOLE_TABS.filter((tab) => !isBoardTab(tab))
 
 /** Every console's games. One that can't be read has none, and doesn't take the others with it. */
 export async function allGames(config: Config): Promise<EmulatedGame[]> {
-  const lists = await Promise.all(
-    OWN_TABS.map((tab) =>
-      SYSTEMS[tab].games(config).catch((err): EmulatedGame[] => {
+  return (await gamesByConsole(config)).flatMap((console) => console.games)
+}
+
+/** Every console's games (Arcade's boards together), by its tab. */
+export function gamesByConsole(config: Config): Promise<{ id: string; label: string; games: EmulatedGame[] }[]> {
+  return Promise.all(
+    OWN_TABS.map(async (tab) => ({
+      id: tab,
+      label: tabLabel(tab),
+      games: await SYSTEMS[tab].games(config).catch((err): EmulatedGame[] => {
         console.error(`steamtv: reading the ${tab} games failed:`, err)
         return []
       })
-    )
+    }))
   )
-  return lists.flat()
 }
 
 /** Dev aid: every tab shows, its emulator there or not (index.ts). */

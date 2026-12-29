@@ -194,7 +194,19 @@ Press **Start** on a console game for its options:
 
 pistonTV finds covers on its own: from RetroArch's thumbnail collection, and from [SteamGridDB](https://www.steamgriddb.com/) once you add a free SteamGridDB key in **Settings → Scraping**. A game without a cover shows its name until it has one.
 
-For each game's story, year, players and rating, with its box, logo, screenshots and cartridge or disc, sign in to [ScreenScraper](https://www.screenscraper.fr/) in **Settings → Scraping**. It's free, with an account of your own. pistonTV looks your games up in the background, up to your account's daily limit, and carries on the next day with any that are left. Turn on **Get gameplay clips** there for a clip of each game too, about 5 MB apiece. If it takes a game for another one, press Start on the game and choose **Fix its details**.
+For each game's story, year, players and rating, with its box, logo, screenshots and cartridge or disc, sign in to [ScreenScraper](https://www.screenscraper.fr/) in **Settings → Scraping**. It's free, with an account of your own.
+
+Nothing is looked up until you say so:
+
+1. Under **What to scrape**, switch off anything you don't need. A game's story, facts and rating take one lookup together, and each kind of picture is one more. **Gameplay clips** are off to begin with, at about 5 MB a game.
+2. Open **Choose consoles to scrape** to pick which ones it's for. For just a few, choose **None**, then switch those on.
+3. Choose **Start scraping**. It says how many games there are, and the most lookups they could take. Or switch on **Automatic scraping**: it starts straight away, and looks up new games as you add them.
+
+pistonTV works through them in the background, up to your account's daily limit, and carries on the next day with any that are left. The bar at the top shows how many of today's lookups you have left, when they start over, and how much the next run could take. While pistonTV scrapes, the corner of the screen shows how far it's got, with the lookups left in a ring at the end: **83k** is 83,000 and something.
+
+**Stop scraping**, or switching **Automatic scraping** off, stops it after the game it's on. What it's fetched stays.
+
+If it takes a game for another one, press Start on the game and choose **Fix its details**.
 
 ## Finding your games
 

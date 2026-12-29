@@ -768,14 +768,30 @@ export interface CollectionRow {
   aside?: boolean
 }
 
+/** What can be scraped for a game: its words (they come with its one lookup), and each kind of picture or clip (a lookup each). */
+export type ScrapeItem = 'details' | 'rating' | 'covers' | 'marquees' | 'screenshots' | 'titlescreens' | 'fanart' | 'physicalmedia' | 'videos'
+
+/** What scraping would do, as it's set: each console's games and how many still need something, and the most lookups those chosen would take. */
+export interface ScrapePlan {
+  consoles: { id: string; label: string; games: number; left: number }[]
+  games: number
+  lookups: number
+}
+
 /** How ScreenScraper is getting on (Settings → Scraping). */
 export interface ScraperStatus {
   /** This build may use it (it has pistonTV's own credentials). */
   available: boolean
   /** Who's signed in. */
   user: string | null
-  /** Gameplay clips are fetched too. */
-  clips: boolean
+  /** It scrapes by itself: every game that's missing something, and new ones as they're added. */
+  auto: boolean
+  /** Under way: by itself, or started by hand and neither done nor stopped. */
+  on: boolean
+  /** What it gets for each game. */
+  items: ScrapeItem[]
+  /** The consoles it's for (their tabs' ids); null for all. */
+  consoles: string[] | null
   working: boolean
   /** Why it stopped: a wrong password, the day's lookups used up, the site too busy, this version turned away, or no answer. */
   trouble: 'login' | 'quota' | 'closed' | 'busy' | 'refused' | 'offline' | null
@@ -786,6 +802,8 @@ export interface ScraperStatus {
   /** The account's lookups today, and how many it may have. */
   today?: number
   perDay?: number
+  /** When they start over (ms): midnight in France. */
+  resetsAt?: number
 }
 /** A game on ScreenScraper that one of yours might be. */
 export interface ScraperMatch {
@@ -1386,10 +1404,18 @@ export interface SteamTvApi {
   scraper: {
     status(): Promise<ScraperStatus>
     onStatus(callback: (status: ScraperStatus) => void): () => void
-    /** Checks the account, keeps it and starts; throws in words for the person. */
+    /** Checks the account and keeps it (nothing's fetched until it's started); throws in words for the person. */
     signIn(user: string, password: string): Promise<ScraperStatus>
     signOut(): Promise<ScraperStatus>
-    setClips(on: boolean): Promise<ScraperStatus>
+    /** The same, with the account's lookups asked for again if they aren't known, or were a while ago. */
+    refresh(): Promise<ScraperStatus>
+    /** Scraping by itself, on or off (off stops it). */
+    setAuto(on: boolean): Promise<ScraperStatus>
+    /** Goes through the games once, or stops (what's been fetched stays). */
+    setOn(on: boolean): Promise<ScraperStatus>
+    /** What to get, or for which consoles (null: all). */
+    setOptions(change: { items?: ScrapeItem[]; consoles?: string[] | null }): Promise<ScraperStatus>
+    plan(): Promise<ScrapePlan>
     /** What a game's matched to, and whether matching it can be offered. */
     match(id: string): Promise<{ offered: boolean; name?: string; none?: boolean }>
     matches(id: string, query?: string): Promise<ScraperMatch[]>

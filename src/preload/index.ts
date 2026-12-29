@@ -409,7 +409,11 @@ const api: SteamTvApi = {
     },
     signIn: (user, password) => ipcRenderer.invoke('scraper:signIn', user, password),
     signOut: () => ipcRenderer.invoke('scraper:signOut'),
-    setClips: (on) => ipcRenderer.invoke('scraper:setClips', on),
+    refresh: () => ipcRenderer.invoke('scraper:refresh'),
+    setAuto: (on) => ipcRenderer.invoke('scraper:setAuto', on),
+    setOn: (on) => ipcRenderer.invoke('scraper:setOn', on),
+    setOptions: (change) => ipcRenderer.invoke('scraper:setOptions', change),
+    plan: () => ipcRenderer.invoke('scraper:plan'),
     match: (id) => ipcRenderer.invoke('scraper:match', id),
     matches: (id, query) => ipcRenderer.invoke('scraper:matches', id, query),
     choose: (id, match) => ipcRenderer.invoke('scraper:choose', id, match)

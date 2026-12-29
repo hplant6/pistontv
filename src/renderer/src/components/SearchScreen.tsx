@@ -13,7 +13,7 @@ import { AppTile } from './AppTile'
 import { askClaudeApp } from './ClaudeApp'
 import { MUSIC_HOLD_EVENT } from '../music/musicEvents'
 import { CollectionGrid } from './CollectionGrid'
-import { Spinner } from './LaunchOverlay'
+import { PistonLoader } from './PistonLoader'
 import { OnScreenKeyboard } from './Keyboard'
 import { toast } from './Toast'
 import { HOME_CHANGED_EVENT } from '../screens/Settings'
@@ -515,7 +515,7 @@ function Search({
       </div>
       {loading && (
         <div className="search-loading" aria-label="Searching">
-          <Spinner />
+          <PistonLoader height={140} />
         </div>
       )}
       {typing && (
