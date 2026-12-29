@@ -13,7 +13,7 @@ groups of `- ` points. Collect changes under `## Unreleased` until then.
 - **Arcade can split into its boards**, such as Model 2, NAOMI and CPS2, with one switch in Settings → Tabs.
 
 ### Your games' details
-- **ScreenScraper is built in.** Sign in with your own free ScreenScraper.fr account in Settings → Artwork, and pistonTV fetches each console game's story, year, players and rating, with its box, logo, fanart, screenshots, and cartridge or disc. Gameplay clips too, if you switch them on. Thank you to ScreenScraper and everyone who adds to it.
+- **ScreenScraper is built in.** Sign in with your own free ScreenScraper.fr account in Settings → Scraping, and pistonTV fetches each console game's story, year, players and rating, with its box, logo, fanart, screenshots, and cartridge or disc. Gameplay clips too, if you switch them on. Thank you to ScreenScraper and everyone who adds to it.
 - **Fix its details**, on a console game's Start menu, picks the right game when it's been taken for another.
 
 ### Piston AI
@@ -21,7 +21,7 @@ groups of `- ` points. Collect changes under `## Unreleased` until then.
 - **Eight robot voices**, from Bolt, the old-school one, to Aria, who sings, and Baron, a villain with an echo.
 - **Local AI.** Run it on the box itself: private, with no account. Pick a model from a chart of the ones we've tested and pistonTV installs it. For graphics cards with 8 GB or more. It's new, so please tell us how it goes.
 - **Change pistonTV by asking.** "Only show consoles from the 90s", "make it feel like 1985", "add this game to Co-op Night". Say "put it back" to undo it.
-- **Setups.** Save your tabs, looks and sound under a name, and say the name to go back to them.
+- **Saved configurations.** Save your tabs, looks and sound under a name, and say the name to go back to them.
 - **Find out why a game won't start.** pistonTV says what's wrong if it can tell, and Piston AI can look further or try another emulator.
 
 ### Things to look at
