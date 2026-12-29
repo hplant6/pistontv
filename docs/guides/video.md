@@ -10,13 +10,13 @@ Watch your own films and shows from pistonTV: from folders on this TV or a drive
 | **What you see** | The file's name, and a still from the video or your own poster | Posters, summaries, cast and ratings, found for you |
 | **Best for** | A few videos, or trying it out | A big collection, watched in more than one room |
 
-You can use either, or both at once. Both are set up in the Video tab's **Customize → Sources**, and in **Settings → General**.
+You can use either, or both at once. Both are set up in the Video tab's **Customize → Sources**, and in **Settings → Library**.
 
 ## Add a folder
 
 **Videos on this TV** is always there: copy videos into `~/Videos` and they show up by themselves. To add another folder:
 
-1. Open the Video tab's **Customize → Sources**, or **Settings → General**, and choose **Add a folder**.
+1. Open the Video tab's **Customize → Sources**, or **Settings → Library**, and choose **Add a folder**.
 2. Open the folder you want, then choose **Add** at the top. Folders inside it are included.
 
 pistonTV looks for new videos every minute or so. **Look for new videos now** does it straight away.
@@ -29,7 +29,7 @@ To stop showing a folder, choose it and press **A** twice. The videos stay where
 
 ## Connect your server
 
-1. Open **Settings → General → Connect your media library**.
+1. Open **Settings → Library → Emby & Jellyfin**.
 2. pistonTV looks for Emby and Jellyfin servers on your network and lists them. Pick yours. If it isn't there (it's somewhere else, or your network hides it), choose **Add a server by its address** and type its address, such as `192.168.1.38` (port 8096 unless you add another).
 3. Type your user name, then your password, on pistonTV's keyboard.
 

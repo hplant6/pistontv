@@ -8639,6 +8639,11 @@ button {
   color: var(--color-accent);
 }
 
+/* In Settings → Library their panels are the page's own, spaced as the rest. */
+.settings-pane :is(.video-sources, .music-sources) {
+  display: contents;
+}
+
 /* Music sources inside the Music tab's grid: its groups at a readable width. */
 .side-grid .music-sources {
   max-width: 1200px;

@@ -653,7 +653,7 @@ function consoleCounts(config: Config): Promise<number[]> {
   return Promise.all(CONSOLE_TABS.map((tab) => SYSTEMS[tab].games(config).then((games) => games.length, () => 0)))
 }
 
-/** Settings → Consoles and first-run setup: the games folder, where it came from, and each console found in it. */
+/** Settings → Library and first-run setup: the games folder, where it came from, and each console found in it. */
 ipcMain.handle('consoles:status', async (): Promise<ConsoleStatus> => {
   const config = await loadConfig()
   const root = romRoot(config)

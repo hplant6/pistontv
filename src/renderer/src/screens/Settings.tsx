@@ -1,4 +1,4 @@
-import { ConsolesSettings } from '../components/ConsoleSetup'
+import { LibrarySettings } from '../components/LibrarySettings'
 import { useEffect, useRef, useState, type ReactNode, useLayoutEffect } from 'react'
 import { setShelf, setShelfPicture, shelfOn, type ShelfPicture, THEME_CHANGED_EVENT, useEsde, useShelfPicture } from '../theme'
 import type { BackdropStyle, BackdropTime, MuseumShows, RecentsTab, ScreensaverClockSpot, ScreensaverSources, ScreensaverStyle, MusicKind, Settings as SettingsData, SteamLayout } from '../../../shared/types'
@@ -43,7 +43,6 @@ import { toast } from '../components/Toast'
 import { LivingPanels, SETTINGS_PANELS } from '../components/LivingPanels'
 import { GamePlaylistsSettings, HomePlaylistsSettings } from '../components/GamePlaylists'
 import { ActionRow } from '../components/GooglePhotos'
-import { openMusicCustomize } from '../music/musicCustomize'
 import { useClaudeReady, useMusicFavorites } from '../music/favorites'
 import { BG_ALBUM, BG_LIBRARY, BG_LIKED, BG_STATION } from '../../../shared/backgroundMusic'
 import { PistonLogo } from '../components/PistonLogo'
@@ -160,11 +159,12 @@ const FAVORITES_LAYOUTS: { id: SteamLayout; name: string; detail: string }[] = [
 /** The included playlists, in the order Settings lists them before yours. */
 const INCLUDED_ORDER = ['retro', 'zabriskie']
 
-type Category = 'general' | 'theme' | 'tabs' | 'consoles' | 'home' | 'sounds' | 'screensaver' | 'performance' | 'controls' | 'network' | 'scraping' | 'help'
+type Category = 'general' | 'theme' | 'tabs' | 'library' | 'home' | 'sounds' | 'screensaver' | 'performance' | 'controls' | 'network' | 'scraping' | 'help'
 
 const CATEGORIES: { id: Category; name: string }[] = [
   { id: 'general', name: 'General' },
   { id: 'theme', name: 'Theme' },
+  { id: 'library', name: 'Library' },
   { id: 'tabs', name: 'Tabs' },
   { id: 'home', name: 'Home' },
   { id: 'performance', name: 'Performance' },
@@ -173,7 +173,6 @@ const CATEGORIES: { id: Category; name: string }[] = [
   { id: 'sounds', name: 'Audio' },
   { id: 'network', name: 'Network' },
   { id: 'scraping', name: 'Scraping' },
-  { id: 'consoles', name: 'Consoles' },
   { id: 'help', name: 'Help' }
 ]
 
@@ -827,7 +826,7 @@ export function Settings({ onNavigate }: { onNavigate: (screen: Screen) => void 
       </>
     ),
     tabs: <TabsSettings />,
-    consoles: <ConsolesSettings />,
+    library: <LibrarySettings />,
     home: (
       <>
         <ShelfSettings />
@@ -897,13 +896,12 @@ export function Settings({ onNavigate }: { onNavigate: (screen: Screen) => void 
           <p className="settings-help">Your music, played quietly while you browse; it pauses during games and steps aside when you play something in the Music tab. Any album or playlist there can be set as background music too.</p>
           <div className="setting-list" data-focus-memory="settings-music">
             {musicChoices('music')}
-            {/* Where the library comes from: the Music tab's Customize → Sources. */}
             <ActionRow
               label="Music sources"
-              detail="Music tab → Customize → Sources"
+              detail="Where your music comes from, in Settings → Library"
               onSelect={() => {
-                openMusicCustomize('sources')
-                onNavigate('music')
+                const library = document.getElementById('settings-category-library')
+                if (library) focus(library)
               }}
             />
           </div>

@@ -256,7 +256,7 @@ export const DEFAULT_EMULATORS: Record<string, { name: string; core?: string }> 
   jaguar: { name: 'BigPEmu' }
 }
 
-/** A console's emulator as Settings → Consoles names it: "DuckStation", "RetroArch (Flycast)". */
+/** A console's emulator as Settings → Library names it: "DuckStation", "RetroArch (Flycast)". */
 export function emulatorName(tab: string): string {
   if (tab === 'neogeo') return 'RetroArch (FinalBurn Neo)'
   if (tab === 'arcade') return 'MAME and the arcade emulators'

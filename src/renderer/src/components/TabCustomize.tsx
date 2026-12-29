@@ -62,7 +62,7 @@ interface Props {
   }[];
   /** A tab's own pages, between Lists and Backdrop (Music's Player and Sources). */
   pages?: { id: string; name: string; content: ReactNode }[];
-  /** Open on this page instead of Lists (Settings → Audio → Music sources). */
+  /** Open on this page instead of Lists (the Video tab’s Add videos opens Sources). */
   startPage?: string;
 }
 

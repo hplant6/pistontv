@@ -8,7 +8,7 @@ import { MediaServerSettings } from './MediaServerSettings'
 import { toast } from './Toast'
 
 // Video sources: where the Video tab's films and shows come from, and how to add more. One screen
-// with two doors (the Video tab's Customize → Sources, and Settings → General), as Music's is.
+// with two doors (the Video tab's Customize → Sources, and Settings → Library), as Music's is.
 // Folders of your own (~/Videos, always, and any added: on this TV, a drive or a share) beside the
 // Emby and Jellyfin servers signed in to, each said plainly: what it is, and why you'd want one.
 
@@ -29,7 +29,7 @@ function changed(): void {
   refreshTabs()
 }
 
-/** `inSettings`: Settings → General, where the headings say they're the Video tab's. */
+/** `inSettings`: Settings → Library, where the heading says it's for videos, and the servers have their own place. */
 export function VideoSources({ inSettings = false }: { inSettings?: boolean }) {
   const [folders, setFolders] = useState<LocalVideoFolder[] | null>(null)
   const [picking, setPicking] = useState(false)
@@ -49,7 +49,7 @@ export function VideoSources({ inSettings = false }: { inSettings?: boolean }) {
   return (
     <div className="video-sources">
       <div className="settings-group">
-        <h3 className="settings-heading display">{inSettings ? 'Video: your folders' : 'Your folders'}</h3>
+        <h3 className="settings-heading display">{inSettings ? 'Video folders' : 'Your folders'}</h3>
         <p className="settings-help">
           Videos in these folders show up in the Video tab, named from their files. Episodes are put together into shows when they’re named like “Show S01E02”,
           or sit in a “Season 1” folder. A poster.jpg beside a video becomes its cover; otherwise pistonTV takes a still from it.
@@ -89,16 +89,7 @@ export function VideoSources({ inSettings = false }: { inSettings?: boolean }) {
           />
         </div>
       </div>
-      <MediaServerSettings
-        heading={inSettings ? 'Video: Emby & Jellyfin' : 'Emby & Jellyfin'}
-        help={
-          <p className="settings-help">
-            Emby and Jellyfin are free apps you run on a computer or NAS that keep your films and shows organised: posters, descriptions and episode guides
-            found for you, and what you’ve watched remembered on every screen, phones too. Have one already? Sign in and everything on it shows up in the Video tab,
-            beside your folders. You don’t need one: folders work on their own.
-          </p>
-        }
-      />
+      {!inSettings && <EmbyJellyfin />}
       {picking && (
         <OverStage>
           <FilePicker
@@ -119,5 +110,21 @@ export function VideoSources({ inSettings = false }: { inSettings?: boolean }) {
         </OverStage>
       )}
     </div>
+  )
+}
+
+/** The media servers, with what they are and why you'd want one. */
+export function EmbyJellyfin() {
+  return (
+    <MediaServerSettings
+      heading="Emby & Jellyfin"
+      help={
+        <p className="settings-help">
+          Emby and Jellyfin are free apps you run on a computer or NAS that keep your films and shows organised: posters, descriptions and episode guides
+          found for you, and what you’ve watched remembered on every screen, phones too. Have one already? Sign in and everything on it shows up in the Video tab,
+          beside your folders. You don’t need one: folders work on their own.
+        </p>
+      }
+    />
   )
 }

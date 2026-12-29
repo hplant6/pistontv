@@ -10,7 +10,7 @@ The library looks for new music when the Music tab opens, and every so often. Tw
 
 ## 1. Add your music
 
-Choose **+ Add music** at the bottom of the Music tab's list, or the tab's **Customize → Sources** (Settings → Audio → **Music sources** opens it). Both are the same screen.
+Choose **+ Add music** at the bottom of the Music tab's list, or the tab's **Customize → Sources**. The same choices are in **Settings → Library**.
 
 | Where | How |
 |---|---|
@@ -18,7 +18,7 @@ Choose **+ Add music** at the bottom of the Music tab's list, or the tab's **Cus
 | **Send from your phone** | Scan the code with your phone's camera (on the same Wi-Fi), then pick songs. They land in `~/Music/From your phone` |
 | **Drives** | Plug in a USB drive or SD card. It's played from the drive while it's plugged in |
 | **Network shares** | Music on another computer or a NAS. See below |
-| **Your media server** | The music libraries on your Emby or Jellyfin server, once you've signed in under **Settings → General → Connect your media library** |
+| **Your media server** | The music libraries on your Emby or Jellyfin server, once you've signed in under **Settings → Library → Emby & Jellyfin** |
 
 Each drive, share and server has a switch, so you can leave one out of your library. Folders that belong to games and emulators (such as `roms`, `emulation`, `steamapps` or `retroarch`) are skipped, so a game drive's sound effects don't turn up as music.
 

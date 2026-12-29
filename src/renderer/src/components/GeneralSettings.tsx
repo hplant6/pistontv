@@ -3,7 +3,6 @@ import type { IntroSettings, LocationSettings, SystemUpdate, TemperatureUnit, Up
 import { OverStage } from './GooglePhotos'
 import { LocationDialog, WEATHER_CHANGED_EVENT } from './LocationDialog'
 import { OPEN_UPDATE_EVENT } from './UpdateDialog'
-import { VideoSources } from './VideoSources'
 import { FilePicker } from './FilePicker'
 import { RemoveFileRow } from './RemoveBackdrop'
 import { toast } from './Toast'
@@ -133,7 +132,6 @@ export function GeneralSettings() {
 
   return (
     <>
-      <VideoSources inSettings />
       <div className="settings-group">
         <h3 className="settings-heading display">Weather</h3>
         <p className="settings-help">The town pistonTV shows the weather for, in the top bar and on the screensaver. It’s guessed until you choose one.</p>

@@ -194,7 +194,7 @@ export function CombinedTabDialog({ tab, onClose }: { tab: CustomTab | null; onC
               ))}
             </Fragment>
           ))}
-          {offered?.length === 0 && <p className="settings-help">No consoles with games yet. Settings → Consoles shows where pistonTV looks.</p>}
+          {offered?.length === 0 && <p className="settings-help">No consoles with games yet. Settings → Library shows where pistonTV looks.</p>}
         </div>
         {!tab && (
           <div className="combined-tab-actions">

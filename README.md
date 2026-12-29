@@ -110,7 +110,7 @@ Each console's tab shows that console turning slowly at the top of its list on t
 - It runs on Claude, Codex or a model of your own. **Local AI** runs on the box: private, with no account
 
 **Video and music**
-- **Video:** your Emby and Jellyfin libraries, played full screen in pistonTV, with a choice of audio and subtitles, and your place saved back to the server (**Settings → General → Connect your media library**)
+- **Video:** your Emby and Jellyfin libraries, played full screen in pistonTV, with a choice of audio and subtitles, and your place saved back to the server (**Settings → Library → Emby & Jellyfin**)
 - **Music:** one library from the box, USB drives, network shares, your phone and your media server, with a visualizer on Now playing. **Ambient** (Chris Zabriskie) and **Retro** (chiptunes from OpenGameArt) come with it
 - **Background music**, with **ambience** under it (rain, crickets, ocean waves, birdsong), each with its own volume
 

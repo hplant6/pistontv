@@ -4,11 +4,12 @@ import { FilePicker } from '../components/FilePicker'
 import { ActionRow, OverStage } from '../components/GooglePhotos'
 import { toast } from '../components/Toast'
 import { ToggleRow } from '../components/ToggleRow'
+import { HOME_CHANGED_EVENT } from '../screens/Settings'
 import { PhoneUpload } from './PhoneUpload'
 import { AddShare } from './AddShare'
 
 // Music sources: where the library's music comes from, and how to add more. One screen with
-// two doors (the Music tab's + Add music, and Settings → Music), so there's never a question
+// two doors (the Music tab's + Add music, and Settings → Library), so there's never a question
 // of which is the real one. This TV's own folder (~/Music: copy songs or albums in from a
 // drive), drives (each with Include in library: a games-only drive can be left out), network
 // shares, and media servers signed in to for the Media tab (their music libraries).
@@ -42,7 +43,9 @@ function useSources(): { sources: MusicSource[] | null; status: MusicIndexStatus
 
 const counts = (s: MusicSource): string => (s.songs ? `${s.albums.toLocaleString()} ${s.albums === 1 ? 'album' : 'albums'} · ${s.songs.toLocaleString()} songs` : 'No music found yet')
 
-export function MusicSources() {
+/** `inSettings`: Settings → Library, where the headings say they're for music. */
+export function MusicSources({ inSettings = false }: { inSettings?: boolean }) {
+  const titled = (own: string, there: string): string => (inSettings ? there : own)
   const { sources, status, reload } = useSources()
   const [copying, setCopying] = useState(false)
   const [phone, setPhone] = useState(false)
@@ -51,6 +54,11 @@ export function MusicSources() {
   const [signedIn, setSignedIn] = useState<{ name: string; host: string; share: string; mounted: boolean }[]>([])
   const reloadShares = useCallback(() => void window.steamtv.music.shares.list().then(setSignedIn).catch(() => setSignedIn([])), [])
   useEffect(() => reloadShares(), [reloadShares])
+  // A media server signed in to or out of (on the same page, in Settings).
+  useEffect(() => {
+    window.addEventListener(HOME_CHANGED_EVENT, reload)
+    return () => window.removeEventListener(HOME_CHANGED_EVENT, reload)
+  }, [reload])
   const here = sources?.find((s) => s.kind === 'folder')
   const drives = sources?.filter((s) => s.kind === 'drive') ?? []
   const shares = sources?.filter((s) => s.kind === 'network') ?? []
@@ -78,7 +86,7 @@ export function MusicSources() {
     <div className="music-sources">
       {reading && <p className="settings-help music-sources-reading">{reading}</p>}
       {group(
-        'On this TV',
+        titled('On this TV', 'Music on this TV'),
         'Songs copied to this TV stay when the drive they came from is unplugged. Anything put in ~/Music (in Desktop Mode, or over the network) shows up too.',
         <>
           {here && <ActionRow label="Music on this TV" detail={counts(here)} onSelect={() => setCopying(true)} />}
@@ -88,13 +96,13 @@ export function MusicSources() {
         'music-sources-here'
       )}
       {group(
-        'Drives',
+        titled('Drives', 'Music on drives'),
         drives.length ? 'Played from the drive while it’s plugged in. Leave out a drive that only has games: its sound effects aren’t music.' : 'Plug in a USB drive or SD card with music on it: it shows up here, and in your library.',
         drives.map((d) => <ToggleRow key={d.path} label={d.name} detail={d.included ? counts(d) : 'Left out'} on={d.included} onToggle={() => include(d)} />),
         'music-sources-drives'
       )}
       {group(
-        'Network shares',
+        titled('Network shares', 'Music on your network'),
         'Music on another computer or a NAS, played over your network.',
         <>
           {shares.map((s) => (
@@ -120,11 +128,11 @@ export function MusicSources() {
         </>,
         'music-sources-shares'
       )}
-      {group(
-        'Your media server',
+      {(!inSettings || servers.length > 0) && group(
+        titled('Your media server', 'Music from Emby & Jellyfin'),
         servers.length
           ? 'Music from Emby or Jellyfin, signed in to for the Video tab: played from the server, with your own.'
-          : 'Sign in to Emby or Jellyfin in Settings → General: its music shows up here, and in your library, once the server has a music library.',
+          : 'Sign in to Emby or Jellyfin in Settings → Library: its music shows up here, and in your library, once the server has a music library.',
         servers.map((s) =>
           s.libraries === 0 ? (
             <ActionRow key={s.path} label={s.name} detail="No music library on this server yet" onSelect={() => toast(`Add a music library on ${s.name}, then look for new music here`)} />
@@ -135,7 +143,7 @@ export function MusicSources() {
         'music-sources-servers'
       )}
       {group(
-        'Library',
+        titled('Library', 'Look for new music'),
         'pistonTV looks for new music when the Music tab opens, and every so often.',
         <ActionRow label="Look for new music now" detail={reading || 'Reads every source again'} onSelect={() => void window.steamtv.music.rescan()} />,
         'music-sources-rescan'

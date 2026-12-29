@@ -352,7 +352,7 @@ function ConsolesSlide({ onChoose }: { onChoose: () => void }) {
       title="Your consoles"
       intro="Each console gets its own tab once it has games and its emulator. EmuDeck sets both up; pistonTV finds its folder, or choose your own."
     >
-      <ConsoleSetup onChoose={onChoose} list={false} />
+      <ConsoleSetup onChoose={onChoose} />
     </Page>
   )
 }

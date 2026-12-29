@@ -204,7 +204,7 @@ Background sound plays in two layers: music, with **ambience** under it. Both ar
 - **Add a sound** copies an audio file from a USB drive, SD card or the box into the `Ambience` folder of your music (`~/Music/Ambience`), to choose under Ambience.
 - **Volume**, at the top, has a slider for **Music** and one for **Ambience** (0 to 100: A picks one up, left and right set it). Ambience's is dimmed while it's set to **None**.
 - **Background music** is there too: see [The Music tab](music.md).
-- **Music sources**, at the bottom of Background music, opens the Music tab's **Customize** on **Sources**: where your music comes from.
+- **Music sources**, at the bottom of Background music, goes to **Settings → Library**, which has where your music comes from.
 
 ## The intro
 

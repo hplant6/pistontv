@@ -990,7 +990,7 @@ export interface Playlist {
 }
 
 /** What a file browser shows besides folders: audio (music), pictures and videos (backdrops), or everything (the Files app). */
-/** The games folder and the consoles found in it (Settings → Consoles). */
+/** The games folder and the consoles found in it (Settings → Library). */
 export interface ConsoleStatus {
   /** The folder holding a folder per console (roms/psx, roms/snes...). */
   root: string
@@ -1748,7 +1748,7 @@ export interface SteamTvApi {
     /** A remote's Menu tapped while the screen is open: talk. */
     onTalk(callback: () => void): () => void
   }
-  /** Your consoles (Settings → Consoles, first-run setup): the games folder and what's in it. */
+  /** Your consoles (Settings → Library, first-run setup): the games folder and what's in it. */
   consoles: {
     status(): Promise<ConsoleStatus>
     /** The games folder chosen, or null to find it again (EmuDeck's, else an Emulation/roms folder). */

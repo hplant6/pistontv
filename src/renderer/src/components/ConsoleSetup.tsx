@@ -8,7 +8,7 @@ import { toast } from './Toast'
 
 // Your consoles (Henry 2026-12-13): the games folder pistonTV reads (EmuDeck's, one found, or one chosen), each
 // console found in it and whether its emulator's there, and, without EmuDeck, how to get it. In first-run setup
-// (Onboarding's Consoles slide) and Settings → Consoles.
+// (Onboarding's Consoles slide) and Settings → Library.
 
 /** Fired when the games folder changes, so whatever shows it asks again. */
 export const CONSOLES_CHANGED_EVENT = 'steamtv:consoles-changed'
@@ -64,12 +64,21 @@ function Panel({ on, title, children }: { on: boolean; title: string; children: 
   )
 }
 
-/**
- * The folder, what's in it, and (without EmuDeck) where to get it. `onChoose` opens the folder picker (FolderPicker).
- * `list`: as Settings shows it, in panels, with each console found.
- */
-export function ConsoleSetup({ onChoose, list = true }: { onChoose: () => void; list?: boolean }) {
+/** First-run setup's: the games folder, then where to get EmuDeck. */
+export function ConsoleSetup({ onChoose }: { onChoose: () => void }) {
   const status = useConsoleStatus()
+  return (
+    <>
+      <GamesFolder status={status} onChoose={onChoose} />
+      <Emulators status={status} />
+    </>
+  )
+}
+
+type PartProps = { status: ConsoleStatus | null; /** As Settings → Library shows it, in panels. */ panels?: boolean }
+
+/** The games folder and what's in it. `onChoose` opens the folder picker (FolderPicker). */
+export function GamesFolder({ status, onChoose, panels: list = false }: PartProps & { onChoose: () => void }) {
   if (!status)
     return (
       <Panel on={list} title="Games folder">
@@ -84,21 +93,30 @@ export function ConsoleSetup({ onChoose, list = true }: { onChoose: () => void; 
       ? 'No games in this folder yet. pistonTV looks inside it for a folder per console (psx, snes, gc…), as EmuDeck makes them.'
       : `${plural(status.systems.length, 'console')} with games: ${ready.length} ready${missing.length ? `, ${missing.length} need${missing.length === 1 ? 's' : ''} an emulator` : ''}. Each ready console has its own tab.`
   return (
+    <Panel on={list} title="Games folder">
+      {list && <p className="settings-help">Where pistonTV looks for your games: a folder with one inside it for each console.</p>}
+      <div className="setting-list">
+        <Row id="consoles-folder" label="Games folder" detail={`${status.root} · ${SOURCE_NOTE[status.source]}`} onSelect={onChoose} />
+        {status.source === 'chosen' && (
+          <Row
+            label="Find it automatically"
+            detail={status.emudeckRoot ? `Use EmuDeck’s: ${status.emudeckRoot}` : 'Look for an Emulation/roms folder'}
+            onSelect={() => void setRoot(null).then(() => toast('pistonTV finds your games folder itself again'))}
+          />
+        )}
+      </div>
+      <p className="settings-help">{summary}</p>
+    </Panel>
+  )
+}
+
+/** Without EmuDeck, where to get it; in Settings, each console found too, and whether its emulator's there. */
+export function Emulators({ status, panels: list = false }: PartProps) {
+  if (!status) return null
+  const ready = status.systems.filter((s) => s.ready)
+  const missing = status.systems.filter((s) => !s.ready)
+  return (
     <>
-      <Panel on={list} title="Games folder">
-        {list && <p className="settings-help">Where pistonTV looks for your games: a folder with one inside it for each console.</p>}
-        <div className="setting-list">
-          <Row id="consoles-folder" label="Games folder" detail={`${status.root} · ${SOURCE_NOTE[status.source]}`} onSelect={onChoose} />
-          {status.source === 'chosen' && (
-            <Row
-              label="Find it automatically"
-              detail={status.emudeckRoot ? `Use EmuDeck’s: ${status.emudeckRoot}` : 'Look for an Emulation/roms folder'}
-              onSelect={() => void setRoot(null).then(() => toast('pistonTV finds your games folder itself again'))}
-            />
-          )}
-        </div>
-        <p className="settings-help">{summary}</p>
-      </Panel>
       {!status.emudeckRoot && (
         <Panel on={list} title="Get EmuDeck">
           {!list && <h3 className="settings-heading display">Get EmuDeck</h3>}
@@ -145,24 +163,5 @@ function Row({ id, label, detail, onSelect }: { id?: string; label: string; deta
       <span className="setting-name display">{label}</span>
       {detail && <span className="setting-detail">{detail}</span>}
     </button>
-  )
-}
-
-/** Settings → Consoles. */
-export function ConsolesSettings() {
-  const [picking, setPicking] = useState(false)
-  const close = useCallback(() => {
-    setPicking(false)
-    document.querySelector<HTMLElement>('#consoles-folder')?.focus()
-  }, [])
-  return (
-    <>
-      <ConsoleSetup onChoose={() => setPicking(true)} />
-      {picking && (
-        <OverStage>
-          <FolderPicker onClose={close} />
-        </OverStage>
-      )}
-    </>
   )
 }

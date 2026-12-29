@@ -6,7 +6,7 @@ import { HOME_CHANGED_EVENT } from '../screens/Settings'
 import { OnScreenKeyboard } from './Keyboard'
 import { toast } from './Toast'
 
-// Settings → General → Connect your media library: the media servers signed in to (each with Sign out),
+// Settings → Library → Emby & Jellyfin: the media servers signed in to (each with Sign out),
 // then Add a server: the Emby and Jellyfin servers found on the network (or an address typed
 // in); choosing one asks for the user's name, then password, on pistonTV's keyboard. Only the
 // access token the server gives back is kept. Continue watching merges them all.
@@ -64,8 +64,9 @@ export function MediaServerSettings({ heading = 'Connect your media library', he
     refocus()
   }
 
-  if (step.kind === 'address')
-    return (
+  /** Over the page, which stays as it is behind it. */
+  const keyboard =
+    step.kind === 'address' ? (
       // Each step its own keyboard (key): one reused would keep the last one's text and closing state.
       <OnScreenKeyboard
         key="address"
@@ -83,9 +84,7 @@ export function MediaServerSettings({ heading = 'Connect your media library', he
         }}
         onCancel={cancel}
       />
-    )
-  if (step.kind === 'user')
-    return (
+    ) : step.kind === 'user' ? (
       <OnScreenKeyboard
         key="user"
         title={`Sign in to ${step.server.name}`}
@@ -93,9 +92,7 @@ export function MediaServerSettings({ heading = 'Connect your media library', he
         onDone={(user) => (user.trim() ? setStep({ kind: 'password', server: step.server, user: user.trim() }) : cancel())}
         onCancel={cancel}
       />
-    )
-  if (step.kind === 'password')
-    return (
+    ) : step.kind === 'password' ? (
       <OnScreenKeyboard
         key="password"
         title={`Sign in to ${step.server.name}`}
@@ -104,7 +101,7 @@ export function MediaServerSettings({ heading = 'Connect your media library', he
         onDone={(password) => signIn(step.server, step.user, password)}
         onCancel={cancel}
       />
-    )
+    ) : null
 
   // Found servers not signed in to yet (one is, by its address, if any account's on it).
   const signedInUrls = new Set((accounts ?? []).map((a) => a.url))
@@ -164,6 +161,7 @@ export function MediaServerSettings({ heading = 'Connect your media library', he
           <span className="setting-detail">For one somewhere else, or not found</span>
         </button>
       </div>
+      {keyboard}
     </div>
   )
 }

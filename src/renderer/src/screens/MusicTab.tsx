@@ -18,7 +18,6 @@ import { sleeveFor, useSleeveList } from '../music/sleeves'
 import { playNow, toggleFavoriteAlbum, useMusicFavorites } from '../music/favorites'
 import { newPlaylist, pickPlaylist, reloadPlaylists, useMusicPlaylists } from '../music/playlists'
 import { MusicSources } from '../music/MusicSources'
-import { askedMusicCustomize, clearMusicCustomize } from '../music/musicCustomize'
 import { LookOptions } from '../music/LookOptions'
 import { setBackground, useBackgroundChoice } from '../music/background'
 import { BG_ALBUM, BG_LIKED } from '../../../shared/backgroundMusic'
@@ -178,10 +177,7 @@ export function MusicTab({ onNavigate }: { onNavigate: (screen: Screen) => void 
   const playlists = useMusicPlaylists()
   /** The tab's sections as saved in Customize (undefined: never changed). */
   const [savedSections, setSavedSections] = useState<TabSection[] | undefined>(undefined)
-  // Settings → Audio → Music sources opens the tab with Customize on Sources.
-  const [customizing, setCustomizing] = useState(() => askedMusicCustomize() !== null)
-  const [customizePage] = useState(() => askedMusicCustomize() ?? undefined)
-  useEffect(() => clearMusicCustomize(), [])
+  const [customizing, setCustomizing] = useState(false)
   /** The bar's cursor on a list: the page scrolls to its section. */
   const [jump, setJump] = useState<{ id: string; n: number } | undefined>(undefined)
   /** The card the cursor's on (or was last on) in a Spotlight section, and which section. */
@@ -476,7 +472,6 @@ export function MusicTab({ onNavigate }: { onNavigate: (screen: Screen) => void 
           }}
           onPlaylistsChanged={() => void reloadPlaylists()}
           onClose={() => setCustomizing(false)}
-          startPage={customizePage}
           pages={[
             {
               id: 'look',
