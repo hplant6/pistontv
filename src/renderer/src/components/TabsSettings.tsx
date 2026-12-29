@@ -5,6 +5,8 @@ import { focus, GRAB_CANCEL_EVENT, GRAB_MOVE_EVENT, type Direction } from '../in
 import { refreshTabs } from '../availableTabs'
 import { CombinedTabsSettings } from './CombinedTabs'
 import { toast } from './Toast'
+import { SelectRow } from '../music/LookOptions'
+import { RowSelect } from './RowSelect'
 import { MoveIcon } from './icons'
 import { hasGrid, setTabView, tabLayout, type TabLayout, tabView, THEME_CHANGED_EVENT } from '../theme'
 
@@ -24,7 +26,7 @@ const label = tabLabel
  * pushes that place's last tab down to take its spot (a full bar's last tab goes to More);
  * moving down into a full one can't. Null if it can't go, or a message if it's full.
  */
-function step(places: Places, id: HideableTab, direction: 'up' | 'down'): Places | string | null {
+function step(places: Places, id: HideableTab, direction: 'up' | 'down', scroll: boolean): Places | string | null {
   const from = PLACES.find((p) => places[p].includes(id))!
   const list = places[from]
   const i = list.indexOf(id)
@@ -34,9 +36,11 @@ function step(places: Places, id: HideableTab, direction: 'up' | 'down'): Places
     next.splice(j, 0, id)
     return { ...places, [from]: next }
   }
-  const to = PLACES[PLACES.indexOf(from) + (direction === 'up' ? -1 : 1)]
+  // (A scrolling bar holds them all, so More is passed over.)
+  const order = scroll ? PLACES.filter((p) => p !== 'more') : PLACES
+  const to = order[order.indexOf(from) + (direction === 'up' ? -1 : 1)]
   if (!to) return null
-  if (places[to].length >= ROOM[to]) {
+  if (!scroll && places[to].length >= ROOM[to]) {
     if (direction === 'down') return FULL[to]
     const bumped = places[to][places[to].length - 1]
     return { ...places, [to]: [...places[to].slice(0, -1), id], [from]: [bumped, ...list.filter((t) => t !== id)] }
@@ -58,7 +62,26 @@ export function TabsSettings() {
   // The tab being moved, and where everything was when it was picked up (for B).
   const [grab, setGrab] = useState<{ id: HideableTab; before: Places } | null>(null)
 
-  const load = useCallback(() => void window.steamtv.tabs.get().then(({ bar, more, off }) => setPlaces({ bar, more, off })), [])
+  // The top bar scrolls: the bar's tabs and More's are one list here (`places.bar`), and how many of them are the bar's
+  // is kept, so they're parted there again when it's locked.
+  const [scroll, setScroll] = useState(false)
+  const [barSize, setBarSize] = useState(BAR_ROOM)
+
+  const load = useCallback(
+    () =>
+      void window.steamtv.tabs.get().then(({ bar, more, off, scroll }) => {
+        setScroll(scroll)
+        setBarSize(bar.length)
+        setPlaces(scroll ? { bar: [...bar, ...more], more: [], off } : { bar, more, off })
+      }),
+    []
+  )
+  const setStyle = (style: 'locked' | 'scroll'): void => {
+    void window.steamtv.tabs.setScroll(style === 'scroll').then(async () => {
+      await refreshTabs()
+      load()
+    })
+  }
   useEffect(load, [load])
 
   // A tab moving into another place is a new row there: keep the cursor on it. Moving within
@@ -72,16 +95,20 @@ export function TabsSettings() {
     else row.dispatchEvent(new FocusEvent('focusin', { bubbles: true }))
   }, [grab, places])
 
-  const save = useCallback((next: Places) => {
-    window.steamtv.tabs.set({ bar: next.bar, more: next.more }, next.off).then(refreshTabs)
-  }, [])
+  const save = useCallback(
+    (next: Places) => {
+      const size = scroll ? barSize : next.bar.length
+      window.steamtv.tabs.set({ bar: next.bar.slice(0, size), more: [...next.bar.slice(size), ...next.more] }, next.off).then(refreshTabs)
+    },
+    [scroll, barSize]
+  )
 
   useEffect(() => {
     if (!grab || !places) return
     const onMove = (event: Event): void => {
       const direction = (event as CustomEvent<Direction>).detail
       if (direction !== 'up' && direction !== 'down') return
-      const next = step(places, grab.id, direction)
+      const next = step(places, grab.id, direction, scroll)
       if (typeof next === 'string') toast(next)
       else if (next) setPlaces(next)
     }
@@ -95,7 +122,7 @@ export function TabsSettings() {
       window.removeEventListener(GRAB_MOVE_EVENT, onMove)
       window.removeEventListener(GRAB_CANCEL_EVENT, onCancel)
     }
-  }, [grab, places])
+  }, [grab, places, scroll])
 
   const press = (id: HideableTab): void => {
     if (!places) return
@@ -142,11 +169,34 @@ export function TabsSettings() {
   if (!places) return null
   return (
     <>
+      <div className="settings-group">
+        <h3 className="settings-heading display">Top bar style</h3>
+        <p className="settings-help">What the bar along the top does when you have more tabs than fit.</p>
+        <div className="setting-list" data-focus-memory="settings-tabs-style">
+          <SelectRow
+            name="Top bar"
+            detail={scroll ? 'Every tab in one row that loops round. Hold L1 or R1 to run along it' : `Home, up to ${BAR_ROOM} tabs you choose, and More for the rest`}
+          >
+            <RowSelect
+              id="tabs-style"
+              label="Top bar"
+              value={scroll ? 'scroll' : 'locked'}
+              options={[
+                { id: 'locked', name: 'Locked' },
+                { id: 'scroll', name: 'Scrolling' }
+              ]}
+              onPick={setStyle}
+            />
+          </SelectRow>
+        </div>
+      </div>
       <CombinedTabsSettings onChanged={load} />
       {group(
         'bar',
-        'Top bar',
-        `The tabs along the top of the screen: up to ${BAR_ROOM}, with Home always first and More last. A picks a tab up; up and down move it, here or down into More screen or Hidden tabs. Moving one up into a full bar sends its last tab to More.`,
+        scroll ? 'Tabs' : 'Top bar',
+        scroll
+          ? 'Every tab in the top bar, in order, with Home always first. A picks a tab up; up and down move it, here or down into Hidden tabs.'
+          : `The tabs along the top of the screen: up to ${BAR_ROOM}, with Home always first and More last. A picks a tab up; up and down move it, here or down into More screen or Hidden tabs. Moving one up into a full bar sends its last tab to More.`,
         places.bar,
         <div className="setting-row tab-row fixed">
           <MoveIcon className="tab-grip" />
@@ -154,9 +204,9 @@ export function TabsSettings() {
           <span className="setting-detail">Always first</span>
         </div>
       )}
-      {group('more', 'More screen', 'Tabs that aren’t in the top bar. They show as tiles on the More screen, which the More tab at the end of the bar opens. It holds any number.', places.more)}
+      {!scroll && group('more', 'More screen', 'Tabs that aren’t in the top bar. They show as tiles on the More screen, which the More tab at the end of the bar opens. It holds any number.', places.more)}
       {group('off', 'Hidden tabs', 'Tabs that don’t show anywhere. Move one up to bring it back. Arcade’s boards start here once they have games.', places.off)}
-      <TabViews tabs={['home', ...places.bar, 'more', ...places.more]} />
+      <TabViews tabs={['home', ...places.bar, ...(scroll ? [] : ['more']), ...places.more]} />
     </>
   )
 }

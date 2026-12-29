@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import { isDeepStrictEqual } from 'node:util'
-import { arrangeTabs, TAB_LIST } from '../shared/tabs'
+import { arrangeTabs, barNames, TAB_LIST } from '../shared/tabs'
 import type { HideableTab, Setup, SetupRow } from '../shared/types'
 import { ChangeError, type Proposal } from './appChanges'
 import type { Config } from './config'
@@ -14,7 +14,7 @@ export type SetupPart = 'tabs' | 'looks' | 'sound'
 
 /** What each part keeps. (Tabs you've combined aren't in it: a setup never takes one away.) */
 export const SETUP_KEYS: Record<SetupPart, (keyof Config)[]> = {
-  tabs: ['tabLayout', 'tabsHidden', 'arcadeSplit'],
+  tabs: ['tabLayout', 'tabsHidden', 'arcadeSplit', 'tabBar'],
   looks: [
     'theme', 'themeOptions', 'views', 'backdrop', 'backdropFile', 'homeBackdrop', 'tabBackdrops', 'backdropTime', 'driftSpeed', 'tunnelColors', 'dotWaveColor', 'dotWaveSpeed', 'hexFieldColor', 'diamondColor',
     'screensaverStyle', 'museumShows', 'screensaverDelay', 'screensaverClock', 'screensaverSources', 'screensaverDetails', 'musicVisualizer', 'musicCoverMotion'
@@ -96,14 +96,14 @@ export function proposeSetup(config: Config, asked: unknown, ctx: LookContext, a
   if (!back && !setup) throw new ChangeError(`There’s no configuration called ${String(asked)}.${config.setups?.length ? ` There are: ${config.setups.map((s) => s.name).join(', ')}.` : ' None have been saved.'}`)
   const id = back ? 'before' : setup!.id
   const next = { ...config, ...useSetup(config, id) }
-  const place = (c: Config): { bar: HideableTab[]; more: HideableTab[] } => arrangeTabs(available, c.tabsHidden ?? [], c.tabLayout, c.arcadeSplit)
+  const place = (c: Config): { bar: HideableTab[]; more: HideableTab[] } => arrangeTabs(available, c.tabsHidden ?? [], c.tabLayout, c.arcadeSplit, c.tabBar === 'scroll')
   const [was, is] = [place(config), place(next)]
   const name = (t: string): string => TAB_LIST.find((l) => l.id === t)?.label ?? config.customTabs?.find((l) => l.id === t)?.name ?? t
-  const moved = was.bar.join() !== is.bar.join() || was.more.join() !== is.more.join()
+  const moved = was.bar.join() !== is.bar.join() || was.more.join() !== is.more.join() || config.tabBar !== next.tabBar
   const lines = lookLines(config, next, ctx)
   if (!moved && !lines.length) throw new ChangeError(back ? 'It’s how it was already.' : `It’s set up as ${setup!.name} already.`)
   return {
-    card: { title: back ? 'Back to how it was' : setup!.name, ...(moved && { bar: ['Home', ...is.bar.map(name), ...(is.more.length ? ['More'] : [])] }), lines },
+    card: { title: back ? 'Back to how it was' : setup!.name, ...(moved && { bar: barNames(is.bar.map(name), is.more.map(name), next.tabBar === 'scroll') }), lines },
     patch: (at) => useSetup(at, id),
     small: true
   }

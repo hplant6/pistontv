@@ -537,6 +537,8 @@ export interface Config extends TabLayouts {
   tabsHidden?: HideableTab[]
   /** Where tabs go and in what order, once arranged in Settings → Tabs (before that, bar order fills the bar, then More). */
   tabLayout?: TabArrangement
+  /** The top bar scrolls through every tab (tabLayout's bar, then its More), instead of holding nine and More. */
+  tabBar?: 'scroll'
   /** The tabs you made (Settings → Tabs), each gathering several systems. */
   customTabs?: CustomTab[]
   /** The own tabs those switched off (Hide their own tabs), so they come back with them. */

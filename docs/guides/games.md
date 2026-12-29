@@ -18,6 +18,17 @@ Further down, **Tab layouts** gives any tab a layout of its own (see below).
 
 Home is always first. The top bar holds nine tabs besides Home and More; moving one up into a full bar sends the bar's last tab to More. Tabs under **Hidden tabs** don't show anywhere.
 
+### A top bar that scrolls
+
+If you'd rather have every tab in the bar than use More, set **Settings → Tabs → Top bar** to **Scrolling**. The tab you're on stays in the middle and the rest slide past it, looping round to Home after the last one.
+
+- **L1 / R1** move one tab at a time. **Hold** one to run along the names; the tab you stop on opens.
+- With the cursor in the bar, **left and right** slide it and **A** opens a tab.
+- **Settings** is one press left of Home, and the power button one more.
+- There's no More screen, so **B** from any tab goes Home, and **Settings → Tabs** has one list, **Tabs**, instead of two.
+
+Set it back to **Locked** and your nine tabs and More return.
+
 ## Three layouts
 
 Home and the tabs come in three layouts: **Sections**, **List** and **Cover grid**. **Settings → Theme → Layout** sets the one they all use, and any tab can have its own (see [Making it yours](look-and-feel.md)).
@@ -64,7 +75,7 @@ You can gather several systems in one tab: all your Sega consoles, say, or the h
 2. Give it a name, choose its systems, and pick whose logo it shows.
 3. **Hide their own tabs** leaves those systems only on the new tab. Off, each keeps its own tab too.
 
-The new tab goes at the end of the top bar, or on the **More** screen if the bar is full. To change or delete it, choose it under **Combined tabs**. Deleting a tab never touches your games, favorites or play time.
+The new tab goes at the end of the top bar, or on the **More** screen if the bar is full (a scrolling bar never is). To change or delete it, choose it under **Combined tabs**. Deleting a tab never touches your games, favorites or play time.
 
 ## Arcade and Neo Geo
 
@@ -171,7 +182,7 @@ If a console game closes as soon as it starts, pistonTV says so, with the reason
 
 ## If something's wrong
 
-- **A console's tab is missing:** it has no games yet, or its emulator isn't installed (see [Emulators](emulators.md)). Or it's on the **More** screen, or under **Hidden tabs** in **Settings → Tabs**.
+- **A console's tab is missing:** it has no games yet, or its emulator isn't installed (see [Emulators](emulators.md)). Or it's on the **More** screen, further along a scrolling bar, or under **Hidden tabs** in **Settings → Tabs**.
 - **A list is missing from a tab:** it may be switched off in the tab's **Customize**. A system or Steam collection only shows once it has games.
 - **A playlist doesn't show where you expect:** check **Show on** for it in **Settings → Home → Game playlists**.
 - **A game isn't offered a playlist:** a tab playlist only takes that console's games. Use a Home playlist to mix systems.

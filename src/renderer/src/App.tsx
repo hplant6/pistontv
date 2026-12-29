@@ -20,10 +20,11 @@ import { useBackdropQuality } from './performanceLook'
 import { glowOf, setGlow } from './components/backdropGlow'
 import { useSeaScene } from './background/useSeaScene'
 import { StudioBackdrop } from './background/StudioBackdrop'
-import { BACK_EVENT, FAVORITE_EVENT, focus, focusDefault, keepCursorInBar, SETTINGS_EVENT, TAB_EVENT } from './input/focus'
+import { BACK_EVENT, cursorInBar, FAVORITE_EVENT, focus, focusDefault, keepCursorInBar, SETTINGS_EVENT, TAB_EVENT, TAB_HOLD_EVENT, trap } from './input/focus'
 import { play } from './input/sounds'
 import { HOME_CHANGED_EVENT } from './screens/Settings'
 import { inMore, tabOrder } from './availableTabs'
+import { goToPlace, stripNow, tabAt } from './tabStrip'
 import { BackgroundMusic } from './components/BackgroundMusic'
 import { MediaPlayerHost } from './components/MediaPlayer'
 import { MediaDetailsHost } from './components/MediaDetails'
@@ -103,6 +104,9 @@ function useStageFit(): { scale: number; x: number; y: number; height: number } 
   }, [])
   return fit
 }
+
+/** L1 or R1 let go this long: the tab it stopped on opens. Longer than the gap between two held steps. */
+const PASS_STOP_MS = 300
 
 export function App() {
   // Every console's shaders built in the background a while after start, so they appear at once.
@@ -241,9 +245,34 @@ export function App() {
 
   // L1/R1 step to the previous or next tab, in the bar's order. Past the rightmost tab
   // they stop on the power button (at the right end) before wrapping round to Settings.
+  // Held, a scrolling bar's names go by without opening, straight round past Home; the one it stops
+  // on opens, so forty consoles aren't loaded on the way.
   useEffect(() => {
+    let stopped: ReturnType<typeof setTimeout> | undefined
+    const open = (): void => {
+      const { at, passing } = stripNow()
+      const target = tabAt(at) as Screen | undefined
+      if (!passing) return
+      goToPlace(at)
+      if (!target || trap()) return
+      const power = document.getElementById('power-button')
+      if (power && document.activeElement === power) power.blur()
+      else if (cursorInBar()) keepCursorInBar()
+      setScreen(target)
+    }
+    const pass = (step: number): void => {
+      goToPlace(stripNow().at + step, true)
+      play('bar')
+      clearTimeout(stopped)
+      stopped = setTimeout(open, PASS_STOP_MS)
+    }
+    const onHold = (event: Event): void => {
+      if (stripNow().layout) pass((event as CustomEvent<number>).detail)
+    }
     const onTab = (event: Event): void => {
       const step = (event as CustomEvent<number>).detail
+      // One more press before it's opened: on from there.
+      if (stripNow().passing) return pass(step)
       const current = screenRef.current
       // Only the tabs on show, in the bar's order then More, so L1/R1 skips empty ones. On one
       // of More's tabs, it steps on from More.
@@ -261,14 +290,19 @@ export function App() {
         // Off the power button: the screen's own default focus takes over.
         power.blur()
         if (target === current) focusDefault()
-      } else if (document.activeElement?.closest('.nav')) {
+      } else if (cursorInBar()) {
         // From the bar, the cursor stays in the bar, on the new tab.
         keepCursorInBar()
       }
       setScreen(target)
     }
     window.addEventListener(TAB_EVENT, onTab)
-    return () => window.removeEventListener(TAB_EVENT, onTab)
+    window.addEventListener(TAB_HOLD_EVENT, onHold)
+    return () => {
+      clearTimeout(stopped)
+      window.removeEventListener(TAB_EVENT, onTab)
+      window.removeEventListener(TAB_HOLD_EVENT, onHold)
+    }
   }, [])
 
   // A screen opened by name (the Apps tab's Music tile: the Music tab).

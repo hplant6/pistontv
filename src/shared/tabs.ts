@@ -203,8 +203,9 @@ export const MORE_LABEL = 'More'
  * room, else More); without one, in bar order, filling the bar first. The bar never takes
  * more than it holds; what doesn't fit moves to the front of More, which holds any number.
  * Arcade's boards stay off until they're put somewhere, or Arcade is split (`split`).
+ * A bar that scrolls (`scroll`) is these two end to end, so a new tab joins the end of that.
  */
-export function arrangeTabs(available: Iterable<HideableTab>, hidden: Iterable<HideableTab>, saved?: TabArrangement, split = false): TabArrangement {
+export function arrangeTabs(available: Iterable<HideableTab>, hidden: Iterable<HideableTab>, saved?: TabArrangement, split = false, scroll = false): TabArrangement {
   const has = new Set(available)
   const off = new Set(hidden)
   const shows = (tab: HideableTab): boolean => has.has(tab) && !off.has(tab)
@@ -215,11 +216,18 @@ export function arrangeTabs(available: Iterable<HideableTab>, hidden: Iterable<H
   for (const id of inOrder) {
     if (id === 'home' || !shows(id) || bar.includes(id) || more.includes(id) || (isBoardTab(id) && !split)) continue
     // Without a saved arrangement, More only starts once the bar is full.
-    if (bar.length < room && (saved || more.length === 0)) bar.push(id)
+    if (bar.length < room && ((saved && !scroll) || more.length === 0)) bar.push(id)
     else more.push(id)
   }
   more.unshift(...bar.splice(room))
   return { bar, more }
+}
+
+/** The top bar's names, for a card that shows it: a scrolling one's first few, and how many more. */
+export function barNames(bar: string[], more: string[], scroll = false): string[] {
+  if (!scroll) return ['Home', ...bar, ...(more.length ? [MORE_LABEL] : [])]
+  const all = ['Home', ...bar, ...more]
+  return all.length > BAR_TABS ? [...all.slice(0, BAR_TABS - 1), `and ${all.length - BAR_TABS + 1} more`] : all
 }
 
 /** The tabs a game playlist can show on besides Home: every tab with games or films (not Apps or Music). */

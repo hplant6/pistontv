@@ -1,4 +1,4 @@
-import { arrangeTabs, BAR_ROOM, isCustomTab, TAB_LIST } from '../shared/tabs'
+import { arrangeTabs, BAR_ROOM, barNames, isCustomTab, TAB_LIST } from '../shared/tabs'
 import { isBoardTab } from '../shared/arcade'
 import { systemFacts } from '../shared/systemFacts'
 import type { ConsoleTab, CustomTabId, HideableTab, TabArrangement } from '../shared/types'
@@ -24,6 +24,8 @@ export interface TabRequest {
   first?: unknown
   /** Out of the bar, into More. */
   more?: unknown
+  /** 'scroll': the bar runs through every tab. 'locked': nine and More. */
+  style?: unknown
   /** A new tab gathering these. */
   combine?: unknown
 }
@@ -76,10 +78,18 @@ function matching(config: Config, available: HideableTab[], { only_from, only_to
 }
 
 /** Where the tabs are now. */
-const placed = (config: Config, available: HideableTab[]): TabArrangement => arrangeTabs(available, config.tabsHidden ?? [], config.tabLayout, config.arcadeSplit)
+const placed = (config: Config, available: HideableTab[]): TabArrangement => arrangeTabs(available, config.tabsHidden ?? [], config.tabLayout, config.arcadeSplit, config.tabBar === 'scroll')
 
 /** What `request` makes of the config. */
 export function changeTabs(config: Config, available: HideableTab[], request: TabRequest, newId: CustomTabId): Partial<Config> {
+  if (request.style !== undefined && request.style !== null) {
+    if (request.style !== 'scroll' && request.style !== 'locked') throw new ChangeError('The top bar’s style is scroll or locked.')
+    const style: Partial<Config> = { tabBar: request.style === 'scroll' ? 'scroll' : undefined }
+    const { style: _style, title: _title, ...rest } = request
+    // On its own, it leaves the tabs' places be.
+    return Object.values(rest).some((v) => v !== undefined && v !== null) ? { ...changeTabs({ ...config, ...style }, available, rest, newId), ...style } : style
+  }
+  const scroll = config.tabBar === 'scroll'
   const now = placed(config, available)
   const inOrder: HideableTab[] = [...TAB_LIST.flatMap(({ id }) => (id === 'home' ? [] : [id as HideableTab])), ...(config.customTabs ?? []).map((t) => t.id)]
   let bar = [...now.bar]
@@ -89,7 +99,7 @@ export function changeTabs(config: Config, available: HideableTab[], request: Ta
     more = more.filter((t) => !tabs.includes(t))
   }
   const add = (tabs: HideableTab[]): void => {
-    for (const tab of inOrder) if (tabs.includes(tab) && !bar.includes(tab) && !more.includes(tab)) (bar.length < BAR_ROOM ? bar : more).push(tab)
+    for (const tab of inOrder) if (tabs.includes(tab) && !bar.includes(tab) && !more.includes(tab)) (bar.length < BAR_ROOM && !(scroll && more.length) ? bar : more).push(tab)
   }
   const match = matching(config, available, request)
   if (match || (request.only !== undefined && request.only !== null)) {
@@ -112,7 +122,8 @@ export function changeTabs(config: Config, available: HideableTab[], request: Ta
   }
   if (toMore.length) {
     drop(toMore)
-    more = [...toMore, ...more]
+    // (To the end of a scrolling bar.)
+    more = scroll ? [...more, ...toMore] : [...toMore, ...more]
   }
   more = [...bar.splice(BAR_ROOM), ...more]
 
@@ -149,7 +160,8 @@ export function proposeTabs(config: Config, available: HideableTab[], request: T
   const after = placed(next, request.combine ? [...available, newId] : available)
   const was = [...before.bar, ...before.more]
   const is = [...after.bar, ...after.more]
-  if (before.bar.join() === after.bar.join() && before.more.join() === after.more.join()) throw new ChangeError('Nothing would change: the tabs are like that already.')
+  if (before.bar.join() === after.bar.join() && before.more.join() === after.more.join() && config.tabBar === next.tabBar) throw new ChangeError('Nothing would change: the tabs are like that already.')
+  const scroll = next.tabBar === 'scroll'
   const names = (ids: HideableTab[]): string[] => ids.map((id) => nameOf(next, id))
   const shown = is.filter((t) => !was.includes(t) && t !== newId)
   const hidden = was.filter((t) => !is.includes(t))
@@ -158,11 +170,12 @@ export function proposeTabs(config: Config, available: HideableTab[], request: T
     made && `Makes a tab, ${made.name}, of ${list(names(made.systems))}`,
     shown.length && `Shows ${list(names(shown))}`,
     hidden.length && `Hides ${tabs(hidden.length)}: ${list(names(hidden))}`,
-    after.more.length ? `${tabs(after.more.length)} in More` : before.more.length && 'Nothing left in More'
+    config.tabBar !== next.tabBar && (scroll ? 'The top bar scrolls through every tab' : 'The top bar stays put, with the rest in More'),
+    !scroll && (after.more.length ? `${tabs(after.more.length)} in More` : before.more.length && 'Nothing left in More')
   ].filter((l): l is string => !!l)
   const moved = tabsIn(config, available, request.first).length + tabsIn(config, available, request.more).length
   return {
-    card: { title: String(request.title ?? '').replace(/["“”]/g, '').trim().slice(0, 60) || 'Your tabs', bar: ['Home', ...names(after.bar), ...(after.more.length ? ['More'] : [])], lines },
+    card: { title: String(request.title ?? '').replace(/["“”]/g, '').trim().slice(0, 60) || 'Your tabs', bar: barNames(names(after.bar), names(after.more), scroll), lines },
     patch: async (at) => changeTabs(at, await lookup(at), request, newId),
     small: (request.only === undefined || request.only === null) && !matching(config, available, request) && !request.combine && shown.length + hidden.length + moved <= SMALL
   }
@@ -180,10 +193,13 @@ export function describeTabs(config: Config, available: HideableTab[], games?: M
   }
   const off = available.filter((t) => !bar.includes(t) && !more.includes(t) && (!isBoardTab(t) || config.arcadeSplit || isCustomTab(t)))
   const boards = available.filter((t) => isBoardTab(t) && !config.arcadeSplit && !bar.includes(t) && !more.includes(t))
+  const scroll = config.tabBar === 'scroll'
   return [
-    `The top bar has Home, then room for ${BAR_ROOM}; the rest that show are on its last tab, More. In order:`,
+    scroll
+      ? 'The top bar scrolls through Home and every tab that shows (its style is scroll): there is no More. In order:'
+      : `The top bar has Home, then room for ${BAR_ROOM}; the rest that show are on its last tab, More (its style is locked). In order:`,
     ...bar.map((t, i) => line(t, `bar ${i + 1}`)),
-    ...more.map((t, i) => line(t, `more ${i + 1}`)),
+    ...more.map((t, i) => line(t, scroll ? `bar ${bar.length + i + 1}` : `more ${i + 1}`)),
     ...off.map((t) => line(t, 'hidden')),
     ...boards.map((t) => line(t, 'inside Arcade'))
   ].join('\n')

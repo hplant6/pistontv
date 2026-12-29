@@ -93,8 +93,8 @@ export function CombinedTabDialog({ tab, onClose }: { tab: CustomTab | null; onC
     window.steamtv.tabs.saveCustom(draft).then(
       async (id) => {
         await tabsChanged()
-        const { bar } = await window.steamtv.tabs.get()
-        toast(`Made ${draft.name}: it’s in ${bar.includes(id) ? 'the top bar' : 'More'}`)
+        const { bar, scroll } = await window.steamtv.tabs.get()
+        toast(`Made ${draft.name}: it’s in ${scroll || bar.includes(id) ? 'the top bar' : 'More'}`)
         onClose()
       },
       () => {

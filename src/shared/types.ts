@@ -893,8 +893,8 @@ export type AnyTab = LayoutTab | CustomTabId
 export type HideableTab = AnyTab | 'apps'
 /** Where the tabs go, in order: the top bar (after Home) and the More screen. */
 export type TabArrangement = { bar: HideableTab[]; more: HideableTab[] }
-/** The tabs that show, and the ones you made (their names and systems). */
-export type TabsShown = TabArrangement & { custom: CustomTab[] }
+/** The tabs that show, and the ones you made (their names and systems). `scroll`: the bar scrolls through every tab, so they're all in `bar`, with none in More. */
+export type TabsShown = TabArrangement & { custom: CustomTab[]; scroll: boolean }
 /** A system a combined tab can gather, and how many games it has. */
 export interface TabSystem {
   tab: ConsoleTab
@@ -1963,11 +1963,13 @@ export interface SteamTvApi {
     /** The setup that was asked for by name ("90s night", "switch to 90s night"), or null. */
     heard(text: string): Promise<{ id: string; name: string } | null>
   }
-  /** Settings → Tabs: the tabs with something to show, where each sits (bar, More or off), in order. */
+  /** Settings → Tabs: the tabs with something to show, where each sits (bar, More or off), in order; the same with a scrolling bar, to go back to. */
   tabs: {
     get(): Promise<TabsShown & { off: HideableTab[]; arcade: { split: boolean; boards: boolean } }>
     /** Saves where the tabs go and which are off. */
     set(arrangement: TabArrangement, off: HideableTab[]): Promise<void>
+    /** The top bar: every tab, scrolling, or the nine you chose and More. */
+    setScroll(on: boolean): Promise<void>
     /** The systems with games, for a combined tab to gather. */
     systems(): Promise<TabSystem[]>
     /** Makes a combined tab (no id yet) or changes one; resolves with its id. */

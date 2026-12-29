@@ -482,31 +482,31 @@ button {
     fill-opacity var(--dur-more) var(--ease-focus);
 }
 
-.nav:is(.cursor-arriving, :has(.nav-tabs :focus)) .nav-shade-fill {
+.nav:is(.cursor-arriving, :has(.nav-tabs :focus:not([data-waiting]))) .nav-shade-fill {
   d: path('M-36 -21H1.04V2H242.8C255.47 2 267.72 7.91 277.33 18.67L301.38 45.58C311 56.34 323.25 62.25 335.92 62.25H1506.71C1519.49 62.25 1531.85 56.23 1541.49 45.3L1564.76 18.95C1574.4 8.02 1586.75 2 1599.54 2H1890V-21Z');
   fill-opacity: 0.5;
 }
 
-.nav:is(.cursor-arriving, :has(.nav-tabs :focus)) .nav-shade-lower {
+.nav:is(.cursor-arriving, :has(.nav-tabs :focus:not([data-waiting]))) .nav-shade-lower {
   d: path('M1.04 8H242.8C255.47 8 267.72 13.91 277.33 24.66L301.38 51.58C311 62.34 323.25 68.25 335.92 68.25H1506.71C1519.49 68.25 1531.85 62.23 1541.49 51.3L1564.76 24.95C1574.4 14.02 1586.75 8 1599.54 8H1847.47L1847.47 2H1599.54C1586.75 2 1574.4 8.02 1564.76 18.95L1541.49 45.3C1531.85 56.23 1519.49 62.25 1506.71 62.25H335.92C323.25 62.25 311 56.34 301.38 45.58L277.33 18.67C267.72 7.91 255.47 2 242.8 2H1.04Z');
   transition-delay: 0ms;
 }
 
-.nav:is(.cursor-arriving, :has(.nav-tabs :focus)) .nav-line-lower {
+.nav:is(.cursor-arriving, :has(.nav-tabs :focus:not([data-waiting]))) .nav-line-lower {
   d: path('M1.04 8H242.8C255.47 8 267.72 13.91 277.33 24.66L301.38 51.58C311 62.34 323.25 68.25 335.92 68.25H1506.71C1519.49 68.25 1531.85 62.23 1541.49 51.3L1564.76 24.95C1574.4 14.02 1586.75 8 1599.54 8H1847.47');
   transition-delay: 0ms;
 }
 
-.nav.more-open:is(.cursor-arriving, :has(.nav-tabs :focus)) .nav-shade-lower {
+.nav.more-open:is(.cursor-arriving, :has(.nav-tabs :focus:not([data-waiting]))) .nav-shade-lower {
   d: path('M1.04 8H256C269.61 8 282.77 16.18 293.09 31.06L318.92 68.29C329.24 83.17 342.4 91.35 356.01 91.35H1486.33C1499.94 91.35 1513.1 83.17 1523.42 68.29L1549.25 31.06C1559.57 16.18 1572.73 8 1586.34 8H1847.47L1847.47 2H1599.54C1586.75 2 1574.4 8.02 1564.76 18.95L1541.49 45.3C1531.85 56.23 1519.49 62.25 1506.71 62.25H335.92C323.25 62.25 311 56.34 301.38 45.58L277.33 18.67C267.72 7.91 255.47 2 242.8 2H1.04Z');
 }
 
-.nav.more-open:is(.cursor-arriving, :has(.nav-tabs :focus)) .nav-line-lower {
+.nav.more-open:is(.cursor-arriving, :has(.nav-tabs :focus:not([data-waiting]))) .nav-line-lower {
   d: path('M1.04 8H256C269.61 8 282.77 16.18 293.09 31.06L318.92 68.29C329.24 83.17 342.4 91.35 356.01 91.35H1486.33C1499.94 91.35 1513.1 83.17 1523.42 68.29L1549.25 31.06C1559.57 16.18 1572.73 8 1586.34 8H1847.47');
 }
 
 /* Its line in the bar's own warm taupe, a little clearer than its shade (Henry 2026-12-16; the accent orange, with a glow, at first). */
-.nav:is(.cursor-arriving, :has(.nav-tabs :focus)) .nav-line-lower:not(.nav-line-glow) {
+.nav:is(.cursor-arriving, :has(.nav-tabs :focus:not([data-waiting]))) .nav-line-lower:not(.nav-line-glow) {
   stroke: url(#nav-shade-paint);
   stroke-opacity: 0.8;
 }
@@ -517,11 +517,11 @@ button {
     opacity var(--dur-more-fade) ease;
 }
 
-:root:not([data-nav]) .nav:is(.cursor-arriving, :has(.nav-tabs :focus)) .nav-tabs {
+:root:not([data-nav]) .nav:is(.cursor-arriving, :has(.nav-tabs :focus:not([data-waiting]))) .nav-tabs {
   translate: 0 7px;
 }
 
-:root:not([data-nav]) .nav:is(.cursor-arriving, :has(.nav-tabs :focus)) .nav-more-list {
+:root:not([data-nav]) .nav:is(.cursor-arriving, :has(.nav-tabs :focus:not([data-waiting]))) .nav-more-list {
   translate: 0 14px;
 }
 
@@ -694,6 +694,57 @@ button {
   display: flex;
   justify-content: center;
   gap: 30px;
+}
+
+/* A bar that scrolls through every tab (Settings → Tabs), once there are more than fit: a window onto a long
+   row (tabStrip.ts), faded at both ends. Taller than its tabs, so the lit one's glow isn't cut off. */
+.nav-tabs {
+  --nav-strip: 1120px;
+}
+
+.nav-tab-list.nav-strip {
+  position: relative;
+  display: block;
+  justify-self: center;
+  width: var(--nav-strip);
+  margin: -20px 0;
+  padding: 20px 0;
+  overflow: clip;
+  mask-image: linear-gradient(to right, transparent, #000 15%, #000 85%, transparent);
+}
+
+.nav-strip-track {
+  position: absolute;
+  left: 0;
+  top: 20px;
+  will-change: transform;
+}
+
+.nav-strip-track .nav-tab {
+  position: absolute;
+  top: 0;
+}
+
+.nav-tab.nav-strip-height {
+  width: 0;
+  padding-inline: 0;
+  visibility: hidden;
+}
+
+/* L1 or R1 held: the name going by, not opened yet. */
+.nav-tab.passing:not(.active) {
+  color: var(--nav-focus-text);
+  background: var(--nav-focus-fill);
+}
+
+/* Every tab at its size, for measuring: never seen. */
+.nav-tab-list.nav-tab-sizer {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: max-content;
+  visibility: hidden;
+  pointer-events: none;
 }
 
 /* The power menu drops down from the power button. */
@@ -1775,31 +1826,31 @@ button {
     fill-opacity var(--dur-more) var(--ease-focus);
 }
 
-.nav:is(.cursor-arriving, :has(.nav-tabs :focus)) .nav-shade-fill {
+.nav:is(.cursor-arriving, :has(.nav-tabs :focus:not([data-waiting]))) .nav-shade-fill {
   d: path('M-36 -21H1.04V2H242.8C255.47 2 267.72 7.91 277.33 18.67L301.38 45.58C311 56.34 323.25 62.25 335.92 62.25H1506.71C1519.49 62.25 1531.85 56.23 1541.49 45.3L1564.76 18.95C1574.4 8.02 1586.75 2 1599.54 2H1890V-21Z');
   fill-opacity: 0.5;
 }
 
-.nav:is(.cursor-arriving, :has(.nav-tabs :focus)) .nav-shade-lower {
+.nav:is(.cursor-arriving, :has(.nav-tabs :focus:not([data-waiting]))) .nav-shade-lower {
   d: path('M1.04 8H242.8C255.47 8 267.72 13.91 277.33 24.66L301.38 51.58C311 62.34 323.25 68.25 335.92 68.25H1506.71C1519.49 68.25 1531.85 62.23 1541.49 51.3L1564.76 24.95C1574.4 14.02 1586.75 8 1599.54 8H1847.47L1847.47 2H1599.54C1586.75 2 1574.4 8.02 1564.76 18.95L1541.49 45.3C1531.85 56.23 1519.49 62.25 1506.71 62.25H335.92C323.25 62.25 311 56.34 301.38 45.58L277.33 18.67C267.72 7.91 255.47 2 242.8 2H1.04Z');
   transition-delay: 0ms;
 }
 
-.nav:is(.cursor-arriving, :has(.nav-tabs :focus)) .nav-line-lower {
+.nav:is(.cursor-arriving, :has(.nav-tabs :focus:not([data-waiting]))) .nav-line-lower {
   d: path('M1.04 8H242.8C255.47 8 267.72 13.91 277.33 24.66L301.38 51.58C311 62.34 323.25 68.25 335.92 68.25H1506.71C1519.49 68.25 1531.85 62.23 1541.49 51.3L1564.76 24.95C1574.4 14.02 1586.75 8 1599.54 8H1847.47');
   transition-delay: 0ms;
 }
 
-.nav.more-open:is(.cursor-arriving, :has(.nav-tabs :focus)) .nav-shade-lower {
+.nav.more-open:is(.cursor-arriving, :has(.nav-tabs :focus:not([data-waiting]))) .nav-shade-lower {
   d: path('M1.04 8H256C269.61 8 282.77 16.18 293.09 31.06L318.92 68.29C329.24 83.17 342.4 91.35 356.01 91.35H1486.33C1499.94 91.35 1513.1 83.17 1523.42 68.29L1549.25 31.06C1559.57 16.18 1572.73 8 1586.34 8H1847.47L1847.47 2H1599.54C1586.75 2 1574.4 8.02 1564.76 18.95L1541.49 45.3C1531.85 56.23 1519.49 62.25 1506.71 62.25H335.92C323.25 62.25 311 56.34 301.38 45.58L277.33 18.67C267.72 7.91 255.47 2 242.8 2H1.04Z');
 }
 
-.nav.more-open:is(.cursor-arriving, :has(.nav-tabs :focus)) .nav-line-lower {
+.nav.more-open:is(.cursor-arriving, :has(.nav-tabs :focus:not([data-waiting]))) .nav-line-lower {
   d: path('M1.04 8H256C269.61 8 282.77 16.18 293.09 31.06L318.92 68.29C329.24 83.17 342.4 91.35 356.01 91.35H1486.33C1499.94 91.35 1513.1 83.17 1523.42 68.29L1549.25 31.06C1559.57 16.18 1572.73 8 1586.34 8H1847.47');
 }
 
 /* Its line in the bar's own warm taupe, a little clearer than its shade (Henry 2026-12-16; the accent orange, with a glow, at first). */
-.nav:is(.cursor-arriving, :has(.nav-tabs :focus)) .nav-line-lower:not(.nav-line-glow) {
+.nav:is(.cursor-arriving, :has(.nav-tabs :focus:not([data-waiting]))) .nav-line-lower:not(.nav-line-glow) {
   stroke: url(#nav-shade-paint);
   stroke-opacity: 0.8;
 }
@@ -1810,11 +1861,11 @@ button {
     opacity var(--dur-more-fade) ease;
 }
 
-:root:not([data-nav]) .nav:is(.cursor-arriving, :has(.nav-tabs :focus)) .nav-tabs {
+:root:not([data-nav]) .nav:is(.cursor-arriving, :has(.nav-tabs :focus:not([data-waiting]))) .nav-tabs {
   translate: 0 7px;
 }
 
-:root:not([data-nav]) .nav:is(.cursor-arriving, :has(.nav-tabs :focus)) .nav-more-list {
+:root:not([data-nav]) .nav:is(.cursor-arriving, :has(.nav-tabs :focus:not([data-waiting]))) .nav-more-list {
   translate: 0 14px;
 }
 

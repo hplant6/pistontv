@@ -9,6 +9,7 @@ groups of `- ` points. Collect changes under `## Unreleased` until then.
 ## 2.0.0
 
 ### Tabs, your way
+- **A top bar that scrolls through every tab**, if you'd rather not use More. Hold L1 or R1 to run along it. Settings → Tabs → Top bar.
 - **Make your own tabs.** Gather any systems in one tab: all your Sega consoles, say, or every handheld. Settings → Tabs → New tab.
 - **Arcade can split into its boards**, such as Model 2, NAOMI and CPS2, with one switch in Settings → Tabs.
 

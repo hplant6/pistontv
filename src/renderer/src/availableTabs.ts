@@ -16,7 +16,8 @@ let arrangement: TabsShown = {
     TAB_LIST.map((t) => t.id).filter((t) => t !== 'home'),
     []
   ),
-  custom: []
+  custom: [],
+  scroll: false
 }
 const listeners = new Set<() => void>()
 registerDiagnostics('tabs', () => arrangement)

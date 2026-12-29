@@ -103,6 +103,7 @@ const api: SteamTvApi = {
   tabs: {
     get: () => ipcRenderer.invoke('tabs:settings'),
     set: (arrangement, off) => ipcRenderer.invoke('tabs:set', arrangement, off),
+    setScroll: (on) => ipcRenderer.invoke('tabs:setScroll', on),
     systems: () => ipcRenderer.invoke('tabs:systems'),
     saveCustom: (tab) => ipcRenderer.invoke('tabs:saveCustom', tab),
     deleteCustom: (id) => ipcRenderer.invoke('tabs:deleteCustom', id),

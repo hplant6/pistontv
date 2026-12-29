@@ -24,7 +24,14 @@ export function focus(el: HTMLElement): void {
   const group = memoryGroup(el)
   if (group) remembered.set(group, el)
   noteWindowFocus(el)
+  delete el.dataset.waiting
   el.focus({ preventScroll: true })
+}
+
+/** Where the cursor goes back into this one's row, as if it had been left there. */
+export function rememberFocus(el: HTMLElement): void {
+  const group = memoryGroup(el)
+  if (group) remembered.set(group, el)
 }
 
 // Where the cursor was last in each window (a .dialog-backdrop), to put it back when a window
@@ -86,7 +93,18 @@ function markStay(el: HTMLElement): void {
 
 export function focusDefault(): void {
   const el = document.querySelector<HTMLElement>('[data-focus-default]') ?? document.querySelector<HTMLElement>(FOCUSABLE)
-  if (el) focus(el)
+  if (!el) return
+  // Nothing on the screen to take it yet (it's loading, or empty): it waits on the tab you're on, which is lit
+  // already, and marked, so the bar isn't drawn as though you'd gone up to it. Any move from there does that.
+  const waiting = el.closest('.nav') ? (document.querySelector<HTMLElement>('.nav .nav-tab.active[data-focusable]') ?? el) : null
+  focus(waiting ?? el)
+  if (waiting) waiting.dataset.waiting = ''
+}
+
+/** Whether the cursor's in the top bar because you took it there, not waiting there for a screen to load. */
+export function cursorInBar(): boolean {
+  const el = document.activeElement
+  return el instanceof HTMLElement && !!el.closest('.nav') && el.dataset.waiting === undefined
 }
 
 function horizontal(from: DOMRect, candidates: HTMLElement[], sign: 1 | -1): HTMLElement | undefined {
@@ -340,6 +358,14 @@ export function switchTab(step: -1 | 1): void {
   window.steamtv.logInput(`tab ${step > 0 ? 'next' : 'previous'}`)
   play('tab')
   window.dispatchEvent(new CustomEvent(TAB_EVENT, { detail: step }))
+}
+
+/** L1 or R1 held down (detail: -1 or 1), again and again: a scrolling top bar's names go by, and one opens on stopping. */
+export const TAB_HOLD_EVENT = 'steamtv:tab-hold'
+
+export function holdTab(step: -1 | 1): void {
+  if (grabbed() || trap()) return
+  window.dispatchEvent(new CustomEvent(TAB_HOLD_EVENT, { detail: step }))
 }
 
 /** Select (by default), or a remote's Menu key: Settings, or back Home from there. App listens for this. */

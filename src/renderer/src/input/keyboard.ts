@@ -1,4 +1,4 @@
-import { back, move, openSettings, toggleSound, voiceSearch, type Direction } from './focus'
+import { back, holdTab, move, openSettings, toggleSound, voiceSearch, type Direction } from './focus'
 import { COMBO_ACTS, CONTROLS_CHANGED_EVENT, ON_PRESS } from './gamepad'
 import { DEFAULT_KEYS, targetForKey, type KeyBinds } from '../../../shared/controls'
 import { nextSong, previousSong } from './songs'
@@ -48,6 +48,10 @@ const REPEAT_INTERVAL = 130
  * forever with nothing touching the remote.
  */
 const MAX_REPEAT = 4000
+/** The same for a held tab key, long enough to go once round over a hundred tabs. */
+const MAX_TAB_HOLD = 20000
+let tabKeySince = 0
+let nextTabHold = 0
 
 let held: { key: string; since: number } | null = null
 /** Settings → Controls's keyboard column. */
@@ -121,7 +125,17 @@ export function startKeyboard(): void {
       const target = targetForKey(keys, event.key)
       if (!target) return
       event.preventDefault()
-      if (event.repeat) return
+      if (event.repeat) {
+        // Held, the tab keys run a scrolling top bar along, at the controller's pace.
+        const now = performance.now()
+        if ((target === 'previousTab' || target === 'nextTab') && now >= nextTabHold && now - tabKeySince < MAX_TAB_HOLD) {
+          nextTabHold = now + REPEAT_INTERVAL
+          holdTab(target === 'nextTab' ? 1 : -1)
+        }
+        return
+      }
+      tabKeySince = performance.now()
+      nextTabHold = tabKeySince + REPEAT_DELAY
       window.steamtv.logInput(`key ${event.key} (code ${event.code}): ${target}`)
       if (target === 'soundOff' || target === 'report') COMBO_ACTS[target]()
       else ON_PRESS[target]?.()

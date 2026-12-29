@@ -73,7 +73,9 @@ function inTurn<T>(job: () => Promise<T>): Promise<T> {
   return mine
 }
 
-const newId = (): string => `c${Date.now().toString(36)}${Math.floor(Math.random() * 1296).toString(36)}`
+/** (Counted too: several can be offered in the same millisecond.) */
+let made = 0
+const newId = (): string => `c${Date.now().toString(36)}${Math.floor(Math.random() * 1296).toString(36)}-${(made++).toString(36)}`
 
 function update(change: AppChange, state: AppChange['state']): AppChange {
   change.state = state

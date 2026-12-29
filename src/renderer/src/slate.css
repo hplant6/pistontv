@@ -436,7 +436,7 @@
 }
 
 /* The page you're on with the cursor on it too: the cursor's pill. */
-:root:is([data-nav='capsule'], [data-nav='chips']) .nav-tabs .nav-tab.active:focus {
+:root:is([data-nav='capsule'], [data-nav='chips']) .nav-tabs .nav-tab.active:focus:not([data-waiting]) {
   color: var(--nav-focus-text);
   background: var(--nav-focus-fill);
   box-shadow: none;
@@ -471,6 +471,11 @@
 :root[data-nav='chips'] .nav-tabs .nav-tab.active {
   background: var(--s3);
   box-shadow: none;
+}
+
+/* A bar that scrolls: as wide as fits between the corners' words. */
+:root:is([data-nav='capsule'], [data-nav='chips']) .nav-tabs {
+  --nav-strip: 1200px;
 }
 
 /* The music row, with no shade to sit in: a pill of its own, a little lower. */

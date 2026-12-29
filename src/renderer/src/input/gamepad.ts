@@ -1,5 +1,5 @@
 import { toggleMusicBar } from './songs'
-import { activate, back, controlsGuide, JUMP_EVENT, favorite, gameMenu, move, openSettings, playlist, sideBar, switchTab, toggleSound, voiceSearch, type Direction } from './focus'
+import { holdTab, activate, back, controlsGuide, JUMP_EVENT, favorite, gameMenu, move, openSettings, playlist, sideBar, switchTab, toggleSound, voiceSearch, type Direction } from './focus'
 import { keepAwake, noteActivity, noteInput } from './idle'
 import { ASSIGNABLE_BUTTONS, comboButtons, CONTROL_ACTIONS, CONTROL_COMBOS, DEFAULT_COMBOS, DEFAULT_CONTROLS, type Combos, type ControlAction, type ControlCombo, type Controls } from '../../../shared/controls'
 import { registerDiagnostics } from '../diagnostics'
@@ -79,6 +79,9 @@ const releaseWaiting = new Set<ControlAction>()
 /** Combos whose two buttons are both down, since when; and the held ones that have acted already. */
 const comboSince = new Map<ControlCombo, number>()
 const comboDone = new Set<ControlCombo>()
+/** L1 or R1 while it's held, and when it next counts again. */
+let tabHeld: 'previousTab' | 'nextTab' | null = null
+let nextTabHold = 0
 /** Actions whose buttons were held last time round, to tell a new press. */
 let actionsDown = new Set<ControlAction>()
 
@@ -314,6 +317,17 @@ function poll(now: number): void {
     } else if (!pressed.has(id) && releaseWaiting.delete(id)) {
       ON_PRESS[id]?.()
     }
+  }
+  // Held, L1 and R1 run a scrolling top bar along. (Not on a two-button press's button: holding that waits for the other.)
+  const tabs = (['previousTab', 'nextTab'] as const).filter((id) => pressed.has(id) && !onCombo.has(controls[id]))
+  const tab = tabs.length === 1 ? tabs[0] : null
+  if (tab !== tabHeld) {
+    tabHeld = tab
+    nextTabHold = now + REPEAT_DELAY
+  } else if (tab && now >= nextTabHold) {
+    noteActivity()
+    holdTab(tab === 'nextTab' ? 1 : -1)
+    nextTabHold = now + REPEAT_INTERVAL
   }
   for (const { id, hold } of CONTROL_COMBOS) {
     const [a, b] = combos[id]

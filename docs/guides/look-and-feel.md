@@ -188,7 +188,7 @@ The weather's place and unit are in **Settings → General → Weather**. **Loca
 
 ## Tabs
 
-**Settings → Tabs** chooses which tabs are in the **Top bar** (up to nine, with Home always first), which go on the **More** screen, and which are under **Hidden tabs**. A picks a tab up; up and down move it. It's also where you make tabs of your own (see [Finding and organising your games](games.md)).
+**Settings → Tabs** sets the top bar to **Locked** or **Scrolling** (see [Finding and organising your games](games.md)), and chooses which tabs are in the **Top bar** (up to nine, with Home always first), which go on the **More** screen, and which are under **Hidden tabs**. A picks a tab up; up and down move it. It's also where you make tabs of your own (see [Finding and organising your games](games.md)).
 
 ## Saved configurations
 

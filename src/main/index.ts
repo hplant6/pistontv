@@ -1151,12 +1151,14 @@ ipcMain.on('device:isSteamDeck', (event) => {
 
 async function arrangedTabs(config: Config): Promise<TabArrangement & { available: HideableTab[] }> {
   const available = await tabsWithContent(config)
-  return { ...arrangeTabs(available, config.tabsHidden ?? [], config.tabLayout, config.arcadeSplit), available }
+  return { ...arrangeTabs(available, config.tabsHidden ?? [], config.tabLayout, config.arcadeSplit, config.tabBar === 'scroll'), available }
 }
 ipcMain.handle('tabs:available', async (): Promise<TabsShown> => {
   const config = await loadConfig()
   const { bar, more } = await arrangedTabs(config)
-  return { bar, more, custom: config.customTabs ?? [] }
+  // A scrolling bar has them all: there's no More for any to be in.
+  const scroll = config.tabBar === 'scroll'
+  return { bar: scroll ? [...bar, ...more] : bar, more: scroll ? [] : more, custom: config.customTabs ?? [], scroll }
 })
 // Settings → Tabs lists the tabs with something in them: where each sits, and those off (in bar order).
 // A tab that fits in neither the bar nor More is listed as off too, so it can be swapped in.
@@ -1166,8 +1168,9 @@ ipcMain.handle('tabs:settings', async () => {
   const placed = new Set([...bar, ...more])
   const custom = config.customTabs ?? []
   const off = [...TAB_LIST.map((t) => t.id), ...custom.map((t) => t.id)].filter((t) => t !== 'home' && available.includes(t) && !placed.has(t))
-  return { bar, more, off, custom, arcade: { split: !!config.arcadeSplit, boards: available.some(isBoardTab) } }
+  return { bar, more, off, custom, scroll: config.tabBar === 'scroll', arcade: { split: !!config.arcadeSplit, boards: available.some(isBoardTab) } }
 })
+ipcMain.handle('tabs:setScroll', (_event, on: boolean) => saveConfig({ tabBar: on === true ? 'scroll' : undefined }))
 // The systems a combined tab can gather: those with games and their emulator, in the bar's order.
 ipcMain.handle('tabs:systems', async (): Promise<TabSystem[]> => {
   const config = await loadConfig()
@@ -1867,6 +1870,7 @@ function settingsSummary(c: Config): Record<string, unknown> {
   for (const [key, value] of Object.entries(record)) if (key.endsWith('Layout') && !(key in out)) out[key] = choice(value)
   out.tabLayout = c.tabLayout ?? null
   out.tabsHidden = c.tabsHidden ?? []
+  out.tabBar = c.tabBar ?? 'locked'
   // Combined tabs without their names.
   out.customTabs = (c.customTabs ?? []).map((tab) => ({ id: tab.id, systems: tab.systems, hideOwn: !!tab.hideOwn }))
   out.arcadeSplit = !!c.arcadeSplit

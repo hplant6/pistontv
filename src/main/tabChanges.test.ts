@@ -102,3 +102,31 @@ describe('SYSTEM_FACTS', () => {
     }
   })
 })
+
+describe('a top bar that scrolls', () => {
+  const many = { tabBar: 'scroll', tabLayout: { bar: ['steam', 'apps', 'media', 'music', 'switch', 'ps2', 'psx', 'n64', 'nes'], more: ['snes', 'genesis'] } } as Config
+
+  it('is switched on and off without moving a tab', async () => {
+    expect(change({ style: 'scroll' }, { ...many, tabBar: undefined })).toEqual({ tabBar: 'scroll' })
+    expect(change({ style: 'locked' }, many)).toEqual({ tabBar: undefined })
+    const { card } = proposeTabs({ ...many, tabBar: undefined }, HAVE, { title: 'All my tabs', style: 'scroll' }, lookup)
+    expect(card.lines).toEqual(['The top bar scrolls through every tab'])
+    expect(card.bar).not.toContain('More')
+    expect(card.bar!.at(-1)).toMatch(/^and \d+ more$/)
+    expect(() => proposeTabs(many, HAVE, { title: 'x', style: 'scroll' }, lookup)).toThrow('already')
+  })
+
+  it('takes new tabs at its end', () => {
+    const { tabLayout } = change({ hide: ['steam'], show: ['gba'] }, { ...many, tabsHidden: ['gba'] })
+    expect([...tabLayout!.bar, ...tabLayout!.more].at(-1)).toBe('gba')
+    const made = change({ combine: { name: 'Sega', systems: ['genesis', 'saturn'] } }, many)
+    expect(made.tabLayout!.more.at(-1)).toBe('custom:new')
+  })
+
+  it('says so to the assistant, with no More', () => {
+    const said = describeTabs(many, HAVE)
+    expect(said).toContain('there is no More')
+    expect(said).toContain('| bar 10')
+    expect(said).not.toContain('| more 1')
+  })
+})

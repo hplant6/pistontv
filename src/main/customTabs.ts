@@ -50,7 +50,7 @@ function ownTabs(config: Config, next: CustomTab[]): Partial<Config> {
   return { tabsHidden: [...off], tabsHidByCustom: [...hid] }
 }
 
-/** One changed, or a new one: at the end of the bar if there's room, else first in More. `shown` is where the tabs are now. */
+/** One changed, or a new one: at the end of the bar if there's room, else first in More (a scrolling bar: at its end). `shown` is where the tabs are now. */
 export function withCustomTab(config: Config, tab: CustomTab, shown: TabArrangement): Partial<Config> {
   const tabs = config.customTabs ?? []
   const next = tabs.some((t) => t.id === tab.id) ? tabs.map((t) => (t.id === tab.id ? tab : t)) : [...tabs, tab]
@@ -60,13 +60,14 @@ export function withCustomTab(config: Config, tab: CustomTab, shown: TabArrangem
   const listed = new Set([...shown.bar, ...shown.more])
   const kept = (saved: HideableTab[] | undefined): HideableTab[] => (saved ?? []).filter((t) => !listed.has(t))
   const off = new Set(own.tabsHidden)
-  const room = shown.bar.filter((t) => !off.has(t)).length < BAR_ROOM
+  const scroll = config.tabBar === 'scroll'
+  const room = shown.bar.filter((t) => !off.has(t)).length < BAR_ROOM && !(scroll && shown.more.length)
   return {
     customTabs: next,
     ...own,
     tabLayout: {
       bar: [...shown.bar, ...(room ? [tab.id] : []), ...kept(config.tabLayout?.bar)],
-      more: [...(room ? [] : [tab.id]), ...shown.more, ...kept(config.tabLayout?.more)]
+      more: [...(room || scroll ? [] : [tab.id]), ...shown.more, ...(!room && scroll ? [tab.id] : []), ...kept(config.tabLayout?.more)]
     }
   }
 }

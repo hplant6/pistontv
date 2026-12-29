@@ -1,14 +1,15 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { inMore, useTabArrangement } from '../availableTabs'
 import { GearIcon, PowerIcon } from './icons'
 import { ClockCorner } from './ClockCorner'
 import { PowerMenu } from './PowerMenu'
-import { barCursorComing, focus, keepCursorInBar, takeBarCursor } from '../input/focus'
+import { barCursorComing, focus, keepCursorInBar, rememberFocus, takeBarCursor } from '../input/focus'
 import { MUSIC_BAR_EVENT } from '../input/songs'
 import type { CustomTabId } from '../../../shared/types'
 import { MORE_LABEL, tabLabel, type ListedTab } from '../../../shared/tabs'
 import { NowPlayingRow, useNowPlayingOpen } from './NowPlayingRow'
 import { THEME_CHANGED_EVENT } from '../theme'
+import { drawnAt, drawnPlaces, goToPlace, layStrip, middleAt, nearestPlace, onStripDraw, placeLeft, setStrip, stripNow, useStrip } from '../tabStrip'
 
 /** What can be on screen: every tab, More, Settings, and two pages only a dev build has. */
 export type Screen = ListedTab | CustomTabId | 'more' | 'settings' | 'blanks' | 'vizlab'
@@ -34,6 +35,9 @@ export function NavBar({ active, onNavigate }: { active: Screen; onNavigate: (sc
   const bar = ['home' as const, ...arrangement.bar].map(label)
   if (arrangement.more.length) bar.push({ id: 'more', label: MORE_LABEL })
   const lit: Screen = inMore(active) ? 'more' : active
+  // A bar that scrolls (Settings → Tabs), once there are more than fit: the row's in tabStrip.ts.
+  const strip = useStrip()
+  const scrolling = arrangement.scroll && strip.layout !== null && strip.tabs.length === bar.length
   // The second row: the song playing, for a few seconds as each song starts, and while the
   // cursor's on it. Each screen has its own bar, so a new one
   // starts as the last was, then opens or closes (animating the line).
@@ -96,6 +100,71 @@ export function NavBar({ active, onNavigate }: { active: Screen; onNavigate: (sc
   // as tabs come and go (the tabs are centred): measured in the bar's own units, so the stage's
   // scaling doesn't matter, and again whenever the tabs' widths change (fonts loading).
   const tabList = useRef<HTMLDivElement>(null)
+  // Every tab's width, from a copy that's never seen: whether they all fit, and where each goes if not.
+  const sizer = useRef<HTMLDivElement>(null)
+  const ids = bar.map((t) => t.id).join()
+  useLayoutEffect(() => {
+    const row = sizer.current
+    if (!arrangement.scroll || !row) {
+      setStrip(ids.split(','), null)
+      return
+    }
+    const size = (): void => {
+      // (Not one that isn't on screen: it has no sizes.)
+      const widths = [...row.children].map((el) => (el as HTMLElement).offsetWidth)
+      if (!widths[0]) return
+      const gap = parseFloat(getComputedStyle(row).columnGap) || 0
+      const view = parseFloat(getComputedStyle(row).getPropertyValue('--nav-strip'))
+      const all = widths.reduce((sum, width) => sum + width + gap, -gap)
+      setStrip(ids.split(','), all > view ? layStrip(widths, gap, view) : null)
+    }
+    size()
+    const observer = new ResizeObserver(size)
+    observer.observe(row)
+    const onTheme = (): void => void requestAnimationFrame(size)
+    window.addEventListener(THEME_CHANGED_EVENT, onTheme)
+    return () => {
+      observer.disconnect()
+      window.removeEventListener(THEME_CHANGED_EVENT, onTheme)
+    }
+  }, [arrangement.scroll, ids])
+  // The tab you're on in the middle; Home on Settings, which is beside it.
+  const middle = active === 'settings' ? 'home' : lit
+  const centre = useCallback(() => {
+    const { tabs, at, passing } = stripNow()
+    const index = tabs.indexOf(middle)
+    if (!passing && index >= 0) goToPlace(nearestPlace(at, index, tabs.length))
+  }, [middle])
+  useLayoutEffect(() => {
+    if (scrolling) centre()
+  }, [scrolling, centre])
+  // The row's drawn from its own clock, not React's.
+  const track = useRef<HTMLDivElement>(null)
+  useLayoutEffect(() => {
+    if (!scrolling) return
+    const draw = (): void => {
+      const { layout, at } = stripNow()
+      const place = drawnAt()
+      if (!layout || !track.current) return
+      const x = layout.view / 2 - middleAt(layout, place)
+      track.current.style.transform = `translateX(${place === at ? Math.round(x) : x.toFixed(2)}px)`
+    }
+    draw()
+    return onStripDraw(draw)
+  }, [scrolling])
+  // Into the bar, the cursor goes to the tab in the middle.
+  useLayoutEffect(() => {
+    const el = scrolling ? tabList.current?.querySelector<HTMLElement>(`[data-place="${strip.at}"]`) : null
+    if (el && el.getClientRects().length && !el.closest('.nav-tabs')?.contains(document.activeElement)) rememberFocus(el)
+  })
+  // Out of it, the row goes back to the tab you're on.
+  const onLeave = (): void => {
+    if (!scrolling) return
+    const tabs = tabList.current?.parentElement
+    requestAnimationFrame(() => {
+      if (tabs?.isConnected && tabs.getClientRects().length && !tabs.contains(document.activeElement)) centre()
+    })
+  }
   const [rowSpan, setRowSpan] = useState<{ left: number; width: number } | null>(null)
   useLayoutEffect(() => {
     const list = tabList.current
@@ -108,6 +177,13 @@ export function NavBar({ active, onNavigate }: { active: Screen; onNavigate: (sc
       if (getComputedStyle(tabs).getPropertyValue('--music-span').trim() === 'bar') {
         const left = tabs.offsetLeft
         const width = tabs.offsetWidth
+        setRowSpan((was) => (was && was.left === left && was.width === width ? was : { left, width }))
+        return
+      }
+      // A scrolling row: under the part of it that isn't faded.
+      if (scrolling) {
+        const left = tabs.offsetLeft + list.offsetLeft + 120
+        const width = list.offsetWidth - 240
         setRowSpan((was) => (was && was.left === left && was.width === width ? was : { left, width }))
         return
       }
@@ -132,7 +208,7 @@ export function NavBar({ active, onNavigate }: { active: Screen; onNavigate: (sc
       observer.disconnect()
       window.removeEventListener(THEME_CHANGED_EVENT, onTheme)
     }
-  }, [])
+  }, [scrolling])
   // Picked from the bar, a screen keeps the cursor on its tab (before the screen's own default focus runs).
   // The bar's drawn grown (app.css) from its first frame then, until the cursor's there to keep it so.
   const [arriving, setArriving] = useState(barCursorComing)
@@ -147,6 +223,12 @@ export function NavBar({ active, onNavigate }: { active: Screen; onNavigate: (sc
     onNavigate(id)
   }
 
+  // Beside the scrolling row's ends, as L1 and R1 go: the last tab, power, Settings, Home.
+  const GEAR = '.nav [aria-label="Settings"]'
+  const POWER = '#power-button'
+  const place = (v: number): string => `.nav [data-place="${v}"]`
+  const count = strip.tabs.length
+
   const tab = (id: Screen, content: React.ReactNode, label: string, icon = false) => (
     <button
       key={id}
@@ -155,11 +237,40 @@ export function NavBar({ active, onNavigate }: { active: Screen; onNavigate: (sc
       aria-label={label}
       data-focusable=""
       data-select-sound="move"
+      {...(scrolling && icon ? { 'data-nav-left': POWER, 'data-nav-right': place(nearestPlace(strip.at, 0, count)) } : {})}
       onClick={() => pick(id)}
     >
       {content}
     </button>
   )
+
+  // The scrolling row's tabs near enough to show. Only the middle one can be come to from elsewhere (it's the one
+  // the cursor's on, or would be), and the one you're on, which a new screen's cursor waits on before the row's slid to it; left and right go from each to the next.
+  const litPlace = nearestPlace(strip.at, strip.tabs.indexOf(lit), count)
+  const stripTab = (v: number) => {
+    const index = ((v % count) + count) % count
+    const { id, label } = bar[index]
+    const mid = v === strip.at
+    const on = v === litPlace && id === lit
+    return (
+      <button
+        key={v}
+        className={`nav-tab display${on ? ' active' : ''}${mid && strip.passing ? ' passing' : ''}`}
+        style={{ left: placeLeft(strip.layout!, v) }}
+        tabIndex={-1}
+        aria-label={label}
+        data-place={v}
+        data-nav-left={index === 0 ? GEAR : place(v - 1)}
+        data-nav-right={index === count - 1 ? POWER : place(v + 1)}
+        {...(mid || on ? { 'data-focusable': '' } : {})}
+        data-select-sound="move"
+        onFocus={() => goToPlace(v)}
+        onClick={() => pick(id)}
+      >
+        {label}
+      </button>
+    )
+  }
 
   // Settings and power are pinned to either end of the bar; the tabs are centred between them.
   return (
@@ -219,17 +330,39 @@ export function NavBar({ active, onNavigate }: { active: Screen; onNavigate: (sc
             </linearGradient>
           </defs>
         </svg>
-        <div className="nav-tabs" data-focus-memory="nav">
+        <div className="nav-tabs" data-focus-memory="nav" onBlur={onLeave}>
           {tab('settings', <GearIcon />, 'Settings', true)}
-          <div className="nav-tab-list" ref={tabList}>
-            {bar.map((t) => tab(t.id, t.label, t.label))}
+          <div className={`nav-tab-list${scrolling ? ' nav-strip' : ''}`} ref={tabList}>
+            {scrolling ? (
+              <>
+                {/* Holds the row's height: its tabs are placed. */}
+                <span className="nav-tab display nav-strip-height" aria-hidden="true">
+                  0
+                </span>
+                <div className="nav-strip-track" ref={track}>
+                  {drawnPlaces(strip.at).map(stripTab)}
+                </div>
+              </>
+            ) : (
+              bar.map((t) => tab(t.id, t.label, t.label))
+            )}
           </div>
+          {arrangement.scroll && (
+            <div className="nav-tab-list nav-tab-sizer" ref={sizer} aria-hidden="true">
+              {bar.map((t) => (
+                <span key={t.id} className="nav-tab display">
+                  {t.label}
+                </span>
+              ))}
+            </div>
+          )}
           <span className="nav-power">
             <button
               id="power-button"
               className={`nav-tab display nav-icon-tab${powerOpen ? ' open' : ''}`}
               tabIndex={-1}
               aria-label="Power"
+              {...(scrolling ? { 'data-nav-left': place(nearestPlace(strip.at, count - 1, count)), 'data-nav-right': GEAR } : {})}
               aria-haspopup="menu"
               aria-expanded={powerOpen}
               data-focusable=""

@@ -59,7 +59,7 @@ export const LIBRARY_PROMPT = `You can see and use the pistonTV library (the use
 - Only call start when they ask to play, start or open something, or say yes to your offer to. Only call make_playlist when they ask for a playlist.
 - If library says they said no, don't look for the same information in files. Suggest in general terms instead.
 
-You can change pistonTV's tabs when they ask: which show, which come first, and new tabs gathering several systems.
+You can change pistonTV's tabs when they ask: which show, which come first, whether the top bar scrolls through them all or keeps nine and More, and new tabs gathering several systems.
 - Call tabs first (unless on_screen has just given you the one tab they mean): it says what each system is (console, handheld, computer or arcade; maker; year) and where it is now. Go by what it says, not memory. To show only those of some years, a kind or a maker, don't pick them yourself: "only consoles from the 90s" is change_tabs with only_kind console, only_from 1990, only_to 1999, and "only Nintendo" is only_maker Nintendo. No need for tabs first then.
 - Then change_tabs, once for a clear request. A bigger change is only offered, as a card with Apply: say in one sentence what it does and that they can press Apply or say yes. When they say yes, call apply_change. If they were vague ("tidy up my tabs"), offer two or three different ones, calling change_tabs for each.
 - One that says it's done is done: say so in a few words. Asked to undo it, or put things back, call undo_change.
@@ -202,7 +202,8 @@ const TAB_TOOLS = [
         show: { type: 'array', items: { type: 'string' }, description: 'Hidden tabs to show' },
         hide: { type: 'array', items: { type: 'string' } },
         first: { type: 'array', items: { type: 'string' }, description: 'Tabs to put first in the top bar, in this order' },
-        more: { type: 'array', items: { type: 'string' }, description: 'Tabs to move out of the bar into More' },
+        more: { type: 'array', items: { type: 'string' }, description: 'Tabs to move out of the bar into More (with a scrolling bar, to its end)' },
+        style: { type: 'string', enum: ['scroll', 'locked'], description: 'The top bar: scroll runs through every tab, with no More; locked holds nine besides Home, the rest in More' },
         combine: {
           type: 'object',
           description: 'A new tab gathering several systems\' games',
