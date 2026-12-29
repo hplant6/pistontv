@@ -4,11 +4,12 @@ import { TAB_LIST } from '../../../shared/tabs'
 import { HOME_CHANGED_EVENT } from './Settings'
 import { useContinueWatching } from '../components/ContinueWatching'
 import { NavBar, type Screen } from '../components/NavBar'
-import { SpotlightPicture, useDetailsState } from '../components/Spotlight'
+import { ShelfVideos, SpotlightPicture, useDetailsState } from '../components/Spotlight'
 import { backdropOf } from '../components/spotlightParts'
 import { toast } from '../components/Toast'
 import { FAVORITE_EVENT } from '../input/focus'
 import { play } from '../input/sounds'
+import { useShelfPicture } from '../theme'
 import { playNow, useMusicFavorites } from '../music/favorites'
 import { useMusicPlaylists } from '../music/playlists'
 import { entryOf as appEntryOf } from './Apps'
@@ -77,7 +78,7 @@ const REST_MS = 250
 
 /**
  * The selected entry's art behind everything: a game's fanart or banner (else its screenshot, else its box's colours
- * softened), a film's still, a record's cover softened. An app has none: the theme's own backdrop shows.
+ * softened), or the kind picked in Settings → Home → Picture behind games; a film's still, a record's cover softened. An app has none: the theme's own backdrop shows.
  */
 function HomeBackdrop({ entry }: { entry: HomeEntry | null }) {
   const [held, setHeld] = useState(entry)
@@ -88,18 +89,29 @@ function HomeBackdrop({ entry }: { entry: HomeEntry | null }) {
   }, [entry, held])
   const game = held?.game ?? null
   const [details, ready] = useDetailsState(game)
+  const mode = useShelfPicture()
   const [picture, setPicture] = useState<ReturnType<typeof backdropOf>>(null)
+  const [clip, setClip] = useState<{ url: string; id: string } | null>(null)
   useEffect(() => {
     // The last one stays until this game's details are in, so no stand-in flashes up first.
     // (A console game's hero is on its card already: no wait.)
-    if (game) return ready || (game.hero && game.platform !== 'steam') ? setPicture(backdropOf(game, details)) : undefined
+    if (game) {
+      if (!ready && !(mode === 'art' && game.hero && game.platform !== 'steam')) return
+      setPicture(backdropOf(game, details, mode))
+      // Its own clip: not its console's commercial, which would be the same behind every game.
+      setClip(mode === 'video' && details.video && !details.videoIsDefault ? { url: details.video, id: game.id } : null)
+      return
+    }
+    setClip(null)
     const wide = held?.media?.backdrop ?? held?.media?.wide
     const cover = held?.media?.cover ?? (held?.selected?.caseKind === 'music' ? held.selected.cover : undefined)
     setPicture(wide ? { url: wide, soft: false } : cover ? { url: cover, soft: true } : null)
-  }, [held, game, ready, details])
+  }, [held, game, ready, details, mode])
   return (
-    <div className={`home-backdrop${picture ? '' : ' none'}`} aria-hidden="true">
-      <SpotlightPicture url={picture?.url} soft={picture?.soft ?? false} snap={picture?.snap} />
+    <div className={`home-backdrop${picture || clip ? '' : ' none'}`} aria-hidden="true">
+      <SpotlightPicture url={picture?.url} soft={picture?.soft ?? false} snap={picture?.snap}>
+        <ShelfVideos url={clip?.url} id={clip?.id} />
+      </SpotlightPicture>
     </div>
   )
 }

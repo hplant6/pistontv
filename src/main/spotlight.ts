@@ -190,6 +190,7 @@ async function consoleDetails(config: Config, id: string): Promise<SpotlightDeta
     ...(snap ? { backdrop: artUrl(snap), snap: true } : {}),
     logo: media.marquees && artUrl(media.marquees),
     screenshot: snap ? artUrl(snap) : undefined,
+    titlescreen: media.titlescreens && artUrl(media.titlescreens),
     video: video && artUrl(video),
     ...(video && !media.videos ? { videoIsDefault: true } : {}),
     screenshots,

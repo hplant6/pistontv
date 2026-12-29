@@ -10320,7 +10320,7 @@ button {
   image-rendering: pixelated;
 }
 
-/* Box art (Settings → Home → Shelf → Box art): the cover whole, in the open middle of the band
+/* Box art (Settings → Home → Picture behind games → Box art): the cover whole, in the open middle of the band
    between the words and the logo, over its own colours softened. */
 .spotlight-poster {
   position: absolute;
@@ -12142,6 +12142,11 @@ button {
 /* Nothing to show for this one (an app): the theme's own backdrop. */
 .home-backdrop.none {
   opacity: 0;
+}
+
+/* A screenshot or title screen is taller than the screen: from its top, where a game's name mostly is. */
+.home-backdrop .spotlight-picture.snap {
+  background-position: center top;
 }
 
 .home-backdrop .spotlight-shade {

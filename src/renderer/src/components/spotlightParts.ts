@@ -3,16 +3,17 @@ import { formatDate, formatPlaytime } from './cardText'
 
 // The Shelf's choices that don't need the screen: which picture, which facts, how much of the description.
 
-/** What fills the Shelf (Settings → Home → Shelf). */
-export type PictureMode = 'art' | 'screenshot' | 'video' | 'cover'
+/** What's behind Home's games (Settings → Home → Picture behind games). */
+export type PictureMode = 'art' | 'screenshot' | 'title' | 'video' | 'cover'
 
 /**
  * The picture behind it all, and whether it's a small one stretched (softened so it doesn't look it).
- * `mode` asks for a kind first: a screenshot, or the box art (a poster over its own softened colours);
+ * `mode` asks for a kind first: a screenshot, the title screen, or the box art (a poster over its own softened colours);
  * a game without that kind gets its art, as with 'art' (and 'video', whose clip plays over this).
  */
 export function backdropOf(item: RecentItem, d: SpotlightDetails, mode: PictureMode = 'art'): { url: string; soft: boolean; snap?: boolean; poster?: boolean } | null {
   if (mode === 'screenshot' && d.screenshot) return { url: d.screenshot, soft: false, snap: true }
+  if (mode === 'title' && d.titlescreen) return { url: d.titlescreen, soft: false, snap: true }
   if (mode === 'cover' && item.cover) return { url: item.cover, soft: true, poster: true }
   if (d.backdrop && !d.snap) return { url: d.backdrop, soft: false }
   if (item.hero) return { url: item.hero, soft: false }

@@ -1,4 +1,4 @@
-import { type ReactNode, useEffect, useState } from 'react'
+import { type ReactNode, useEffect, useRef, useState } from 'react'
 import type { RecentItem, SpotlightDetails } from '../../../shared/types'
 import { backdropOf, type PictureMode, shelfFactsOf, synopsisOf } from './spotlightParts'
 
@@ -105,7 +105,7 @@ export function SpotlightBackdrop({ item, mode = 'art' }: { item: RecentItem | n
  * last and fades in once it's actually playing, then the last goes; for a game with none, the last
  * fades out to its picture.
  */
-function ShelfVideos({ url, id }: { url?: string; id?: string }) {
+export function ShelfVideos({ url, id }: { url?: string; id?: string }) {
   const [clips, setClips] = useState<{ url: string; key: string; playing: boolean; leaving?: boolean; under?: boolean }[]>([])
   useEffect(() => {
     setClips((now) => {
@@ -121,6 +121,19 @@ function ShelfVideos({ url, id }: { url?: string; id?: string }) {
     const timer = setTimeout(() => setClips((now) => now.filter((c) => !c.leaving && !c.under)), 1000)
     return () => clearTimeout(timer)
   }, [clips])
+  // Paused behind games and apps.
+  const box = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const each = (act: (clip: HTMLVideoElement) => void) => (): void => box.current?.querySelectorAll('video').forEach(act)
+    const pause = each((clip) => clip.pause())
+    const resume = each((clip) => void clip.play().catch(() => {}))
+    window.addEventListener('blur', pause)
+    window.addEventListener('focus', resume)
+    return () => {
+      window.removeEventListener('blur', pause)
+      window.removeEventListener('focus', resume)
+    }
+  }, [])
   const started = (key: string): void =>
     setClips((now) => {
       const at = now.findIndex((c) => c.key === key)
@@ -129,11 +142,11 @@ function ShelfVideos({ url, id }: { url?: string; id?: string }) {
       return now.map((c, i) => (i === at ? { ...c, playing: true } : i < at ? { ...c, under: true } : c))
     })
   return (
-    <>
+    <div ref={box}>
       {clips.map((c) => (
         <video key={c.key} className={`spotlight-video${c.playing && !c.leaving ? ' in' : ''}`} src={c.url} autoPlay muted loop playsInline onPlaying={() => started(c.key)} />
       ))}
-    </>
+    </div>
   )
 }
 

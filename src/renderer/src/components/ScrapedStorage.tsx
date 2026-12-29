@@ -25,11 +25,11 @@ const sizeLine = ({ kind, files: count, bytes, removed }: Kinds[number], shrinki
 const USES: Record<ScrapedKind, { used: string; without: string }> = {
   covers: { used: 'The front of each game’s box, and its cover in Cover grid.', without: 'A cover from somewhere else if there is one, or a plain box.' },
   marquees: { used: 'A game’s name on Home’s Shelf, and the lit sign on arcade cabinets.', without: 'The name in plain letters, and the system’s own sign.' },
-  screenshots: { used: 'The picture on the TV or handheld beside a game, and the background of games with no fanart.', without: 'A picture from somewhere else if there is one.' },
-  titlescreens: { used: 'The first picture on the TV when Game art is set to Screenshot.', without: 'Just the screenshot.' },
+  screenshots: { used: 'The picture on the TV or handheld beside a game, and behind games on Home if you pick it there or there’s no fanart.', without: 'A picture from somewhere else if there is one.' },
+  titlescreens: { used: 'The first picture on the TV when Game art is set to Screenshot, and behind games on Home if you pick it there.', without: 'Just the screenshot.' },
   fanart: { used: 'The wide picture behind games on Home, and on its Shelf.', without: 'A screenshot, or the colors of the box.' },
   physicalmedia: { used: 'The label on the cartridge or disc when Game art is set to Physical media.', without: 'A label of pistonTV’s own.' },
-  videos: { used: 'The clip playing on the TV beside a game.', without: 'Its screenshot, or the console’s own commercial.' }
+  videos: { used: 'The clip playing on the TV beside a game, and behind games on Home if you pick it there.', without: 'Its screenshot, or the console’s own commercial.' }
 }
 
 /** Deleting, or getting again: these kinds, from there. */

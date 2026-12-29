@@ -48,6 +48,7 @@ import { ownVoices } from './ownVoices'
 import { claudeLook, isRobot, voiceName, type ClaudeLook } from '../shared/claudeVoices'
 import { onLateSnap, spotlightDetails } from './spotlight'
 import { onSteamTrailer, STEAM_TRAILERS, stopSteamTrailers } from './library/steamTrailers'
+import { hasClips } from './library/clips'
 import { defaultMediaRoot, hasEsdeData, mediaDir as esdeMediaDir } from './library/esde'
 import { chooseMatch, getScrapedAgain, matchesFor, matchOf, onScraper, pauseScraperWhile, refreshAllowance, removeScraped, scrapeLibrary, scraperStatus, scrapeSoon, scrapePlan, shrinkScraped, setScraperAuto, setScraperOn, setScraperOptions, signIn as scraperSignIn, signOut as scraperSignOut } from './library/screenscraper'
 import { SCRAPED_KINDS, scrapedStorage } from './library/scrapedStorage'
@@ -385,6 +386,7 @@ ipcMain.handle('tabSections:set', (_event, tab: string, sections: TabSection[]) 
 // The Spotlight layout: the focused game's big picture, logo and description.
 // Whether games' details have been scraped here: Settings → Theme offers the Shelf only then.
 ipcMain.handle('esde:available', () => hasEsdeData())
+ipcMain.handle('clips:available', () => hasClips())
 ipcMain.handle('spotlight:details', async (_event, id: string) => {
   // Not looked up yet: it goes next.
   scrapeSoon(String(id))

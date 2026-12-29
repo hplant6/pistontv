@@ -59,11 +59,11 @@ export const THEME_CHANGED_EVENT = 'steamtv:theme'
 // Remembered here too, so the first frame is already in the right look (the config answers a moment later).
 const STORE = 'vaportv.theme'
 
-/** What fills the Shelf's band: the game's art (a hero banner or fanart), a screenshot, its gameplay video, or its box art. */
-export type ShelfPicture = 'art' | 'screenshot' | 'video' | 'cover'
-const SHELF_PICTURES: ShelfPicture[] = ['art', 'screenshot', 'video', 'cover']
+/** The picture behind Home's games, on the Shelf or behind its lists: the game's art (a hero banner or fanart), a screenshot, its title screen, its gameplay video, or its box art. */
+export type ShelfPicture = 'art' | 'screenshot' | 'title' | 'video' | 'cover'
+const SHELF_PICTURES: ShelfPicture[] = ['art', 'screenshot', 'title', 'video', 'cover']
 
-/** pistonShelf: the Shelf on pistonTV's theme (Slate keeps it as its Top of Home option). shelfPicture: what fills it, either theme. */
+/** pistonShelf: the Shelf on pistonTV's theme (Slate keeps it as its Top of Home option). shelfPicture: what fills it, and what's behind Home's List and Cover grid, either theme. */
 /** How the game tabs are laid out: stacked sections with the left bar, or one list (list view). */
 export type TabLayout = 'sections' | 'list' | 'grid'
 const LAYOUTS: TabLayout[] = ['sections', 'list', 'grid']
@@ -353,14 +353,14 @@ export function useTabView(tab: string): TabLayout | null {
   return view
 }
 
-/** What fills the Shelf. */
+/** The picture behind Home's games. */
 export const shelfPicture = (): ShelfPicture => state.shelfPicture ?? 'art'
 
 export function setShelfPicture(picture: ShelfPicture): void {
   apply({ ...state, shelfPicture: picture })
 }
 
-/** What fills the Shelf, re-rendering when it changes. */
+/** The same, re-rendering when it changes. */
 export function useShelfPicture(): ShelfPicture {
   const [picture, setPicture] = useState(shelfPicture)
   useEffect(() => {

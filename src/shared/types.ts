@@ -857,6 +857,8 @@ export interface SpotlightDetails {
   description?: string
   /** A console game's screenshot and gameplay clip (ES-DE's), for the Shelf's Screenshot and Video pictures. */
   screenshot?: string
+  /** Its title screen, for Home's Title screen picture. */
+  titlescreen?: string
   video?: string
   /** The video is the console's commercial (the Alpha theme's default media), the game having no clip of its own. */
   videoIsDefault?: boolean
@@ -1831,6 +1833,8 @@ export interface SteamTvApi {
   onSpotlightChanged(callback: (id: string) => void): () => void
   /** Whether games' descriptions or media have been scraped on this box, by ES-DE or pistonTV (Settings offers the Shelf only then). */
   esdeAvailable(): Promise<boolean>
+  /** Whether any game has a clip: scraped, or a Steam trailer. */
+  clipsAvailable(): Promise<boolean>
   /** A GitHub issue link (and its QR code) for a bug report. */
   makeBugReport(input: BugReportInput): Promise<BugReport>
   /** Report a problem closed: its details page stops. */

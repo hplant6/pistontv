@@ -1,6 +1,6 @@
 import { LibrarySettings } from '../components/LibrarySettings'
 import { useEffect, useRef, useState, type ReactNode, useLayoutEffect } from 'react'
-import { setShelf, setShelfPicture, shelfOn, type ShelfPicture, THEME_CHANGED_EVENT, useEsde, useShelfPicture } from '../theme'
+import { isList, setShelf, setShelfPicture, shelfOn, type ShelfPicture, THEME_CHANGED_EVENT, useEsde, useShelfPicture, useTabLayout } from '../theme'
 import type { BackdropStyle, BackdropTime, MuseumShows, RecentsTab, ScreensaverClockSpot, ScreensaverSources, ScreensaverStyle, MusicKind, Settings as SettingsData, SteamLayout } from '../../../shared/types'
 import { MUSIC_CHANGED_EVENT } from '../components/BackgroundMusic'
 import { BACKDROP_TIMES, backdropCost, BACKDROPS, backdropName, CUSTOM_BACKDROP, DOT_WAVE_COLORS, DOT_WAVE_SPEEDS, HEX_FIELD_COLORS, DIAMOND_COLORS, DRIFT_SPEEDS, TIMED_BACKDROPS, TUNNEL_COLORS } from '../../../shared/backdropChoices'
@@ -230,40 +230,60 @@ function OptionsRow({ label, detail, selected, onSelect, children }: { label: st
   )
 }
 
-/** What can fill the Shelf, in the order Settings lists them. */
-const SHELF_PICTURES: { id: ShelfPicture; name: string; detail: string }[] = [
-  { id: 'art', name: 'Art', detail: 'A wide picture of the game: its banner, or its fanart' },
-  { id: 'screenshot', name: 'Screenshot', detail: 'The game in play' },
-  { id: 'video', name: 'Video', detail: 'A clip of the game in play, muted (its art until the clip starts)' },
-  { id: 'cover', name: 'Box art', detail: 'The game’s cover, whole, over its own colours' }
+/** What can be behind Home's games, in the order Settings lists them. */
+const HOME_PICTURES: { id: ShelfPicture; name: string; detail: string }[] = [
+  { id: 'art', name: 'Fanart', detail: 'Wide art of the game, or its banner' },
+  { id: 'screenshot', name: 'Screenshot', detail: 'The game being played' },
+  { id: 'title', name: 'Title screen', detail: 'The screen the game starts on' },
+  { id: 'video', name: 'Video', detail: 'A silent clip of the game being played' },
+  { id: 'cover', name: 'Box art', detail: 'The cover, over its own colors' }
 ]
 
 /**
- * Home's Shelf (either theme): the switch, and what fills it. Only where ScreenScraper or ES-DE has scraped the
- * pictures it needs. A game without the kind picked gets its art.
+ * The top of Home (either theme): the Shelf's switch, which only the Sections layout has and only once ScreenScraper or
+ * ES-DE has scraped what it needs; and the picture behind the games, on the Shelf or behind List and Cover grid.
  */
-function ShelfSettings() {
+function HomePictureSettings() {
   const esde = useEsde()
+  const lists = isList(useTabLayout('home'))
   const [on, setOn] = useState(shelfOn)
-  const picture = useShelfPicture()
+  const saved = useShelfPicture()
+  // Video is only offered with a clip to play (they may come in, or be deleted, meanwhile).
+  const [clips, setClips] = useState(false)
+  useEffect(() => {
+    const ask = (): void => void window.steamtv.clipsAvailable().then(setClips, () => undefined)
+    ask()
+    return window.steamtv.scraper.onStatus(ask)
+  }, [])
+  const picture = saved === 'video' && !clips ? 'art' : saved
   useEffect(() => {
     const changed = (): void => setOn(shelfOn())
     window.addEventListener(THEME_CHANGED_EVENT, changed)
     return () => window.removeEventListener(THEME_CHANGED_EVENT, changed)
   }, [])
-  if (!esde) return null
   return (
-    <div className="settings-group">
-      <h3 className="settings-heading display">Shelf</h3>
-      <p className="settings-help">The selected game across the top of Home: its name, details and a synopsis on the left, its logo on the right.</p>
-      <div className="setting-list" data-focus-memory="settings-home-shelf">
-        <ToggleRow label="Shelf" detail={on ? 'On: the top of Home shows the selected game' : 'Off: Home starts with your Recents row'} on={on} onToggle={() => setShelf(!on)} />
-        {on &&
-          SHELF_PICTURES.map((p) => (
-            <ChoiceRow key={p.id} label={p.name} detail={p.detail} selected={picture === p.id} onSelect={() => setShelfPicture(p.id)} />
-          ))}
-      </div>
-    </div>
+    <>
+      {esde && !lists && (
+        <div className="settings-group">
+          <h3 className="settings-heading display">Shelf</h3>
+          <p className="settings-help">The selected game across the top of Home: its name, details and a synopsis on the left, its logo on the right.</p>
+          <div className="setting-list" data-focus-memory="settings-home-shelf">
+            <ToggleRow label="Shelf" detail={on ? 'On: the top of Home shows the selected game' : 'Off: Home starts with your Recents row'} on={on} onToggle={() => setShelf(!on)} />
+          </div>
+        </div>
+      )}
+      {(lists || (esde && on)) && (
+        <div className="settings-group">
+          <h3 className="settings-heading display">Picture behind games</h3>
+          <p className="settings-help">What fills the {lists ? 'background' : 'Shelf'} as you move through your games on Home. A game without the kind you pick shows its fanart. Settings → Scraping gets the ones you’re missing.</p>
+          <div className="setting-list" data-focus-memory="settings-home-picture">
+            {HOME_PICTURES.filter((p) => p.id !== 'video' || clips).map((p) => (
+              <ChoiceRow key={p.id} label={p.name} detail={lists && p.id === 'cover' ? 'The cover’s colors, softened' : p.detail} selected={picture === p.id} onSelect={() => setShelfPicture(p.id)} />
+            ))}
+          </div>
+        </div>
+      )}
+    </>
   )
 }
 
@@ -786,7 +806,7 @@ export function Settings({ onNavigate }: { onNavigate: (screen: Screen) => void 
     library: <LibrarySettings />,
     home: (
       <>
-        <ShelfSettings />
+        <HomePictureSettings />
 
         <div className="settings-group">
           <h3 className="settings-heading display">Recently used</h3>

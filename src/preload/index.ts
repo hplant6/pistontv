@@ -424,6 +424,7 @@ const api: SteamTvApi = {
     choose: (id, match) => ipcRenderer.invoke('scraper:choose', id, match)
   },
   esdeAvailable: () => ipcRenderer.invoke('esde:available'),
+  clipsAvailable: () => ipcRenderer.invoke('clips:available'),
   consoles: {
     status: () => ipcRenderer.invoke('consoles:status'),
     setRoot: (dir) => ipcRenderer.invoke('consoles:setRoot', dir)

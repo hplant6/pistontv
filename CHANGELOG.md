@@ -15,6 +15,7 @@ groups of `- ` points. Collect changes under `## Unreleased` until then.
 
 ### Your games' details
 - **ScreenScraper is built in.** Sign in with your own free ScreenScraper.fr account in Settings → Scraping, choose what to get and for which consoles (or scrape one tab from its Customize window), and pistonTV fetches each game's story, year, players and rating, with its box, logo, fanart, screenshots, and cartridge or disc. Gameplay clips too, if you switch them on. Storage shows how much room each kind takes, and deletes the ones you don't want, everywhere or for one console. Fanart can be shrunk instead, keeping every picture. Thank you to ScreenScraper and everyone who adds to it.
+- **Choose the picture behind your games on Home**: fanart, a screenshot, the title screen, a silent clip or the box art, in Settings → Home. It works in every layout.
 - **Fix its details**, on a console game's Start menu, picks the right game when it's been taken for another.
 
 ### Piston AI

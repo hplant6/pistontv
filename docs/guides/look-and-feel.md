@@ -160,7 +160,8 @@ With nothing ticked, or nothing to show, you get the clock instead.
 
 These are for the **Sections** layout. In **List** and **Cover grid**, Home shows the same things as lists (see [Finding and organising your games](games.md)).
 
-- **Shelf**: the game you're on, across the top of Home, with its story and logo. It's offered once you have games with details from ScreenScraper or ES-DE. Choose what fills it: **Art**, **Screenshot**, **Video** or **Box art**.
+- **Shelf**: the game you're on, across the top of Home, with its story and logo. It's offered once you have games with details from ScreenScraper or ES-DE. It's part of the Sections layout.
+- **Picture behind games**: what's behind the game you're on, on the Shelf or filling the background in List and Cover grid: **Fanart**, **Screenshot**, **Title screen**, **Video** or **Box art**. A game without the kind you pick shows its fanart. **Video** is there once you have some: gameplay clips from scraping, or Steam trailers.
 - **Recently used**: **Rows** (poster art, scroll sideways) or **Grid** (wide art, scroll down).
 - **Favorite apps**: **Carousel** (one row, scroll sideways) or **Grid** (two rows, scroll down). To choose which apps are there, open the **Apps** tab, pick an app and press **Y** to put it on Home or take it off.
 - **Game playlists**: your own lists of games, each a row on Home, a list on a console's tab, or both. Pick one to choose where it shows (**Show on**) and to take games out; **New playlist** makes one. Press **X** on a game to put it in one.

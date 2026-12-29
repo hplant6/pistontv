@@ -28,6 +28,8 @@ describe('Spotlight', () => {
   it('fills the Shelf with the kind picked, else the art', () => {
     const d = { screenshot: 's', video: 'v' }
     expect(backdropOf({ ...game, hero: 'h', cover: 'c' }, d, 'screenshot')).toEqual({ url: 's', soft: false, snap: true })
+    expect(backdropOf({ ...game, hero: 'h' }, { ...d, titlescreen: 't' }, 'title')).toEqual({ url: 't', soft: false, snap: true })
+    expect(backdropOf({ ...game, hero: 'h' }, d, 'title')).toEqual({ url: 'h', soft: false })
     expect(backdropOf({ ...game, hero: 'h', cover: 'c' }, d, 'cover')).toEqual({ url: 'c', soft: true, poster: true })
     expect(backdropOf({ ...game, hero: 'h' }, {}, 'screenshot')).toEqual({ url: 'h', soft: false })
     expect(backdropOf({ ...game, hero: 'h' }, d, 'video')).toEqual({ url: 'h', soft: false })
