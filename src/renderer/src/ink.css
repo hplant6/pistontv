@@ -1,0 +1,489 @@
+/*
+ * Ink: black, huge condensed names, and one color, the system's (Settings → Theme; Henry 2026-12-29). No panels, borders,
+ * glows or backdrop: type and space do the work. theme.ts puts data-theme='ink' on <html>, with some of Slate's own
+ * attributes for what they share (flat surfaces, sharp corners, a ring round the selected card).
+ * --ink is the color (inkColor.ts): the game's system, else the tab's, else white. Loaded after slate.css.
+ */
+
+:root[data-theme='ink'] {
+  --ink: var(--ink-item, var(--ink-tab, #ffffff));
+  --ink-rgb: var(--ink-item-rgb, var(--ink-tab-rgb, 255 255 255));
+  --ink-quiet: #8a8a8a;
+  --ink-rest: #424242;
+  /* Every Ink page starts here. */
+  --ink-left: 90px;
+
+  --base-rgb: 0 0 0;
+  --color-base: #000000;
+  --color-text: #ffffff;
+  --accent-rgb: var(--ink-rgb);
+  --color-accent: var(--ink);
+  --color-accent-line: var(--ink);
+  --color-nav-hover: var(--ink);
+  --color-focus-tint: rgb(var(--ink-rgb) / 0.16);
+
+  /* The lettering: its font, its size against Big Shoulders' (so capitals are one height in any), and how far its capitals
+     sit below the middle of a line. */
+  --ink-font: 'Big Shoulders';
+  --ink-scale: 1;
+  --ink-shift: -0.021em;
+  --font-display: var(--ink-font), 'Inter', sans-serif;
+  /* One weight each: never smeared into a false bold. */
+  font-synthesis: none;
+  --font-clock: 'Inter', sans-serif;
+  --font-body: 'Inter', sans-serif;
+  --display-weight: 800;
+  --nav-weight: 500;
+  --clock-weight: 500;
+  --display-tracking: 0;
+
+  /* The surfaces: nothing at rest, a dark grey only where a window has to sit over a page. */
+  --s0: #000000;
+  --s1: #0d0d0d;
+  --s2: #141414;
+  --s3: #242424;
+  --s1-tab: #0d0d0d;
+  --panel-solid-faint: #141414;
+  --color-panel: transparent;
+  --color-panel-line: rgba(255, 255, 255, 0.14);
+
+  --nav-text: var(--ink-quiet);
+  --nav-focus-text: #000000;
+  --nav-focus-fill: #ffffff;
+}
+
+:root[data-ink-letters='fjalla'] {
+  --ink-font: 'Fjalla One';
+  --ink-scale: 0.963;
+  --ink-shift: -0.041em;
+}
+
+:root[data-ink-letters='anton'] {
+  --ink-font: 'Anton';
+  --ink-scale: 0.946;
+  --ink-shift: -0.006em;
+}
+
+:root[data-ink-letters='oswald'] {
+  --ink-font: 'Oswald';
+  --ink-scale: 1.0;
+  --ink-shift: 0.046em;
+}
+
+:root[data-ink-letters='league'] {
+  --ink-font: 'League Gothic';
+  --ink-scale: 1.083;
+  --ink-shift: -0.008em;
+}
+
+:root[data-ink-letters='barlow'] {
+  --ink-font: 'Barlow Condensed';
+  --ink-scale: 1.156;
+  --ink-shift: 0.048em;
+}
+
+.stage-ink {
+  position: absolute;
+  inset: 0;
+  background: #000;
+}
+
+/* Titles in the lettering at its heaviest: Big Shoulders is narrow, so it can be. */
+:root[data-theme='ink'] .display:not(.clock-corner) {
+  font-weight: 800;
+}
+
+/* Nothing glows: not a card's name where it has no art, a console's logo, nor the big titles. */
+:root[data-theme='ink'] :is(.recent-no-art, .no-art-band, .side-bar-name, .no-art-band *, .recent-no-art *, .display, .page-title) {
+  text-shadow: none;
+}
+
+:root[data-theme='ink'] :is(.side-bar-logo, .list-console img) {
+  filter: none;
+}
+
+:root[data-theme='ink'] .dialog-panel {
+  border-radius: 10px;
+}
+
+:root[data-theme='ink'] .dialog-panel button {
+  border-radius: 6px;
+}
+
+/* Settings: its menu a column of words, no panel round it. */
+:root[data-theme='ink'] .settings-sidebar {
+  background: none;
+}
+
+:root[data-theme='ink'] .settings-pane .settings-heading {
+  font-size: calc(44px * var(--ink-scale));
+  line-height: 1.2;
+  color: #fff;
+}
+
+:root[data-theme='ink'] .settings-group {
+  background: none;
+  box-shadow: none;
+}
+
+:root[data-theme='ink'] :is(.settings-help, .setting-detail) {
+  letter-spacing: 0;
+  color: var(--ink-quiet);
+}
+
+:root[data-theme='ink'] .settings-help {
+  opacity: 1;
+}
+
+:root[data-theme='ink'] .setting-name.display {
+  font-family: var(--font-body);
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+/* ---- Top bar: the page's name alone, until the cursor's in it ---- */
+
+:root[data-theme='ink'] .nav .nav-shade {
+  display: none;
+}
+
+.ink-here {
+  position: absolute;
+  z-index: 3;
+  left: var(--ink-left);
+  top: 40px;
+  margin: 0;
+  font: 500 28px/1.2 var(--font-body);
+  color: #fff;
+  transition: opacity 180ms ease-out;
+}
+
+/* Pages laid out as the other themes' (Sections, Settings) start nearer the edge. */
+:root[data-theme='ink'] .page:not(:has(.list-view)) {
+  --ink-left: 36px;
+}
+
+.page:not(:has(.list-view)) .clock-corner.right {
+  --ink-right: 36px;
+}
+
+.page:has(.nav.cursor-arriving, .nav-tabs :focus:not([data-waiting]), .power-menu) .ink-here {
+  opacity: 0;
+}
+
+:root[data-theme='ink'] .nav-tabs {
+  left: calc(var(--ink-left) - 28px);
+  right: auto;
+  width: max-content;
+  max-width: 1560px;
+  margin: 0;
+  top: 20px;
+  padding: 0;
+  background: none;
+  box-shadow: none;
+  backdrop-filter: none;
+  opacity: 0;
+  transition: opacity 180ms ease-out;
+}
+
+:root[data-theme='ink'] .nav:is(.cursor-arriving, :has(.nav-tabs :focus:not([data-waiting]), .power-menu)) .nav-tabs {
+  opacity: 1;
+}
+
+:root[data-theme='ink'] .nav-tabs .nav-tab {
+  font: 500 24px/1.2 var(--font-body);
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+:root[data-theme='ink'] .nav-tabs .nav-tab.active:not(:focus) {
+  color: #fff;
+  background: none;
+}
+
+/* The clock where the page's margins are; the other corner is the page's name. */
+:root[data-theme='ink'] .clock-corner {
+  top: 40px;
+  -webkit-text-stroke: 0;
+  font-variation-settings: normal;
+}
+
+:root[data-theme='ink'] .clock-corner.left {
+  display: none;
+}
+
+:root[data-theme='ink'] .clock-corner.right {
+  right: var(--ink-right, 90px);
+}
+
+:root[data-theme='ink'] :is(.clock-corner .clock-big) {
+  font-size: 28px;
+}
+
+:root[data-theme='ink'] .clock-corner .clock-label {
+  font-size: 18px;
+}
+
+/* ---- List: type while you move, the name and its machine when you stop ---- */
+
+:root[data-theme='ink'] .list-view {
+  --ink-in: 420ms;
+}
+
+:root[data-theme='ink'][data-ink-pace='calm'] .list-view {
+  --ink-in: 800ms;
+}
+
+.ink-list .list-head {
+  left: var(--ink-left);
+  top: 232px;
+  bottom: auto;
+  height: 552px;
+  justify-content: center;
+  gap: 26px;
+}
+
+:root[data-theme='ink'] .list-title {
+  max-width: none;
+  font-family: var(--font-display);
+  text-transform: none;
+  display: block;
+  overflow: visible;
+  color: var(--ink);
+}
+
+:root[data-theme='ink'] .list-title span {
+  animation: none;
+}
+
+.ink-name {
+  display: block;
+  position: relative;
+  top: calc(var(--ink-shift) * -1);
+  white-space: nowrap;
+}
+
+.ink-name > span {
+  display: block;
+}
+
+:root[data-theme='ink'] .list-facts {
+  max-width: 940px;
+  font: 500 26px/1.35 var(--font-body);
+  color: #fff;
+}
+
+:root[data-theme='ink'] .list-fact-dot {
+  color: var(--ink-quiet);
+}
+
+/* Moving: the head's away and the names are all there is. */
+.ink-list .list-title {
+  transform-origin: 0 50%;
+  transition: opacity var(--ink-in) ease-out, transform var(--ink-in) cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.ink-list .list-about {
+  animation: none;
+  transition: opacity 300ms ease-out calc(var(--ink-in) * 0.5);
+}
+
+.ink-list.moving .list-title {
+  opacity: 0;
+  transform: scale(0.6);
+  transition: none;
+}
+
+.ink-list.moving .list-about {
+  opacity: 0;
+  transition: none;
+}
+
+.ink-names {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow: hidden;
+  pointer-events: none;
+  /* The names running off either end fade out before the page's name and the foot. */
+  mask-image: linear-gradient(transparent 92px, #000 122px, #000 946px, transparent 982px);
+}
+
+.ink-names li {
+  position: absolute;
+  left: var(--ink-left);
+  top: 0;
+  max-width: 1740px;
+  /* Room for a small g's tail, with Capitals off. */
+  padding-bottom: 18px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: 800 calc(104px * var(--ink-scale)) / 104px var(--font-display);
+  text-transform: var(--display-transform);
+  color: var(--ink-rest);
+  will-change: transform;
+  transition:
+    transform 220ms cubic-bezier(0.25, 0.8, 0.3, 1),
+    opacity 200ms ease-out,
+    color 120ms linear;
+}
+
+.ink-names li[data-at] {
+  color: #fff;
+}
+
+.ink-list:not(.moving) .ink-names li {
+  transition-duration: var(--ink-in), 260ms, 120ms;
+}
+
+.ink-names li[data-gone] {
+  opacity: 0;
+}
+
+.ink-list:not(.moving) .ink-names.beside li {
+  max-width: 940px;
+}
+
+/* The console, TV and box: a beat after the name, gone at once as you move. */
+:root[data-theme='ink'] .list-art {
+  transition: opacity 700ms ease-out calc(var(--ink-in) + 120ms);
+}
+
+:root[data-theme='ink'] .list-view:is(.moving, .with-lists, .with-filters) .list-art {
+  opacity: 0;
+  transition: opacity 120ms ease-out;
+}
+
+/* The foot: your lists by name, the one you're in with where you are in it. */
+.ink-foot {
+  position: absolute;
+  left: var(--ink-left);
+  right: 90px;
+  top: 994px;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 36px;
+  overflow: hidden;
+  font: 500 26px/1.3 var(--font-body);
+  white-space: nowrap;
+  color: #6f6f6f;
+}
+
+.ink-foot [data-on] {
+  color: #fff;
+}
+
+.ink-foot .ink-count {
+  margin-left: 18px;
+  color: var(--ink-quiet);
+}
+
+.ink-foot .list-hint {
+  margin-left: 0;
+  font-size: 22px;
+  color: var(--ink-quiet);
+  opacity: 1;
+}
+
+.ink-foot .list-hint svg {
+  width: 30px;
+  height: 30px;
+}
+
+/* An empty list says so as large as a game's name would be. */
+.ink-list.ink-empty .list-title {
+  color: var(--ink-rest);
+}
+
+/* ---- Cover grid ---- */
+
+:root[data-theme='ink'] .list-grid :is(.list-place, .list-rule),
+:root[data-theme='ink'] .list-grid .list-console {
+  display: none;
+}
+
+:root[data-theme='ink'] .list-grid .list-head {
+  left: var(--ink-left);
+  gap: 14px;
+}
+
+:root[data-theme='ink'] .list-grid .list-title {
+  transition: color 260ms ease-out;
+}
+
+:root[data-theme='ink'] .list-grid.moving .list-title {
+  color: #fff;
+  transition: none;
+}
+
+:root[data-theme='ink'] :is(.list-cover-grid, .cover-rows) {
+  left: calc(var(--ink-left) - 32px);
+}
+
+:root[data-theme='ink'] :is(.list-cover, .cover-row) :is(img, .list-cover-name) {
+  border-radius: 0;
+  box-shadow: none;
+}
+
+:root[data-theme='ink'] :is(.list-cover, .cover-row) .list-cover-name {
+  background: #141414;
+}
+
+:root[data-theme='ink'] .cover-row .list-cover-art::after {
+  border-radius: 0;
+}
+
+:root[data-theme='ink'] :is(.list-cover, .cover-row) img {
+  transition: filter 220ms ease-out;
+}
+
+:root[data-ink-grey='on'] :is(.list-cover, .cover-row li):not([data-on]) img {
+  filter: grayscale(1);
+}
+
+:root[data-theme='ink'] .list-heading {
+  font: 500 24px/1.2 var(--font-body);
+  letter-spacing: 0;
+  text-transform: none;
+  color: #6f6f6f;
+}
+
+:root[data-theme='ink'] .list-heading[data-on] {
+  color: #fff;
+}
+
+:root[data-theme='ink'] .list-jump {
+  display: none;
+}
+
+/* The Lists and Filters panels: words on black. */
+:root[data-theme='ink'] .filter-panel {
+  background: #000;
+}
+
+:root[data-theme='ink'] .filter-heading {
+  font: 800 52px/1 var(--font-display);
+  text-transform: var(--display-transform);
+}
+
+:root[data-theme='ink'] .filter-panel.left {
+  padding-left: var(--ink-left);
+}
+
+/* Highlights can be white here, so a switch that's on has a black knob. */
+:root[data-theme='ink'] .on .toggle-knob {
+  background: #000;
+}
+
+:root[data-theme='ink'] .nav:has(.power-menu) {
+  z-index: 60;
+}
+
+:root[data-theme='ink'] .power-menu {
+  background: #141414;
+}

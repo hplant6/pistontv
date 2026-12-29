@@ -32,7 +32,7 @@ import { OnScreenKeyboard } from "./Keyboard";
 import { SortMenu, type SideList } from "./SideBar";
 import { MoveIcon } from "./icons";
 import { toast } from "./Toast";
-import { flipTabArt, flipTabStickers, hasGrid, setTabView, tabLayout, type TabLayout, useCoverStickers, useListArt, useTabLayout, useTabView } from "../theme";
+import { flipTabArt, flipTabStickers, hasGrid, setTabView, tabLayout, type TabLayout, useCoverStickers, useInk, useListArt, useTabLayout, useTabView } from "../theme";
 import { LIST_ARTS } from "./ThemeSettings";
 
 // A game tab's Customize window (the button at the bottom of its left bar): a row per section,
@@ -336,7 +336,9 @@ export function TabCustomize({
     up: boolean;
   } | null>(null);
   const [allPlaylists, setAllPlaylists] = useState<PlaylistRow[]>([]);
-  const pages = [LISTS_PAGE, ...ownPages, VIEW_PAGE, BACKDROP_PAGE];
+  // Ink draws no backdrops.
+  const ink = useInk();
+  const pages = [LISTS_PAGE, ...ownPages, VIEW_PAGE, ...(ink ? [] : [BACKDROP_PAGE])];
   const [page, setPage] = useState(() => (backOnView(tab) ? "view" : (startPage ?? "lists")));
   const own = ownPages.find((p) => p.id === page);
   const api = window.steamtv.gamePlaylists;

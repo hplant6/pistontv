@@ -1,4 +1,7 @@
 import { type CSSProperties, type ReactNode, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { systemColor } from '../../../shared/systemColors'
+import { InkName } from '../components/InkName'
+import { useInkColor } from '../inkColor'
 import type { MediaItem, RecentItem } from '../../../shared/types'
 import { openMedia } from '../components/MediaPoster'
 import { DpadIcon } from '../components/ButtonIcon'
@@ -9,7 +12,7 @@ import { play } from '../input/sounds'
 import { openGame } from '../launch'
 import { type BoardMedia, BoxStage, type Inside, preloadCovers } from '../components/BoxStage'
 import { hasBlankSleeves } from '../components/keepCase'
-import { flipTabView, hasGrid, type TabLayout, useCoverStickers, useListArt } from '../theme'
+import { flipTabView, hasGrid, type TabLayout, useCoverStickers, useListArt, useInk } from '../theme'
 import { useDetailsState } from '../components/Spotlight'
 import { shelfFactsOf } from '../components/spotlightParts'
 import { ConsoleSpin } from '../background/ConsoleSpin'
@@ -181,6 +184,17 @@ export function ListView<T extends Entry>({ placeKey, tab, items, logo, consoleN
   const item = items[at] ?? null
   const selected = useSelected(item, viewTab ?? tab)
   const title = useRef<HTMLButtonElement>(null)
+  // Ink: only names while the cursor's moving; stopped, the name grows into its system's color and its machine comes in.
+  const ink = useInk()
+  const here = item ? keyOf(item) : ''
+  const [restedOn, setRestedOn] = useState<string | null>(null)
+  useEffect(() => {
+    if (!ink) return
+    const timer = setTimeout(() => setRestedOn(here), ink.pace === 'calm' ? 650 : 280)
+    return () => clearTimeout(timer)
+  }, [here, ink?.pace])
+  const moving = !!ink && !!item && restedOn !== here
+  useInkColor('item', ink?.color === 'system' ? (systemColor(tab) ?? systemColor(platformOf(item) ?? selected.attrs['data-more-tab'])) : undefined)
   const [owning, setOwning] = useState(false)
   /** The letter just jumped to, shown big for a moment. */
   const [jumped, setJumped] = useState<{ letter: string; n: number } | null>(null)
@@ -411,10 +425,10 @@ export function ListView<T extends Entry>({ placeKey, tab, items, logo, consoleN
     return (
       // An empty list still looks like List (Henry 2026-12-28: a bare line of text read as no List view at all): the
       // tab's name, the list's, why it's empty, and the way to the others. The cursor's on its title, as on an entry's.
-      <div className={`list-view${panel ? ` with-${panel}` : ''}`} {...(owning ? { 'data-own-directions': '' } : {})}>
+      <div className={`list-view${ink ? ' ink-list ink-empty' : ''}${panel ? ` with-${panel}` : ''}`} {...(owning ? { 'data-own-directions': '' } : {})}>
         {backdrop?.(null)}
         <div className="list-main">
-          {headings ? <ListHeadings lists={lists} list={list} /> : (
+          {ink ? null : headings ? <ListHeadings lists={lists} list={list} /> : (
             <div className="list-console list-console-left">
               {logo ? <img src={logo} alt={consoleName} /> : <span className="display">{consoleName}</span>}
               {spinning && <ConsoleSpin tab={tab} className="side-bar-model list-model" />}
@@ -423,12 +437,13 @@ export function ListView<T extends Entry>({ placeKey, tab, items, logo, consoleN
           <div className="list-head">
             {/* Keyed as an entry's: the same button when something comes into the list, so the cursor stays. */}
             <button key="title" ref={title} className="list-title" tabIndex={-1} data-focusable="" data-focus-default="" onFocus={() => setOwning(true)} onBlur={() => setOwning(false)}>
-              {lists.find((l) => l.id === list)?.name ?? consoleName}
+              {ink ? <InkName name={lists.find((l) => l.id === list)?.name ?? consoleName} letters={ink.letters} capitals={ink.capitals} width={1740} height={400} most={300} /> : (lists.find((l) => l.id === list)?.name ?? consoleName)}
             </button>
             <div className="list-about">
               <p className="list-facts">{empty}</p>
             </div>
           </div>
+          {ink ? <InkFoot lists={lists} list={list} at={-1} count={0} every={headings} hint={menus.length ? 'Lists and filters' : 'Lists'} /> : (<>
           <div className="list-rule" aria-hidden="true" />
           <p className="list-count">
             {!headings && <>{countIcon}0</>}
@@ -436,6 +451,7 @@ export function ListView<T extends Entry>({ placeKey, tab, items, logo, consoleN
               <DpadIcon leftRight /> {headings ? 'Switch lists' : menus.length ? 'Lists and filters' : 'Lists'}
             </span>
           </p>
+          </>)}
         </div>
         {side}
       </div>
@@ -445,17 +461,19 @@ export function ListView<T extends Entry>({ placeKey, tab, items, logo, consoleN
   // sliding a row at a time; the title above crossfades to the new game.
   const from = Math.max(0, at - 1)
   const near = items.slice(from, at + UPCOMING + 2)
+  const inkArt = !ink || ink.scene
+  const inkWidth = !inkArt ? 1740 : 940
   const favorites = items.filter((i) => i.favorite).length
   const place = lists.find((l) => l.id === list)?.name
   return (
-    <div className={`list-view${grid ? ' list-grid' : ''}${rows ? ' list-rows' : ''}${panel ? ` with-${panel}` : ''}`} {...(owning ? { 'data-own-directions': '' } : {})}>
+    <div className={`list-view${ink && !grid ? ' ink-list' : ''}${moving ? ' moving' : ''}${grid ? ' list-grid' : ''}${rows ? ' list-rows' : ''}${panel ? ` with-${panel}` : ''}`} {...(owning ? { 'data-own-directions': '' } : {})}>
       {backdrop?.(item)}
       {/* Everything on the left, as one: the lists' column pushes it over as it comes out. */}
       <div className="list-main">
         {/* List (Henry 2026-12-14): the console's logo and its model turning beside it stay top left, over the title, as
             they were; Cover grid's two-line titles need that space, so there they go top right. */}
-        {headings && !rows && <ListHeadings lists={lists} list={list} />}
-        {!grid && !headings && (
+        {headings && !rows && !ink && <ListHeadings lists={lists} list={list} />}
+        {!grid && !headings && !ink && (
           <div className="list-console list-console-left">
             {logo ? <img src={logo} alt={consoleName} /> : <span className="display">{consoleName}</span>}
             {spinning && <ConsoleSpin tab={tab} className={`side-bar-model list-model${inScene ? ' in-scene' : ''}`} />}
@@ -463,7 +481,7 @@ export function ListView<T extends Entry>({ placeKey, tab, items, logo, consoleN
         )}
         <div className="list-head">
           {/* Which list or playlist this is (Henry 2026-12-14), over the title where the console's logo was. */}
-          {place && !headings && (
+          {place && !headings && !ink && (
             <p className="list-place" key={`place-${list}`}>
               {place}
             </p>
@@ -482,7 +500,11 @@ export function ListView<T extends Entry>({ placeKey, tab, items, logo, consoleN
             onClick={(event) => selected.open(event.currentTarget)}
           >
             {/* Keyed, so a new entry's name fades in; the button itself stays (it has the cursor). */}
-            <span key={keyOf(item)}>{item.title}</span>
+            {ink ? (
+              <InkName name={item.title} letters={ink.letters} capitals={ink.capitals} width={inkWidth} {...(rows ? { height: 180, most: 180 } : grid ? { height: 210, most: 200 } : { height: 470, most: 400 })} />
+            ) : (
+              <span key={keyOf(item)}>{item.title}</span>
+            )}
           </button>
           <div className="list-about" key={`about-${keyOf(item)}`}>
             {/* Each fact whole: a long line breaks after a dot (the wbr), never inside one. No console: its logo is right above (Henry). */}
@@ -504,8 +526,8 @@ export function ListView<T extends Entry>({ placeKey, tab, items, logo, consoleN
           </div>
         </div>
         {/* A 1px line between the title's facts and the names (Henry). */}
-        <div className="list-rule" aria-hidden="true" />
-        {rows ? <CoverRows rows={rows} list={list} at={at} keyOf={keyOf} coverOf={coverOf} /> : grid ? <CoverGrid items={items} at={at} keyOf={keyOf} coverOf={coverOf} /> : (
+        {!(ink && !grid) && <div className="list-rule" aria-hidden="true" />}
+        {rows ? <CoverRows rows={rows} list={list} at={at} keyOf={keyOf} coverOf={coverOf} /> : grid ? <CoverGrid items={items} at={at} keyOf={keyOf} coverOf={coverOf} /> : ink ? <InkNames items={items} at={at} keyOf={keyOf} moving={moving} beside={inkArt} /> : (
         <ol className="list-names" aria-label="Next">
           {near.map((next, n) => {
             const d = from + n - at
@@ -532,7 +554,9 @@ export function ListView<T extends Entry>({ placeKey, tab, items, logo, consoleN
           </div>
         )}
         {/* Home's rows of covers say it all themselves. */}
-        {!rows && (
+        {ink ? (
+          !rows && <InkFoot lists={lists} list={list} at={at} count={items.length} every={headings} hint={menus.length ? 'Lists and filters' : 'Lists'} />
+        ) : !rows && (
         <p className="list-count">
           {/* Home shows no counts (Henry 2026-12-28). */}
           {!headings && countIcon}
@@ -560,7 +584,7 @@ export function ListView<T extends Entry>({ placeKey, tab, items, logo, consoleN
         </div>
       )}
       {/* The box and the video board, floating in 3D (BoxStage): put away while a panel's out. */}
-      <div className="list-art">
+      {inkArt && <div className="list-art">
         {art ? art(item, !!panel) : (
           <BoxStage cover={selected.cover} blankCase={selected.blankCase} title={item?.title} platform={selected.caseKind} year={selected.year} marquee={selected.marquee} noConsole={selected.noConsole} stickers={stickers} media={selected.media} soloBoard={selected.soloBoard} tvScene={selected.tvScene} inside={selected.inside}
             hidden={!!panel}
@@ -568,9 +592,52 @@ export function ListView<T extends Entry>({ placeKey, tab, items, logo, consoleN
             onScene={setInScene}
           />
         )}
-      </div>
+      </div>}
       {side}
     </div>
+  )
+}
+
+/** Ink's names (ink.css): one size, sliding a row at a time while the cursor moves; stopped, the one you're on gives way to
+    its large name, with one either side left in sight. */
+const INK_ROW = 116
+const INK_AT = 454
+function InkNames<T extends Entry>({ items, at, keyOf, moving, beside }: { items: T[]; at: number; keyOf: (item: T) => string; moving: boolean; beside: boolean }) {
+  const first = Math.max(0, at - 4)
+  return (
+    <ol className={`ink-names${beside ? ' beside' : ''}`} aria-hidden="true">
+      {items.slice(first, at + 6).map((entry, n) => {
+        const d = first + n - at
+        const y = moving ? INK_AT + d * INK_ROW : d < 0 ? 112 + (d + 1) * INK_ROW : d > 0 ? 824 + (d - 1) * INK_ROW : INK_AT
+        const gone = moving ? d < -3 || d > 4 : Math.abs(d) !== 1
+        return (
+          <li key={keyOf(entry)} data-at={d === 0 ? '' : undefined} data-gone={gone ? '' : undefined} style={{ transform: `translateY(${y}px)` }}>
+            {entry.title}
+          </li>
+        )
+      })}
+    </ol>
+  )
+}
+
+/** Ink's foot: the list you're in and where you are in it; Home, whose lists are left and right of each other, names them all. */
+function InkFoot({ lists, list, at, count, every, hint }: { lists: FilterList[]; list: string; at: number; count: number; every: boolean; hint: string }) {
+  return (
+    <p className="ink-foot">
+      {lists
+        .filter((l) => every || l.id === list)
+        .map((l) => (
+          <span key={l.id} data-on={l.id === list ? '' : undefined}>
+            {l.name}
+            {l.id === list && count > 0 && <span className="ink-count">{`${at + 1} of ${count}`}</span>}
+          </span>
+        ))}
+      {!every && (
+        <span className="list-hint">
+          <DpadIcon leftRight /> {hint}
+        </span>
+      )}
+    </p>
   )
 }
 
@@ -681,6 +748,12 @@ function CoverRows<T extends Entry>({ rows, list, at, keyOf, coverOf }: { rows: 
       })}
     </div>
   )
+}
+
+/** A game's system, from the game itself or Home's entry round it. */
+const platformOf = (item: object | null): string | undefined => {
+  const entry = item as { platform?: string; game?: { platform?: string } } | null
+  return entry?.platform ?? entry?.game?.platform
 }
 
 type Option = (key: string, name: string, on: boolean, pick: () => void, detail?: string) => ReactNode

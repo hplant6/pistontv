@@ -77,7 +77,7 @@ const SLATE_NAMES: Partial<Record<keyof ThemeOptions, string>> = {
 const title = (id: string): string => (id === 'googlesans' ? 'Google Sans' : id.charAt(0).toUpperCase() + id.slice(1))
 const DEFAULT: Choice = { id: 'default', name: 'Same as the rest' }
 
-const themeOf = (config: Config): ThemeId => (config.theme && config.theme !== 'pistontv' ? 'slate' : 'pistontv')
+const themeOf = (config: Config): ThemeId => (config.theme === 'ink' ? 'ink' : config.theme && config.theme !== 'pistontv' ? 'slate' : 'pistontv')
 const slateOf = (config: Config): ThemeOptions => slateOptions(config.themeOptions?.slate)
 const setSlate = (config: Config, options: Partial<ThemeOptions>): Partial<Config> => ({ themeOptions: { ...config.themeOptions, slate: { ...slateOf(config), ...options } } })
 
@@ -133,6 +133,8 @@ export function lookSettings(ctx: LookContext): LookSetting[] {
     }
   }
   const view = (c: Config): NonNullable<Config['views']> => c.views ?? {}
+  // Ink keeps layouts of its own (renderer theme.ts).
+  const tabViewsOf = (c: Config): Record<string, string> | undefined => (themeOf(c) === 'ink' ? (view(c).inkViews as Record<string, string> | undefined) : view(c).tabViews)
   const games = ctx.tabs.filter((t) => t.id !== 'apps')
   return [
     {
@@ -140,7 +142,8 @@ export function lookSettings(ctx: LookContext): LookSetting[] {
       name: 'Theme',
       choices: [
         { id: 'pistontv', name: 'pistonTV', detail: 'Warm charcoal and amber, lamp-lit, like old hi-fi' },
-        { id: 'slate', name: 'Slate', detail: 'Clean and modern, like a new streaming box' }
+        { id: 'slate', name: 'Slate', detail: 'Clean and modern, like a new streaming box' },
+        { id: 'ink', name: 'Ink', detail: 'Super minimal: black, with huge names in each system’s color, and no backdrop' }
       ],
       read: themeOf,
       write: (c, v) => {
@@ -204,18 +207,18 @@ export function lookSettings(ctx: LookContext): LookSetting[] {
       name: 'Tabs’ layout',
       note: 'every tab without one of its own',
       choices: LAYOUTS,
-      read: (c) => view(c).tabLayout ?? 'sections',
-      write: (c, v) => ({ views: { ...view(c), tabLayout: String(v) } })
+      read: (c) => String((themeOf(c) === 'ink' ? view(c).inkLayout ?? 'list' : view(c).tabLayout) ?? 'sections'),
+      write: (c, v) => ({ views: { ...view(c), [themeOf(c) === 'ink' ? 'inkLayout' : 'tabLayout']: String(v) } })
     },
     ...games.map(
       (tab): LookSetting => ({
         id: `layout.${tab.id}`,
         name: `${tab.name}’s layout`,
         choices: [DEFAULT, ...(tab.id === 'music' ? LAYOUTS.slice(0, 2) : LAYOUTS)],
-        read: (c) => view(c).tabViews?.[tab.id] ?? 'default',
+        read: (c) => tabViewsOf(c)?.[tab.id] ?? 'default',
         write: (c, v) => {
-          const { [tab.id]: _was, ...rest } = view(c).tabViews ?? {}
-          return { views: { ...view(c), tabViews: v === 'default' ? rest : { ...rest, [tab.id]: String(v) } } }
+          const { [tab.id]: _was, ...rest } = tabViewsOf(c) ?? {}
+          return { views: { ...view(c), [themeOf(c) === 'ink' ? 'inkViews' : 'tabViews']: v === 'default' ? rest : { ...rest, [tab.id]: String(v) } } }
         }
       })
     ),

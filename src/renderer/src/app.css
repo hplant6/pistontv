@@ -1560,7 +1560,7 @@ button {
   color: var(--color-text);
 }
 
-:root[data-theme='slate'] .piston-loader {
+:root:is([data-theme='slate'], [data-theme='ink']) .piston-loader {
   --ridge-low: var(--color-accent);
   --ridge-middle: color-mix(in srgb, var(--color-accent) 80%, black);
   --ridge-top: color-mix(in srgb, var(--color-accent) 60%, black);

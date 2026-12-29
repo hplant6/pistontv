@@ -8,7 +8,7 @@ import { MUSIC_BAR_EVENT } from '../input/songs'
 import type { CustomTabId } from '../../../shared/types'
 import { MORE_LABEL, tabLabel, type ListedTab } from '../../../shared/tabs'
 import { NowPlayingRow, useNowPlayingOpen } from './NowPlayingRow'
-import { THEME_CHANGED_EVENT } from '../theme'
+import { THEME_CHANGED_EVENT, useInk } from '../theme'
 import { drawnAt, drawnPlaces, goToPlace, layStrip, middleAt, nearestPlace, onStripDraw, placeLeft, setStrip, stripNow, useStrip } from '../tabStrip'
 
 /** What can be on screen: every tab, More, Settings, and two pages only a dev build has. */
@@ -27,6 +27,7 @@ const MUSIC_RETURN = 'data-music-return'
 
 export function NavBar({ active, onNavigate }: { active: Screen; onNavigate: (screen: Screen) => void }) {
   const [powerOpen, setPowerOpen] = useState(false)
+  const ink = useInk()
   // Tabs with nothing to show (no Steam, or no games for a console) are left out; the rest
   // sit in the bar or More, as arranged in Settings → Tabs. More's tab comes last, once
   // anything's in it, and is the one lit while you're on one of its tabs.
@@ -276,6 +277,8 @@ export function NavBar({ active, onNavigate }: { active: Screen; onNavigate: (sc
   return (
     <>
       <ClockCorner side="left" />
+      {/* Ink: the page's name alone, the bar in its place once the cursor's in it. */}
+      {ink && <p className="ink-here">{active === 'settings' ? 'Settings' : active === 'more' ? MORE_LABEL : tabLabel(active)}</p>}
       {/* Up from the second row goes to the tab above it. */}
       <nav ref={navRef} className={`nav${open ? ' more-open' : ''}${rowFocused ? ' music-selecting' : ''}${arriving ? ' cursor-arriving' : ''}`} data-focus-direct="">
         {/* The bar's shade (Henry's design): lighter than the cards, filled from the top of the screen down

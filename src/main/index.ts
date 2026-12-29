@@ -11,8 +11,8 @@ import home from '../../fixtures/home.json'
 import { EXTRAS } from '../shared/build'
 import { DEFAULT_COMBOS, resolveCombos, resolveControls, resolveKeys, type Combos, type Controls, type KeyBinds } from '../shared/controls'
 import { sunTimes, type SunTimes } from '../shared/sun'
-import type { AnyTab, AppDetails, AssistantKind, ClaudeLoginState, LocalServerFound, ConsoleTab, CustomTabId, LibraryTab, TabsShown, TabSystem, MediaChoice, MediaPlayback, MediaLibrary, MediaServer, MediaSort, PlaylistChoice, PlaylistPlace, SearchContext, GameOptions, SteamGameDetails, PlaceMatch, Playlist, TemperatureUnit, BackdropStyle, BrowseKind, ConsoleStatus, CustomBackdrop, DriveFolder, InstallOptions, MuseumShows, ScreensaverClockSpot, ScreensaverSources, ScreensaverStyle, BackdropTime, ClockCorners, ConsoleBackdropQuality, HomeData, LaunchKind, LayoutTab, VisualizerLook, CoverMotion, VisualizerPower, MusicKind, MusicVolume, PowerAction, RecentsTab, Settings, SteamLayout, TabArrangement, UpdateInfo, UpdateState, HideableTab, VoicePurpose, BugReportInput, TranslatorSettings, TvPatch, ThemeId, ThemeOptions } from '../shared/types'
-import { slateOptions } from '../shared/theme'
+import type { AnyTab, AppDetails, AssistantKind, ClaudeLoginState, LocalServerFound, ConsoleTab, CustomTabId, LibraryTab, TabsShown, TabSystem, MediaChoice, MediaPlayback, MediaLibrary, MediaServer, MediaSort, PlaylistChoice, PlaylistPlace, SearchContext, GameOptions, SteamGameDetails, PlaceMatch, Playlist, TemperatureUnit, BackdropStyle, BrowseKind, ConsoleStatus, CustomBackdrop, DriveFolder, InstallOptions, MuseumShows, ScreensaverClockSpot, ScreensaverSources, ScreensaverStyle, BackdropTime, ClockCorners, ConsoleBackdropQuality, HomeData, LaunchKind, LayoutTab, VisualizerLook, CoverMotion, VisualizerPower, MusicKind, MusicVolume, PowerAction, RecentsTab, Settings, SteamLayout, TabArrangement, UpdateInfo, UpdateState, HideableTab, VoicePurpose, BugReportInput, TranslatorSettings, TvPatch, InkOptions, ThemeId, ThemeOptions } from '../shared/types'
+import { inkOptions, slateOptions } from '../shared/theme'
 import { clampLevel, LEVEL_FROM_VOLUME } from '../shared/musicLevel'
 import { configPath, loadConfig, recentsLayout, retireConsoleBackdrops, saveConfig, type Config } from './config'
 import * as media from './media/servers'
@@ -1049,18 +1049,20 @@ ipcMain.handle('battery:get', () => systemBattery())
 ipcMain.handle('system-stats:get', () => systemStats())
 ipcMain.handle('clock:get', async () => cleanClockCorners((await loadConfig()).clockCorners))
 ipcMain.handle('clock:set', (_event, corners: ClockCorners) => saveConfig({ clockCorners: cleanClockCorners(corners) }))
-const THEMES: ThemeId[] = ['pistontv', 'slate']
-ipcMain.handle('theme:get', async (): Promise<{ id: ThemeId; slate: ThemeOptions; views?: Record<string, unknown> }> => {
+const THEMES: ThemeId[] = ['pistontv', 'slate', 'ink']
+ipcMain.handle('theme:get', async (): Promise<{ id: ThemeId; slate: ThemeOptions; ink: InkOptions; views?: Record<string, unknown> }> => {
   const config = await loadConfig()
   // 'graphite', then 'mono', were Slate's names while it was first built (2026-12-09, never released).
   const saved = config.theme === 'graphite' || config.theme === 'mono' ? 'slate' : config.theme
-  return { id: saved && THEMES.includes(saved) ? saved : 'pistontv', slate: slateOptions(config.themeOptions?.slate), views: config.views }
+  return { id: saved && THEMES.includes(saved) ? saved : 'pistontv', slate: slateOptions(config.themeOptions?.slate), ink: inkOptions(config.themeOptions?.ink), views: config.views }
 })
 ipcMain.handle('theme:setViews', (_event, views: Record<string, unknown>) => (views && typeof views === 'object' ? saveConfig({ views }) : undefined))
 ipcMain.handle('theme:set', (_event, id: ThemeId) => (THEMES.includes(id) ? saveConfig({ theme: id }) : undefined))
 ipcMain.handle('theme:setSlate', (_event, options: ThemeOptions) =>
   saveConfig((current) => ({ themeOptions: { ...current.themeOptions, slate: slateOptions(options) } }))
 )
+
+ipcMain.handle('theme:setInk', (_event, options: InkOptions) => saveConfig((current) => ({ themeOptions: { ...current.themeOptions, ink: inkOptions(options) } })))
 
 // No intro in screenshot runs (they want the page as it settles).
 ipcMain.handle('intro:get', async () => {

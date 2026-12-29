@@ -6,6 +6,11 @@ so write for the people using it: what's new, what's fixed. Start a version's se
 as `## <version>` (as in package.json), then `### Added`, `### Fixed` or `### Changed`
 groups of `- ` points. Collect changes under `## Unreleased` until then.
 
+## Unreleased
+
+### Added
+- **A new theme: Ink.** Plain black, with your games' names as big as they'll go. Stop on one and it turns its system's own color, and its console, TV and box appear beside it. Settings → Theme.
+
 ## 2.0.0
 
 ### Tabs, your way

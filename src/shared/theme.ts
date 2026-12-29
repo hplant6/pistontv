@@ -9,7 +9,7 @@ import type { BackdropStyle } from './types'
 // Each theme keeps its own options (config.themeOptions[theme]), so switching themes and back
 // brings back what you'd set.
 
-export type ThemeId = 'pistontv' | 'slate'
+export type ThemeId = 'pistontv' | 'slate' | 'ink'
 
 export type ThemeBase = 'black' | 'graphite'
 export type ThemeAccent = 'white' | 'blue' | 'mint' | 'amber' | 'rose'
@@ -145,6 +145,36 @@ export const THEME_CHOICES: { [K in keyof ThemeOptions]: readonly ThemeOptions[K
   home: ['rows', 'shelf']
 }
 
+/** Ink's options: black, large type, and the selected game's name in its system's color. */
+export type InkLetters = 'fjalla' | 'anton' | 'oswald' | 'league' | 'barlow' | 'shoulders'
+export interface InkOptions {
+  /** The font of the names and titles (ink.css; components/InkName.tsx sizes names in it). */
+  letters: InkLetters
+  /** The selected name, and the highlights: its system's color, or white. */
+  color: 'system' | 'white'
+  /** The console, TV and box coming in beside a game you've stopped on. */
+  scene: boolean
+  capitals: boolean
+  /** How soon the name grows once you stop. */
+  pace: 'quick' | 'calm'
+  /** Covers you're not on in black and white. */
+  greyCovers: boolean
+}
+export const INK_DEFAULT: InkOptions = { letters: 'anton', color: 'system', scene: true, capitals: true, pace: 'quick', greyCovers: true }
+const INK_CHOICES: { [K in keyof InkOptions]: readonly InkOptions[K][] } = {
+  letters: ['fjalla', 'anton', 'oswald', 'league', 'barlow', 'shoulders'],
+  color: ['system', 'white'],
+  scene: [true, false],
+  capitals: [true, false],
+  pace: ['quick', 'calm'],
+  greyCovers: [true, false]
+}
+export function inkOptions(saved: Partial<InkOptions> | undefined): InkOptions {
+  const out = { ...INK_DEFAULT }
+  for (const key of Object.keys(INK_CHOICES) as (keyof InkOptions)[]) if ((INK_CHOICES[key] as readonly unknown[]).includes(saved?.[key])) (out as Record<string, unknown>)[key] = saved![key]
+  return out
+}
+
 /** Slate's options from what's saved: anything missing or no longer offered takes the default. */
 export function slateOptions(saved: Partial<ThemeOptions> | undefined): ThemeOptions {
   const out = { ...SLATE_DEFAULT }
@@ -159,6 +189,6 @@ export function slateOptions(saved: Partial<ThemeOptions> | undefined): ThemeOpt
 /**
  * Each theme's own backdrop, the one it starts with: pistonTV's Studio, Slate's Gradient Drift
  * (Henry 2026-12-09). Choosing a theme brings its backdrop along, but only when the backdrop in use
- * is still the old theme's own: one you picked yourself stays.
+ * is still the old theme's own: one you picked yourself stays. (Ink draws none, just black.)
  */
-export const THEME_BACKDROPS: Record<ThemeId, BackdropStyle> = { pistontv: 'studio', slate: 'drift' }
+export const THEME_BACKDROPS: Record<ThemeId, BackdropStyle> = { pistontv: 'studio', slate: 'drift', ink: 'studio' }

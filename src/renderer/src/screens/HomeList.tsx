@@ -9,7 +9,7 @@ import { backdropOf } from '../components/spotlightParts'
 import { toast } from '../components/Toast'
 import { FAVORITE_EVENT } from '../input/focus'
 import { play } from '../input/sounds'
-import { useShelfPicture } from '../theme'
+import { useShelfPicture, useInk } from '../theme'
 import { playNow, useMusicFavorites } from '../music/favorites'
 import { useMusicPlaylists } from '../music/playlists'
 import { entryOf as appEntryOf } from './Apps'
@@ -124,6 +124,7 @@ function HomeBackdrop({ entry }: { entry: HomeEntry | null }) {
  * down going between them.
  */
 export function HomeList({ data, onNavigate, grid }: { data: HomeData; onNavigate: (screen: Screen) => void; grid: boolean }) {
+  const ink = useInk()
   const watching = useContinueWatching()
   const music = useMusicEntries()
   const lists = useMemo((): HomeListing[] => {
@@ -175,7 +176,7 @@ export function HomeList({ data, onNavigate, grid }: { data: HomeData; onNavigat
         headings
         grid={grid}
         rows={grid ? lists.map((l) => ({ id: l.id, name: l.name, placeKey: `home:${l.id}`, items: l.items, shape: l.id === 'apps' ? ('wide' as const) : l.id === 'music' ? ('square' as const) : ('poster' as const) })) : undefined}
-        backdrop={(entry) => <HomeBackdrop entry={entry} />}
+        backdrop={ink ? undefined : (entry) => <HomeBackdrop entry={entry} />}
         items={list.items}
         useSelected={useHomeSelected}
         coverOf={(entry) => entry.selected?.cover ?? entry.media?.cover ?? entry.game?.box ?? entry.game?.cover}

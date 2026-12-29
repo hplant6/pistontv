@@ -40,6 +40,37 @@
   src: url('./assets/fonts/LeagueSpartan.ttf') format('truetype');
 }
 
+/* Ink's lettering (Settings → Theme → Lettering; ink.css), all SIL Open Font License, one weight each. */
+@font-face {
+  font-family: 'Fjalla One';
+  font-weight: 400;
+  src: url('./assets/fonts/FjallaOne.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Anton';
+  font-weight: 400;
+  src: url('./assets/fonts/Anton.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Oswald';
+  font-weight: 700;
+  src: url('./assets/fonts/Oswald-Bold.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'League Gothic';
+  font-weight: 400;
+  src: url('./assets/fonts/LeagueGothic.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Barlow Condensed';
+  font-weight: 800;
+  src: url('./assets/fonts/BarlowCondensed-ExtraBold.woff2') format('woff2');
+}
+
 /* Big Shoulders (SIL Open Font License): the clock and date. A condensed variable font, weight 100-900. */
 @font-face {
   font-family: 'Big Shoulders';

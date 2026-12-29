@@ -46,6 +46,12 @@ describe('looks and sound', () => {
     expect(changeLooks({ backdrop: 'studio' } as Config, all, { settings: { backdrop: 'waves', theme: 'slate' } }).backdrop).toBe('waves')
   })
 
+  it('Ink’s layouts are its own: changing them leaves the other themes’', () => {
+    const ink = { theme: 'ink', views: { tabLayout: 'grid', tabViews: { snes: 'sections' } } } as Config
+    const next = { ...ink, ...changeLooks(ink, lookSettings(ctx), { settings: { layout: 'sections', 'layout.snes': 'grid' } }) }
+    expect(next.views).toEqual({ tabLayout: 'grid', tabViews: { snes: 'sections' }, inkLayout: 'sections', inkViews: { snes: 'grid' } })
+  })
+
   it('a Slate style and an option altering it go together, whichever is named first', () => {
     const { themeOptions } = changeLooks(config, lookSettings(ctx), { settings: { slate_accent: 'rose', slate_style: 'tonal' } })
     expect(themeOptions!.slate).toMatchObject({ surface: 'tonal', accent: 'rose' })

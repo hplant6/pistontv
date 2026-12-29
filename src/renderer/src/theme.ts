@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { SLATE_DEFAULT, slateOptions, THEME_BACKDROPS, type ThemeHome, type ThemeId, type ThemeOptions } from '../../shared/theme'
+import { INK_DEFAULT, type InkOptions, inkOptions, SLATE_DEFAULT, slateOptions, THEME_BACKDROPS, type ThemeHome, type ThemeId, type ThemeOptions } from '../../shared/theme'
 
 // The app's look (Settings → Theme; the model is shared/theme.ts). The CSS side is tokens.css: :root is
 // pistonTV, and Slate is :root[data-theme='slate'] plus one attribute on <html> per option
@@ -9,7 +9,8 @@ import { SLATE_DEFAULT, slateOptions, THEME_BACKDROPS, type ThemeHome, type Them
 
 export const THEMES: { id: ThemeId; name: string; detail: string }[] = [
   { id: 'pistontv', name: 'pistonTV', detail: 'Warm charcoal and amber, lamp-lit' },
-  { id: 'slate', name: 'Slate', detail: 'Clean and modern: glass, tonal or flat, your colours and type' }
+  { id: 'slate', name: 'Slate', detail: 'Clean and modern: glass, tonal or flat, your colours and type' },
+  { id: 'ink', name: 'Ink', detail: 'Super minimal: black, with huge names in each system’s color' }
 ]
 
 type Ramp = [number, [number, number, number]][]
@@ -50,7 +51,8 @@ export const PANEL_LOOKS: Record<ThemeId, PanelLook> = {
     shine: [0, 0, 0],
     panelFill: [255, 255, 255, 0.05],
     flat: true
-  }
+  },
+  ink: { stops: [[0, [0, 0, 0]], [1, [0, 0, 0]]], columnStops: [[0, [0, 0, 0]], [1, [0, 0, 0]]], shine: [0, 0, 0], panelFill: [0, 0, 0, 0], flat: true }
 }
 
 /** Fired on window when the theme or Slate's options change; detail is the ThemeId. */
@@ -79,20 +81,20 @@ export type ListArt = 'both' | 'video' | 'poster' | 'physical' | 'media' | 'scre
 const LIST_ARTS: ListArt[] = ['both', 'video', 'poster', 'physical', 'media', 'screenshot']
 
 /** tabViews: a tab's own layout, where it's been set apart from the default (tabLayout), by its screen id. */
-type State = { id: ThemeId; slate: ThemeOptions; pistonShelf?: boolean; shelfPicture?: ShelfPicture; tabLayout?: TabLayout; tabViews?: Record<string, TabLayout>; listArt?: ListArt; tabArts?: Record<string, ListArt>; coverStickers?: boolean; tabStickers?: Record<string, boolean> }
+type State = { id: ThemeId; slate: ThemeOptions; ink: InkOptions; /** Ink's own layouts: it's made for List, whatever the other themes use. */ inkLayout?: TabLayout; inkViews?: Record<string, TabLayout>; pistonShelf?: boolean; shelfPicture?: ShelfPicture; tabLayout?: TabLayout; tabViews?: Record<string, TabLayout>; listArt?: ListArt; tabArts?: Record<string, ListArt>; coverStickers?: boolean; tabStickers?: Record<string, boolean> }
 
 function remembered(): State {
   try {
     return stateFrom(JSON.parse(localStorage.getItem(STORE) ?? 'null') as Partial<State> | null)
   } catch {
-    return { id: 'pistontv', slate: slateOptions(undefined) }
+    return { id: 'pistontv', slate: slateOptions(undefined), ink: INK_DEFAULT }
   }
 }
 
 /** What's saved, with anything no longer offered left out. */
 function stateFrom(saved: Partial<State> | null): State {
   const picture = SHELF_PICTURES.find((p) => p === saved?.shelfPicture) ?? 'art'
-  return { id: saved?.id === 'slate' ? 'slate' : 'pistontv', slate: slateOptions(saved?.slate), pistonShelf: saved?.pistonShelf === true, shelfPicture: picture, tabLayout: LAYOUTS.find((l) => l === saved?.tabLayout) ?? 'sections', tabViews: tabViewsFrom(saved?.tabViews), listArt: LIST_ARTS.find((a) => a === saved?.listArt) ?? 'both', tabArts: tabArtsFrom(saved?.tabArts), coverStickers: saved?.coverStickers !== false, tabStickers: tabStickersFrom(saved?.tabStickers) }
+  return { id: saved?.id === 'slate' || saved?.id === 'ink' ? saved.id : 'pistontv', slate: slateOptions(saved?.slate), ink: inkOptions(saved?.ink), inkLayout: LAYOUTS.find((l) => l === saved?.inkLayout) ?? 'list', inkViews: tabViewsFrom(saved?.inkViews), pistonShelf: saved?.pistonShelf === true, shelfPicture: picture, tabLayout: LAYOUTS.find((l) => l === saved?.tabLayout) ?? 'sections', tabViews: tabViewsFrom(saved?.tabViews), listArt: LIST_ARTS.find((a) => a === saved?.listArt) ?? 'both', tabArts: tabArtsFrom(saved?.tabArts), coverStickers: saved?.coverStickers !== false, tabStickers: tabStickersFrom(saved?.tabStickers) }
 }
 
 function tabViewsFrom(saved: unknown): Record<string, TabLayout> {
@@ -137,16 +139,31 @@ function attributes(o: ThemeOptions): Record<string, string> {
     home: o.home
   }
 }
-const ATTRIBUTES = Object.keys(attributes(slateOptions(undefined)))
+/** Ink's (ink.css), with Slate's own for what they share: no tilt, no faint copies, a small grow. */
+const inkAttributes = (o: InkOptions): Record<string, string> => ({
+  capitals: o.capitals ? 'on' : 'off',
+  surface: 'flat',
+  corners: 'sharp',
+  focus: 'ring',
+  titles: 'focused',
+  nav: 'capsule',
+  tilt: 'off',
+  ghosts: 'off',
+  grow: 'small',
+  inkGrey: o.greyCovers ? 'on' : 'off',
+  inkPace: o.pace,
+  inkLetters: o.letters
+})
+const ATTRIBUTES = [...Object.keys(attributes(slateOptions(undefined))), 'inkGrey', 'inkPace', 'inkLetters']
 
 /** All but the theme and Slate's options: how the tabs are laid out, their art and stickers. */
-function viewsOf({ id: _id, slate: _slate, ...views }: State): Record<string, unknown> {
+function viewsOf({ id: _id, slate: _slate, ink: _ink, ...views }: State): Record<string, unknown> {
   return JSON.parse(JSON.stringify(views)) as Record<string, unknown>
 }
 
 function apply(next: State): void {
   if (synced && JSON.stringify(viewsOf(next)) !== JSON.stringify(viewsOf(state))) void window.steamtv.theme.setViews(viewsOf(next))
-  const changed = next.id !== state.id || JSON.stringify(next.slate) !== JSON.stringify(state.slate) || !!next.pistonShelf !== !!state.pistonShelf || next.shelfPicture !== state.shelfPicture || next.tabLayout !== state.tabLayout || JSON.stringify(next.tabViews ?? {}) !== JSON.stringify(state.tabViews ?? {}) || next.coverStickers !== state.coverStickers || JSON.stringify(next.tabStickers ?? {}) !== JSON.stringify(state.tabStickers ?? {}) || next.listArt !== state.listArt || JSON.stringify(next.tabArts ?? {}) !== JSON.stringify(state.tabArts ?? {})
+  const changed = next.id !== state.id || JSON.stringify(next.ink) !== JSON.stringify(state.ink) || next.inkLayout !== state.inkLayout || JSON.stringify(next.inkViews ?? {}) !== JSON.stringify(state.inkViews ?? {}) || JSON.stringify(next.slate) !== JSON.stringify(state.slate) || !!next.pistonShelf !== !!state.pistonShelf || next.shelfPicture !== state.shelfPicture || next.tabLayout !== state.tabLayout || JSON.stringify(next.tabViews ?? {}) !== JSON.stringify(state.tabViews ?? {}) || next.coverStickers !== state.coverStickers || JSON.stringify(next.tabStickers ?? {}) !== JSON.stringify(state.tabStickers ?? {}) || next.listArt !== state.listArt || JSON.stringify(next.tabArts ?? {}) !== JSON.stringify(state.tabArts ?? {})
   state = next
   localStorage.setItem(STORE, JSON.stringify(next))
   const html = document.documentElement
@@ -155,7 +172,8 @@ function apply(next: State): void {
     for (const key of ATTRIBUTES) delete html.dataset[key]
   } else {
     html.dataset.theme = next.id
-    for (const [key, value] of Object.entries(attributes(next.slate))) html.dataset[key] = value
+    for (const key of ATTRIBUTES) delete html.dataset[key]
+    for (const [key, value] of Object.entries(next.id === 'ink' ? inkAttributes(next.ink) : attributes(next.slate))) html.dataset[key] = value
   }
   if (changed) window.dispatchEvent(new CustomEvent(THEME_CHANGED_EVENT, { detail: next.id }))
 }
@@ -181,12 +199,33 @@ export function setSlate(options: ThemeOptions): void {
   void window.steamtv.theme.setSlate(options)
 }
 
+export const currentInk = (): InkOptions => state.ink
+
+/** Settings → Theme: Ink's options, shown at once and saved. */
+export function setInk(options: InkOptions): void {
+  apply({ ...state, ink: options })
+  void window.steamtv.theme.setInk(options)
+}
+
+/** Ink's options while it's the theme in use, else null; re-rendering when either changes. */
+export function useInk(): InkOptions | null {
+  const read = (): InkOptions | null => (state.id === 'ink' ? state.ink : null)
+  const [ink, setInk] = useState(read)
+  useEffect(() => {
+    const on = (): void => setInk(read())
+    on()
+    window.addEventListener(THEME_CHANGED_EVENT, on)
+    return () => window.removeEventListener(THEME_CHANGED_EVENT, on)
+  }, [])
+  return ink
+}
+
 apply(state)
 /** Takes the config's copy, which is the one that counts: the assistant changes it there (main/lookChanges.ts). */
 export async function reloadTheme(): Promise<void> {
   const saved = await window.steamtv.theme.get()
   synced = false
-  apply(saved.views ? stateFrom({ ...(saved.views as Partial<State>), id: saved.id, slate: saved.slate }) : { ...state, id: saved.id, slate: slateOptions(saved.slate) })
+  apply(saved.views ? stateFrom({ ...(saved.views as Partial<State>), id: saved.id, slate: saved.slate, ink: saved.ink }) : { ...state, id: saved.id, slate: slateOptions(saved.slate), ink: inkOptions(saved.ink) })
   synced = true
   // From when these were kept on the page alone.
   if (!saved.views) await window.steamtv.theme.setViews(viewsOf(state))
@@ -272,25 +311,26 @@ export function useListArt(tab?: string): ListArt {
  * the default; a tab set apart (Settings → Tabs, or the View row in the tab's Customize window or List's panel)
  * keeps its own. Without a tab: the default.
  */
+const viewsNow = (): Record<string, TabLayout> | undefined => (state.id === 'ink' ? state.inkViews : state.tabViews)
 export const tabLayout = (tab?: string): TabLayout => {
-  const layout = (tab ? state.tabViews?.[tab] : undefined) ?? state.tabLayout ?? 'sections'
+  const layout = (tab ? viewsNow()?.[tab] : undefined) ?? (state.id === 'ink' ? state.inkLayout : state.tabLayout) ?? 'sections'
   // Cover grid on a tab without posters is its List.
   return layout === 'grid' && tab && !hasGrid(tab) ? 'list' : layout
 }
 
 /** The default layout, for every tab not set apart. */
 export function setTabLayout(layout: TabLayout): void {
-  apply({ ...state, tabLayout: layout })
+  apply(state.id === 'ink' ? { ...state, inkLayout: layout } : { ...state, tabLayout: layout })
 }
 
 /** A tab's own layout, or null to follow the default again. */
-export const tabView = (tab: string): TabLayout | null => state.tabViews?.[tab] ?? null
+export const tabView = (tab: string): TabLayout | null => viewsNow()?.[tab] ?? null
 
 export function setTabView(tab: string, layout: TabLayout | null): void {
-  const views = { ...state.tabViews }
+  const views = { ...viewsNow() }
   if (layout) views[tab] = layout
   else delete views[tab]
-  apply({ ...state, tabViews: views })
+  apply(state.id === 'ink' ? { ...state, inkViews: views } : { ...state, tabViews: views })
 }
 
 /** Flipping a tab from the tab itself (its Customize window, List's Filters): the default's own layout clears its

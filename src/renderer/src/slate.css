@@ -6,12 +6,13 @@
  *
  * The surfaces are four steps, --s0 (the tabs' column) to --s3 (an option under a box), set by the
  * Surface option; everything in tokens.css that's a panel, card or tray is mapped onto them below.
+ * Ink (ink.css) starts from Slate's base, below, and sets some of its attributes.
  * Loaded after app.css: a rule here wins a tie.
  */
 
 /* ---- Slate itself: what every Slate look shares ---- */
 
-:root[data-theme='slate'] {
+:root:is([data-theme='slate'], [data-theme='ink']) {
   --color-text: #ffffff;
   --color-nav-hover: var(--color-accent);
   --color-card-footer: color-mix(in oklab, var(--color-base), white 3%);
@@ -84,14 +85,14 @@
 
 /* The top corners and the clock preview in Slate's own font, as drawn at Bold: no outline thickening
    it (pistonTV's makes Big Shoulders heavier than its heaviest cut) and no Big Shoulders size axis. */
-:root[data-theme='slate'] :is(.clock-corner, .clock-preview) {
+:root:is([data-theme='slate'], [data-theme='ink']) :is(.clock-corner, .clock-preview) {
   font-variation-settings: normal;
   -webkit-text-stroke: 0;
 }
 
 /* Slate's fonts all set tighter than Bricolage (about 1.56em), which the layout was drawn with:
    text that doesn't set its own line height keeps that spacing. */
-:root[data-theme='slate'] body {
+:root:is([data-theme='slate'], [data-theme='ink']) body {
   line-height: 1.5;
 }
 
@@ -430,7 +431,7 @@
 
 /* Settings and power under the cursor: the cursor's pill is the accent, so the icon takes the pill's
    text colour as the tabs' words do (pistonTV's lit white would vanish into a white pill). Every top bar. */
-:root[data-theme='slate'] .nav-icon-tab:focus .nav-icon {
+:root:is([data-theme='slate'], [data-theme='ink']) .nav-icon-tab:focus .nav-icon {
   color: var(--nav-focus-text);
   filter: none;
 }

@@ -1,4 +1,7 @@
 import { Fragment, useCallback, useEffect, useRef, useState, type CSSProperties } from 'react'
+import { systemColor } from '../../shared/systemColors'
+import { useInkColor } from './inkColor'
+import { useInk } from './theme'
 import type { BackdropStyle, CustomBackdrop, DiamondColor, DotWaveColor, DotWaveSpeed, DriftSpeed, HexFieldColor } from '../../shared/types'
 import { CustomBackground } from './background/CustomBackground'
 import type { HomeData, LibraryTab } from '../../shared/types'
@@ -134,6 +137,9 @@ export function App() {
   const [webgl, setWebgl] = useState(true)
   const disableWebgl = useCallback(() => setWebgl(false), [])
   // Null until the setting loads, so the sea doesn't flash up before another backdrop.
+  // Ink: plain black, whatever backdrop is picked, and the tab's system for its color.
+  const ink = useInk()
+  useInkColor('tab', ink?.color === 'system' ? systemColor(screen) : undefined)
   const [backdrop, setBackdrop] = useState<BackdropStyle | null>(null)
   // Home's own backdrop (Settings → Home → Backdrop), or null for the default.
   const [homeBackdrop, setHomeBackdrop] = useState<BackdropStyle | null>(null)
@@ -370,7 +376,9 @@ export function App() {
       <DialogPanels />
       {/* Started again when the GPU resets, or Performance changes how they're drawn. */}
       <Fragment key={`${gpuGeneration}:${backdropQuality}`}>
-        {shownBackdrop === 'custom' && custom ? (
+        {ink ? (
+          <div className="stage-ink" />
+        ) : shownBackdrop === 'custom' && custom ? (
           // Your own picture or video needs no WebGL.
           <CustomBackground items={custom.items} start={custom.start} shuffle={custom.shuffle} />
         ) : !webgl ? (
@@ -397,7 +405,7 @@ export function App() {
           shownBackdrop === 'sea' && <SeaBackground onUnavailable={disableWebgl} />
         )}
       </Fragment>
-      <div className="stage-scrim" />
+      {!ink && <div className="stage-scrim" />}
       {screen === 'home' && home && <Home data={home} onNavigate={setScreen} />}
       {screen === 'apps' && home && <Apps apps={home.allApps} onNavigate={setScreen} />}
       {screen === 'more' && <More onNavigate={setScreen} />}
