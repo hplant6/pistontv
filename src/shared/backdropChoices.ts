@@ -1,6 +1,6 @@
 import type { BackdropStyle, BackdropTime, Settings } from './types'
 
-// The backdrops on offer and the options each has: Settings → Backdrop's list (the default, with
+// The backdrops on offer and the options each has: Settings → Theme's list (the default, with
 // each one's options in its row), Settings → Home's and each tab's Customize (a backdrop of their own).
 
 /**
@@ -85,7 +85,7 @@ export const BACKDROP_TIMES: { id: BackdropTime; name: string; detail?: string }
   { id: 'night', name: 'Night' }
 ]
 
-/** Your own pictures and videos, as one choice (they loop one, or shuffle, as Settings → Backdrop says). */
+/** Your own pictures and videos, as one choice (they loop one, or shuffle, as Settings → Theme says). */
 export const CUSTOM_BACKDROP = { id: 'custom' as BackdropStyle, name: 'Your videos', cost: 'light' as BackdropCost }
 
 export function backdropName(style: BackdropStyle): string {

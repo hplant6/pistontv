@@ -193,7 +193,7 @@ function ViewPage({ tab, label }: { tab: string; label: string }) {
           ))}
         {hasStickers && (
           <div className="customize-group">
-            <h3 className="settings-heading display">Stickers</h3>
+            <h3 className="settings-heading display">Stickers on game boxes</h3>
             <span className="customize-group-note">Price tags and badges on the cases</span>
           </div>
         )}
@@ -220,7 +220,7 @@ function ViewPage({ tab, label }: { tab: string; label: string }) {
 }
 
 /**
- * Customize → Backdrop: this tab's own backdrop, or the default (Settings → Backdrop, where each
+ * Customize → Backdrop: this tab's own backdrop, or the default (Settings → Theme, where each
  * one's options are). It changes behind the window as it's chosen.
  */
 function BackdropPage({ tab, label }: { tab: AnyTab | "apps"; label: string }) {
@@ -257,7 +257,7 @@ function BackdropPage({ tab, label }: { tab: AnyTab | "apps"; label: string }) {
     <div className="customize-page">
       <p className="settings-help">
         The {label} tab’s own backdrop, or the default. Each one’s options (time
-        of day, colours) are in Settings → Backdrop.
+        of day, colours) are in Settings → Theme.
       </p>
       <div
         className="customize-list cost-list"

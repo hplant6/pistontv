@@ -60,11 +60,11 @@ export interface Config extends TabLayouts {
   sleepOnControllerOff?: boolean
   /** Count down before that sleep (default on). */
   sleepWarning?: boolean
-  /** Buttons moved from their defaults in Settings → Controller (action → button index). */
+  /** Buttons moved from their defaults in Settings → Controls (action → button index). */
   controls?: Partial<Controls>
-  /** The two-button presses (Settings → Controller), each a pair of buttons. */
+  /** The two-button presses (Settings → Controls), each a pair of buttons. */
   combos?: Partial<Combos>
-  /** Keyboard keys for the same (Settings → Controller's second column); '' = none. */
+  /** Keyboard keys for the same (Settings → Controls's second column); '' = none. */
   keys?: Partial<KeyBinds>
   /** Home's Favorite Apps, by app id, in the order added (unset: the built-in eight). */
   favoriteApps?: string[]
@@ -531,7 +531,7 @@ export interface Config extends TabLayouts {
   welcomeSeen?: boolean
   /** The intro as pistonTV opens: 'default' (pistonTV's own, the default), 'off', or a file in ~/Videos/pistonTV Intros. */
   introVideo?: string
-  /** Settings → TV: the TV that comes on with a controller and goes off with the box. */
+  /** Settings → Controls: the TV that comes on with a controller and goes off with the box. */
   tv?: TvConfig
   /** Tabs switched off in Settings → Tabs. */
   tabsHidden?: HideableTab[]

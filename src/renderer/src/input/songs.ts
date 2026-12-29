@@ -28,7 +28,7 @@ function announce(): void {
 /** The music controls under the top bar: opened (the cursor onto Next) or closed. The bar listens. */
 export const MUSIC_BAR_EVENT = 'steamtv:music-bar'
 
-/** R3 by default (Settings → Controller): the music controls under the bar, or away again. */
+/** R3 by default (Settings → Controls): the music controls under the bar, or away again. */
 export function toggleMusicBar(): void {
   if (!nothing()) window.dispatchEvent(new Event(MUSIC_BAR_EVENT))
 }

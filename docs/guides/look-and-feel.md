@@ -4,7 +4,7 @@ Change pistonTV's theme and layout, what's behind it, what the screensaver shows
 
 ## Backdrops
 
-The moving picture behind pistonTV is its **backdrop**. **Settings → Backdrop** chooses the default, behind every screen. Home and any tab can have one of their own instead:
+The moving picture behind pistonTV is its **backdrop**. **Settings → Theme** chooses the default, under **Backdrop**, behind every screen. Home and any tab can have one of their own instead:
 
 - **Home**: **Settings → Home → Backdrop**.
 - **A tab**: its **Customize** (at the bottom of its list) → **Backdrop**. It changes behind the window as you choose.
@@ -25,7 +25,7 @@ Both offer **Same as default**, or any backdrop. So Home can be a quiet sea whil
 | **Studio** | An arcade stick in the light of the amber studio |
 | **Your videos** | Your own videos and pictures (see below). Shown once you've added one |
 
-Some backdrops have their own options, as drop-downs at the end of their row in **Settings → Backdrop**. Each is one setting, wherever that backdrop shows:
+Some backdrops have their own options, as drop-downs at the end of their row in **Settings → Theme**. Each is one setting, wherever that backdrop shows:
 
 - **Time** (Sea): **Auto** follows the clock, or pin it to **Dawn**, **Day**, **Sunset** or **Night**.
 - **Colours** (Hex Field): **pistonTV** (the theme’s own orange and gold, and the default), Ocean, Violet, Emerald or Graphite.
@@ -71,7 +71,7 @@ A tab can have a layout of its own: open **Settings → Tabs** and look under **
 | **Media only** | The disc, cartridge, tape, floppy or card by itself, turning over now and then |
 | **Screenshot** | A still of the game |
 
-**Stickers** puts a badge and a price on games' covers.
+**Stickers on game boxes** puts a badge and a price sticker on the front of games' boxes.
 
 The clips, screenshots and pictures of discs and cartridges come from [ScreenScraper](emulators.md) (**Settings → Artwork**), or from ES-DE if you've scraped with it. A disc or cartridge without a picture gets its title written on in marker pen. Steam games' clips are their trailers: **Get Steam trailers**, in **Settings → Artwork**, turns those on or off.
 
@@ -106,7 +106,7 @@ On battery (a Steam Deck in your hands), backdrops draw at most 30 frames a seco
 
 You can use your own videos or pictures as the backdrop.
 
-1. Go to **Settings → Backdrop → Add your own** and choose **Add a picture or video**.
+1. Go to **Settings → Theme → Add your own backdrop** and choose **Add a picture or video**.
 2. Pick the file from a USB drive, an SD card or the box itself.
 3. pistonTV copies it into `~/Pictures/pistonTV Backdrops` (on a box that had pistonTV before its rename, still `~/Pictures/vaporTV Backdrops`) and shows it straight away. Videos play muted, on a loop.
 
@@ -114,8 +114,8 @@ Pictures can be JPG, PNG, WebP, GIF or AVIF; videos MP4, WebM, MKV, MOV or M4V.
 
 Once you've added one, **Your videos** is a backdrop like the others: the default, Home's or a tab's. Its row's **Plays** drop-down picks one to loop (a video fades back into its start), or **Shuffle all** to play them all in random order, fading from one to the next. Below the list:
 
-- **In the shuffle** (while shuffling): switch off any you'd rather not see. They stay in the list to loop on their own.
-- **Remove a video**: pick one and choose **Remove**. It's deleted from `~/Pictures/pistonTV Backdrops`, and can't be undone.
+- **Backdrops in the shuffle** (while shuffling): switch off any you'd rather not see. They stay in the list to loop on their own.
+- **Remove a backdrop**: pick one and choose **Remove**. It's deleted from `~/Pictures/pistonTV Backdrops`, and can't be undone.
 
 > **Tip:** a short, slow video that starts and ends on a similar picture loops best.
 
@@ -123,9 +123,9 @@ Once you've added one, **Your videos** is a backdrop like the others: the defaul
 
 The screensaver starts when nothing has been pressed for a while, only while pistonTV is on screen. Any button wakes it. Set it up in **Settings → Screensaver**.
 
-- **Test the screensaver**, at the top, starts it now as you've set it up.
+- **Test the screensaver** starts it now as you've set it up.
 - **Screensaver** sets when it starts: **Off**, or after **5**, **10**, **15** or **30 minutes**.
-- **Style** sets what it shows:
+- **Screensaver style** sets what it shows:
 
 | Style | What it shows |
 |---|---|
@@ -136,7 +136,7 @@ The screensaver starts when nothing has been pressed for a while, only while pis
 | **Console Museum** | Over 100 consoles, handhelds, computers and arcade cabinets on bright colors, each with its story. Left and right step through them |
 | **Clock & weather** | The clock and temperature, on black |
 
-For every style but Slideshow and Console Museum, **Clock position** puts the clock in the **Top left**, **Bottom left** or **Center**, or **Moving**, a new spot every minute. Moving is safest for OLED TVs.
+For every style but Slideshow and Console Museum, **Screensaver clock** puts the clock in the **Top left**, **Bottom left** or **Center**, or **Moving**, a new spot every minute. Moving is safest for OLED TVs.
 
 With Console Museum, **Consoles shown** picks **All consoles**, every one in pistonTV's collection, or **Only yours**, the systems you have games for (even if their tab is switched off).
 
@@ -212,7 +212,7 @@ Background sound plays in two layers: music, with **ambience** under it. Both ar
 
 ## If something's wrong
 
-- **A setting described here isn't there:** some only show while they apply. **Clock position** only for styles other than Slideshow and Console Museum, and **Your videos** only once you've added one.
+- **A setting described here isn't there:** some only show while they apply. **Screensaver clock** only for styles other than Slideshow and Console Museum, and **Your videos** only once you've added one.
 - **The backdrop or consoles are slow or stutter:** in **Settings → Performance**, pick **Average computer** or **Slow computer**, or turn down one setting at a time.
 - **A backdrop doesn't show and the sea is there instead:** that backdrop couldn't run on this machine, so pistonTV put the sea in its place.
 - **The weather is for the wrong town:** choose your town in **Settings → General → Weather → Location**.

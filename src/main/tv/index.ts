@@ -12,7 +12,7 @@ import { ASSIGNABLE_BUTTONS } from '../../shared/controls'
 import { finishSonyPairing, sonyLink, startSonyPairing } from './sony'
 import { volumeHold } from './volumeHold'
 
-// Settings → TV: the TV comes on, on this box's input, when a controller does, and goes off
+// Settings → Controls: the TV comes on, on this box's input, when a controller does, and goes off
 // when the box sleeps. Only a controller (or its Home button) turns it on, never just the box
 // waking: boxes wake in the night by themselves, and for updates.
 
@@ -32,7 +32,7 @@ const reason = (err: unknown): string => (err instanceof Error ? err.message : S
 
 function linkTo(tv: TvConfig): TvLink {
   if (tv.brand === 'roku') return rokuLink(tv.ip, tv.mac)
-  if (!tv.sony) throw new TvError('Pair with the TV again in Settings → TV.')
+  if (!tv.sony) throw new TvError('Pair with the TV again in Settings → Controls.')
   return sonyLink(tv.ip, tv.mac, tv.sony, (sony) => patchTv({ sony }))
 }
 
@@ -170,7 +170,7 @@ export function startTv(logger: Log): void {
   settle().catch(() => undefined)
 }
 
-// Settings → TV.
+// Settings → Controls.
 
 export async function tvStatus(): Promise<TvStatus> {
   const { tv } = await loadConfig()

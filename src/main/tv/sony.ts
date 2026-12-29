@@ -82,7 +82,7 @@ export function sonyLink(ip: string, mac: string, auth: SonyAuth, renewed: (auth
   /** A new sign-in with the PIN, the old one having run out. */
   const renew = async (): Promise<void> => {
     current = await finishSonyPairing(ip, current.clientId, current.pin).catch((err) => {
-      throw err instanceof TvError ? new TvError('The TV no longer knows pistonTV. Pair with it again in Settings → TV.') : err
+      throw err instanceof TvError ? new TvError('The TV no longer knows pistonTV. Pair with it again in Settings → Controls.') : err
     })
     await renewed(current)
   }
@@ -94,7 +94,7 @@ export function sonyLink(ip: string, mac: string, auth: SonyAuth, renewed: (auth
       await renew()
       reply = await post(ip, service, method, params, { Cookie: current.cookie })
       body = (await reply.json().catch(() => ({}))) as Reply
-      if (refused()) throw new TvError('The TV refused. Pair with it again in Settings → TV.')
+      if (refused()) throw new TvError('The TV refused. Pair with it again in Settings → Controls.')
     }
     return body
   }

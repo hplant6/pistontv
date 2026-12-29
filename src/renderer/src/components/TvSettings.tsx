@@ -8,7 +8,7 @@ import { ActionRow, errorText } from './GooglePhotos'
 import { OnScreenKeyboard } from './Keyboard'
 import { toast } from './Toast'
 
-// Settings → TV: finding the TV, pairing with it, and what it does with the box.
+// Settings → Controls: finding the TV, pairing with it, and what it does with the box.
 
 type Step = { kind: 'idle' } | { kind: 'address' } | { kind: 'pin'; name: string }
 
@@ -59,10 +59,10 @@ export function TvSettings() {
     }, () => undefined)
   }, [])
 
-  /** Back to the page's first row, once the keyboard (or the row the cursor was on) has gone. */
+  /** Back to the TV's first row, once the keyboard (or the row the cursor was on) has gone. */
   const refocus = (): void => {
     setTimeout(() => {
-      const row = document.querySelector<HTMLElement>('.settings-pane .setting-row')
+      const row = document.querySelector<HTMLElement>('[data-focus-memory^="settings-tv"] .setting-row')
       if (row) focus(row)
     })
   }
@@ -100,8 +100,9 @@ export function TvSettings() {
     )
   }
 
-  if (step.kind === 'address')
-    return (
+  /** Over the page, which stays as it is behind it. */
+  const keyboard =
+    step.kind === 'address' ? (
       <OnScreenKeyboard
         key="address"
         title="Add a TV"
@@ -112,9 +113,7 @@ export function TvSettings() {
         }}
         onCancel={idle}
       />
-    )
-  if (step.kind === 'pin')
-    return (
+    ) : step.kind === 'pin' ? (
       <OnScreenKeyboard
         key="pin"
         title={step.name}
@@ -125,7 +124,7 @@ export function TvSettings() {
         }}
         onCancel={idle}
       />
-    )
+    ) : null
 
   if (!status) return null
   const { tv } = status
@@ -133,10 +132,11 @@ export function TvSettings() {
   if (!tv)
     return (
       <div className="settings-group">
-        <h3 className="settings-heading display">TV</h3>
+        <h3 className="settings-heading display">TV power and volume</h3>
         <p className="settings-help">
-          Pick up a controller and the TV comes on, on the right input; put the box to sleep and it goes off. It works over your home
-          network with Sony TVs, and TVs with Roku built in (TCL, Hisense and others). Have the TV on for this.
+          Power your TV on and control its volume with your controller. The TV also switches to pistonTV’s input, and turns off when the
+          box sleeps. Works over your home network with Sony TVs and TVs with Roku built in (TCL, Hisense and others). Turn your TV on
+          before you set it up.
         </p>
         <div className="setting-list" data-focus-memory="settings-tv-found">
           {found?.map((f) => <ActionRow key={f.id} label={`Set up ${f.name}`} detail={f.ip} onSelect={() => add(f)} />)}
@@ -147,6 +147,7 @@ export function TvSettings() {
           />
           <ActionRow label="Add a TV by its address" detail="For one that isn’t found" onSelect={() => setStep({ kind: 'address' })} />
         </div>
+        {keyboard}
       </div>
     )
 
@@ -158,8 +159,8 @@ export function TvSettings() {
   return (
     <>
       <div className="settings-group">
-        <h3 className="settings-heading display">{tv.name}</h3>
-        <p className="settings-help">Something else on the TV is left alone, unless you press the controller’s Home button.</p>
+        <h3 className="settings-heading display">TV power and volume</h3>
+        <p className="settings-help">Set up with {tv.name}. Something else on the TV is left alone, unless you press the controller’s Home button.</p>
         <div className="setting-list" data-focus-memory="settings-tv">
           <Toggle label="On with a controller" detail="Turns on, on this box’s input" on={tv.turnOn} onChange={(turnOn) => set({ turnOn })} />
           <Toggle label="Off with the box" detail="When the box sleeps or shuts down, if it’s on screen" on={tv.turnOff} onChange={(turnOff) => set({ turnOff })} />

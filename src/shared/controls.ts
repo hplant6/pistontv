@@ -1,5 +1,5 @@
 // What each controller button does in pistonTV. The D-pad and sticks always move;
-// everything else can be moved to another button in Settings → Controller, one action to a
+// everything else can be moved to another button in Settings → Controls, one action to a
 // button. (Volume was on the triggers until they became the left bar and the button guide;
 // a remote's or keyboard's volume keys still work.)
 
@@ -121,7 +121,7 @@ export function assignButton(controls: Controls, action: ControlAction, button: 
 // ── Two-button presses ──
 //
 // Three actions take two buttons pressed together: closing the game or app in front (held),
-// turning pistonTV's sound off or on, and Report a problem (held). Settings → Controller can
+// turning pistonTV's sound off or on, and Report a problem (held). Settings → Controls can
 // put each on any two buttons. A button that's part of one acts on letting go rather than on
 // pressing, so pressing a pair doesn't also do what each button does alone.
 
@@ -174,7 +174,7 @@ export function comboButtons(combos: Combos): Set<number> {
 
 // ── Keyboard keys ──
 //
-// Each action and two-button press can also have a keyboard key (Settings → Controller's second
+// Each action and two-button press can also have a keyboard key (Settings → Controls's second
 // column), or none. One key to one thing: giving a key that's taken swaps, as buttons do. The
 // arrows always move; the remote's keys (F2–F9, Backspace) are fixed and not offered, so a
 // remote programmed with them keeps working whatever is chosen here. Closing a game is

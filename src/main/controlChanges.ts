@@ -3,7 +3,7 @@ import type { ControllerFamily } from '../shared/controllers'
 import { ChangeError, type Proposal } from './appChanges'
 import type { Config } from './config'
 
-// Which controller button does what, changed by asking. As Settings → Controller does it: a button that's taken is
+// Which controller button does what, changed by asking. As Settings → Controls does it: a button that's taken is
 // swapped, so nothing is ever left without one. A wrong one could leave them stuck, so it's on trial: put back by
 // itself unless it's kept (appChanges.ts).
 

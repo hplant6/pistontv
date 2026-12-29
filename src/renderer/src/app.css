@@ -2738,6 +2738,20 @@ button {
   border-bottom: 1px solid var(--color-panel-line);
 }
 
+/* What's left of the column, clipped: the categories scroll in it (Settings.tsx). Its last few pixels are the
+   column's own padding, which twelve categories just reach into. */
+.settings-categories-view {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  margin-bottom: -10px;
+  overflow: clip;
+}
+
+.settings-categories-view > .settings-categories {
+  transition: transform var(--dur-focus) var(--ease-focus);
+}
+
 .settings-categories {
   display: flex;
   flex-direction: column;
@@ -3492,7 +3506,7 @@ button {
   font-size: var(--text-label);
 }
 
-/* ── Controls (Settings → Controller) ───────────────── */
+/* ── Controls (Settings → Controls) ───────────────── */
 
 .control-button {
   flex: none;
@@ -3553,7 +3567,7 @@ button {
   animation: control-wait 1s ease-in-out infinite alternate;
 }
 
-/* Settings → Backdrop: a backdrop's row is its choice (the radio and name, taking the room) and
+/* Settings → Theme: a backdrop's row is its choice (the radio and name, taking the room) and
    its own options as drop-downs at the end; the cursor goes to a part, the row tints around it. */
 /* A name and a drop-down at its end (Settings → Performance, Customize → Look). */
 .select-row {
@@ -3663,7 +3677,7 @@ button {
   text-overflow: ellipsis;
 }
 
-/* The backdrop lists (Settings → Backdrop, Settings → Home, a tab's Customize): each one's note on
+/* The backdrop lists (Settings → Theme, Settings → Home, a tab's Customize): each one's note on
    how hard it works the system in a column of its own, left-aligned a little after the names
    (wide enough for the longest, "Northern Lights"), rather than out at the row's far end. */
 .cost-list .setting-name {
@@ -3716,7 +3730,7 @@ button {
   z-index: 950;
 }
 
-/* Settings → Controller: each action's row with two cells, its controller button and its
+/* Settings → Controls: each action's row with two cells, its controller button and its
    keyboard key; the cursor goes to a cell, and the row it's in is tinted too. */
 .control-columns {
   display: flex;
@@ -4712,7 +4726,7 @@ button {
   display: flex;
 }
 
-/* At the weight they're drawn everywhere else (Settings → Controller): any smaller and their outlines thin out. */
+/* At the weight they're drawn everywhere else (Settings → Controls): any smaller and their outlines thin out. */
 .osk-shortcut .control-icon {
   width: 46px;
   height: 46px;
@@ -5387,7 +5401,7 @@ button {
   text-transform: none;
 }
 
-/* Settings → Controller: a two-button press (Select + Start), its icons side by side. */
+/* Settings → Controls: a two-button press (Select + Start), its icons side by side. */
 .control-combo {
   flex: none;
   display: inline-flex;
