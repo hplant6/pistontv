@@ -93,6 +93,8 @@ const TAB_LAYOUTS: { id: TabLayout; name: string; detail: string }[] = [
   { id: 'list', name: 'List', detail: 'One list of names, the selected game large with its art; left: lists, right: filters' },
   { id: 'grid', name: 'Cover grid', detail: 'List, with four columns of covers in place of the names (Music, Apps and More stay List)' }
 ]
+/** Ink's grid is its own (InkGrid.tsx). */
+const INK_GRID = 'The game’s name across the top, covers the whole width below (Music, Apps and More stay List)'
 
 /** What list view shows on its right. */
 export const LIST_ARTS: { id: ListArt; name: string; detail: string }[] = [
@@ -192,7 +194,7 @@ export function ThemeSettings() {
             >
               <span className="radio" aria-hidden="true" />
               <span className="setting-name display">{l.name}</span>
-              <span className="setting-detail">{l.detail}</span>
+              <span className="setting-detail">{theme === 'ink' && l.id === 'grid' ? INK_GRID : l.detail}</span>
             </button>
           ))}
         </div>
@@ -259,7 +261,7 @@ export function ThemeSettings() {
             <SelectRow name="When you stop on a game" detail="How soon its name grows and its console comes in">
               <RowSelect id="ink-pace" label="Speed" value={ink.pace} options={[{ id: 'quick', name: 'Quick' }, { id: 'calm', name: 'Calm' }]} onPick={(pace) => setInk({ ...ink, pace })} />
             </SelectRow>
-            <ToggleRow label="Console and game box" detail={ink.scene ? 'They appear beside the name' : 'Names only, set across the whole screen'} on={ink.scene} onToggle={() => setInk({ ...ink, scene: !ink.scene })} />
+            <ToggleRow label="Console and game box" detail={ink.scene ? 'In List, they appear beside the name' : 'In List, names only, set across the whole screen'} on={ink.scene} onToggle={() => setInk({ ...ink, scene: !ink.scene })} />
             <ToggleRow label="Capitals" detail={ink.capitals ? 'Names and titles in capitals' : 'Names and titles as written'} on={ink.capitals} onToggle={() => setInk({ ...ink, capitals: !ink.capitals })} />
             <ToggleRow label="Black and white covers" detail={ink.greyCovers ? 'In Cover grid, only the game you’re on is in color' : 'In Cover grid, every cover is in color'} on={ink.greyCovers} onToggle={() => setInk({ ...ink, greyCovers: !ink.greyCovers })} />
           </div>

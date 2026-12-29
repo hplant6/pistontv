@@ -124,6 +124,7 @@ const backOnView = (tab: string): boolean => viewChosen.tab === tab && performan
 
 function ViewPage({ tab, label }: { tab: string; label: string }) {
   const own = useTabView(tab);
+  const ink = useInk();
   useTabLayout();
   const fallback = tabLayout();
   const art = useListArt(tab);
@@ -135,7 +136,7 @@ function ViewPage({ tab, label }: { tab: string; label: string }) {
     { id: null, name: "Same as default", detail: name(fallback) },
     { id: "sections", name: "Sections", detail: "Stacked rows and grids, with the left bar" },
     { id: "list", name: "List", detail: "One list, the game on the right" },
-    ...(hasGrid(tab) ? [{ id: "grid" as const, name: "Cover grid", detail: "List, with four columns of covers in place of the names" }] : []),
+    ...(hasGrid(tab) ? [{ id: "grid" as const, name: "Cover grid", detail: ink ? "The game’s name across the top, covers the whole width below" : "List, with four columns of covers in place of the names" }] : []),
   ];
   return (
     <div className="customize-page">

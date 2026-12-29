@@ -400,16 +400,12 @@
   color: var(--ink-rest);
 }
 
-/* ---- Cover grid ---- */
-
-:root[data-theme='ink'] .list-grid :is(.list-place, .list-rule),
-:root[data-theme='ink'] .list-grid .list-console {
-  display: none;
-}
+/* ---- Cover grid: the name across the top, covers the whole width under it (InkGrid.tsx) ---- */
 
 :root[data-theme='ink'] .list-grid .list-head {
   left: var(--ink-left);
-  gap: 14px;
+  bottom: calc(1080px - 364px);
+  gap: 24px;
 }
 
 :root[data-theme='ink'] .list-grid .list-title {
@@ -421,40 +417,156 @@
   transition: none;
 }
 
-:root[data-theme='ink'] :is(.list-cover-grid, .cover-rows) {
-  left: calc(var(--ink-left) - 32px);
+:root[data-theme='ink'] .list-grid :is(.list-about, .list-facts) {
+  max-width: 1300px;
 }
 
-:root[data-theme='ink'] :is(.list-cover, .cover-row) :is(img, .list-cover-name) {
-  border-radius: 0;
-  box-shadow: none;
+:root[data-theme='ink'] .list-rows :is(.list-about, .list-facts) {
+  max-width: 1740px;
 }
 
-:root[data-theme='ink'] :is(.list-cover, .cover-row) .list-cover-name {
-  background: #141414;
+/* Which list, and where you are in it, at the end of the facts' line. */
+.list-grid .ink-foot {
+  left: auto;
+  top: 329px;
 }
 
-:root[data-theme='ink'] .cover-row .list-cover-art::after {
-  border-radius: 0;
+.list-grid .ink-foot .list-hint {
+  display: none;
 }
 
-:root[data-theme='ink'] :is(.list-cover, .cover-row) img {
+:is(.ink-grid, .ink-rows) {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* A row leaving the top is gone before it reaches the facts. */
+.ink-grid {
+  mask-image: linear-gradient(transparent 366px, #000 380px);
+}
+
+:is(.ink-grid, .ink-rows ol) > li {
+  position: absolute;
+  left: var(--ink-left);
+  top: 0;
+  transition: transform 260ms cubic-bezier(0.2, 0.7, 0.2, 1), opacity 200ms ease-out;
+}
+
+.ink-grid > li[data-past] {
+  opacity: 0;
+}
+
+:is(.ink-grid, .ink-rows ol) > li[data-on] {
+  z-index: 1;
+}
+
+.ink-cover {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  transition: scale 260ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+li[data-on] > .ink-cover {
+  scale: 1.07;
+}
+
+.ink-cover img {
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+}
+
+.ink-cover img[data-fills] {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.ink-cover :is(img, .ink-no-cover) {
+  filter: brightness(0.45);
   transition: filter 220ms ease-out;
 }
 
-:root[data-ink-grey='on'] :is(.list-cover, .cover-row li):not([data-on]) img {
-  filter: grayscale(1);
+:root[data-ink-grey='on'] .ink-cover img {
+  filter: grayscale(1) brightness(0.45);
 }
 
-:root[data-theme='ink'] .list-heading {
+/* The row you're not in, a little darker still. */
+:root[data-theme='ink'] .ink-rows section:not([data-on]) img {
+  filter: grayscale(var(--ink-row-grey, 0)) brightness(0.3);
+}
+
+:root[data-ink-grey='on'] .ink-rows {
+  --ink-row-grey: 1;
+}
+
+:root[data-theme='ink'] li[data-on] > .ink-cover :is(img, .ink-no-cover) {
+  filter: none;
+}
+
+/* No cover: its name, on a plain card. */
+.ink-no-cover {
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  padding: 18px 16px;
+  overflow: hidden;
   font: 500 24px/1.2 var(--font-body);
-  letter-spacing: 0;
-  text-transform: none;
+  color: #fff;
+  background: #1c1c1c;
+}
+
+li[data-on] > .ink-cover .ink-no-cover {
+  background: #2a2a2a;
+}
+
+:root[data-theme='ink'] .ink-cover .list-cover-star {
+  color: #fff;
+}
+
+.ink-rows section {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transition: transform 300ms cubic-bezier(0.2, 0.7, 0.2, 1), opacity 260ms ease-out;
+}
+
+.ink-rows section[data-away] {
+  opacity: 0;
+}
+
+.ink-rows h3 {
+  position: absolute;
+  left: var(--ink-left);
+  top: 0;
+  margin: 0;
+  font: 500 24px/1.2 var(--font-body);
+  white-space: nowrap;
   color: #6f6f6f;
 }
 
-:root[data-theme='ink'] .list-heading[data-on] {
+.ink-rows section[data-on] h3 {
   color: #fff;
+}
+
+.ink-rows h3 .ink-count {
+  margin-left: 14px;
+  color: var(--ink-quiet);
+}
+
+.ink-rows ol {
+  position: absolute;
+  top: 46px;
+  left: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
 :root[data-theme='ink'] .list-jump {
@@ -469,6 +581,11 @@
 :root[data-theme='ink'] .filter-heading {
   font: 800 52px/1 var(--font-display);
   text-transform: var(--display-transform);
+}
+
+/* Room for a g's tail. */
+:root[data-theme='ink'] .filter-name {
+  line-height: 1.35;
 }
 
 :root[data-theme='ink'] .filter-panel.left {

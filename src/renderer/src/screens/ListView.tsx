@@ -1,6 +1,9 @@
-import { type CSSProperties, type ReactNode, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { type CSSProperties, type ReactNode, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { systemColor } from '../../../shared/systemColors'
 import { InkName } from '../components/InkName'
+import { InkGrid, InkRows } from '../components/InkGrid'
+import { coverShape, inkCells, listShape } from '../components/inkShape'
+import { blankBoxAspect } from '../components/cardboardBox'
 import { useInkColor } from '../inkColor'
 import type { MediaItem, RecentItem } from '../../../shared/types'
 import { openMedia } from '../components/MediaPoster'
@@ -186,6 +189,9 @@ export function ListView<T extends Entry>({ placeKey, tab, items, logo, consoleN
   const title = useRef<HTMLButtonElement>(null)
   // Ink: only names while the cursor's moving; stopped, the name grows into its system's color and its machine comes in.
   const ink = useInk()
+  // Its Cover grid: as many covers across as their shape leaves room for.
+  const inkGrid = useMemo(() => (ink && grid && !rows ? inkCells(listShape(items.map((i) => shapeOf(i, tab)))) : null), [!!ink, grid, !rows, items, tab])
+  const cols = inkGrid?.cols ?? GRID_COLS
   const here = item ? keyOf(item) : ''
   const [restedOn, setRestedOn] = useState<string | null>(null)
   useEffect(() => {
@@ -234,7 +240,7 @@ export function ListView<T extends Entry>({ placeKey, tab, items, logo, consoleN
     // The covers around it, so the next box is ready when the cursor gets there, even held down (Henry 2026-12-14:
     // the repeat (130ms) outran two ahead): the nearest first.
     if (coverOf) {
-      const near = grid ? items.slice(Math.max(0, at - GRID_COLS * 2), at + GRID_COLS * 4) : [1, -1, 2, 3, -2, 4, 5, -3, 6, 7, 8].map((d) => items[at + d])
+      const near = grid ? items.slice(Math.max(0, at - cols * 2), at + cols * 4) : [1, -1, 2, 3, -2, 4, 5, -3, 6, 7, 8].map((d) => items[at + d])
       preloadCovers(near.map((i) => i && coverOf(i)))
     }
     if (onNearEnd && at >= items.length - 10) onNearEnd()
@@ -303,11 +309,11 @@ export function ListView<T extends Entry>({ placeKey, tab, items, logo, consoleN
       }
       // Cover grid: left and right move along the row, bringing out the panels only from its ends; up and down a row.
       if (grid) {
-        const col = at % GRID_COLS
+        const col = at % cols
         if (direction === 'left' && col > 0) return move(at - 1)
-        if (direction === 'right' && col < GRID_COLS - 1 && at + 1 < items.length) return move(at + 1)
-        if (direction === 'down') return at + GRID_COLS < items.length ? move(at + GRID_COLS) : Math.floor(at / GRID_COLS) < Math.floor((items.length - 1) / GRID_COLS) ? move(items.length - 1) : void goOn()
-        if (direction === 'up' && at >= GRID_COLS) return move(at - GRID_COLS)
+        if (direction === 'right' && col < cols - 1 && at + 1 < items.length) return move(at + 1)
+        if (direction === 'down') return at + cols < items.length ? move(at + cols) : Math.floor(at / cols) < Math.floor((items.length - 1) / cols) ? move(items.length - 1) : void goOn()
+        if (direction === 'up' && at >= cols) return move(at - cols)
       }
       if (direction === 'left') return openPanel('lists')
       // No filters (More): right does nothing, rather than bring out an empty panel.
@@ -331,7 +337,7 @@ export function ListView<T extends Entry>({ placeKey, tab, items, logo, consoleN
     }
     window.addEventListener(OWN_DIRECTION_EVENT, onDirection)
     return () => window.removeEventListener(OWN_DIRECTION_EVENT, onDirection)
-  }, [owning, at, items.length, menus.length, grid, rows, list, lists, placeKey])
+  }, [owning, at, items.length, menus.length, grid, cols, rows, list, lists, placeKey])
 
   // The right stick, while the list has the cursor (Henry 2026-12-13: long lists): up/down a page, left/right a letter.
   useEffect(() => {
@@ -342,12 +348,12 @@ export function ListView<T extends Entry>({ placeKey, tab, items, logo, consoleN
       if (rows) {
         const row = rows.find((r) => r.id === list)
         if (!row || direction === 'up' || direction === 'down') return
-        const to = Math.max(0, Math.min(items.length - 1, at + (direction === 'right' ? 1 : -1) * ROW_SHAPES[row.shape].whole))
+        const to = Math.max(0, Math.min(items.length - 1, at + (direction === 'right' ? 1 : -1) * (ink ? 6 : ROW_SHAPES[row.shape].whole)))
         if (to === at) return
         play('move')
         return setIndex(to)
       }
-      const page = grid ? GRID_COLS * 2 : LIST_PAGE
+      const page = grid ? cols * 2 : LIST_PAGE
       let next = at
       if (direction === 'down') next = Math.min(items.length - 1, at + page)
       else if (direction === 'up') next = Math.max(0, at - page)
@@ -361,7 +367,7 @@ export function ListView<T extends Entry>({ placeKey, tab, items, logo, consoleN
     }
     window.addEventListener(JUMP_EVENT, onJump)
     return () => window.removeEventListener(JUMP_EVENT, onJump)
-  }, [owning, at, items, grid, rows, list])
+  }, [owning, at, items, grid, cols, rows, list])
   useEffect(() => {
     if (!jumped) return
     const t = setTimeout(() => setJumped(null), 700)
@@ -461,7 +467,8 @@ export function ListView<T extends Entry>({ placeKey, tab, items, logo, consoleN
   // sliding a row at a time; the title above crossfades to the new game.
   const from = Math.max(0, at - 1)
   const near = items.slice(from, at + UPCOMING + 2)
-  const inkArt = !ink || ink.scene
+  // Cover grid's covers take the whole width in Ink: no console or box.
+  const inkArt = !ink || (ink.scene && !grid)
   const inkWidth = !inkArt ? 1740 : 940
   const favorites = items.filter((i) => i.favorite).length
   const place = lists.find((l) => l.id === list)?.name
@@ -501,7 +508,7 @@ export function ListView<T extends Entry>({ placeKey, tab, items, logo, consoleN
           >
             {/* Keyed, so a new entry's name fades in; the button itself stays (it has the cursor). */}
             {ink ? (
-              <InkName name={item.title} letters={ink.letters} capitals={ink.capitals} width={inkWidth} {...(rows ? { height: 180, most: 180 } : grid ? { height: 210, most: 200 } : { height: 470, most: 400 })} />
+              <InkName name={item.title} letters={ink.letters} capitals={ink.capitals} width={inkWidth} {...(grid ? { height: 190, most: 200 } : { height: 470, most: 400 })} />
             ) : (
               <span key={keyOf(item)}>{item.title}</span>
             )}
@@ -526,8 +533,16 @@ export function ListView<T extends Entry>({ placeKey, tab, items, logo, consoleN
           </div>
         </div>
         {/* A 1px line between the title's facts and the names (Henry). */}
-        {!(ink && !grid) && <div className="list-rule" aria-hidden="true" />}
-        {rows ? <CoverRows rows={rows} list={list} at={at} keyOf={keyOf} coverOf={coverOf} /> : grid ? <CoverGrid items={items} at={at} keyOf={keyOf} coverOf={coverOf} /> : ink ? <InkNames items={items} at={at} keyOf={keyOf} moving={moving} beside={inkArt} /> : (
+        {!ink && <div className="list-rule" aria-hidden="true" />}
+        {ink && rows ? (
+          <InkRows
+            rows={rows.map((r) => ({ ...r, at: r.id === list ? at : Math.max(0, Math.min(places.get(r.placeKey) ?? 0, r.items.length - 1)), height: r.shape === 'wide' ? 190 : 264 }))}
+            list={list}
+            shapeOf={(entry, id) => ({ wide: 16 / 9, square: 1, poster: undefined })[rows.find((r) => r.id === id)?.shape ?? 'poster'] ?? shapeOf(entry, tab)}
+            keyOf={keyOf}
+            coverOf={coverOf}
+          />
+        ) : inkGrid ? <InkGrid items={items} at={at} cells={inkGrid} keyOf={keyOf} coverOf={coverOf} /> : rows ? <CoverRows rows={rows} list={list} at={at} keyOf={keyOf} coverOf={coverOf} /> : grid ? <CoverGrid items={items} at={at} keyOf={keyOf} coverOf={coverOf} /> : ink ? <InkNames items={items} at={at} keyOf={keyOf} moving={moving} beside={inkArt} /> : (
         <ol className="list-names" aria-label="Next">
           {near.map((next, n) => {
             const d = from + n - at
@@ -577,7 +592,7 @@ export function ListView<T extends Entry>({ placeKey, tab, items, logo, consoleN
       </div>
       {/* The console's logo top right, its model turning slowly beside it (Henry 2026-12-14: moved from the top
           left, to make room for the list's name over the title); put away while a panel's out, as the box is. */}
-      {grid && !headings && (
+      {grid && !headings && !ink && (
         <div className="list-console">
           {spinning && <ConsoleSpin tab={tab} className={`side-bar-model list-model${inScene ? ' in-scene' : ''}`} />}
           {logo ? <img src={logo} alt={consoleName} /> : <span className="display">{consoleName}</span>}
@@ -754,6 +769,12 @@ function CoverRows<T extends Entry>({ rows, list, at, keyOf, coverOf }: { rows: 
 const platformOf = (item: object | null): string | undefined => {
   const entry = item as { platform?: string; game?: { platform?: string } } | null
   return entry?.platform ?? entry?.game?.platform
+}
+
+/** How wide its cover is for its height: a film's a poster, a game's its system's box. */
+const shapeOf = (item: object, tab: string): number => {
+  const entry = item as { source?: string; media?: object }
+  return coverShape(entry.media || entry.source ? 'media' : (platformOf(item) ?? tab), blankBoxAspect)
 }
 
 type Option = (key: string, name: string, on: boolean, pick: () => void, detail?: string) => ReactNode
