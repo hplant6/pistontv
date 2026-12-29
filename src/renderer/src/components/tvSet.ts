@@ -47,6 +47,8 @@ export interface Spec {
   gloss?: number
   /** How sharply the glass mirrors the lights (1 if not said): less for a satin tube. */
   shine?: number
+  /** A sheet of glass over the front, by its material: what it mirrors, this strongly; `dome`: a round visor. */
+  sheet?: { material: string; power: number; dome?: boolean }
   /** Two screens (a DS): every screenMaterial mesh shows the clip, their UVs (one atlas tile, the top screen
    *  over the bottom) splitting it: a tall clip top and bottom, a wide one left and right, a one-screen clip on
    *  the top screen alone. */
@@ -1122,6 +1124,61 @@ export function loadTv(kind: TvKind): Promise<THREE.Group | null> {
   return templates.get(kind)!
 }
 
+/**
+ * What a flat sheet of glass in front of a set mirrors: a big soft window, its edge a clean diagonal across the whole sheet
+ * (Henry's photo of his Profeel). Drawn over the smoked pane and added on: a see-through material's own reflections fade
+ * with it, so an 18% pane showed none. The same shader is in the website's catalog (~/pistontv-catalog/src/stage.js).
+ */
+export function sheetGlass(geometry: THREE.BufferGeometry, power: number, dome = false): THREE.ShaderMaterial {
+  geometry.computeBoundingBox()
+  const box = geometry.boundingBox!
+  const half = box.getSize(new THREE.Vector3()).multiplyScalar(0.5).max(new THREE.Vector3(1e-6, 1e-6, 1e-6))
+  return new THREE.ShaderMaterial({
+  uniforms: { mid: { value: box.getCenter(new THREE.Vector3()) }, half_: { value: half }, power: { value: power }, dome: { value: dome ? 1 : 0 } },
+  vertexShader: `
+    uniform vec3 mid, half_;
+    varying vec3 vAt, vWorld, vNormal_;
+    void main() {
+      vAt = (position - mid) / half_;
+      vec4 world = modelMatrix * vec4(position, 1.0);
+      vWorld = world.xyz;
+      vNormal_ = mat3(modelMatrix) * normal;
+      gl_Position = projectionMatrix * viewMatrix * world;
+    }`,
+  fragmentShader: `
+    uniform float power, dome;
+    varying vec3 vAt, vWorld, vNormal_;
+    void main() {
+      vec3 eye = normalize(cameraPosition - vWorld), n = normalize(vNormal_);
+      float facing = dot(eye, n);
+      if (facing <= 0.0) discard;
+      vec3 r = reflect(-eye, n);
+      // The windows stand near, so they slide across the sheet as well as with the view.
+      float s = atan(r.x, r.z) + 0.24 * vAt.x + 0.75 * (asin(clamp(r.y, -1.0, 1.0)) + 0.2 * vAt.y);
+      float t = fract(s / 1.15 + 0.62);
+      float wide = smoothstep(0.0, 0.022, t) * (1.0 - smoothstep(0.3, 0.58, t));
+      float thin = smoothstep(0.9, 0.91, t) * (1.0 - smoothstep(0.945, 0.955, t));
+      float light = 0.1 + wide + 0.18 * thin;
+      if (dome > 0.5) {
+        // A round visor mirrors the whole room: tall windows about it, small and bent, over a floor darker than the walls.
+        float e = asin(clamp(r.y, -1.0, 1.0)), a = (fract((atan(r.x, r.z) + 1.15) / 2.0944) - 0.5) * 2.0944;
+        float pane = smoothstep(0.34, 0.31, abs(a)) * smoothstep(0.22, 0.25, e) * smoothstep(0.98, 0.95, e);
+        light = 0.06 + 0.1 * smoothstep(-0.25, 0.35, e) + pane * mix(0.65, 1.0, smoothstep(0.2, 1.0, e));
+      }
+      float fresnel = 0.045 + 0.955 * pow(1.0 - facing, 5.0);
+      gl_FragColor = vec4(vec3(0.96, 0.98, 1.0) * fresnel * power * light, 1.0);
+      #include <tonemapping_fragment>
+      #include <colorspace_fragment>
+    }`,
+  transparent: true,
+  blending: THREE.AdditiveBlending,
+  depthWrite: false,
+  polygonOffset: true,
+  polygonOffsetFactor: -2,
+  polygonOffsetUnits: -2
+  })
+}
+
 /** A TV to put in a scene: the model in the studio's light, the room's reflections on its glass, and its picture. */
 export function makeTv(kind: TvKind, model: THREE.Group, envMap: THREE.Texture | null, studio: THREE.Texture | null): TvSet {
   const spec = SPECS[kind]
@@ -1142,6 +1199,8 @@ export function makeTv(kind: TvKind, model: THREE.Group, envMap: THREE.Texture |
   const stillScreens: THREE.MeshBasicMaterial[] = []
   let lit = 0
   let dualSource: THREE.Texture | null = null
+  // Added once the walk is done, so it doesn't walk them too.
+  const sheets: [THREE.Mesh, THREE.Mesh][] = []
   tv.updateMatrixWorld(true)
   tv.traverse((o) => {
     const mesh = o as THREE.Mesh
@@ -1294,8 +1353,16 @@ export function makeTv(kind: TvKind, model: THREE.Group, envMap: THREE.Texture |
       studioLit(lit, studio, spec.tone, reflect === undefined ? undefined : reflect * 2)
       mesh.material = lit
       own.push(lit)
+      if (spec.sheet?.material === material.name) {
+        const mirror = sheetGlass(mesh.geometry, spec.sheet.power, spec.sheet.dome)
+        const sheet = new THREE.Mesh(mesh.geometry, mirror)
+        sheet.renderOrder = 3
+        sheets.push([mesh, sheet])
+        own.push(mirror)
+      }
     }
   })
+  for (const [pane, sheet] of sheets) pane.add(sheet)
   let marquee: THREE.MeshBasicMaterial | null = null
   let ownSign: THREE.Texture | null = null
   if (spec.marquee) {
