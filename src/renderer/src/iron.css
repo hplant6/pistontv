@@ -119,7 +119,6 @@
 
 .holo {
   display: block;
-  mix-blend-mode: screen;
   mask-image: linear-gradient(transparent, #000 40px, #000 calc(100% - 40px), transparent);
   pointer-events: none;
 }

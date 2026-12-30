@@ -1,6 +1,7 @@
 import * as THREE from 'three'
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js'
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js'
+import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js'
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js'
 import { reportContextLost } from '../gpuRecovery'
 import { pacer } from '../pace'
@@ -13,19 +14,42 @@ import { borrowConsole } from './scene'
 // one renderer kept for the session and copies its picture onto its own canvas, whose black adds nothing to what's
 // behind it (iron.css blends it).
 
+/**
+ * The picture with its glow, as see-through as it's dark. Not a black one blended in CSS: anything fading round it stops
+ * the blend, and its black showed. (The glow goes on after the colours are encoded, so it's taken off for that.)
+ */
+const seeThrough = (glow: THREE.Texture): THREE.ShaderMaterial =>
+  new THREE.ShaderMaterial({
+    uniforms: { tDiffuse: { value: null }, glow: { value: glow } },
+    vertexShader: 'varying vec2 at; void main() { at = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
+    fragmentShader: `
+      uniform sampler2D tDiffuse, glow;
+      varying vec2 at;
+      void main() {
+        vec3 lit = texture2D(glow, at).rgb;
+        vec3 plain = max(texture2D(tDiffuse, at).rgb - lit, 0.);
+        vec3 color = clamp(sRGBTransferOETF(vec4(plain, 1.)).rgb + lit, 0., 1.);
+        gl_FragColor = vec4(color, max(color.r, max(color.g, color.b)));
+      }`,
+    depthTest: false,
+    depthWrite: false
+  })
+
 type Shared = { renderer: THREE.WebGLRenderer; composer: EffectComposer; pass: RenderPass; width: number; height: number }
 let shared: Shared | null = null
 
 function sharedRenderer(): Shared {
   if (shared && !shared.renderer.getContext().isContextLost()) return shared
   const canvas = document.createElement('canvas')
-  const renderer = new THREE.WebGLRenderer({ canvas, powerPreference: 'low-power' })
+  const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, powerPreference: 'low-power' })
   renderer.setPixelRatio(1)
   renderer.setClearColor(0x000000, 1)
   const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4 }))
   const pass = new RenderPass(new THREE.Scene(), new THREE.PerspectiveCamera())
   composer.addPass(pass)
-  composer.addPass(new UnrealBloomPass(new THREE.Vector2(1, 1), 0.34, 0.5, 0.16))
+  const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.34, 0.5, 0.16)
+  composer.addPass(bloom)
+  composer.addPass(new ShaderPass(seeThrough(bloom.renderTargetsHorizontal[0].texture)))
   canvas.addEventListener('webglcontextlost', (event) => {
     event.preventDefault()
     shared = null
@@ -314,6 +338,7 @@ export function startHolo(canvas: HTMLCanvasElement, { most, onTop, onError }: {
     pass.scene = scene
     pass.camera = camera
     composer.render()
+    target.clearRect(0, 0, canvas.width, canvas.height)
     target.drawImage(renderer.domElement, 0, 0)
     drawn = true
   }
