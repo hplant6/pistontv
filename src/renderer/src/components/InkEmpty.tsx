@@ -9,7 +9,7 @@ export function InkEmpty({ name, note, children }: { name: string; note: string;
   return (
     <section className="ink-nothing">
       <h1>
-        <InkName name={name} capitals={ink.capitals} width={1740} height={400} most={300} />
+        <InkName name={name} ink={ink} width={1740} height={400} most={ink.signal ? 132 : 300} />
       </h1>
       <p>{note}</p>
       {children}

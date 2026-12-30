@@ -9,7 +9,9 @@ import { ARTWORK_EVENT, FAVORITE_EVENT, focus, GAME_MENU_CLOSE_EVENT, GAME_MENU_
 import { NewPlaylistButtons, NewPlaylistKeyboard, PlaylistChoices, usePlaylistCount } from './GamePlaylists'
 import { OnScreenKeyboard } from './Keyboard'
 import { formatPlaytime } from './RecentCard'
+import { SignalPanes } from './SignalPanes'
 import { toast } from './Toast'
+import { useInk } from '../theme'
 import { installGame } from '../launch'
 
 // Start on a game or app: its cover and name, what's known of it (playtime, last play, size,
@@ -67,6 +69,7 @@ export const row = (label: string, detail: ReactNode, onClick: () => void, extra
 
 /** The modal around a game: its cover, name and facts, beside its settings box. */
 export function GamePanel({
+  id,
   panel,
   title,
   cover,
@@ -77,6 +80,8 @@ export function GamePanel({
   children,
   footer
 }: {
+  /** A game's, for what's known of it (Signal shows that beside its settings). */
+  id?: string
   panel: RefObject<HTMLDivElement | null>
   title?: string
   cover?: string
@@ -89,6 +94,8 @@ export function GamePanel({
   /** Below the settings box, outside it (a game's Playlists: its New playlist buttons). The panel's taller with one. */
   footer?: ReactNode
 }) {
+  const signal = useInk()?.signal
+  if (signal && id) return <SignalPanes {...{ id, signal, panel, title, cover, facts, heading, error, children, footer }} />
   return (
     <div className="dialog-backdrop">
       <div className={`dialog-panel game-panel${footer ? ' with-footer' : ''}`} ref={panel} data-focus-trap="">
@@ -328,6 +335,7 @@ function SteamGame({ id, start, onClose }: { id: string; start: Start; onClose: 
 
   return (
     <GamePanel
+      id={id}
       panel={panel}
       title={details?.title}
       cover={details?.cover}
@@ -504,6 +512,7 @@ function Game({ id, card, start, onClose }: { id: string; card: HTMLElement; sta
 
   return (
     <GamePanel
+      id={id}
       panel={panel}
       title={options?.title}
       cover={options?.cover}

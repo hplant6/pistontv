@@ -114,7 +114,7 @@ interface MusicList extends SideList<Card> {}
 
 /** A card in list view: its name and what list view shows of it (worked out with the card). */
 type MusicEntry = { id: string; title: string; favorite?: boolean; selected: ListSelected }
-const NO_ENTRY: ListSelected = { facts: [], caseKind: 'music', media: null, soloBoard: false, attrs: {}, open: () => undefined }
+const NO_ENTRY: ListSelected = { facts: [], caseKind: 'music', wide: null, media: null, soloBoard: false, attrs: {}, open: () => undefined }
 /** List view's hook for the Music tab: the entry already says it all. */
 function useEntrySelected(entry: MusicEntry | null): ListSelected {
   return entry?.selected ?? NO_ENTRY
@@ -430,7 +430,7 @@ export function MusicTab({ onNavigate }: { onNavigate: (screen: Screen) => void 
   // Each card as a list view entry: its name, its facts, its cover, and opening it as its card does.
   const entryOf = (card: Card): MusicEntry => {
     const songs = (n: number): string => `${n} ${n === 1 ? 'song' : 'songs'}`
-    const base = { caseKind: 'music', media: null, soloBoard: false, blankCase: true, attrs: {} as Record<string, string>, open: (from: HTMLElement) => openCard(card, from) }
+    const base = { caseKind: 'music', wide: null, media: null, soloBoard: false, blankCase: true, attrs: {} as Record<string, string>, open: (from: HTMLElement) => openCard(card, from) }
     if (card.kind === 'album') {
       const a = card.album
       const minutes = Math.round(a.duration / 60)

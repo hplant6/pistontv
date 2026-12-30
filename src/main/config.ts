@@ -5,7 +5,7 @@ import { chmod, mkdir, readFile, rename, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import type { ArcadeExtra, ArcadeRow } from '../shared/arcade'
 import type { Combos, Controls, KeyBinds } from '../shared/controls'
-import type { MuseumShows, BackdropStyle, MediaKind, BackdropTime, ClockCorners, ConsoleBackdropQuality, ConsoleTab, CustomTab, HideableTab, LayoutTab, MusicBar, InkOptions, ThemeId, ThemeOptions, MusicVolume, VisualizerLook, CoverMotion, VisualizerPower, Playlist, TabArrangement, RecentsTab, ScreensaverClockSpot, ScreensaverSources, ScreensaverStyle, SteamLayout } from '../shared/types'
+import type { MuseumShows, BackdropStyle, MediaKind, BackdropTime, ClockCorners, ConsoleBackdropQuality, ConsoleTab, CustomTab, HideableTab, LayoutTab, MusicBar, InkOptions, SignalOptions, ThemeId, ThemeOptions, MusicVolume, VisualizerLook, CoverMotion, VisualizerPower, Playlist, TabArrangement, RecentsTab, ScreensaverClockSpot, ScreensaverSources, ScreensaverStyle, SteamLayout } from '../shared/types'
 
 /** A media server signed in to (media/servers.ts). */
 export interface MediaAccount {
@@ -89,7 +89,7 @@ export interface Config extends TabLayouts {
   setupBefore?: Record<string, unknown>
   /** How the tabs are laid out, their art and stickers (the page's theme.ts, which checks them): the default, and tabs set apart. */
   views?: { tabLayout?: string; tabViews?: Record<string, string>; listArt?: string; coverStickers?: boolean; [other: string]: unknown }
-  themeOptions?: { slate?: Partial<ThemeOptions>; ink?: Partial<InkOptions> }
+  themeOptions?: { slate?: Partial<ThemeOptions>; ink?: Partial<InkOptions>; signal?: Partial<SignalOptions> }
   /** Minutes of no input before the screensaver; 0 turns it off. */
   screensaverDelay?: number
   screensaverStyle?: ScreensaverStyle

@@ -16,9 +16,12 @@ import { play } from '../input/sounds'
 import { openGame } from '../launch'
 import { type BoardMedia, BoxStage, type Inside, preloadCovers } from '../components/BoxStage'
 import { hasBlankSleeves } from '../components/keepCase'
+import { PRODUCTS } from '../background/products'
+import { LetterConsole } from '../components/LetterConsole'
+import { SignalArt } from '../components/SignalArt'
 import { flipTabView, hasGrid, type TabLayout, useCoverStickers, useListArt, useInk } from '../theme'
 import { useDetailsState } from '../components/Spotlight'
-import { shelfFactsOf } from '../components/spotlightParts'
+import { backdropOf, shelfFactsOf } from '../components/spotlightParts'
 import { ConsoleSpin } from '../background/ConsoleSpin'
 import { tvFor } from '../components/tvSet'
 
@@ -83,6 +86,8 @@ export interface FilterList {
 export interface ListSelected {
   /** Its line of facts under the title. */
   facts: string[]
+  /** Its wide art (Signal draws it behind the list); null for none, undefined while that's not known. */
+  wide?: string | null
   /** The picture on the 3D case, if one shows. */
   cover?: string
   /** No cover: a blank case, not none (a game's, in the layouts with a case). */
@@ -188,6 +193,8 @@ export function ListView<T extends Entry>({ placeKey, tab, items, logo, consoleN
   const item = items[at] ?? null
   const selected = useSelected(item, viewTab ?? tab)
   const title = useRef<HTMLButtonElement>(null)
+  /** Signal: the console last shown in letters, for a game with no art. */
+  const lastMachine = useRef<string | null>(null)
   // Ink: the machine's away while the cursor's moving, and comes in once it stops. The name's always large.
   const ink = useInk()
   // Its Cover grid: as many covers across as their shape leaves room for.
@@ -444,7 +451,7 @@ export function ListView<T extends Entry>({ placeKey, tab, items, logo, consoleN
           <div className="list-head">
             {/* Keyed as an entry's: the same button when something comes into the list, so the cursor stays. */}
             <button key="title" ref={title} className="list-title" tabIndex={-1} data-focusable="" data-focus-default="" onFocus={() => setOwning(true)} onBlur={() => setOwning(false)}>
-              {ink ? <InkName name={lists.find((l) => l.id === list)?.name ?? consoleName} capitals={ink.capitals} width={1740} height={400} most={300} /> : (lists.find((l) => l.id === list)?.name ?? consoleName)}
+              {ink ? <InkName name={lists.find((l) => l.id === list)?.name ?? consoleName} ink={ink} width={1740} height={400} most={ink.signal ? 132 : 300} /> : (lists.find((l) => l.id === list)?.name ?? consoleName)}
             </button>
             <div className="list-about">
               <p className="list-facts">{empty}</p>
@@ -469,13 +476,23 @@ export function ListView<T extends Entry>({ placeKey, tab, items, logo, consoleN
   const from = Math.max(0, at - 1)
   const near = items.slice(from, at + UPCOMING + 2)
   // Cover grid's covers take the whole width in Ink: no console or box.
-  const inkArt = !ink || (ink.scene && !grid)
-  const inkWidth = !inkArt ? 1740 : 940
+  const signal = ink?.signal
+  // Signal: its art's behind everything instead, but for More's machines.
+  const inkArt = !ink || (ink.scene && !grid && (!signal || !!art))
+  // A film or a record: its cover, as you'd find it on a shelf (Henry 2026-12-30); a game: its fanart.
+  const sleeve = selected.caseKind === 'media' || selected.caseKind === 'music' ? selected.cover : undefined
+  const dotArt = sleeve ? sleeve : selected.wide === null ? (selected.media?.still ?? selected.cover ?? null) : selected.wide
+  // A game with no art at all: its console, in letters (a film's or a record's: its tab's machine). Kept once it's there, so the next one doesn't start it again.
+  if (signal && !grid && !art && dotArt === null) lastMachine.current = platformOf(item) ?? (selected.caseKind === 'music' || selected.caseKind === 'media' ? selected.caseKind : null)
+  const machine = signal && !grid && !art && lastMachine.current && PRODUCTS[lastMachine.current] ? lastMachine.current : null
+  const inkWidth = signal ? (grid ? 1740 : 1000) : !inkArt ? 1740 : 940
   const favorites = items.filter((i) => i.favorite).length
   const place = lists.find((l) => l.id === list)?.name
   return (
     <div className={`list-view${ink && !grid ? ' ink-list' : ''}${moving ? ' moving' : ''}${grid ? ' list-grid' : ''}${rows ? ' list-rows' : ''}${panel ? ` with-${panel}` : ''}`} {...(owning ? { 'data-own-directions': '' } : {})}>
       {backdrop?.(item)}
+      {signal && !grid && !art && <SignalArt url={dotArt} own={signal.art === 'color'} />}
+      {machine && <div className={`signal-machine${moving || dotArt !== null || panel ? ' away' : ''}`}><LetterConsole tab={machine} cols={104} rows={58} size={14} /></div>}
       {/* Everything on the left, as one: the lists' column pushes it over as it comes out. */}
       <div className="list-main">
         {/* List (Henry 2026-12-14): the console's logo and its model turning beside it stay top left, over the title, as
@@ -509,7 +526,7 @@ export function ListView<T extends Entry>({ placeKey, tab, items, logo, consoleN
           >
             {/* Keyed, so a new entry's name fades in; the button itself stays (it has the cursor). */}
             {ink ? (
-              <InkName name={item.title} capitals={ink.capitals} width={inkWidth} {...(grid ? { height: 190, most: 200 } : { height: INK_MOST, most: INK_MOST })} />
+              <InkName name={item.title} ink={ink} width={inkWidth} {...(signal ? (grid ? { height: 190, most: 110 } : { height: 300, most: 132 }) : grid ? { height: 190, most: 200 } : { height: INK_MOST, most: INK_MOST })} />
             ) : (
               <span key={keyOf(item)}>{item.title}</span>
             )}
@@ -887,6 +904,7 @@ export function useGameSelected(item: RecentItem | null, tab?: string): ListSele
   const inside: Inside | undefined = item && (art === 'physical' || art === 'media') ? { layout: art === 'physical' ? 'beside' : 'alone', picture: d.medium, cameOn: d.cameOn, ready } : undefined
   const boxed = art === 'both' || art === 'poster' || !!inside
   return {
+    wide: !item ? null : ready ? (backdropOf(item, d)?.url ?? null) : undefined,
     facts: item ? shelfFactsOf(item, undefined, d) : [],
     inside,
     cover: boxed ? (item?.box ?? item?.cover) : undefined,
@@ -971,6 +989,7 @@ export function useMediaSelected(seen: MediaItem | null, tab?: string): ListSele
   // the still standing in), where this build has the sleeves; else the still as before.
   const stillOnBoard = item.wide && (art === 'screenshot' || (!item.cover && !hasBlankSleeves()))
   return {
+    wide: item.backdrop ?? details?.backdrop ?? item.wide ?? item.cover ?? null,
     facts,
     cover: stillOnBoard ? undefined : item.cover,
     blankCase: !stillOnBoard,

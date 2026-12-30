@@ -46,8 +46,11 @@ Each tab shows its own console turning slowly in 3D: an arcade cabinet on Arcade
 - **pistonTV** is the warm charcoal and amber one it comes with.
 - **Slate** is clean and modern. Under **Slate style**, pick **Glass**, **Tonal** or **Flat**, then change anything below it: colours, panels, corners, font, the top bar, spacing and more.
 - **Ink** is super minimal: plain black, with no backdrop or panels. It starts in **Cover grid**: the game's name runs across the top in its system's own color, and covers fill the width of the screen below, black and white except the one you're on. In the **List** layout, the names roll past like a wheel, the one you're on always large, and when you stop, its console, TV and box appear beside it. The top bar is just the name of the page you're on until you move up to it.
+- **Signal** is a red terminal. It starts in **List**, with the game you're on in solid red blocks and its art behind it in red dots. A game with no art shows its console instead, drawn in letters.
 
 Under **Ink options** you can make every name white instead of its system's color, set how fast lists roll, leave the console and box out, turn capitals off, and choose whether the covers you're not on are black and white. Ink keeps layouts of its own, so trying one there won't change how your other themes are laid out.
+
+Under **Signal options** you can show the art of the game you're on in its own colors, and set how fast lists roll. Signal keeps layouts of its own too.
 
 ### Layout
 

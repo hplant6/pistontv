@@ -1,6 +1,8 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { onOverlay, type OverlayState } from '../launch'
+import { useInk } from '../theme'
 import { PistonLoader } from './PistonLoader'
+import { SignalPrompt } from './SignalPrompt'
 
 function label(state: OverlayState): string {
   if (state.mode === 'launching') return `Launching ${state.name ?? ''}`.trim()
@@ -11,6 +13,9 @@ export function LaunchOverlay() {
   const [state, setState] = useState<OverlayState | null>(null)
   // Keep the last text through the fade-out.
   const [text, setText] = useState('')
+  const signal = !!useInk()?.signal
+  const last = useRef<OverlayState | null>(null)
+  if (state) last.current = state
 
   useEffect(
     () =>
@@ -21,6 +26,12 @@ export function LaunchOverlay() {
     []
   )
 
+  if (signal)
+    return (
+      <div className={`launch-overlay${state ? ' visible' : ''}`}>
+        {last.current && <SignalPrompt key={`${last.current.mode}:${last.current.name}`} place={last.current.place} command={last.current.mode === 'launching' ? 'play' : 'close'} name={last.current.name} />}
+      </div>
+    )
   return (
     <div className={`launch-overlay${state ? ' visible' : ''}`}>
       {state && <PistonLoader height={170} />}

@@ -41,7 +41,7 @@ const songsIn = (n: number): string => `${n} ${n === 1 ? 'song' : 'songs'}`
 
 /** Something from Home's Music row: its cover on a record, as in the Music tab; A plays it. */
 function musicEntry(id: string, title: string, facts: (string | undefined)[], cover: string | undefined, open: ListSelected['open'], attrs: Record<string, string> = {}): HomeEntry {
-  return { id, title, selected: { facts: facts.filter((f): f is string => !!f), cover, blankCase: true, caseKind: 'music', media: null, soloBoard: false, attrs, open } }
+  return { id, title, selected: { facts: facts.filter((f): f is string => !!f), cover, blankCase: true, caseKind: 'music', wide: null, media: null, soloBoard: false, attrs, open } }
 }
 
 /** What Home's row of music has: liked songs, the playlists shown on Home, the favorite albums (MusicRow's, in its order). */

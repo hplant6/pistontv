@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { styleFor, SLATE_STYLES, THEME_STYLES, type ThemeId, type ThemeOptions, type ThemeStyle } from '../../../shared/theme'
 import { SelectRow } from '../music/LookOptions'
-import { setInk, useInk, isList, currentSlate, currentTheme, chooseTheme, type ListArt, setListArt, setSlate, setCoverStickers, setTabLayout, type TabLayout, useCoverStickers, THEME_CHANGED_EVENT, THEMES, useListArt, useTabLayout } from '../theme'
+import { setInk, setSignal, useInk, isList, currentSlate, currentTheme, chooseTheme, type ListArt, setListArt, setSlate, setCoverStickers, setTabLayout, type TabLayout, useCoverStickers, THEME_CHANGED_EVENT, THEMES, useListArt, useTabLayout } from '../theme'
 import { RowSelect } from './RowSelect'
 import { ToggleRow } from './ToggleRow'
 
@@ -144,7 +144,7 @@ export function ThemeSettings() {
     <>
       <div className="settings-group">
         <h3 className="settings-heading display">Theme</h3>
-        <p className="settings-help">pistonTV’s whole look: its colours, lettering and panels. Slate and Ink have options of their own, which show further down once chosen.</p>
+        <p className="settings-help">pistonTV’s whole look: its colours, lettering and panels. Slate, Ink and Signal have options of their own, which show further down once chosen.</p>
         <div className="setting-list" data-focus-memory="settings-theme">
           {THEMES.map((t) => (
             <button
@@ -184,11 +184,11 @@ export function ThemeSettings() {
             >
               <span className="radio" aria-hidden="true" />
               <span className="setting-name display">{l.name}</span>
-              <span className="setting-detail">{theme === 'ink' && l.id === 'grid' ? INK_GRID : l.detail}</span>
+              <span className="setting-detail">{ink && l.id === 'grid' ? INK_GRID : l.detail}</span>
             </button>
           ))}
         </div>
-        {isList(layout) && (
+        {isList(layout) && !ink?.signal && (
           <>
             <h3 className="settings-heading display">Game art</h3>
             <p className="settings-help">What’s shown for the game you’re on, in the List and Cover grid layouts. A tab can have its own, in its Customize.</p>
@@ -251,6 +251,21 @@ export function ThemeSettings() {
             <ToggleRow label="Console and game box" detail={ink.scene ? 'In List, they appear beside the name' : 'In List, names only, set across the whole screen'} on={ink.scene} onToggle={() => setInk({ ...ink, scene: !ink.scene })} />
             <ToggleRow label="Capitals" detail={ink.capitals ? 'Names and titles in capitals' : 'Names and titles as written'} on={ink.capitals} onToggle={() => setInk({ ...ink, capitals: !ink.capitals })} />
             <ToggleRow label="Black and white covers" detail={ink.greyCovers ? 'In Cover grid, only the game you’re on is in color' : 'In Cover grid, every cover is in color'} on={ink.greyCovers} onToggle={() => setInk({ ...ink, greyCovers: !ink.greyCovers })} />
+          </div>
+        </div>
+      )}
+
+      {ink?.signal && (
+        <div className="settings-group">
+          <h3 className="settings-heading display">Signal options</h3>
+          <p className="settings-help">Signal has no backdrop, so yours waits until you’re back on another theme. Its layouts are its own too: changing them here leaves the other themes’ as they are.</p>
+          <div className="setting-list" data-focus-memory="settings-theme-signal">
+            <SelectRow name="Art color" detail="The art of the game you’re on. Everything else stays red">
+              <RowSelect id="signal-art" label="Art color" value={ink.signal.art} options={[{ id: 'red', name: 'Red' }, { id: 'color', name: 'Its own colors' }]} onPick={(art) => ink.signal && setSignal({ ...ink.signal, art })} />
+            </SelectRow>
+            <SelectRow name="Speed in lists" detail="How fast names roll by">
+              <RowSelect id="signal-pace" label="Speed" value={ink.signal.pace} options={[{ id: 'quick', name: 'Quick' }, { id: 'calm', name: 'Calm' }]} onPick={(pace) => ink.signal && setSignal({ ...ink.signal, pace })} />
+            </SelectRow>
           </div>
         </div>
       )}

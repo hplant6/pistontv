@@ -2,7 +2,7 @@ import type { ControllerFamily } from './controllers'
 import type { SubtitleStyle } from './subtitleStyle'
 import type { ArcadeExtra } from './arcade'
 import type { ListedTab } from './tabs'
-import type { InkOptions, ThemeId, ThemeOptions } from './theme'
+import type { InkOptions, SignalOptions, ThemeId, ThemeOptions } from './theme'
 import type { BackdropQuality, PanelEffects, PerformanceTier } from './performance'
 import type { SectionStyle } from './tabSections'
 import type { Combos, Controls, KeyBinds } from './controls'
@@ -1004,7 +1004,7 @@ export type MusicVolume = 'low' | 'medium' | 'high'
 export type MusicBar = 'auto' | 'always' | 'off'
 
 /** The app's look (Settings → Theme): shared/theme.ts. */
-export type { InkOptions, ThemeId, ThemeOptions } from './theme'
+export type { InkOptions, SignalOptions, ThemeId, ThemeOptions } from './theme'
 /** Now playing's visualizer, beside the cover: a broken neon orb, a glowing wave of the spectrum, a ring of light, all of them taking turns on the beat ('both', shown as Mix), or none. */
 export type VisualizerLook = 'orb' | 'wave' | 'ring' | 'horizon' | 'scope' | 'nebula' | 'corridor' | 'ribbon' | 'lightspeed' | 'storm' | 'both' | 'off'
 /** How Now playing's cover moves: 'lots' is Dance; 'groove' rocks in time; 'cycle' is All (taking turns). ('little', a smaller dance, was
@@ -1954,10 +1954,11 @@ export interface SteamTvApi {
   }
   /** Settings → Theme: the theme in use, and Slate's options (all of them, defaults filled in). */
   theme: {
-    get(): Promise<{ id: ThemeId; slate: ThemeOptions; ink: InkOptions; views?: Record<string, unknown> }>
+    get(): Promise<{ id: ThemeId; slate: ThemeOptions; ink: InkOptions; signal: SignalOptions; views?: Record<string, unknown> }>
     set(id: ThemeId): Promise<void>
     setSlate(options: ThemeOptions): Promise<void>
     setInk(options: InkOptions): Promise<void>
+    setSignal(options: SignalOptions): Promise<void>
     /** How the tabs are laid out, their art and stickers. */
     setViews(views: Record<string, unknown>): Promise<void>
   }

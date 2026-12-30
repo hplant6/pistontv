@@ -47,6 +47,45 @@
   src: url('./assets/fonts/Anton.woff2') format('woff2');
 }
 
+/* Signal's lettering (signal.css), all SIL Open Font License: Jersey 15 for names and titles, Silkscreen for the rest
+   (Henry 2026-12-30), each on the middle of its line by its capitals. Silkscreen's pixels are whole ones at 16 and 24px.
+   Space Mono only draws the consoles, whose letters must all be as wide. */
+@font-face {
+  font-family: 'Jersey 15';
+  font-weight: 400;
+  src: url('./assets/fonts/Jersey15-Regular.ttf') format('truetype');
+  size-adjust: 125%;
+  ascent-override: 77.8%;
+  descent-override: 22.2%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Silkscreen';
+  font-weight: 400;
+  src: url('./assets/fonts/Silkscreen-Regular.ttf') format('truetype');
+  size-adjust: 100%;
+  ascent-override: 93.8%;
+  descent-override: 31.2%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Silkscreen';
+  font-weight: 600 700;
+  src: url('./assets/fonts/Silkscreen-Bold.ttf') format('truetype');
+  size-adjust: 100%;
+  ascent-override: 93.8%;
+  descent-override: 31.2%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Space Mono';
+  font-weight: 400 700;
+  src: url('./assets/fonts/SpaceMono-Bold.ttf') format('truetype');
+}
+
 /* Big Shoulders (SIL Open Font License): the clock and date. A condensed variable font, weight 100-900. */
 @font-face {
   font-family: 'Big Shoulders';

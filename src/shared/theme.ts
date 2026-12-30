@@ -9,7 +9,7 @@ import type { BackdropStyle } from './types'
 // Each theme keeps its own options (config.themeOptions[theme]), so switching themes and back
 // brings back what you'd set.
 
-export type ThemeId = 'pistontv' | 'slate' | 'ink'
+export type ThemeId = 'pistontv' | 'slate' | 'ink' | 'signal'
 
 export type ThemeBase = 'black' | 'graphite'
 export type ThemeAccent = 'white' | 'blue' | 'mint' | 'amber' | 'rose'
@@ -173,6 +173,19 @@ export function inkOptions(saved: Partial<InkOptions> | undefined): InkOptions {
   return out
 }
 
+/** Signal's options: a red terminal, with games' art in red dots (Henry 2026-12-30). Built on Ink (renderer signal.css). */
+export interface SignalOptions {
+  /** The art of the game you're on: in red like the rest, or in its own colors. */
+  art: 'red' | 'color'
+  /** How fast the list's names roll, and how soon the art comes in. */
+  pace: 'quick' | 'calm'
+}
+export const SIGNAL_DEFAULT: SignalOptions = { art: 'red', pace: 'quick' }
+export const SIGNAL_LAYOUT = 'list'
+export function signalOptions(saved: Partial<SignalOptions> | undefined): SignalOptions {
+  return { art: saved?.art === 'color' ? 'color' : 'red', pace: saved?.pace === 'calm' ? 'calm' : 'quick' }
+}
+
 /** Slate's options from what's saved: anything missing or no longer offered takes the default. */
 export function slateOptions(saved: Partial<ThemeOptions> | undefined): ThemeOptions {
   const out = { ...SLATE_DEFAULT }
@@ -187,6 +200,6 @@ export function slateOptions(saved: Partial<ThemeOptions> | undefined): ThemeOpt
 /**
  * Each theme's own backdrop, the one it starts with: pistonTV's Studio, Slate's Gradient Drift
  * (Henry 2026-12-09). Choosing a theme brings its backdrop along, but only when the backdrop in use
- * is still the old theme's own: one you picked yourself stays. (Ink draws none, just black.)
+ * is still the old theme's own: one you picked yourself stays. (Ink and Signal draw none, just black.)
  */
-export const THEME_BACKDROPS: Record<ThemeId, BackdropStyle> = { pistontv: 'studio', slate: 'drift', ink: 'studio' }
+export const THEME_BACKDROPS: Record<ThemeId, BackdropStyle> = { pistontv: 'studio', slate: 'drift', ink: 'studio', signal: 'studio' }

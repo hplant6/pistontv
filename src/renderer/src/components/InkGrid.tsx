@@ -1,4 +1,6 @@
 import { type CSSProperties, useRef, useState } from 'react'
+import { useInk } from '../theme'
+import { DotCover } from './SignalArt'
 import { INK_GAP, INK_ROW_GAP, INK_TOP, INK_WIDTH, type InkCells, rowSlide } from './inkShape'
 
 // The Ink theme's Cover grid (Henry 2026-12-29): the name large across the top (ListView's title), and the covers under it
@@ -13,12 +15,15 @@ interface Entry {
 /** Close enough to its cell's shape, a cover fills it; else it's whole, standing on the cell's floor. */
 const NEAR = 1.14
 
-function Cover({ entry, cover, width, height }: { entry: Entry; cover?: string; width: number; height: number }) {
+function Cover({ entry, cover, width, height, on }: { entry: Entry; cover?: string; width: number; height: number; on: boolean }) {
+  const signal = useInk()?.signal
   // A cover that won't load is a game without one.
   const [broken, setBroken] = useState<string>()
   return (
     <span className="ink-cover" style={{ width, height }}>
-      {cover && cover !== broken ? (
+      {cover && cover !== broken && signal ? (
+        <DotCover url={cover} width={width} height={height} own={on && signal.art === 'color'} near={NEAR} onBroken={() => setBroken(cover)} />
+      ) : cover && cover !== broken ? (
         <img
           src={cover}
           alt=""
@@ -53,7 +58,7 @@ export function InkGrid<T extends Entry>({ items, at, cells, keyOf, coverOf }: {
         const r = Math.floor(i / cols) - top.current
         return (
           <li key={keyOf(entry)} data-on={i === at ? '' : undefined} data-past={r < 0 ? '' : undefined} style={{ transform: `translate(${(i % cols) * (width + INK_GAP)}px, ${INK_TOP + r * (height + INK_ROW_GAP)}px)` } as CSSProperties}>
-            <Cover entry={entry} cover={coverOf?.(entry)} width={width} height={height} />
+            <Cover entry={entry} cover={coverOf?.(entry)} width={width} height={height} on={i === at} />
           </li>
         )
       })}
@@ -104,7 +109,7 @@ export function InkRows<T extends Entry>({ rows, list, shapeOf, keyOf, coverOf }
                 .filter((p) => p.left + p.width > slide - 500 && p.left < slide + INK_WIDTH + 500)
                 .map(({ entry, left, width }) => (
                   <li key={keyOf(entry)} data-on={on && entry === here?.entry ? '' : undefined} style={{ transform: `translateX(${left - slide}px)` }}>
-                    <Cover entry={entry} cover={coverOf?.(entry)} width={width} height={row.height} />
+                    <Cover entry={entry} cover={coverOf?.(entry)} width={width} height={row.height} on={on && entry === here?.entry} />
                   </li>
                 ))}
             </ol>

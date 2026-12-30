@@ -41,7 +41,7 @@ export function entryOf(app: AppItem): AppEntry {
     id: app.id,
     title: app.name,
     favorite: app.favorite,
-    selected: { facts, cover: app.tile || undefined, caseKind: 'app', inside: { layout: 'alone', ready: true }, media: null, soloBoard: false, attrs: { 'data-app-id': app.id }, open: (from) => openApp(app, from) }
+    selected: { facts, cover: app.tile || undefined, caseKind: 'app', wide: null, inside: { layout: 'alone', ready: true }, media: null, soloBoard: false, attrs: { 'data-app-id': app.id }, open: (from) => openApp(app, from) }
   }
 }
 

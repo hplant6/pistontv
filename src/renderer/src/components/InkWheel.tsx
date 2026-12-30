@@ -1,10 +1,8 @@
 import { useLayoutEffect, useRef } from 'react'
-import type { InkOptions } from '../../../shared/theme'
-import { fitInk, INK_CAP, INK_FAMILY, inkWidthOf, useLettering } from './InkName'
+import type { InkLook } from '../theme'
+import { fitInk, inkWidthOf, lettersOf, useLettering } from './InkName'
 import { between, growthAt, piecesOf, PULL, spread, turn, type Piece, type Wheel } from './inkWheel'
 
-/** How tall the small names' capitals are, in px. */
-const SMALL_CAP = 40.6
 /** Names in sight each side, and how many are kept drawn: the wheel can be a few rows behind you. */
 const EACH_SIDE = 4
 const KEPT = EACH_SIDE + 4
@@ -28,9 +26,11 @@ const rgb = (hex: string): number[] => [1, 3, 5].map((i) => parseInt(hex.slice(i
  * button and a change of mind are all one motion, and there's always a large name. Drawn from its own clock, not React's.
  * The list's title button is under the middle one, unseen (ink.css): it has the cursor, and keeps the facts' place.
  */
-export function InkWheel<T extends { title: string }>({ items, at, keyOf, colorOf, width, most, ink }: { items: T[]; at: number; keyOf: (item: T) => string; colorOf: (item: T) => string; width: number; most: number; ink: InkOptions }) {
+export function InkWheel<T extends { title: string }>({ items, at, keyOf, colorOf, width, most, ink }: { items: T[]; at: number; keyOf: (item: T) => string; colorOf: (item: T) => string; width: number; most: number; ink: InkLook }) {
   const { capitals, pace } = ink
-  const ready = useLettering()
+  const letters = lettersOf(ink)
+  const signal = !!ink.signal
+  const ready = useLettering(letters)
   const list = useRef<HTMLOListElement>(null)
   const wheel = useRef<Wheel>({ at, speed: 0 })
   const target = useRef(at)
@@ -40,7 +40,7 @@ export function InkWheel<T extends { title: string }>({ items, at, keyOf, colorO
   // Each name's sizes and pieces, once.
   const sets = useRef(new Map<string, Set>())
   const setFor = useRef('')
-  const kind = [capitals, width, most, ready].join()
+  const kind = [letters.family, capitals, width, most, ready].join()
   if (setFor.current !== kind) {
     setFor.current = kind
     sets.current.clear()
@@ -49,8 +49,8 @@ export function InkWheel<T extends { title: string }>({ items, at, keyOf, colorO
     let set = sets.current.get(title)
     if (!set) {
       const name = capitals ? title.toUpperCase() : title
-      const { lines, size } = fitInk(name, width, most, most)
-      set = { small: Math.min(SMALL_CAP / INK_CAP, (width * 0.99) / inkWidthOf(name)), big: size, lines: lines.length, pieces: piecesOf(name, lines, inkWidthOf) }
+      const { lines, size } = signal ? fitInk(name, width, 300, 132, letters) : fitInk(name, width, most, most, letters)
+      set = { small: Math.min(letters.small, (width * 0.99) / inkWidthOf(name, letters)), big: size, lines: lines.length, pieces: piecesOf(name, lines, (text) => inkWidthOf(text, letters)) }
       sets.current.set(title, set)
     }
     return set
@@ -58,13 +58,13 @@ export function InkWheel<T extends { title: string }>({ items, at, keyOf, colorO
 
   const first = Math.max(0, at - KEPT)
   const kept = items.slice(first, at + KEPT + 1)
-  const shown = useRef({ first, kept, setOf, colorOf })
-  shown.current = { first, kept, setOf, colorOf }
+  const shown = useRef({ first, kept, setOf, colorOf, letters, signal })
+  shown.current = { first, kept, setOf, colorOf, letters, signal }
 
   const draw = useRef(() => {
     const root = list.current
     if (!root) return
-    const { first, kept, setOf, colorOf } = shown.current
+    const { first, kept, setOf, colorOf, letters, signal } = shown.current
     const looks = kept.map((item, n) => {
       const d = first + n - wheel.current.at
       const set = setOf(item.title)
@@ -72,7 +72,7 @@ export function InkWheel<T extends { title: string }>({ items, at, keyOf, colorO
       const size = set.small + (set.big - set.small) * grown
       // Lines part first, then slide back to the left: a word never crosses the one it was after.
       const down = between(0, 0.45, grown)
-      return { d, set, grown, size, down, tall: INK_CAP * size * (1 + (set.lines - 1) * 1.06 * down) }
+      return { d, set, grown, size, down, tall: size * (letters.block + (set.lines - 1) * letters.line * down) }
     })
     const places = spread(looks, APART)
     kept.forEach((item, n) => {
@@ -86,14 +86,16 @@ export function InkWheel<T extends { title: string }>({ items, at, keyOf, colorO
       const grey = 150 - 25 * Math.max(0, Math.min(3, away - 1))
       const tint = between(0, 0.8, grown)
       el.style.transform = `translateY(${places[n].toFixed(2)}px)`
-      el.style.opacity = seen.toFixed(3)
-      el.style.color = `rgb(${rgb(colorOf(item)).map((c) => Math.round(grey + (c - grey) * tint)).join()})`
+      // Signal's colors are its styles' (signal.css): the one nearest the middle is a solid block, the rest fade with distance.
+      el.toggleAttribute('data-on', signal && (away < 0.5 || (away === 0.5 && d > 0)))
+      el.style.opacity = (signal ? seen * Math.min(1, 1.06 - 0.12 * away) : seen).toFixed(3)
+      el.style.color = signal ? '' : `rgb(${rgb(colorOf(item)).map((c) => Math.round(grey + (c - grey) * tint)).join()})`
       const back = between(0.2, 0.85, grown)
       set.pieces.forEach((piece, p) => {
         const part = el.children[p] as HTMLElement | undefined
         if (!part) return
         const x = (piece.x + (piece.bigX - piece.x) * back) * size
-        const y = (piece.line - (set.lines - 1) / 2) * INK_CAP * 1.06 * size * down
+        const y = (piece.line - (set.lines - 1) / 2) * letters.line * size * down
         part.style.transform = `translate(${x.toFixed(2)}px, ${y.toFixed(2)}px) scale(${(size / set.small).toFixed(4)})`
         if (piece.dash) part.style.opacity = (1 - down).toFixed(3)
       })
@@ -135,7 +137,7 @@ export function InkWheel<T extends { title: string }>({ items, at, keyOf, colorO
   )
 
   return (
-    <ol className="ink-names" ref={list} aria-hidden="true" style={{ fontFamily: INK_FAMILY, fontWeight: 400 }}>
+    <ol className="ink-names" ref={list} aria-hidden="true" style={{ fontFamily: `'${letters.family}'`, fontWeight: 400 }}>
       {kept.map((item) => {
         const set = setOf(item.title)
         return (

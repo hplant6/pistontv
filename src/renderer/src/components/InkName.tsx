@@ -1,49 +1,71 @@
 import { useEffect, useMemo, useState, type CSSProperties } from 'react'
+import type { InkLook } from '../theme'
 import { fitName, INK_LINE, type InkFit } from './inkFit'
 
-/** Ink's font (tokens.css; Henry settled on it 2026-12-30), and how tall its capitals are, as a share of its size. */
-export const INK_FAMILY = 'Anton'
-export const INK_CAP = 0.859
+/** A font large names are set in. */
+export interface Letters {
+  family: string
+  /** How tall its capitals are, as a share of its size. */
+  cap: number
+  /** From one line of a name to the next, and how tall a line's own block is, the same way. */
+  line: number
+  block: number
+  /** A name's size at rest in the list, in px. */
+  small: number
+  /** Sizes go in steps of this: a pixel font's own pixels. */
+  step: number
+}
+const INK_CAP = 0.859
+/** Ink's: Anton (tokens.css; Henry settled on it 2026-12-30). */
+const ANTON: Letters = { family: 'Anton', cap: INK_CAP, line: INK_CAP * INK_LINE, block: INK_CAP, small: 40.6 / INK_CAP, step: 1 }
+/** Signal's: each line of the name is a solid block (signal.css), and they touch. At each `step` its pixels are whole ones of the stage's. */
+const JERSEY: Letters = { family: 'Jersey 15', cap: 0.7, line: 1.1, block: 1.1, small: 43.2, step: 21.6 }
+export const lettersOf = (ink: InkLook): Letters => (ink.signal ? JERSEY : ANTON)
+
 const AT = 200
-const FONT = `400 ${AT}px '${INK_FAMILY}'`
+const fontOf = (letters: Letters): string => `400 ${AT}px '${letters.family}'`
 let pen: CanvasRenderingContext2D | null = null
 /** How wide a text is on one line, at size 1. */
-export const inkWidthOf = (text: string): number => {
+export const inkWidthOf = (text: string, letters: Letters): number => {
   pen ??= document.createElement('canvas').getContext('2d')
   if (!pen) return text.length * 0.45
-  pen.font = FONT
+  pen.font = fontOf(letters)
   return pen.measureText(text).width / AT
 }
 
-let loaded = false
+const loaded = new Set<string>()
 /** Whether the font's loaded: measured before, every name would be fitted to another. */
-export function useLettering(): boolean {
+export function useLettering(letters: Letters): boolean {
   const [, again] = useState(0)
   useEffect(() => {
-    if (loaded) return
+    if (loaded.has(letters.family)) return
     let gone = false
     const done = (): void => {
-      loaded = true
+      loaded.add(letters.family)
       if (!gone) again((n) => n + 1)
     }
-    document.fonts.load(FONT, 'Aa').then(done, done)
+    document.fonts.load(fontOf(letters), 'Aa').then(done, done)
     return () => {
       gone = true
     }
-  }, [])
-  return loaded
+  }, [letters])
+  return loaded.has(letters.family)
 }
 
 /** The lines and size that make a name largest in its room, a hair under it for what the letters' edges and rounding add. */
-export const fitInk = (name: string, width: number, height: number, most: number): InkFit =>
-  fitName(name, inkWidthOf, { width: width * 0.99, height, most: (most * 0.813) / INK_CAP, line: INK_CAP * INK_LINE })
+export function fitInk(name: string, width: number, height: number, most: number, letters: Letters): InkFit {
+  const fit = fitName(name, (text) => inkWidthOf(text, letters), { width: width * 0.99, height, most: letters !== ANTON ? most : (most * 0.813) / letters.cap, line: letters.line })
+  return { ...fit, size: Math.max(letters.step, Math.floor(fit.size / letters.step) * letters.step) }
+}
 
 /** A name set as large as its room allows (the Ink theme), broken where that makes it largest. */
-export function InkName({ name, capitals, width, height, most }: { name: string; capitals: boolean; width: number; height: number; most: number }) {
-  const ready = useLettering()
-  const { lines, size } = useMemo(() => fitInk(capitals ? name.toUpperCase() : name, width, height, most), [name, capitals, width, height, most, ready])
+export function InkName({ name, ink, width, height, most }: { name: string; ink: InkLook; width: number; height: number; most: number }) {
+  const letters = lettersOf(ink)
+  const { capitals } = ink
+  const ready = useLettering(letters)
+  const { lines, size } = useMemo(() => fitInk(capitals ? name.toUpperCase() : name, width, height, most, letters), [name, capitals, width, height, most, letters, ready])
   return (
-    <span className="ink-name" style={{ fontSize: size, lineHeight: INK_CAP * INK_LINE, fontWeight: 400 } as CSSProperties}>
+    <span className="ink-name" style={{ fontSize: size, lineHeight: letters.line, fontWeight: 400 } as CSSProperties}>
       {lines.map((words, i) => (
         <span key={i}>{words}</span>
       ))}

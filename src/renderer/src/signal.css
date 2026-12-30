@@ -1,0 +1,568 @@
+/*
+ * Signal: a red terminal (Settings → Theme; Henry 2026-12-30). Games' art in red dots, the game you're on as solid blocks
+ * of red, and everything else typed. It's Ink (ink.css) with this over it: theme.ts puts data-theme='ink' and
+ * data-skin='signal' on <html>. Everything on the screen means something: no made-up code, no false readouts.
+ * Loaded after ink.css.
+ */
+
+:root[data-skin='signal'] {
+  --signal: #ff3a30;
+  --signal-rgb: 255 58 48;
+  --signal-quiet: #d0413a;
+  --signal-rest: #5c1512;
+  --signal-back: #080101;
+  /* For what's to be read first: a lighter red. White stole the eye (Henry 2026-12-30). */
+  --signal-lit: #ff7d66;
+  --signal-on: #120000;
+
+  --ink: var(--signal);
+  --ink-rgb: var(--signal-rgb);
+  --ink-quiet: var(--signal-quiet);
+  --ink-rest: var(--signal-rest);
+  --ink-left: 80px;
+
+  --base-rgb: 8 1 1;
+  --color-base: var(--signal-back);
+  --color-text: var(--signal-lit);
+
+  --ink-font: 'Jersey 15';
+  --ink-scale: 0.72;
+  --ink-shift: 0em;
+  --font-display: 'Jersey 15', 'Silkscreen', monospace;
+  --font-clock: 'Silkscreen', 'Space Mono', monospace;
+  --font-body: 'Silkscreen', 'Space Mono', monospace;
+  --display-weight: 400;
+  --nav-weight: 400;
+  --clock-weight: 400;
+
+  --s0: var(--signal-back);
+  --s1: #120404;
+  --s2: #1c0706;
+  --s3: #34100d;
+  --s1-tab: #120404;
+  --panel-solid-faint: #1c0706;
+  --color-panel-line: var(--signal-rest);
+  --game-settings-solid: #120404;
+
+  --nav-text: var(--signal);
+  --nav-focus-text: var(--signal-on);
+  --nav-focus-fill: var(--signal);
+}
+
+:root[data-skin='signal'] :is(.stage-ink, .launch-overlay, .filter-panel, .dialog-backdrop .dialog-panel.onboarding-panel.full-screen) {
+  background: var(--signal-back);
+}
+
+:root[data-skin='signal'] .display:not(.clock-corner) {
+  font-weight: 400;
+}
+
+/* Nothing's white: what Ink has so. */
+:root[data-skin='signal'] :is(.nav-tab.active:not(:focus), .settings-heading, .list-facts, .list-cover-star, .filter-heading, .dialog-panel, .list-hint, .ink-nothing p) {
+  --color-text: var(--signal-lit);
+}
+
+:root[data-skin='signal'] .ink-cover .list-cover-star {
+  color: var(--signal-lit);
+}
+
+/* Pictures that are white: the logo, and the controller's buttons. */
+:root[data-skin='signal'] :is(.settings-logo, .list-hint svg, .list-hint img) {
+  filter: grayscale(1) brightness(0.55) sepia(1) saturate(7) hue-rotate(-38deg) brightness(1.1);
+}
+
+/* Silkscreen's wide: a long description wraps, and the name beside it stays on one line. */
+:root[data-skin='signal'] .radio + .setting-name {
+  flex: 1 0 auto;
+  white-space: nowrap;
+}
+
+:root[data-skin='signal'] :is(.row-select, .side-bar-sort-button) .row-select-text {
+  color: var(--signal-lit);
+}
+
+:root[data-skin='signal'] :is(.row-select, .side-bar-sort-button) .side-bar-sort-arrow {
+  background-color: var(--signal);
+}
+
+/* Square all through, and a window has a line round it, as a terminal's panes do. */
+:root[data-skin='signal']
+  :is(
+    .dialog-panel, .dialog-panel button, .dialog-button, .control-button, .row-select, .control-cell, .files-group, .files-row, .files-action,
+    .search-field, .setting-row, .setting-list, .settings-group, .toast, .volume-osd, .power-menu, .power-menu *, .nav-tab, .art-progress, .toggle, .toggle-knob,
+    .playlist-new, .playlist-action, .media-tracks, .media-badge, .game-cover, .setting-badge, .customize-nav-item, .side-bar-sort-button, .nav-now,
+    .filter-option, .settings-sidebar button
+  ) {
+  border-radius: 0;
+}
+
+:root[data-skin='signal'] :is(.dialog-panel:not(.full-screen), .power-menu, .art-progress) {
+  background: var(--signal-back);
+  box-shadow: inset 0 0 0 2px var(--signal);
+}
+
+:root[data-skin='signal'] :is(.toast, .volume-osd) {
+  background: var(--signal);
+  color: var(--signal-on);
+}
+
+:root[data-skin='signal'] :is(.volume-osd .volume-icon) {
+  color: var(--signal-on);
+}
+
+:root[data-skin='signal'] .volume-osd .volume-fill {
+  background: var(--signal-on);
+}
+
+:root[data-skin='signal'] :is(.controls-guide) {
+  background: var(--signal-back);
+  box-shadow: inset 0 2px 0 var(--signal-rest);
+}
+
+:root[data-skin='signal'] .ink-nothing {
+  left: var(--ink-left);
+}
+
+/* A button at rest is a line round its word. */
+:root[data-skin='signal'] .dialog-button:not(:focus) {
+  color: var(--signal);
+  background: none;
+  box-shadow: inset 0 0 0 2px var(--signal-rest);
+}
+
+/* The Lists and Filters panels: the choice you're on a solid block, as everywhere. */
+:root[data-skin='signal'] .filter-panel {
+  border-color: var(--signal-rest);
+  color: var(--signal);
+}
+
+:root[data-skin='signal'] .filter-panel :is(.filter-heading, .filter-title, .filter-name, .filter-section, h3, h4, button:not(:focus), button:not(:focus) span) {
+  color: var(--signal);
+}
+
+:root[data-skin='signal'] .filter-panel .filter-heading {
+  color: var(--signal-lit);
+}
+
+:root[data-skin='signal'] .filter-panel button:focus {
+  color: var(--signal-on);
+  background: var(--signal);
+  outline: none;
+}
+
+:root[data-skin='signal'] .filter-panel button:focus :is(span, small) {
+  color: var(--signal-on);
+}
+
+:root[data-skin='signal'] .radio {
+  border-color: var(--signal-quiet);
+}
+
+:root[data-skin='signal'] :is(.dialog-panel, .signal-pane, .filter-panel) button:focus > .radio {
+  border-color: var(--signal-on);
+}
+
+:root[data-skin='signal'] .settings-pane .settings-heading {
+  font-size: 43.2px;
+  color: var(--signal);
+}
+
+:root[data-skin='signal'] .game-title {
+  font: 400 43.2px / 1.2 var(--font-display);
+}
+
+/* ---- Top bar: always there, the tab you're on a solid block ---- */
+
+:root[data-skin='signal'] .ink-here {
+  display: none;
+}
+
+:root[data-skin='signal'] .nav-tabs {
+  left: calc(var(--ink-left) - 14px);
+  opacity: 1;
+}
+
+/* Over the art, which fills the screen. */
+:root[data-skin='signal'] :is(.nav, .clock-corner) {
+  z-index: 4;
+}
+
+:root[data-skin='signal'] .nav .nav-tabs .nav-tab {
+  border-radius: 0;
+  font: 400 24px/1.2 var(--font-body);
+  text-transform: lowercase;
+}
+
+:root[data-skin='signal'] .nav-tabs .nav-tab.active:not(:focus) {
+  color: var(--signal-lit);
+  background: var(--signal-rest);
+}
+
+:root[data-skin='signal'] .nav.flipping .nav-tabs:not(:has(:focus:not([data-waiting]), .passing)) .nav-tab.active {
+  color: var(--nav-focus-text);
+  background: var(--nav-focus-fill);
+}
+
+:root[data-skin='signal'] .clock-corner.right {
+  right: var(--ink-right, 80px);
+}
+
+/* ---- List: the game you're on in solid blocks, its art behind ---- */
+
+.signal-art {
+  position: absolute;
+  inset: 0;
+  width: 1920px;
+  height: 1080px;
+  image-rendering: pixelated;
+}
+
+:root[data-skin='signal'] .ink-names li {
+  color: var(--signal);
+}
+
+/* The page's black behind every letter, as a terminal's cells have, so names read over the art. */
+:root[data-skin='signal'] .ink-names li > span {
+  top: -0.56em;
+  line-height: 1.12;
+  transform-origin: 0 0.56em;
+  background: var(--signal-back);
+  box-shadow: 0.13em 0 0 var(--signal-back), -0.13em 0 0 var(--signal-back);
+}
+
+:root[data-skin='signal'] .ink-names li[data-on] > span {
+  color: var(--signal-on);
+  background: var(--signal);
+  box-shadow: 0.13em 0 0 var(--signal), -0.13em 0 0 var(--signal);
+}
+
+:root[data-skin='signal'] .ink-names {
+  left: 16px;
+}
+
+:root[data-skin='signal'] .ink-list .list-about {
+  max-width: none;
+}
+
+:root[data-skin='signal'] .list-facts {
+  font: 400 24px/1.45 var(--font-body);
+  color: var(--signal-lit);
+}
+
+:root[data-skin='signal'] .ink-list .list-facts {
+  width: fit-content;
+  max-width: 1560px;
+  background: var(--signal-back);
+  box-shadow: 14px 0 0 var(--signal-back), -14px 0 0 var(--signal-back);
+}
+
+:root[data-skin='signal'] .list-favorite {
+  color: var(--signal);
+}
+
+:root[data-skin='signal'] .list-title {
+  color: var(--signal);
+}
+
+:root[data-skin='signal'] .ink-foot {
+  color: var(--signal-quiet);
+}
+
+:root[data-skin='signal'] :is(.ink-foot [data-on], .ink-rows section[data-on] h3) {
+  color: var(--signal-lit);
+}
+
+:root[data-skin='signal'] .ink-list.ink-empty .list-title {
+  color: var(--signal-rest);
+}
+
+/* A console in letters (LetterConsole.tsx): its model is there to be read, not seen. */
+.letter-console {
+  position: relative;
+  flex: none;
+}
+
+.letter-console > div {
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
+}
+
+.letter-console-model {
+  width: 100%;
+  height: 100%;
+}
+
+.letter-console > canvas {
+  position: absolute;
+  inset: 0;
+}
+
+/* Beside a game with no art of its own. */
+.signal-machine {
+  position: absolute;
+  right: 80px;
+  top: 120px;
+  transition: opacity 300ms ease-out;
+}
+
+.signal-machine.away {
+  opacity: 0;
+  transition-duration: 100ms;
+}
+
+/* More's: laid out by the stage it's on. */
+:root[data-skin='signal'] .more-stage .letter-console {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+}
+
+/* ---- Cover grid ---- */
+
+:root[data-skin='signal'] .list-grid:not(.ink-empty) .ink-name > span {
+  width: fit-content;
+  padding: 0 0.13em;
+  color: var(--signal-on);
+  background: var(--signal);
+}
+
+:root[data-skin='signal'] .ink-cover canvas {
+  display: block;
+  image-rendering: pixelated;
+  filter: brightness(0.5);
+}
+
+:root[data-skin='signal'] li[data-on] > .ink-cover canvas {
+  filter: none;
+  outline: 4px solid var(--signal-lit);
+}
+
+:root[data-skin='signal'] .ink-rows section:not([data-on]) canvas {
+  filter: brightness(0.34);
+}
+
+:root[data-skin='signal'] .ink-no-cover {
+  color: var(--signal);
+  background: var(--s2);
+  box-shadow: inset 0 0 0 2px var(--signal-rest);
+}
+
+:root[data-skin='signal'] li:not([data-on]) > .ink-cover .ink-no-cover {
+  filter: none;
+  color: var(--signal-quiet);
+}
+
+:root[data-skin='signal'] li[data-on] > .ink-cover .ink-no-cover {
+  color: var(--signal-on);
+  background: var(--signal);
+}
+
+/* ---- Opening a game: its command, typed ---- */
+
+.signal-prompt {
+  margin: 0;
+  width: 1760px;
+  font: 400 64.8px / 1.35 var(--font-display);
+  color: var(--signal-lit);
+  overflow-wrap: anywhere;
+}
+
+.signal-prompt-place {
+  color: var(--signal);
+}
+
+.signal-cursor {
+  display: inline-block;
+  width: 0.6em;
+  height: 1em;
+  margin-left: 0.08em;
+  vertical-align: -0.16em;
+  background: var(--signal);
+}
+
+.signal-cursor.waiting {
+  animation: signal-blink 1s steps(1) infinite;
+}
+
+@keyframes signal-blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+/* ---- A game's window, in panes (SignalPanes.tsx) ---- */
+
+.signal-panes-page {
+  background: var(--signal-back);
+  animation: none;
+}
+
+.signal-panes {
+  display: grid;
+  grid-template: 'settings screen console' 524px 'settings about played' 1fr / 640px 672px 1fr;
+  gap: 32px 24px;
+  width: 1760px;
+  height: 944px;
+}
+
+.signal-pane {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  border: 2px solid var(--signal-rest);
+  font: 400 24px/1.45 var(--font-body);
+  color: var(--signal);
+}
+
+.signal-pane.on {
+  border-color: var(--signal);
+}
+
+/* The pane's name, on its line. */
+.signal-pane > h3 {
+  position: absolute;
+  z-index: 1;
+  left: 20px;
+  top: -18px;
+  margin: 0;
+  padding: 0 10px;
+  font: 400 24px/34px var(--font-body);
+  text-transform: lowercase;
+  color: var(--signal-quiet);
+  background: var(--signal-back);
+}
+
+.signal-pane.on > h3 {
+  color: var(--signal-lit);
+}
+
+.signal-pane p {
+  margin: 0;
+}
+
+.signal-pane > canvas {
+  margin: auto;
+  image-rendering: pixelated;
+}
+
+.signal-pane-none {
+  margin: auto !important;
+  color: var(--signal-quiet);
+}
+
+.signal-pane .letter-console {
+  margin: auto auto 0;
+}
+
+.signal-pane .signal-pane-foot {
+  margin: auto 0 22px;
+  text-align: center;
+  color: var(--signal-lit);
+}
+
+.signal-pane h2 {
+  margin: 0;
+  padding: 26px 28px 0;
+  overflow: hidden;
+  display: -webkit-box;
+  flex: none;
+  font: 400 43.2px / 1.15 var(--font-display);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  color: var(--signal-lit);
+}
+
+.signal-pane .signal-pane-known {
+  padding: 10px 28px 0;
+  flex: none;
+  line-height: 30px;
+  white-space: pre-wrap;
+  color: var(--signal-lit);
+}
+
+.signal-pane-story {
+  flex: 1;
+  min-height: 0;
+  margin: 14px 28px 20px;
+}
+
+/* As many whole lines as there's room for (SignalPanes sets how many). */
+.signal-pane .signal-pane-story p {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: 24px;
+  line-height: 30px;
+  -webkit-box-orient: vertical;
+}
+
+.signal-pane dl {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  margin: 0;
+  padding: 30px 28px;
+}
+
+.signal-pane dt {
+  font-size: 24px;
+  color: var(--signal-quiet);
+}
+
+.signal-pane dd {
+  margin: 0;
+  font: 400 43.2px / 1.2 var(--font-display);
+  color: var(--signal-lit);
+}
+
+:root[data-skin='signal'] .signal-pane .game-settings {
+  gap: 0;
+  padding: 30px 0 0;
+}
+
+:root[data-skin='signal'] .signal-pane .dialog-message {
+  padding: 40px 28px 0;
+}
+
+:root[data-skin='signal'] .signal-pane .game-footer {
+  padding: 0 28px 24px;
+}
+
+:root[data-skin='signal'] .signal-pane .setting-row {
+  flex-wrap: wrap;
+  height: auto;
+  min-height: 72px;
+  padding: 13px 28px;
+  row-gap: 0;
+  line-height: 1.35;
+  background: none;
+  transform: none;
+  scale: none;
+}
+
+:root[data-skin='signal'] .signal-pane .setting-row:not(:has(.toggle, .radio)) .setting-detail {
+  line-height: 1.35;
+  flex-basis: 100%;
+  margin: 0;
+  text-align: left;
+}
+
+:root[data-skin='signal'] .signal-pane .setting-row:focus {
+  color: var(--signal-on);
+  background: var(--signal);
+  outline: none;
+}
+
+:root[data-skin='signal'] .signal-pane .setting-row:focus :is(span, small) {
+  color: var(--signal-on);
+}
+
+/* Drop-downs: a line round them, solid under the cursor, as a window's buttons. */
+:root[data-skin='signal'] .row-select:not(:focus) {
+  color: var(--signal);
+  background: none;
+  box-shadow: inset 0 0 0 2px var(--signal-rest);
+}

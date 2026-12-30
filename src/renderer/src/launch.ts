@@ -13,6 +13,8 @@ export interface OverlayState {
   mode: 'launching' | 'closing'
   /** What's launching or closing, when known. */
   name?: string
+  /** Its system, or 'apps'. */
+  place?: string
 }
 
 type Listener = (state: OverlayState | null) => void
@@ -47,9 +49,9 @@ export function onOverlay(listener: Listener): () => void {
   return () => listeners.delete(listener)
 }
 
-export function startLaunch(kind: LaunchKind, id: string, name: string, unavailable: string): void {
+export function startLaunch(kind: LaunchKind, id: string, name: string, unavailable: string, place?: string): void {
   if (state) return
-  set({ mode: 'launching', name })
+  set({ mode: 'launching', name, place: place ?? (kind === 'app' ? 'apps' : undefined) })
   window.steamtv.launch(kind, id, name).then((ok) => {
     if (ok) return
     set(null)
@@ -75,5 +77,5 @@ export function installGame(id: string, title: string): void {
 export function openGame(item: RecentItem): void {
   if (item.installing !== undefined) toast(`${item.title} is still downloading (${Math.round(item.installing * 100)}%)`)
   else if (item.notInstalled) installGame(item.id, item.title)
-  else startLaunch('recent', item.id, item.title, `Can't launch ${item.title}`)
+  else startLaunch('recent', item.id, item.title, `Can't launch ${item.title}`, item.platform)
 }
