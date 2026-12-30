@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { inMore, useTabArrangement } from '../availableTabs'
 import { GearIcon, PowerIcon } from './icons'
+import { ToyBar } from './ToyBar'
 import { ClockCorner } from './ClockCorner'
 import { PowerMenu } from './PowerMenu'
 import { barCursorComing, focus, keepCursorInBar, rememberFocus, takeBarCursor } from '../input/focus'
@@ -285,6 +286,7 @@ export function NavBar({ active, onNavigate }: { active: Screen; onNavigate: (sc
       {ink && <p className="ink-here">{active === 'settings' ? 'Settings' : active === 'more' ? MORE_LABEL : tabLabel(active)}</p>}
       {/* Up from the second row goes to the tab above it. */}
       <nav ref={navRef} className={`nav${open ? ' more-open' : ''}${rowFocused ? ' music-selecting' : ''}${arriving ? ' cursor-arriving' : ''}${ink && flipping ? ' flipping' : ''}`} data-focus-direct="">
+        {ink?.toy && <ToyBar shape={ink.toy.bar} />}
         {/* The bar's shade (Henry's design): lighter than the cards, filled from the top of the screen down
             to the upper curve, a soft shadow under it and a 1px edge. Under it a second, fainter layer that
             peeks out below and slides down to hold the second row (the music). */}

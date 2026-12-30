@@ -126,7 +126,7 @@ body:has(.toy-table) .toy-page .toy-rays path {
   display: none;
 }
 
-/* ---- Top bar: folder tabs hanging from a band, the one you're on longer and yellow ---- */
+/* ---- Top bar: solid, on every page (Henry 2026-12-30), the tab you're on hanging from it in yellow ---- */
 
 :root[data-skin='toy'] .ink-here {
   display: none;
@@ -136,19 +136,61 @@ body:has(.toy-table) .toy-page .toy-rays path {
   z-index: 4;
 }
 
-:root[data-skin='toy'] .nav::before {
-  content: '';
+.toy-bar {
   position: absolute;
+  z-index: -1;
   left: -30.18px;
   top: -14.91px;
   width: 1920px;
-  height: 22px;
-  background: var(--toy-deep);
+  height: 120px;
+  overflow: visible;
+  pointer-events: none;
 }
 
-/* Covers go by under the bar there: it's solid. */
-:root[data-skin='toy'] body:has(.toy-table) .nav::before {
-  height: 78px;
+.toy-bar path {
+  fill: var(--toy-deep);
+}
+
+.toy-bar .toy-bar-shade {
+  fill: var(--toy-shade);
+  transform: translateY(8px);
+}
+
+.toy-bar .toy-bar-stripe {
+  fill: color-mix(in srgb, var(--toy-deep) 82%, var(--toy-page));
+}
+
+.toy-bar .toy-bar-behind {
+  fill: color-mix(in srgb, var(--toy-deep) 45%, var(--toy-page));
+}
+
+.toy-bar .toy-flag {
+  --flag: var(--toy-face);
+  fill: var(--flag);
+  stroke: var(--flag);
+  stroke-width: 5px;
+  stroke-linejoin: round;
+}
+
+.toy-flag.red {
+  --flag: #f0525a;
+}
+
+.toy-flag.cream {
+  --flag: var(--toy-cream);
+}
+
+.toy-flag.blue {
+  --flag: #3b8fe0;
+}
+
+.toy-flag.plum {
+  --flag: #8d56c2;
+}
+
+/* The page's own color would be lost on it. */
+:is([data-toy='red'] .toy-flag.red, [data-toy='blue'] .toy-flag.blue, [data-toy='plum'] .toy-flag.plum) {
+  --flag: #12a99b;
 }
 
 :root[data-skin='toy'] .nav-tabs {
@@ -169,7 +211,7 @@ body:has(.toy-table) .toy-page .toy-rays path {
   font: 400 27px/1.2 var(--font-display);
   letter-spacing: 0.02em;
   color: var(--toy-cream);
-  background: var(--toy-deep);
+  background: none;
   border-radius: 0 0 20px 20px;
   transform: none;
   scale: none;
@@ -194,7 +236,7 @@ body:has(.toy-table) .toy-page .toy-rays path {
 :root[data-skin='toy'] .nav .nav-tabs:has(:focus:not([data-waiting])) .nav-tab.active:not(:focus) {
   height: 78px;
   color: var(--toy-cream);
-  background: var(--toy-deep);
+  background: none;
   box-shadow: none;
 }
 
@@ -1124,9 +1166,9 @@ body:has(.toy-table) .toy-page .toy-rays path {
   translate: 0 -4px;
 }
 
-/* What scrolls fades out under the tabs: a blur there smudged the rays and the yellow tab's foot. */
+/* What scrolls goes by under the bar, whatever its edge: no blur there. */
 :root[data-skin='toy'] .page:is(.side-layout, .home-sections) .page-viewport {
-  mask-image: linear-gradient(to bottom, transparent, #000 20px);
+  --viewport-cut: 60px;
 }
 
 :root[data-skin='toy'] .page:is(.side-layout, .home-sections) .page-viewport::after {

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { TAB_LIST } from '../../shared/tabs'
-import { TOY_DEFAULT } from '../../shared/theme'
+import { TOY_BARS, TOY_DEFAULT, toyOptions } from '../../shared/theme'
 import { toyColor, toyWindowColor } from './toyColor'
 
 describe('Toybox page colors', () => {
@@ -15,5 +15,14 @@ describe('Toybox page colors', () => {
     expect(toyColor('ps2', { ...TOY_DEFAULT, color: 'plum' })).toBe('plum')
     expect(toyWindowColor('ps2', { ...TOY_DEFAULT, color: 'plum' })).toBe('plum')
     expect(toyColor('custom:abc', TOY_DEFAULT)).toBeTruthy()
+  })
+})
+
+describe('Toybox options', () => {
+  it('has an awning until another top bar is chosen, whatever was saved before there was a choice', () => {
+    expect(toyOptions(undefined)).toEqual(TOY_DEFAULT)
+    expect(toyOptions({ color: 'red', picture: 'still', pace: 'calm' })).toEqual({ bar: 'awning', color: 'red', picture: 'still', pace: 'calm' })
+    for (const bar of TOY_BARS) expect(toyOptions({ bar }).bar).toBe(bar)
+    expect(toyOptions({ bar: 'zigzag' as never }).bar).toBe('awning')
   })
 })

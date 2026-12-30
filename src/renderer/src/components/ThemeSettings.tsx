@@ -297,6 +297,9 @@ export function ThemeSettings() {
             <SelectRow name="Page color" detail="The color behind everything: a different one for each tab, or one you choose">
               <RowSelect id="toy-color" label="Color" value={ink.toy.color} options={[{ id: 'tabs', name: 'Each tab its own' }, { id: 'teal', name: 'Teal' }, { id: 'red', name: 'Red' }, { id: 'blue', name: 'Blue' }, { id: 'plum', name: 'Plum' }]} onPick={(color) => ink.toy && setToy({ ...ink.toy, color })} />
             </SelectRow>
+            <SelectRow name="Top bar" detail="The shape of its lower edge">
+              <RowSelect id="toy-bar" label="Shape" value={ink.toy.bar} options={[{ id: 'awning', name: 'Awning' }, { id: 'flags', name: 'Party flags' }, { id: 'waves', name: 'Waves' }, { id: 'curved', name: 'Curved' }]} onPick={(bar) => ink.toy && setToy({ ...ink.toy, bar })} />
+            </SelectRow>
             <SelectRow name="Game picture" detail="What’s shown of the game you’re on, in List. Video has no sound">
               <RowSelect id="toy-picture" label="Picture" value={ink.toy.picture} options={[{ id: 'video', name: 'Gameplay video' }, { id: 'still', name: 'Screenshot' }]} onPick={(picture) => ink.toy && setToy({ ...ink.toy, picture })} />
             </SelectRow>

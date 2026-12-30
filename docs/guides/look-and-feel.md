@@ -56,7 +56,7 @@ Under **Signal options** you can show the art of the game you're on in its own c
 
 Under **Iron Dude options** you can project a gameplay video or a still picture, and set how fast lists and covers go by. Videos need clips you've scraped, and play without sound. If you turn off Spinning consoles, the wireframes go too. Iron Dude keeps layouts of its own as well.
 
-Under **Toybox options** you can choose one color for every page, show a gameplay video or a still picture, and set how fast lists and covers go by. Videos need clips you've scraped, and play without sound. Toybox keeps layouts of its own too.
+Under **Toybox options** you can choose one color for every page, pick the top bar’s shape (Awning, Party flags, Waves or Curved), show a gameplay video or a still picture, and set how fast lists and covers go by. Videos need clips you've scraped, and play without sound. Toybox keeps layouts of its own too.
 
 ### Layout
 

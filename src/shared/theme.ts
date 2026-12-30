@@ -202,17 +202,21 @@ export function ironOptions(saved: Partial<IronOptions> | undefined): IronOption
 /** Toybox's options: a cartoon, each tab its own flat color, with consoles drawn in ink (Henry 2026-12-30). Built on Ink too (renderer toy.css). */
 export const TOY_COLORS = ['teal', 'red', 'blue', 'plum'] as const
 export type ToyColor = (typeof TOY_COLORS)[number]
+/** The top bar's lower edge (components/ToyBar.tsx). */
+export const TOY_BARS = ['awning', 'flags', 'waves', 'curved'] as const
+export type ToyBarShape = (typeof TOY_BARS)[number]
 export interface ToyOptions {
+  bar: ToyBarShape
   /** Each tab its own color, or one for them all. */
   color: 'tabs' | ToyColor
   /** What's shown of the game you're on: its gameplay video, where it has one, or a picture. */
   picture: 'video' | 'still'
   pace: 'quick' | 'calm'
 }
-export const TOY_DEFAULT: ToyOptions = { color: 'tabs', picture: 'video', pace: 'quick' }
+export const TOY_DEFAULT: ToyOptions = { bar: 'awning', color: 'tabs', picture: 'video', pace: 'quick' }
 export const TOY_LAYOUT = 'list'
 export function toyOptions(saved: Partial<ToyOptions> | undefined): ToyOptions {
-  return { color: TOY_COLORS.find((c) => c === saved?.color) ?? 'tabs', picture: saved?.picture === 'still' ? 'still' : 'video', pace: saved?.pace === 'calm' ? 'calm' : 'quick' }
+  return { bar: TOY_BARS.find((b) => b === saved?.bar) ?? 'awning', color: TOY_COLORS.find((c) => c === saved?.color) ?? 'tabs', picture: saved?.picture === 'still' ? 'still' : 'video', pace: saved?.pace === 'calm' ? 'calm' : 'quick' }
 }
 
 /** Slate's options from what's saved: anything missing or no longer offered takes the default. */
