@@ -4,6 +4,7 @@ import { useInk } from '../theme'
 import { PistonLoader } from './PistonLoader'
 import { SignalPrompt } from './SignalPrompt'
 import { HoloConsole } from './HoloConsole'
+import { ToyRays } from './ToyParts'
 
 function label(state: OverlayState): string {
   if (state.mode === 'launching') return `Launching ${state.name ?? ''}`.trim()
@@ -34,10 +35,11 @@ export function LaunchOverlay() {
         {last.current && <SignalPrompt key={`${last.current.mode}:${last.current.name}`} place={last.current.place} command={last.current.mode === 'launching' ? 'play' : 'close'} name={last.current.name} />}
       </div>
     )
-  if (ink?.iron)
+  if (ink?.iron || ink?.toy)
     return (
       <div className={`launch-overlay${state ? ' visible' : ''}`}>
-        {state && <HoloConsole tab={state.place} className="iron-launch" />}
+        {ink.toy && <ToyRays x={960} y={470} />}
+        {state && <HoloConsole tab={state.place} most={ink.toy ? 0.95 : undefined} className={ink.toy ? 'toy-launch' : 'iron-launch'} />}
         <div className="launch-label display">{text}</div>
       </div>
     )

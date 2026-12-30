@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { styleFor, SLATE_STYLES, THEME_STYLES, type ThemeId, type ThemeOptions, type ThemeStyle } from '../../../shared/theme'
 import { SelectRow } from '../music/LookOptions'
-import { setInk, setIron, setSignal, useInk, isList, currentSlate, currentTheme, chooseTheme, type ListArt, setListArt, setSlate, setCoverStickers, setTabLayout, type TabLayout, useCoverStickers, THEME_CHANGED_EVENT, THEMES, useListArt, useTabLayout } from '../theme'
+import { setInk, setIron, setSignal, setToy, useInk, isList, currentSlate, currentTheme, chooseTheme, type ListArt, setListArt, setSlate, setCoverStickers, setTabLayout, type TabLayout, useCoverStickers, THEME_CHANGED_EVENT, THEMES, useListArt, useTabLayout } from '../theme'
 import { RowSelect } from './RowSelect'
 import { ToggleRow } from './ToggleRow'
 
@@ -85,6 +85,8 @@ const TAB_LAYOUTS: { id: TabLayout; name: string; detail: string }[] = [
 ]
 /** Iron Dude's (IronWall.tsx). */
 const IRON_GRID = 'A wall of covers curved round you, the one you’re on large in the middle'
+/** Toybox's: the same moves, laid flat. */
+const TOY_GRID = 'Covers laid out like stickers, the one you’re on large in the middle with its name on a ribbon'
 /** Ink's grid is its own (InkGrid.tsx). */
 const INK_GRID = 'The game’s name across the top, covers the whole width below (Music, Apps and More stay List)'
 
@@ -146,7 +148,7 @@ export function ThemeSettings() {
     <>
       <div className="settings-group">
         <h3 className="settings-heading display">Theme</h3>
-        <p className="settings-help">pistonTV’s whole look: its colours, lettering and panels. Slate, Ink, Signal and Iron Dude have options of their own, which show further down once chosen.</p>
+        <p className="settings-help">pistonTV’s whole look: its colours, lettering and panels. Slate, Ink, Signal, Iron Dude and Toybox have options of their own, which show further down once chosen.</p>
         <div className="setting-list" data-focus-memory="settings-theme">
           {THEMES.map((t) => (
             <button
@@ -186,11 +188,11 @@ export function ThemeSettings() {
             >
               <span className="radio" aria-hidden="true" />
               <span className="setting-name display">{l.name}</span>
-              <span className="setting-detail">{ink?.iron && l.id === 'grid' ? IRON_GRID : ink && l.id === 'grid' ? INK_GRID : l.detail}</span>
+              <span className="setting-detail">{ink?.toy && l.id === 'grid' ? TOY_GRID : ink?.iron && l.id === 'grid' ? IRON_GRID : ink && l.id === 'grid' ? INK_GRID : l.detail}</span>
             </button>
           ))}
         </div>
-        {isList(layout) && !ink?.signal && !ink?.iron && (
+        {isList(layout) && !ink?.signal && !ink?.iron && !ink?.toy && (
           <>
             <h3 className="settings-heading display">Game art</h3>
             <p className="settings-help">What’s shown for the game you’re on, in the List and Cover grid layouts. A tab can have its own, in its Customize.</p>
@@ -282,6 +284,24 @@ export function ThemeSettings() {
             </SelectRow>
             <SelectRow name="Speed in lists" detail="How fast names and covers go by">
               <RowSelect id="iron-pace" label="Speed" value={ink.iron.pace} options={[{ id: 'quick', name: 'Quick' }, { id: 'calm', name: 'Calm' }]} onPick={(pace) => ink.iron && setIron({ ...ink.iron, pace })} />
+            </SelectRow>
+          </div>
+        </div>
+      )}
+
+      {ink?.toy && (
+        <div className="settings-group">
+          <h3 className="settings-heading display">Toybox options</h3>
+          <p className="settings-help">Toybox has no backdrop, so yours waits until you’re back on another theme. Its layouts are its own too: changing them here leaves the other themes’ as they are.</p>
+          <div className="setting-list" data-focus-memory="settings-theme-toy">
+            <SelectRow name="Page color" detail="The color behind everything: a different one for each tab, or one you choose">
+              <RowSelect id="toy-color" label="Color" value={ink.toy.color} options={[{ id: 'tabs', name: 'Each tab its own' }, { id: 'teal', name: 'Teal' }, { id: 'red', name: 'Red' }, { id: 'blue', name: 'Blue' }, { id: 'plum', name: 'Plum' }]} onPick={(color) => ink.toy && setToy({ ...ink.toy, color })} />
+            </SelectRow>
+            <SelectRow name="Game picture" detail="What’s shown of the game you’re on, in List. Video has no sound">
+              <RowSelect id="toy-picture" label="Picture" value={ink.toy.picture} options={[{ id: 'video', name: 'Gameplay video' }, { id: 'still', name: 'Screenshot' }]} onPick={(picture) => ink.toy && setToy({ ...ink.toy, picture })} />
+            </SelectRow>
+            <SelectRow name="Speed in lists" detail="How fast names and covers go by">
+              <RowSelect id="toy-pace" label="Speed" value={ink.toy.pace} options={[{ id: 'quick', name: 'Quick' }, { id: 'calm', name: 'Calm' }]} onPick={(pace) => ink.toy && setToy({ ...ink.toy, pace })} />
             </SelectRow>
           </div>
         </div>

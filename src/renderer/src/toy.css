@@ -1,0 +1,1273 @@
+/*
+ * Toybox: a bright cartoon (Settings → Theme; Henry 2026-12-30). Each tab its own flat color with rays behind it, chunky
+ * toy blocks for what you can press, pictures like stickers, and the consoles drawn in ink (product/toon.ts). It's Ink
+ * (ink.css) with this over it: theme.ts puts data-theme='ink' and data-skin='toy' on <html>, and ToyPage the page's color
+ * as data-toy. Flat color throughout: no gradients, no blur. What's yellow is what you're on. Small words are in ink, as
+ * cream is too faint on these colors. Loaded after ink.css.
+ */
+
+[data-toy] {
+  --toy-page: #12a99b;
+  --toy-hi: #1fb8a9;
+  --toy-deep: #0b7f77;
+  --toy-row: #46c7ba;
+  --toy-stand: #f0525a;
+  --toy-stand-side: #b93246;
+}
+
+[data-toy='red'] {
+  --toy-page: #f0525a;
+  --toy-hi: #f5646b;
+  --toy-deep: #b52f42;
+  --toy-row: #ff9391;
+  --toy-stand: #3b8fe0;
+  --toy-stand-side: #2467b3;
+}
+
+[data-toy='blue'] {
+  --toy-page: #3b8fe0;
+  --toy-hi: #4d9dea;
+  --toy-deep: #2263ac;
+  --toy-row: #83bff6;
+  --toy-stand: #8d56c2;
+  --toy-stand-side: #5f3490;
+}
+
+[data-toy='plum'] {
+  --toy-page: #9f6ad4;
+  --toy-hi: #ab79dd;
+  --toy-deep: #6d3ba0;
+  --toy-row: #c9a5f2;
+  --toy-stand: #12a99b;
+  --toy-stand-side: #0b7f77;
+}
+
+:root[data-skin='toy'] {
+  --toy-ink: #2d1b33;
+  --toy-cream: #fff6dc;
+  --toy-face: #ffd43b;
+  --toy-edge: #f08c1a;
+  --toy-shade: rgb(20 10 30 / 0.24);
+  /* A block: its darker foot, then its shadow on the page. */
+  --toy-block: 0 8px 0 var(--toy-deep);
+  --toy-block-on: 0 9px 0 var(--toy-edge), 0 18px 0 var(--toy-shade);
+
+  --ink: var(--toy-face);
+  --ink-rgb: 255 212 59;
+  --ink-quiet: color-mix(in srgb, var(--toy-ink) 86%, var(--toy-page));
+  --ink-rest: var(--toy-deep);
+
+  --base-rgb: 45 27 51;
+  --color-base: var(--toy-page);
+  --color-text: var(--toy-ink);
+
+  --ink-font: 'Chewy';
+  --ink-scale: 0.84;
+  --ink-shift: 0em;
+  --font-display: 'Chewy', 'Sour Gummy', sans-serif;
+  --font-clock: 'Chewy', 'Sour Gummy', sans-serif;
+  --font-body: 'Sour Gummy', sans-serif;
+  --display-weight: 400;
+  --nav-weight: 400;
+  --clock-weight: 400;
+
+  --s0: var(--toy-page);
+  --s1: var(--toy-hi);
+  --s2: var(--toy-row);
+  --s3: var(--toy-row);
+  --s1-tab: var(--toy-hi);
+  --panel-solid-faint: var(--toy-hi);
+  --color-panel-line: var(--toy-deep);
+  --game-settings-solid: var(--toy-hi);
+
+  --nav-text: var(--toy-cream);
+  --nav-focus-text: var(--toy-ink);
+  --nav-focus-fill: var(--toy-face);
+  --toy-pop: cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+:root[data-skin='toy'] body {
+  font-weight: 700;
+}
+
+:root[data-skin='toy'] .display:not(.clock-corner) {
+  font-weight: 400;
+}
+
+/* ---- The page ---- */
+
+:root[data-skin='toy'] :is(.toy-page, .launch-overlay, .toy-window, .dialog-backdrop .dialog-panel.onboarding-panel.full-screen) {
+  background: var(--toy-page);
+}
+
+.toy-page {
+  transition: background-color 260ms ease-out;
+}
+
+.toy-rays {
+  position: absolute;
+  inset: 0;
+  width: 1920px;
+  height: 1080px;
+  pointer-events: none;
+}
+
+.toy-rays path {
+  fill: var(--toy-hi);
+  transition: fill 260ms ease-out;
+}
+
+/* From the middle behind a table of covers; none behind a page to read. */
+body:has(.toy-table) .toy-page .toy-rays path {
+  transform: translate(960px, 540px) !important;
+}
+
+.stage:has(.page):not(:has(.list-view, .ink-nothing, .side-layout, .home-sections)) .toy-page .toy-rays {
+  display: none;
+}
+
+/* ---- Top bar: folder tabs hanging from a band, the one you're on longer and yellow ---- */
+
+:root[data-skin='toy'] .ink-here {
+  display: none;
+}
+
+:root[data-skin='toy'] :is(.nav, .clock-corner) {
+  z-index: 4;
+}
+
+:root[data-skin='toy'] .nav::before {
+  content: '';
+  position: absolute;
+  left: -30.18px;
+  top: -14.91px;
+  width: 1920px;
+  height: 22px;
+  background: var(--toy-deep);
+}
+
+/* Covers go by under the bar there: it's solid. */
+:root[data-skin='toy'] body:has(.toy-table) .nav::before {
+  height: 78px;
+}
+
+:root[data-skin='toy'] .nav-tabs {
+  left: 0;
+  right: 0;
+  top: -14.91px;
+  margin: 0 auto;
+  gap: 8px;
+  align-items: flex-start;
+  opacity: 1;
+}
+
+:root[data-skin='toy'] .nav .nav-tabs .nav-tab {
+  height: 78px;
+  padding: 22px 24px 0;
+  display: flex;
+  align-items: center;
+  font: 400 27px/1.2 var(--font-display);
+  letter-spacing: 0.02em;
+  color: var(--toy-cream);
+  background: var(--toy-deep);
+  border-radius: 0 0 20px 20px;
+  transform: none;
+  scale: none;
+  outline: none;
+  transition: height 200ms var(--toy-pop);
+}
+
+:root[data-skin='toy'] .nav .nav-tabs .nav-tab:is(.active, :focus) {
+  height: 98px;
+  color: var(--toy-ink);
+  background: var(--toy-face);
+  box-shadow: 0 7px 0 var(--toy-edge);
+}
+
+/* Room for the yellow one's foot. */
+:root[data-skin='toy'] .nav-tab-list.nav-strip {
+  margin-bottom: -44px;
+  padding-bottom: 44px;
+}
+
+/* Along the bar: only the tab the cursor's on is yellow. */
+:root[data-skin='toy'] .nav .nav-tabs:has(:focus:not([data-waiting])) .nav-tab.active:not(:focus) {
+  height: 78px;
+  color: var(--toy-cream);
+  background: var(--toy-deep);
+  box-shadow: none;
+}
+
+:root[data-skin='toy'] .clock-corner {
+  color: var(--toy-cream);
+}
+
+:root[data-skin='toy'] .clock-corner.right {
+  top: 30px;
+  right: var(--ink-right, 70px);
+}
+
+:root[data-skin='toy'] .clock-corner .clock-big {
+  font-size: 36px;
+}
+
+/* ---- List: every name on a block ---- */
+
+:root[data-skin='toy'] .ink-list {
+  --names-left: 128px;
+}
+
+:root[data-skin='toy'] .ink-names {
+  mask-image: linear-gradient(transparent 104px, #000 124px, #000 962px, transparent 984px);
+}
+
+:root[data-skin='toy'] .ink-names li {
+  left: var(--names-left);
+  color: var(--toy-ink);
+  transform-origin: 0 0;
+}
+
+.ink-names li > i {
+  --on: 0;
+  --yes: calc(var(--on) * 100%);
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: -1;
+  border-radius: calc(20px + var(--on) * 12px);
+  background: color-mix(in srgb, var(--toy-face) var(--yes), var(--toy-row));
+  box-shadow:
+    0 calc(8px + var(--on) * 4px) 0 color-mix(in srgb, var(--toy-edge) var(--yes), var(--toy-deep)),
+    0 calc(8px + var(--on) * 16px) 0 rgb(20 10 30 / calc(var(--on) * 0.22));
+}
+
+:root[data-skin='toy'] .ink-list:not(.ink-empty) .list-about {
+  visibility: hidden;
+}
+
+:root[data-skin='toy'] .ink-list .list-head {
+  left: var(--names-left);
+}
+
+:root[data-skin='toy'] :is(.list-title, .ink-nothing h1) {
+  color: var(--toy-cream);
+}
+
+:root[data-skin='toy'] .list-facts {
+  font: 700 26px/1.4 var(--font-body);
+  color: var(--toy-ink);
+}
+
+:root[data-skin='toy'] .ink-foot {
+  left: 90px;
+  font: 700 25px/52px var(--font-body);
+  color: var(--ink-quiet);
+}
+
+:root[data-skin='toy'] .ink-foot [data-on] {
+  height: 52px;
+  padding: 0 24px;
+  color: var(--toy-cream);
+  background: var(--toy-deep);
+  border-radius: 26px;
+}
+
+:root[data-skin='toy'] .ink-foot [data-on] .ink-count {
+  color: inherit;
+}
+
+/* ---- What it shows of the game you're on (ToyParts.tsx) ---- */
+
+.toy-show {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  transition: opacity 180ms ease-out;
+}
+
+.toy-show.hidden {
+  opacity: 0;
+}
+
+.toon {
+  display: block;
+  pointer-events: none;
+}
+
+.toy-console {
+  position: absolute;
+  left: 750px;
+  top: 184px;
+  width: 1100px;
+  height: 890px;
+}
+
+.toy-picture {
+  position: absolute;
+  box-sizing: content-box;
+  margin: -12px;
+  border: 12px solid var(--toy-cream);
+  border-radius: 28px;
+  background: var(--toy-cream);
+  box-shadow: 0 14px 0 var(--toy-shade);
+  overflow: hidden;
+  opacity: 0;
+  rotate: 2.5deg;
+  transition: opacity 90ms ease-out;
+}
+
+.toy-picture.lit {
+  opacity: 1;
+  animation: toy-stick 320ms var(--toy-pop);
+}
+
+@keyframes toy-stick {
+  from {
+    opacity: 0;
+    scale: 0.8;
+    rotate: -3deg;
+  }
+}
+
+.toy-picture :is(img, video) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 16px;
+}
+
+.toy-picture.small :is(img, video) {
+  image-rendering: pixelated;
+}
+
+.toy-picture video {
+  opacity: 0;
+  transition: opacity 260ms ease-out;
+}
+
+.toy-picture video.on {
+  opacity: 1;
+}
+
+.toy-known {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 20px;
+  transition: opacity 180ms ease-out;
+}
+
+.toy-known.away {
+  opacity: 0;
+  transition-duration: 90ms;
+}
+
+.toy-star {
+  position: relative;
+  width: 200px;
+  height: 210px;
+  rotate: 8deg;
+}
+
+/* Over the picture's corner. */
+.toy-known .toy-star {
+  margin-left: -90px;
+}
+
+.toy-star svg {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+}
+
+.toy-star polygon {
+  fill: var(--toy-face);
+  stroke: var(--toy-face);
+  stroke-width: 10;
+  stroke-linejoin: round;
+}
+
+.toy-star .toy-star-shadow {
+  fill: var(--toy-shade);
+  stroke: none;
+}
+
+.toy-star.other polygon:not(.toy-star-shadow) {
+  fill: #f0525a;
+  stroke: #f0525a;
+}
+
+.toy-star span {
+  position: absolute;
+  inset: 0 0 10px;
+  display: grid;
+  place-items: center;
+  font: 400 56px/1 var(--font-display);
+  color: var(--toy-ink);
+}
+
+.toy-star.other span {
+  color: var(--toy-cream);
+}
+
+.toy-labels {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.toy-labels li {
+  box-sizing: border-box;
+  max-width: 290px;
+  padding: 10px 22px;
+  font: 700 23px/1.25 var(--font-body);
+  color: var(--toy-ink);
+  background: var(--toy-cream);
+  border-radius: 26px;
+  box-shadow: 0 6px 0 var(--toy-shade);
+}
+
+/* ---- Cover grid: a table of stickers (IronWall.tsx), the middle one's name on a ribbon ---- */
+
+.toy-table {
+  position: absolute;
+  inset: 0;
+  isolation: isolate;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.toy-table ol {
+  position: absolute;
+  left: 960px;
+  top: 548px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.toy-table li {
+  --near: 0;
+  position: absolute;
+  box-sizing: border-box;
+  overflow: hidden;
+  border: 9px solid color-mix(in srgb, var(--toy-face) calc(var(--near) * 100%), var(--toy-cream));
+  border-radius: 20px;
+  background: var(--toy-cream);
+  box-shadow: 0 9px 0 color-mix(in srgb, var(--toy-edge) calc(var(--near) * 100%), rgb(20 10 30 / 0.25)), 0 calc(9px + var(--near) * 9px) 0 rgb(20 10 30 / calc(var(--near) * 0.25));
+}
+
+.toy-table li img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 11px;
+}
+
+.toy-table .iron-no-cover {
+  position: absolute;
+  inset: 0;
+  padding: 16px;
+  overflow: hidden;
+  font: 400 26px/1.15 var(--font-display);
+  color: var(--toy-ink);
+  background: var(--toy-row);
+}
+
+.toy-ribbon {
+  position: absolute;
+  left: 0;
+  top: 722px;
+  width: 1920px;
+  pointer-events: none;
+}
+
+.toy-ribbon svg {
+  position: absolute;
+  left: 0;
+  top: -20px;
+  width: 1920px;
+  height: 220px;
+}
+
+.toy-ribbon path {
+  fill: var(--toy-face);
+}
+
+.toy-ribbon .toy-ribbon-end {
+  fill: #c96a10;
+}
+
+.toy-ribbon p {
+  position: relative;
+  margin: 0;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-display);
+  font-weight: 400;
+  line-height: 1;
+  white-space: nowrap;
+  color: var(--toy-ink);
+}
+
+.toy-ribbon .toy-labels {
+  position: relative;
+  margin-top: 14px;
+  flex-direction: row;
+  justify-content: center;
+}
+
+.toy-ribbon .toy-labels li {
+  max-width: 420px;
+}
+
+:root[data-skin='toy'] .list-grid:not(.list-rows, .ink-empty) .list-head {
+  opacity: 0;
+}
+
+:root[data-skin='toy'] .list-grid:not(.list-rows) .ink-foot {
+  left: 60px;
+  top: 1000px;
+  z-index: 2;
+}
+
+/* ---- Home's rows, and other covers: stickers in their own colors ---- */
+
+:root[data-skin='toy'] .ink-cover :is(img, .ink-no-cover) {
+  filter: none;
+  box-sizing: border-box;
+  border: 7px solid var(--toy-cream);
+  border-radius: 18px;
+  background: var(--toy-cream);
+  box-shadow: 0 7px 0 var(--toy-shade);
+}
+
+:root[data-skin='toy'] .ink-rows section:not([data-on]) img {
+  filter: none;
+}
+
+:root[data-skin='toy'] .ink-rows section:not([data-on]) {
+  opacity: 0.72;
+}
+
+:root[data-skin='toy'] .ink-rows section[data-away] {
+  opacity: 0;
+}
+
+:root[data-skin='toy'] li[data-on] > .ink-cover :is(img, .ink-no-cover) {
+  border-color: var(--toy-face);
+  background: var(--toy-face);
+  box-shadow: 0 9px 0 var(--toy-edge), 0 17px 0 var(--toy-shade);
+}
+
+:root[data-skin='toy'] .ink-no-cover {
+  color: var(--toy-ink);
+  font-weight: 700;
+}
+
+:root[data-skin='toy'] .ink-rows h3 {
+  color: var(--toy-ink);
+  font: 700 25px/1.2 var(--font-body);
+}
+
+:root[data-skin='toy'] .ink-rows section[data-on] h3 {
+  color: var(--toy-cream);
+  font: 400 32px/1 var(--font-display);
+}
+
+:root[data-skin='toy'] .ink-rows h3 .ink-count {
+  color: var(--toy-ink);
+  font: 700 22px/1 var(--font-body);
+}
+
+:root[data-skin='toy'] :is(.list-favorite, .list-cover-star, .ink-cover .list-cover-star) {
+  color: var(--toy-ink);
+}
+
+:is(.toy-table, :root[data-skin='toy'] .ink-cover) .list-cover-star {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  font-size: 26px;
+  line-height: 1;
+  background: var(--toy-face);
+  border-radius: 50%;
+  text-shadow: none;
+}
+
+/* ---- Opening a game, and More ---- */
+
+.toy-launch {
+  width: 1000px;
+  height: 660px;
+}
+
+.toy-more {
+  position: absolute;
+  left: 50%;
+  top: 54%;
+  width: 940px;
+  height: 800px;
+  translate: -50% -50%;
+}
+
+:root[data-skin='toy'] .launch-overlay > :not(.toy-rays) {
+  position: relative;
+}
+
+:root[data-skin='toy'] .launch-label {
+  font-weight: 400;
+  color: var(--toy-cream);
+  text-shadow: 0 7px 0 var(--toy-shade);
+  rotate: -1.5deg;
+}
+
+/* ---- A game's window (ToyPanes.tsx) ---- */
+
+.toy-window {
+  animation: none;
+}
+
+.toy-panes {
+  position: relative;
+  flex: none;
+  width: 1920px;
+  height: 1080px;
+}
+
+.toy-panes h2 {
+  position: absolute;
+  left: 84px;
+  top: 56px;
+  max-width: 1340px;
+  margin: 0;
+  padding: 10px 0 26px;
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 1;
+  font: 400 104px/1.1 var(--font-display);
+  color: var(--toy-face);
+  text-shadow: 0 7px 0 var(--toy-shade);
+  rotate: -1.5deg;
+  transform-origin: 0 50%;
+}
+
+.toy-side {
+  position: absolute;
+  left: 60px;
+  top: 216px;
+  bottom: 24px;
+  width: 560px;
+  display: flex;
+  flex-direction: column;
+}
+
+.toy-side h3 {
+  margin: 0 0 6px;
+  padding-left: 24px;
+  flex: none;
+  font: 700 24px/1.3 var(--font-body);
+  color: var(--toy-ink);
+}
+
+:root[data-skin='toy'] .toy-side .game-settings {
+  flex: 0 1 auto;
+  min-height: 0;
+  gap: 20px;
+  padding: 10px 24px 34px;
+}
+
+:root[data-skin='toy'] .toy-side .setting-row {
+  --block: #ff8287;
+  --foot: #c43a49;
+  flex: none;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 0;
+  height: auto;
+  min-height: 74px;
+  padding: 9px 26px 11px;
+  line-height: 1.25;
+}
+
+:root[data-skin='toy'] .toy-side .setting-row:nth-of-type(5n + 2) {
+  --block: #ffb04a;
+  --foot: #cf7414;
+}
+
+:root[data-skin='toy'] .toy-side .setting-row:nth-of-type(5n + 3) {
+  --block: #45d3bc;
+  --foot: #138a7c;
+}
+
+:root[data-skin='toy'] .toy-side .setting-row:nth-of-type(5n + 4) {
+  --block: #c39bf5;
+  --foot: #7446ad;
+}
+
+:root[data-skin='toy'] .toy-side .setting-row:nth-of-type(5n) {
+  --block: #b4dbff;
+  --foot: #4c8fd1;
+}
+
+/* The rows' second line is what they're set to. */
+:root[data-skin='toy'] .toy-side .setting-row :is(.setting-detail, .setting-name) {
+  max-width: 100%;
+  margin: 0;
+  text-align: left;
+}
+
+.toy-play {
+  flex: none;
+  align-self: flex-start;
+  margin: 0 24px 40px;
+  height: 112px;
+  padding: 0 64px 0 52px;
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  font: 400 70px/1 var(--font-display);
+  color: var(--toy-ink);
+  background: var(--toy-cream);
+  border-radius: 32px;
+  box-shadow: 0 11px 0 #d9b98a, 0 21px 0 var(--toy-shade);
+  outline: none;
+}
+
+.toy-play:focus {
+  background: var(--toy-face);
+  box-shadow: 0 11px 0 var(--toy-edge), 0 21px 0 var(--toy-shade);
+}
+
+.toy-play:active {
+  translate: 0 8px;
+  box-shadow: 0 3px 0 var(--toy-edge);
+}
+
+.toy-play svg {
+  width: 48px;
+  height: 56px;
+  fill: var(--toy-ink);
+  stroke: var(--toy-ink);
+  stroke-width: 12;
+  stroke-linejoin: round;
+}
+
+.toy-window-console {
+  position: absolute;
+  left: 640px;
+  top: 130px;
+  width: 900px;
+  height: 690px;
+}
+
+.toy-window-cover {
+  position: absolute;
+  right: 80px;
+  top: 90px;
+  box-sizing: border-box;
+  max-width: 340px;
+  max-height: 300px;
+  border: 11px solid var(--toy-cream);
+  border-radius: 24px;
+  box-shadow: 0 12px 0 var(--toy-shade);
+  rotate: 5deg;
+}
+
+.toy-window-known {
+  position: absolute;
+  left: 1580px;
+  top: 400px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.toy-window-known .toy-labels li {
+  max-width: 300px;
+}
+
+.toy-story {
+  position: absolute;
+  left: 690px;
+  bottom: 52px;
+  width: 820px;
+  box-sizing: border-box;
+  padding: 26px 40px 28px;
+  color: var(--toy-ink);
+  background: var(--toy-cream);
+  border-radius: 38px;
+  box-shadow: 0 10px 0 var(--toy-shade);
+}
+
+.toy-story::before {
+  content: '';
+  position: absolute;
+  left: 340px;
+  top: -34px;
+  border: 28px solid transparent;
+  border-top-width: 0;
+  border-bottom: 36px solid var(--toy-cream);
+}
+
+.toy-story p {
+  margin: 0;
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 5;
+  font: 400 25px/1.4 var(--font-body);
+}
+
+/* A page to read has nothing over its color. */
+:root[data-skin='toy'] .settings-scrim {
+  display: none;
+}
+
+/* ---- What you can press, everywhere: a toy block, yellow when you're on it ---- */
+
+:root[data-skin='toy'] :is(.setting-row, .dialog-button, .row-select, .playlist-new, .settings-sidebar button) {
+  border: 0;
+  border-radius: 18px;
+}
+
+:root[data-skin='toy'] :is(.setting-row, .dialog-button, .playlist-new):not(:focus) {
+  color: var(--toy-ink);
+  background: var(--block, var(--toy-row));
+  box-shadow: 0 7px 0 var(--foot, var(--toy-deep));
+}
+
+:root[data-skin='toy'] .row-select-text {
+  color: var(--toy-ink);
+}
+
+:root[data-skin='toy'] .row-select .side-bar-sort-arrow {
+  background: var(--toy-ink);
+}
+
+/* Room for the tails of its letters where a long name is cut short. */
+:root[data-skin='toy'] :is(.setting-row:not(.toy-window *) > .setting-name, .music-row-text > *, .filter-name) {
+  padding-block: 6px;
+  margin-block: -6px;
+}
+
+:root[data-skin='toy'] .row-select:not(:focus) {
+  color: var(--toy-ink);
+  background: var(--toy-cream);
+  box-shadow: 0 5px 0 var(--toy-deep);
+}
+
+:root[data-skin='toy'] :is(.setting-row, .dialog-panel .setting-row, .dialog-button, .row-select, .playlist-new, .settings-sidebar button):focus {
+  color: var(--toy-ink);
+  background: var(--toy-face);
+  box-shadow: 0 7px 0 var(--toy-edge), 0 14px 0 var(--toy-shade);
+  outline: none;
+}
+
+:root[data-skin='toy'] :is(.setting-row, .dialog-button, .row-select, .playlist-new, .settings-sidebar button):active {
+  translate: 0 5px;
+  box-shadow: 0 2px 0 var(--toy-edge);
+}
+
+:root[data-skin='toy'] .settings-pane .setting-row {
+  height: 84px;
+}
+
+:root[data-skin='toy'] :is(.setting-list, .settings-pane .setting-list) {
+  gap: 18px;
+  background: none;
+  box-shadow: none;
+}
+
+:root[data-skin='toy'] :is(.setting-name.display, .setting-row:focus :is(.setting-name, .setting-detail)) {
+  color: var(--toy-ink);
+}
+
+/* The page you're reading, in Settings' menu. */
+:root[data-skin='toy'] .settings-sidebar button:is(.active, .on, [aria-current], [aria-selected='true']):not(:focus) {
+  color: var(--toy-ink);
+  background: var(--toy-row);
+}
+
+:root[data-skin='toy'] .setting-name.display {
+  font-weight: 700;
+}
+
+:root[data-skin='toy'] :is(.settings-help, .setting-detail) {
+  font-weight: 550;
+  color: color-mix(in srgb, var(--toy-ink) 88%, var(--toy-page));
+}
+
+:root[data-skin='toy'] :is(.settings-pane .settings-heading, .game-title, .filter-heading) {
+  font-weight: 400;
+  color: var(--toy-cream);
+}
+
+:root[data-skin='toy'] .toggle {
+  background: var(--toy-deep);
+}
+
+:root[data-skin='toy'] .on .toggle {
+  background: var(--toy-ink);
+}
+
+:root[data-skin='toy'] .toggle-knob,
+:root[data-skin='toy'] .on .toggle-knob {
+  background: var(--toy-cream);
+}
+
+:root[data-skin='toy'] .on:not(:focus) .toggle-knob {
+  background: var(--toy-face);
+}
+
+:root[data-skin='toy'] .radio {
+  border-color: var(--toy-ink);
+}
+
+:root[data-skin='toy'] .on .radio {
+  background: radial-gradient(circle, var(--toy-ink) 7.5px, transparent 8.3px);
+}
+
+:root[data-skin='toy'] :is(.dialog-panel:not(.full-screen), .power-menu, .art-progress) {
+  background: var(--toy-page);
+  border: 6px solid var(--toy-deep);
+  border-radius: 34px;
+  box-shadow: 0 14px 0 var(--toy-shade);
+}
+
+:root[data-skin='toy'] .controls-guide {
+  color: var(--toy-cream);
+  background: var(--toy-deep);
+}
+
+:root[data-skin='toy'] .filter-panel {
+  top: 130px;
+  bottom: 36px;
+  width: calc(var(--panel-w) - 36px);
+  padding: 30px 36px 36px;
+  border: 0;
+  border-radius: 34px;
+  box-shadow: 0 12px 0 var(--toy-shade);
+  background: var(--toy-deep);
+  color: var(--toy-cream);
+  --color-text: var(--toy-cream);
+  --ink-quiet: var(--toy-cream);
+}
+
+/* A card of its own, clear of the edges of the screen; past them while it's away. */
+:root[data-skin='toy'] .filter-panel.left {
+  left: 36px;
+  padding-left: 36px;
+}
+
+:root[data-skin='toy'] .filter-panel.right {
+  right: 36px;
+}
+
+:root[data-skin='toy'] .filter-panel.left:not(.open) {
+  transform: translateX(calc(-100% - 36px));
+}
+
+:root[data-skin='toy'] .filter-panel.right:not(.open) {
+  transform: translateX(calc(100% + 36px));
+}
+
+/* Its small words as bright as the rest. */
+:root[data-skin='toy'] .filter-panel :is(.filter-label, .filter-section, .filter-detail) {
+  font-weight: 700;
+  opacity: 1;
+}
+
+:root[data-skin='toy'] .filter-panel :is(.filter-label, .filter-section) {
+  color: var(--toy-cream);
+}
+
+:root[data-skin='toy'] .filter-option {
+  color: var(--toy-cream);
+  border-radius: 18px;
+}
+
+:root[data-skin='toy'] .filter-panel .radio {
+  border-color: var(--toy-cream);
+}
+
+:root[data-skin='toy'] .filter-panel .on .radio {
+  background: radial-gradient(circle, var(--toy-face) 6.5px, transparent 7.3px);
+  box-shadow: none;
+}
+
+:root[data-skin='toy'] .filter-panel :is(.filter-option, .filter-customize):focus {
+  color: var(--toy-ink);
+  background: var(--toy-face);
+  box-shadow: 0 7px 0 var(--toy-edge);
+  outline: none;
+  --color-text: var(--toy-ink);
+}
+
+:root[data-skin='toy'] .filter-panel .filter-option:focus .radio {
+  border-color: var(--toy-ink);
+}
+
+:root[data-skin='toy'] .filter-panel .filter-option.on:focus .radio {
+  background: radial-gradient(circle, var(--toy-ink) 6.5px, transparent 7.3px);
+}
+
+:root[data-skin='toy'] .power-item {
+  border-radius: 16px;
+}
+
+:root[data-skin='toy'] .power-item:focus {
+  color: var(--toy-ink);
+  background: var(--toy-face);
+  box-shadow: 0 6px 0 var(--toy-edge);
+}
+
+/* An album's page and a show's: the page's own color, not their art gone dark. */
+:root[data-skin='toy'] :is(.music-page, .media-show) {
+  background: var(--toy-page);
+}
+
+:root[data-skin='toy'] :is(.music-page-backdrop, .media-show-backdrop) {
+  display: none;
+}
+
+:root[data-skin='toy'] .media-show-title {
+  font-weight: 400;
+  color: var(--toy-cream);
+}
+
+:root[data-skin='toy'] :is(.music-page-artist, .music-page-facts) {
+  font-family: var(--font-body);
+}
+
+:root[data-skin='toy'] :is(.music-page-cover, .media-show .poster) {
+  border: 10px solid var(--toy-cream);
+  border-radius: 28px;
+  box-shadow: 0 10px 0 var(--toy-shade);
+}
+
+:root[data-skin='toy'] :is(.music-page, .media-show) :is(.control-button, .media-season, .files-action) {
+  color: var(--toy-ink);
+  background: var(--toy-row);
+  border-radius: 18px;
+  box-shadow: 0 6px 0 var(--toy-deep);
+}
+
+:root[data-skin='toy'] :is(.music-page, .media-show) :is(.control-button, .media-season, .files-action):focus {
+  color: var(--toy-ink);
+  background: var(--toy-face);
+  box-shadow: 0 7px 0 var(--toy-edge);
+}
+
+:root[data-skin='toy'] .music-page-songs .music-row {
+  margin-bottom: 14px;
+}
+
+:root[data-skin='toy'] :is(.toast, .volume-osd) {
+  color: var(--toy-ink);
+  background: var(--toy-cream);
+  border-radius: 28px;
+  box-shadow: 0 8px 0 var(--toy-shade);
+}
+
+:root[data-skin='toy'] .volume-osd .volume-icon {
+  color: var(--toy-ink);
+}
+
+:root[data-skin='toy'] .volume-osd .volume-fill {
+  background: var(--toy-ink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toy-picture.lit {
+    animation: none;
+  }
+}
+
+/* Sour Gummy: small, its bold closes up; on the menus its regular is thin beside Chewy. */
+:root[data-skin='toy'] :is(.music-row-sub, .music-page-facts, .toy-window .setting-detail) {
+  font-weight: 550;
+}
+
+:root[data-skin='toy'] :is(.settings-sidebar button, .files-action, .row-select-text, .filter-option, .dialog-button) {
+  font-weight: 550;
+}
+
+/* ---- Sections: a menu on a card, blocks to press and covers like stickers; words and icons white (Henry 2026-12-30) ---- */
+
+:root[data-skin='toy'] .page:is(.side-layout, .home-sections) {
+  --color-text: #fff;
+  --ink-quiet: rgb(255 255 255 / 0.92);
+  --toy-foot: color-mix(in srgb, var(--toy-deep) 72%, var(--toy-ink));
+  color: #fff;
+}
+
+:root[data-skin='toy'] .page:is(.side-layout, .home-sections) :is(.section-label, .side-bar-heading, .side-bar-name, .recent-title, .recent-date, .no-art-band, .watch-card-title, .watch-card-detail, .side-bar-item, .side-bar-customize, .side-bar-sort-button, .side-bar-sort-option, .side-bar-switch) {
+  color: #fff;
+}
+
+:root[data-skin='toy'] .page:is(.side-layout, .home-sections) .section-label {
+  font-size: 30px;
+  line-height: 27px;
+  translate: 0 -4px;
+}
+
+/* What scrolls fades out under the tabs: a blur there smudged the rays and the yellow tab's foot. */
+:root[data-skin='toy'] .page:is(.side-layout, .home-sections) .page-viewport {
+  mask-image: linear-gradient(to bottom, transparent, #000 20px);
+}
+
+:root[data-skin='toy'] .page:is(.side-layout, .home-sections) .page-viewport::after {
+  display: none;
+}
+
+:root[data-skin='toy'] .page:is(.side-layout, .home-sections) .side-bar-sort-label {
+  line-height: 1.5;
+}
+
+/* No art: its name on the card's own color. */
+:root[data-skin='toy'] .page:is(.side-layout, .home-sections) :is(.wide-card-title, .app-tile-name, .wide-card-art) {
+  background: none;
+}
+
+:root[data-skin='toy'] .page:is(.side-layout, .home-sections) .wide-card-art {
+  border-radius: 13px;
+}
+
+:root[data-skin='toy'] .side-bar-ghost {
+  display: none;
+}
+
+/* The menu's card. */
+:root[data-skin='toy'] .side-bar-panel {
+  left: -16px;
+  right: -16px;
+  top: 6px;
+  bottom: -12px;
+  width: auto;
+  height: auto;
+  border-radius: 34px;
+  background: var(--toy-deep);
+  box-shadow: 0 10px 0 var(--toy-shade);
+}
+
+.toy-side-console {
+  position: relative;
+  flex: none;
+  display: block;
+  width: 340px;
+  height: 236px;
+  margin: -14px 8px -10px;
+}
+
+:root[data-skin='toy'] .page:is(.side-layout, .home-sections) :is(.side-bar-item, .side-bar-customize) {
+  border-radius: 18px;
+}
+
+:root[data-skin='toy'] .page:is(.side-layout, .home-sections) .side-bar-item.active:not(:focus) {
+  color: var(--toy-face);
+}
+
+:root[data-skin='toy'] .page:is(.side-layout, .home-sections) .side-bar-sort-button {
+  border-radius: 18px;
+  background: var(--toy-deep);
+  box-shadow: 0 6px 0 var(--toy-foot);
+  backdrop-filter: none;
+}
+
+:root[data-skin='toy'] .page:is(.side-layout, .home-sections) :is(.side-bar-sort-button, .recent-card, .wide-card, .app-tile)::after {
+  display: none;
+}
+
+:root[data-skin='toy'] .page:is(.side-layout, .home-sections) .side-bar-sort-menu {
+  top: calc(100% + 14px);
+  border-radius: 24px;
+  background: var(--toy-deep);
+  box-shadow: 0 10px 0 var(--toy-foot);
+  backdrop-filter: none;
+}
+
+:root[data-skin='toy'] .page:is(.side-layout, .home-sections) .side-bar-sort-option {
+  border-radius: 14px;
+}
+
+/* The one you're on: ink on yellow, its arrow too. */
+:root[data-skin='toy'] .page:is(.side-layout, .home-sections) :is(.side-bar-sort-button:focus, .side-bar-sort-button.open, .side-bar-item:focus, .side-bar-customize:focus, .side-bar-sort-option:focus, .side-bar-switch:focus) {
+  color: var(--toy-ink);
+  background: var(--toy-face);
+}
+
+:root[data-skin='toy'] .page:is(.side-layout, .home-sections) .side-bar-sort-button:is(:focus, .open) {
+  box-shadow: 0 6px 0 var(--toy-edge);
+}
+
+:root[data-skin='toy'] .page:is(.side-layout, .home-sections) .side-bar-sort-button:is(:focus, .open) .side-bar-sort-arrow {
+  background: var(--toy-ink);
+}
+
+/* Covers: stickers, the one you're on in yellow. Their shadows go past the card, so it can't cut them off. */
+:root[data-skin='toy'] .page:is(.side-layout, .home-sections) .recent-card {
+  overflow: visible;
+  background: none;
+  box-shadow: none;
+}
+
+:root[data-skin='toy'] .page:is(.side-layout, .home-sections) :is(.recent-art, .wide-card, .app-tile) {
+  box-sizing: border-box;
+  border: 6px solid var(--toy-cream);
+  border-radius: 20px;
+  background: var(--toy-deep);
+  box-shadow: 0 7px 0 var(--toy-shade);
+}
+
+:root[data-skin='toy'] .page:is(.side-layout, .home-sections) :is(.recent-card:focus .recent-art, .wide-card:focus, .app-tile:focus) {
+  border-color: var(--toy-face);
+  outline: none;
+  box-shadow: 0 8px 0 var(--toy-edge), 0 15px 0 var(--toy-shade);
+}
+
+:root[data-skin='toy'] .page:is(.side-layout, .home-sections) .recent-footer {
+  padding-top: 14px;
+  background: none;
+}
+
+:root[data-skin='toy'] .page:is(.side-layout, .home-sections) .favorite-star {
+  color: var(--toy-ink);
+  background: var(--toy-face);
+}
+
+/* More's tiles: each in the color of the tab it opens, its console drawn when you're on it. */
+:root[data-skin='toy'] .app-tile.more-tile {
+  background: var(--toy-page);
+}
+
+:root[data-skin='toy'] .app-tile.more-tile::before,
+:root[data-skin='toy'] .more-tile-ghost {
+  display: none;
+}
+
+:root[data-skin='toy'] .app-tile img.more-tile-logo {
+  filter: none;
+}
+
+:root[data-skin='toy'] .app-tile.more-tile .more-tile-name.display {
+  color: #fff;
+  text-shadow: none;
+}
+
+:root[data-skin='toy'] .more-tile:not(.drawn) img.more-tile-controller {
+  opacity: 0.6;
+  filter: brightness(0) invert(1);
+}

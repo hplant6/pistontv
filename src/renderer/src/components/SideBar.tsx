@@ -3,8 +3,12 @@ import { LIBRARY_SORTS } from '../../../shared/librarySort'
 import type { RecentItem } from '../../../shared/types'
 import { isCustomTab } from '../../../shared/tabs'
 import { ConsoleSpin } from '../background/ConsoleSpin'
+import { currentScreen } from '../currentScreen'
 import { nameSize } from '../nameSize'
+import { useInk } from '../theme'
+import { toyColor } from '../toyColor'
 import { focus, useTrapClose } from '../input/focus'
+import { HoloConsole } from './HoloConsole'
 import { LivingPanels, SIDE_BAR_PANELS } from './LivingPanels'
 
 /** Each console's logo (white, from the ES-DE Alpha theme's media), by tab id (the More screen's tiles use them too). */
@@ -99,6 +103,7 @@ export function SideBar({
   onSelect: (id: string) => void
 }) {
   const box = useRef<HTMLDivElement>(null)
+  const toy = useInk()?.toy
   const logoUrl = logo ?? LOGOS[tab]
   const current = lists.find((list) => list.id === selected)
   const [sorting, setSorting] = useState(false)
@@ -145,7 +150,7 @@ export function SideBar({
         {logoUrl ? <img className="side-bar-logo" src={logoUrl} alt={title} /> : <span className="side-bar-name" style={isCustomTab(tab) ? { fontSize: nameSize(title) } : undefined}>{title}</span>}
       </h1>
       {/* Hidden, the bar doesn't draw it. */}
-      {spinning && <ConsoleSpin tab={model} />}
+      {spinning && (toy ? <HoloConsole tab={model} most={0.95} fine={2} color={toyColor(currentScreen(), toy)} className="toy-side-console" /> : <ConsoleSpin tab={model} />)}
       {sort !== undefined && (
         <div className="side-bar-sort">
           <button

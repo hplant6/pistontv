@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { edgesOf } from './holoEdges'
+import { edgesOf, withoutCrowds, withoutSmall } from './holoEdges'
 
 const all = (points: number[], index: number[], angle = 24): Float32Array => {
   const steps = edgesOf(new Float32Array(points), new Uint32Array(index), 1, angle)
@@ -31,5 +31,21 @@ describe('a hologram’s lines', () => {
     const faces = [0, 1, 2, 0, 2, 3, 3, 2, 4, 3, 4, 5]
     expect(all(roof, faces).length / 6).toBe(6)
     expect(all(roof, faces, 5).length / 6).toBe(7)
+  })
+})
+
+describe('a cartoon’s lines', () => {
+  const line = (y: number, long = 1): number[] => [0, y, 0, long, y, 0]
+
+  it('leaves out what’s small, but not a small part of something larger', () => {
+    const bent = [...line(0), 1, 0, 0, 1, 0.01, 0]
+    expect(withoutSmall(new Float32Array([...bent, ...line(5, 0.01)]), 1, 0.03).length / 6).toBe(2)
+  })
+
+  it('leaves out lines packed side by side, and keeps a few together or well apart', () => {
+    const rows = (count: number, apart: number): Float32Array => new Float32Array(Array.from({ length: count }, (_, i) => line(i * apart)).flat())
+    expect(withoutCrowds(rows(40, 0.001), 0.01).length).toBe(0)
+    expect(withoutCrowds(rows(4, 0.001), 0.01).length / 6).toBe(4)
+    expect(withoutCrowds(rows(40, 0.02), 0.01).length / 6).toBe(40)
   })
 })

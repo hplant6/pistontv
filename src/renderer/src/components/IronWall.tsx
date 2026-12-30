@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { PULL, turn, type Wheel } from './inkWheel'
-import { RADIUS, type Wall, wallItem, wallMove } from './ironShape'
+import { RADIUS, tiltOf, type Wall, wallItem, wallMove } from './ironShape'
 
 interface Entry {
   id: string
@@ -48,7 +48,7 @@ export function BlueCover({ url, width, height }: { url: string; width: number; 
  * its own colors. The wall moves and the middle stays put: left and right go along the list, up and down a row of it. A
  * long list goes round, so there's always wall on every side. Moved from its own clock, like the names (InkWheel).
  */
-export function IronWall<T extends Entry>({ items, at, wall, keyOf, coverOf, pace }: { items: T[]; at: number; wall: Wall; keyOf: (item: T) => string; coverOf?: (item: T) => string | undefined; pace: 'quick' | 'calm' }) {
+export function IronWall<T extends Entry>({ items, at, wall, keyOf, coverOf, pace, table = false }: { items: T[]; at: number; wall: Wall; keyOf: (item: T) => string; coverOf?: (item: T) => string | undefined; pace: 'quick' | 'calm'; /** Toybox's: flat, in its own colors. */ table?: boolean }) {
   const { cols, width, height, step, part, pitch, grown } = wall
   const root = useRef<HTMLOListElement>(null)
   // The wall's own places, which only ever count on: `here` is the one in the middle, holding `held`.
@@ -89,6 +89,14 @@ export function IronWall<T extends Entry>({ items, at, wall, keyOf, coverOf, pac
       const near = Math.max(0, 1 - Math.max(ax, ay))
       const eased = near * near * (3 - 2 * near)
       const open = Math.min(1, ax)
+      if (table) {
+        const inRow = 1 - Math.min(1, ay)
+        const x = dx * step + Math.sign(dx) * part * open * open * (3 - 2 * open) * inRow
+        el.style.transform = `translate(${x.toFixed(2)}px, ${(dy * pitch).toFixed(2)}px) rotate(${(tiltOf(cell.along, cell.down) * (1 - eased) - 2 * eased).toFixed(2)}deg) scale(${(1 + (grown - 1) * eased).toFixed(4)})`
+        el.style.zIndex = String(Math.round(near * 10))
+        el.style.setProperty('--near', eased.toFixed(3))
+        return
+      }
       const angle = Math.sign(dx) * (ax * step + part * open * open * (3 - 2 * open))
       // Above and below the middle one there's nothing: it takes their room.
       const column = Math.max(0, 1 - ax)
@@ -132,11 +140,11 @@ export function IronWall<T extends Entry>({ items, at, wall, keyOf, coverOf, pac
   )
 
   return (
-    <div className="iron-wall" aria-hidden="true">
+    <div className={table ? 'toy-table' : 'iron-wall'} aria-hidden="true">
       <ol ref={root}>
         {cells.map(({ key, item }) => (
           <li key={key} style={{ width, height, left: -width / 2, top: -height / 2 }}>
-            <WallCover key={keyOf(item)} title={item.title} favorite={item.favorite} cover={coverOf?.(item)} width={width} height={height} />
+            <WallCover key={keyOf(item)} title={item.title} favorite={item.favorite} cover={coverOf?.(item)} width={width} height={height} plain={table} />
           </li>
         ))}
       </ol>
@@ -147,13 +155,13 @@ export function IronWall<T extends Entry>({ items, at, wall, keyOf, coverOf, pac
 /** The wall's middle as seen: a cover there is this much smaller than its own size (iron.css's perspective and depth). */
 const FLAT = (1150 - 1130 + RADIUS) / 1150
 
-function WallCover({ title, favorite, cover, width, height }: { title: string; favorite?: boolean; cover?: string; width: number; height: number }) {
+function WallCover({ title, favorite, cover, width, height, plain }: { title: string; favorite?: boolean; cover?: string; width: number; height: number; plain: boolean }) {
   const [broken, setBroken] = useState(false)
   return (
     <>
       {cover && !broken ? (
         <>
-          <BlueCover url={cover} width={width} height={height} />
+          {!plain && <BlueCover url={cover} width={width} height={height} />}
           <img src={cover} alt="" decoding="async" onError={() => setBroken(true)} />
         </>
       ) : (

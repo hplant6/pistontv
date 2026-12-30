@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { arc, wallFor, wallItem, wallMove } from './ironShape'
+import { arc, tableFor, tiltOf, wallFor, wallItem, wallMove } from './ironShape'
 
 describe('Iron Dude’s wall', () => {
   it('has more covers across when they’re tall ones, always as many each side', () => {
@@ -36,5 +36,20 @@ describe('arcs', () => {
   it('never closes on itself, which would draw nothing', () => {
     const [start, end] = arc(0, 0, 10, -90, 270).slice(1).split('A10 10 0 1 1 ')
     expect(start).not.toBe(end)
+  })
+})
+
+describe('Toybox’s table', () => {
+  it('has a middle one, and covers past both edges', () => {
+    for (const shape of [0.7, 1, 1.37]) {
+      const { cols, width, step } = tableFor(shape)
+      expect(cols % 2).toBe(1)
+      expect(((cols - 1) / 2) * step + width / 2).toBeGreaterThanOrEqual(960)
+    }
+  })
+
+  it('turns a cover a little, the same each time', () => {
+    for (let i = -20; i < 20; i++) expect(Math.abs(tiltOf(i, -i * 3))).toBeLessThanOrEqual(2)
+    expect(tiltOf(3, 4)).toBe(tiltOf(3, 4))
   })
 })

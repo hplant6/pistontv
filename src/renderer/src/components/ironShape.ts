@@ -54,6 +54,21 @@ export function wallFor(shape: number): Wall {
   return { cols: side * 2 + 1, width, height, step, part, pitch: height + 36, grown }
 }
 
+/** Toybox's: a flat table of covers like stickers, row over row, the middle one large among them. `step` and `part` are px. */
+const TOY_ROW = 365
+const TOY_BIG = { width: 600, height: 430 }
+export function tableFor(shape: number): Wall {
+  const height = Math.round(Math.min(285, 350 / shape))
+  const width = Math.round(height * shape)
+  const step = width + 65
+  const grown = Math.min(TOY_BIG.width / width, TOY_BIG.height / height)
+  // Enough to run off both edges.
+  const side = Math.ceil((960 - width / 2) / step)
+  return { cols: side * 2 + 1, width, height, step, part: Math.max(0, (width * grown + width) / 2 + 50 - step), pitch: TOY_ROW, grown }
+}
+/** How far a cover on the table is turned, in degrees: each its own way, the same each time. */
+export const tiltOf = (along: number, down: number): number => ((((along * 7 + down * 11) % 5) + 5) % 5) - 2
+
 /** Where on the wall a move goes: along it, up or down it, or somewhere else altogether (null). */
 export function wallMove(from: number, to: number, cols: number, count: number): { along: number; down: number } | null {
   const loops = count >= cols * 3

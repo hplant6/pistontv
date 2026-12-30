@@ -1,11 +1,14 @@
 import { useLayoutEffect, useRef } from 'react'
 import type { InkLook } from '../theme'
 import { fitInk, inkWidthOf, lettersOf, useLettering } from './InkName'
-import { between, growthAt, piecesOf, PULL, spread, turn, type Piece, type Wheel } from './inkWheel'
+import { between, growthAt, piecesOf, PULL, spread, TOY_ROWS, turn, type Piece, type Wheel } from './inkWheel'
 
 /** Names in sight each side, and how many are kept drawn: the wheel can be a few rows behind you. */
 const EACH_SIDE = 4
 const KEPT = EACH_SIDE + 4
+/** Toybox's: names in sight each side, and how wide their blocks are. */
+const TOY_SIDE = 3
+const TOY_WIDE = { small: 640, big: 720 }
 /** The least room between a name and the next, in px. */
 const APART = 16
 /** Never a longer frame than this: after a hitch it carries on, not leaps. */
@@ -30,9 +33,11 @@ export function InkWheel<T extends { title: string }>({ items, at, keyOf, colorO
   const { capitals, pace } = ink
   const letters = lettersOf(ink)
   // Signal and Iron Dude color their names in their styles.
-  const styled = !!(ink.signal || ink.iron)
+  const styled = !!(ink.signal || ink.iron || ink.toy)
   // Iron Dude's names stand on a curve.
   const curve = ink.iron ? 78 : 0
+  // Toybox's are each on a toy block, which grows with it.
+  const blocks = !!ink.toy
   const ready = useLettering(letters)
   const list = useRef<HTMLOListElement>(null)
   const wheel = useRef<Wheel>({ at, speed: 0 })
@@ -61,13 +66,14 @@ export function InkWheel<T extends { title: string }>({ items, at, keyOf, colorO
 
   const first = Math.max(0, at - KEPT)
   const kept = items.slice(first, at + KEPT + 1)
-  const shown = useRef({ first, kept, setOf, colorOf, letters, styled, curve })
-  shown.current = { first, kept, setOf, colorOf, letters, styled, curve }
+  const shown = useRef({ first, kept, setOf, colorOf, letters, styled, curve, blocks })
+  shown.current = { first, kept, setOf, colorOf, letters, styled, curve, blocks }
 
   const draw = useRef(() => {
     const root = list.current
     if (!root) return
-    const { first, kept, setOf, colorOf, letters, styled, curve } = shown.current
+    const { first, kept, setOf, colorOf, letters, styled, curve, blocks } = shown.current
+    const sides = blocks ? TOY_SIDE : EACH_SIDE
     const looks = kept.map((item, n) => {
       const d = first + n - wheel.current.at
       const set = setOf(item.title)
@@ -75,15 +81,15 @@ export function InkWheel<T extends { title: string }>({ items, at, keyOf, colorO
       const size = set.small + (set.big - set.small) * grown
       // Lines part first, then slide back to the left: a word never crosses the one it was after.
       const down = between(0, 0.45, grown)
-      return { d, set, grown, size, down, tall: size * (letters.block + (set.lines - 1) * letters.line * down) }
+      return { d, set, grown, size, down, tall: size * (letters.block + (set.lines - 1) * letters.line * down) + (blocks ? 39 + 14 * grown : 0) }
     })
-    const places = spread(looks, APART)
+    const places = blocks ? spread(looks, 20, TOY_ROWS) : spread(looks, APART)
     kept.forEach((item, n) => {
       const el = root.children[n] as HTMLElement | undefined
       if (!el) return
-      const { d, set, grown, size, down } = looks[n]
+      const { d, set, grown, size, down, tall } = looks[n]
       const away = Math.abs(d)
-      const seen = Math.max(0, Math.min(1, EACH_SIDE + 1 - away))
+      const seen = Math.max(0, Math.min(1, sides + 1 - away))
       el.style.visibility = seen ? '' : 'hidden'
       if (!seen) return
       const grey = 150 - 25 * Math.max(0, Math.min(3, away - 1))
@@ -94,6 +100,15 @@ export function InkWheel<T extends { title: string }>({ items, at, keyOf, colorO
       el.style.opacity = (styled ? seen * Math.min(1, 1.06 - 0.12 * away) : seen).toFixed(3)
       el.style.color = styled ? '' : `rgb(${rgb(colorOf(item)).map((c) => Math.round(grey + (c - grey) * tint)).join()})`
       const back = between(0.2, 0.85, grown)
+      if (blocks) {
+        const block = el.lastElementChild as HTMLElement
+        const wide = between(0, 1, grown)
+        el.style.transform += ` rotate(${(-2 * wide).toFixed(2)}deg)`
+        block.style.width = `${(TOY_WIDE.small - 24 * Math.max(0, away - 1) + (TOY_WIDE.big - TOY_WIDE.small) * wide).toFixed(1)}px`
+        block.style.height = `${tall.toFixed(1)}px`
+        block.style.transform = `translate(${(-32 - 12 * wide).toFixed(1)}px, -50%)`
+        block.style.setProperty('--on', wide.toFixed(3))
+      }
       set.pieces.forEach((piece, p) => {
         const part = el.children[p] as HTMLElement | undefined
         if (!part) return
@@ -148,6 +163,7 @@ export function InkWheel<T extends { title: string }>({ items, at, keyOf, colorO
             {set.pieces.map((piece, p) => (
               <span key={p}>{piece.text}</span>
             ))}
+            {blocks && <i />}
           </li>
         )
       })}

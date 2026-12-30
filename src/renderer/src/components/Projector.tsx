@@ -30,13 +30,11 @@ interface Shown {
 }
 
 /**
- * The right of the Iron Dude theme's list: the console as a hologram, throwing up a picture of the game you're on, with
- * what's known of it beside. `picture`: null for none, undefined while that's not known; the last stays until the next is
- * ready, and goes out while you move.
+ * The picture that's shown of the game you're on, sized to fit `most`, and once you've been on it a while the clip to play
+ * over it. `alone`: it has none.
  */
-export function Projector({ machine, picture, video, readout, iron, away, hidden }: { machine: string | null; picture: string | null | undefined; video?: string; readout?: Readout; iron: IronOptions; /** Moving. */ away: boolean; /** A panel's out. */ hidden: boolean }) {
+export function usePicture({ picture, video, still, most }: { picture: string | null | undefined; video?: string; /** Moving, or put away: no clip. */ still: boolean; most: { width: number; height: number } }): { shown: Shown | null; alone: boolean; playing: string | null; stop: () => void } {
   const [shown, setShown] = useState<Shown | null>(null)
-  const [top, setTop] = useState<number | null>(null)
   // As it was until the next is known, so nothing changes size as you go by.
   const [alone, setAlone] = useState(false)
   useEffect(() => {
@@ -51,7 +49,7 @@ export function Projector({ machine, picture, video, readout, iron, away, hidden
         if (!live) return
         setAlone(false)
         const { naturalWidth: w, naturalHeight: h } = image
-        const fit = Math.min(MOST.width / w, MOST.height / h)
+        const fit = Math.min(most.width / w, most.height / h)
         setShown({ url: picture, width: Math.round(w * fit), height: Math.round(h * fit), small: w <= 400 })
       },
       () => {
@@ -66,14 +64,24 @@ export function Projector({ machine, picture, video, readout, iron, away, hidden
   }, [picture])
 
   const [playing, setPlaying] = useState<string | null>(null)
-  const clip = iron.picture === 'video' && !away && !hidden && shown?.url === picture ? video : undefined
+  const clip = !still && shown?.url === picture ? video : undefined
   useEffect(() => {
     setPlaying(null)
     if (!clip) return
     const timer = setTimeout(() => setPlaying(clip), VIDEO_AFTER_MS)
     return () => clearTimeout(timer)
   }, [clip])
+  return { shown, alone, playing, stop: () => setPlaying(null) }
+}
 
+/**
+ * The right of the Iron Dude theme's list: the console as a hologram, throwing up a picture of the game you're on, with
+ * what's known of it beside. `picture`: null for none, undefined while that's not known; the last stays until the next is
+ * ready, and goes out while you move.
+ */
+export function Projector({ machine, picture, video, readout, iron, away, hidden }: { machine: string | null; picture: string | null | undefined; video?: string; readout?: Readout; iron: IronOptions; /** Moving. */ away: boolean; /** A panel's out. */ hidden: boolean }) {
+  const [top, setTop] = useState<number | null>(null)
+  const { shown, alone, playing, stop } = usePicture({ picture, video: iron.picture === 'video' ? video : undefined, still: away || hidden, most: MOST })
   const lit = !!shown && !away && !hidden && shown.url === picture
   const [left, right] = shown ? [MIDDLE - shown.width / 2, MIDDLE + shown.width / 2] : [0, 0]
   const lens = top === null ? null : HOLO_TOP + top + 8
@@ -94,7 +102,7 @@ export function Projector({ machine, picture, video, readout, iron, away, hidden
       {shown && (
         <div key={shown.url} className={`iron-picture${lit ? ' lit' : ''}${shown.small ? ' small' : ''}`} style={{ left, top: FOOT - shown.height, width: shown.width, height: shown.height }}>
           <img src={shown.url} alt="" />
-          {playing && <Clip url={playing} onEnd={() => setPlaying(null)} />}
+          {playing && <Clip url={playing} onEnd={stop} />}
           <i /> <i /> <i /> <i />
         </div>
       )}
@@ -116,7 +124,7 @@ export function Projector({ machine, picture, video, readout, iron, away, hidden
 }
 
 /** Its gameplay, over its picture once it's playing, without sound. */
-function Clip({ url, onEnd }: { url: string; onEnd: () => void }) {
+export function Clip({ url, onEnd }: { url: string; onEnd: () => void }) {
   const [on, setOn] = useState(false)
   const video = useRef<HTMLVideoElement>(null)
   // Let go of at once: a video left to be collected goes on holding its decoder.

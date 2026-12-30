@@ -11,9 +11,10 @@ import { OnScreenKeyboard } from './Keyboard'
 import { formatPlaytime } from './RecentCard'
 import { SignalPanes } from './SignalPanes'
 import { IronPanes } from './IronPanes'
+import { ToyPanes } from './ToyPanes'
 import { toast } from './Toast'
 import { useInk } from '../theme'
-import { installGame } from '../launch'
+import { installGame, startLaunch } from '../launch'
 
 // Start on a game or app: its cover and name, what's known of it (playtime, last play, size,
 // and a Steam game's achievements), beside its settings. A console game's: changing its name,
@@ -68,6 +69,13 @@ export const row = (label: string, detail: ReactNode, onClick: () => void, extra
   </button>
 )
 
+/** Starts a game from its own window, which closes. */
+function playFrom(id: string, title: string, close: () => void): void {
+  close()
+  const system = id.split(':')[0]
+  startLaunch('recent', id, title, `Can't launch ${title}`, system === 'shortcut' ? 'steam' : system)
+}
+
 /** The modal around a game: its cover, name and facts, beside its settings box. */
 export function GamePanel({
   id,
@@ -79,7 +87,8 @@ export function GamePanel({
   heading,
   error,
   children,
-  footer
+  footer,
+  play
 }: {
   /** A game's, for what's known of it (Signal and Iron Dude show that beside its settings). */
   id?: string
@@ -94,10 +103,13 @@ export function GamePanel({
   children?: ReactNode
   /** Below the settings box, outside it (a game's Playlists: its New playlist buttons). The panel's taller with one. */
   footer?: ReactNode
+  /** Starts the game, on its first page: Toybox has a button for it. */
+  play?: () => void
 }) {
   const ink = useInk()
   const signal = ink?.signal
   if (ink?.iron && id) return <IronPanes {...{ id, panel, title, cover, facts, heading, error, children, footer }} />
+  if (ink?.toy && id) return <ToyPanes {...{ id, toy: ink.toy, panel, title, cover, facts, heading, error, children, footer, play }} />
   if (signal && id) return <SignalPanes {...{ id, signal, panel, title, cover, facts, heading, error, children, footer }} />
   return (
     <div className="dialog-backdrop">
@@ -346,6 +358,7 @@ function SteamGame({ id, start, onClose }: { id: string; start: Start; onClose: 
       heading={step === 'playlists' ? 'Playlists' : 'Game settings'}
       error={error}
       footer={details && step === 'playlists' && <NewPlaylistButtons gameId={id} onNew={newPlaylist} />}
+      play={details && !details.notInstalled && step === 'menu' ? () => playFrom(id, details.title, onClose) : undefined}
     >
       {details &&
         (step === 'playlists' ? (
@@ -523,6 +536,7 @@ function Game({ id, card, start, onClose }: { id: string; card: HTMLElement; sta
       heading={step === 'emulator' ? 'Choose emulator' : step === 'playlists' ? 'Playlists' : step === 'match' ? 'Which game is it?' : 'Game settings'}
       error={error}
       footer={options && step === 'playlists' && <NewPlaylistButtons gameId={id} onNew={newPlaylist} />}
+      play={options && step === 'menu' ? () => playFrom(id, options.title, onClose) : undefined}
     >
       {options && (
         <>

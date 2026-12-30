@@ -33,7 +33,7 @@ function HomeSections({ data, onNavigate }: { data: HomeData; onNavigate: (scree
   const topTitle = played ? 'Recents' : 'Your games'
   const topKey = played ? 'recents' : 'your-games'
   return (
-    <div className="page">
+    <div className="page home-sections">
       <NavBar active="home" onNavigate={onNavigate} />
       <div className="page-viewport">
         <div className="page-scroll" {...scroll}>

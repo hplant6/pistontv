@@ -64,3 +64,74 @@ export function* edgesOf(points: Float32Array, index: Uint32Array, size: number,
   }
   return new Float32Array(lines)
 }
+
+/** The lines but for the smallest things' (lettering, pins), which would only be a blot: each run of joined lines at least `least` long, wide or tall. */
+export function withoutSmall(lines: Float32Array, size: number, least: number): Float32Array {
+  const count = lines.length / 6
+  const from = new Uint32Array(count).map((_, i) => i)
+  const top = (i: number): number => {
+    while (from[i] !== i) i = from[i] = from[from[i]]
+    return i
+  }
+  const ends = new Map<number, number>()
+  const grid = size * SAME || 1
+  for (let i = 0; i < count * 2; i++) {
+    const [x, y, z] = [0, 1, 2].map((k) => Math.round(lines[i * 3 + k] / grid) + 65536)
+    const key = x + y * 131072 + z * 17179869184
+    const other = ends.get(key)
+    if (other === undefined) ends.set(key, i >> 1)
+    else from[top(i >> 1)] = top(other)
+  }
+  const box = new Float32Array(count * 6).map((_, i) => (i % 6 < 3 ? Infinity : -Infinity))
+  for (let i = 0; i < count; i++) {
+    const b = top(i) * 6
+    for (let k = 0; k < 6; k++) {
+      const v = lines[i * 6 + k]
+      if (v < box[b + (k % 3)]) box[b + (k % 3)] = v
+      if (v > box[b + 3 + (k % 3)]) box[b + 3 + (k % 3)] = v
+    }
+  }
+  const kept: number[] = []
+  for (let i = 0; i < count; i++) {
+    const b = top(i) * 6
+    if (Math.max(box[b + 3] - box[b], box[b + 4] - box[b + 1], box[b + 5] - box[b + 2]) >= least) for (let k = 0; k < 6; k++) kept.push(lines[i * 6 + k])
+  }
+  return new Float32Array(kept)
+}
+
+/** The lines but for those packed side by side, which would only fill in: any with `CROWD` or more alongside, each no further than `near`. */
+export function withoutCrowds(lines: Float32Array, near: number): Float32Array {
+  const CROWD = 5
+  const count = lines.length / 6
+  const way = new Float32Array(count * 4)
+  const cells = new Map<string, number[]>()
+  const cell = (i: number, k: number): number => Math.floor((lines[i * 6 + k] + lines[i * 6 + 3 + k]) / 2 / near)
+  for (let i = 0; i < count; i++) {
+    const by = [0, 1, 2].map((k) => lines[i * 6 + 3 + k] - lines[i * 6 + k])
+    const long = Math.hypot(...by)
+    way.set([...by.map((v) => v / (long || 1)), long], i * 4)
+    // Only lines much longer than the gaps between them can fill in.
+    if (long < near * 4) continue
+    const key = [0, 1, 2].map((k) => cell(i, k)).join()
+    const there = cells.get(key)
+    if (there) there.push(i)
+    else cells.set(key, [i])
+  }
+  const kept: number[] = []
+  for (let i = 0; i < count; i++) {
+    let beside = 0
+    if (way[i * 4 + 3] >= near * 4) {
+      const [x, y, z] = [0, 1, 2].map((k) => cell(i, k))
+      for (let n = 0; n < 27 && beside < CROWD; n++) {
+        for (const o of cells.get([x + (n % 3) - 1, y + (Math.floor(n / 3) % 3) - 1, z + Math.floor(n / 9) - 1].join()) ?? []) {
+          if (o === i) continue
+          const same = Math.abs(way[i * 4] * way[o * 4] + way[i * 4 + 1] * way[o * 4 + 1] + way[i * 4 + 2] * way[o * 4 + 2])
+          const apart = Math.hypot(...[0, 1, 2].map((k) => (lines[i * 6 + k] + lines[i * 6 + 3 + k] - lines[o * 6 + k] - lines[o * 6 + 3 + k]) / 2))
+          if (same > 0.99 && apart <= near && ++beside === CROWD) break
+        }
+      }
+    }
+    if (beside < CROWD) for (let k = 0; k < 6; k++) kept.push(lines[i * 6 + k])
+  }
+  return new Float32Array(kept)
+}

@@ -5,6 +5,7 @@ import { useInk, useTabLayout } from '../theme'
 import { HoloConsole } from '../components/HoloConsole'
 import { ListView, type ListSelected } from './ListView'
 import { remember, remembered } from './sideLayout'
+import { toyColor } from '../toyColor'
 import { ConsoleSpin, useSpinningConsoles } from '../background/ConsoleSpin'
 import { PRODUCTS } from '../background/products'
 import { NavBar, type Screen } from '../components/NavBar'
@@ -48,6 +49,9 @@ function MoreTile({ id, label, isDefault, onOpen }: { id: Screen; label: string;
   const controller = CONTROLLERS[model]
   const hasModel = !!PRODUCTS[model]
   const spinning = useSpinningConsoles()
+  const toy = useInk()?.toy
+  // Toybox: in the color of the tab it opens.
+  const color = toy && toyColor(id, toy)
   const [focused, setFocused] = useState(false)
   const picked = focused && hasModel && !!spinning
   // The turning view is there (it lingers while it slides away)…
@@ -72,6 +76,7 @@ function MoreTile({ id, label, isDefault, onOpen }: { id: Screen; label: string;
       data-focusable=""
       {...(isDefault ? { 'data-focus-default': '' } : {})}
       data-more-tab={id}
+      data-toy={color}
       aria-label={label}
       onFocus={() => setFocused(true)}
       onBlur={() => setFocused(false)}
@@ -85,7 +90,7 @@ function MoreTile({ id, label, isDefault, onOpen }: { id: Screen; label: string;
       <span className="more-tile-head">{logo ? <img className="more-tile-logo" src={logo} alt="" /> : <span className="more-tile-name display">{label}</span>}</span>
       {hasModel && (
         <span className="more-tile-console">
-          {mounted && <ConsoleSpin tab={model} className="more-tile-spin" arrives={false} turnSeconds={TURN_SECONDS} onReady={() => setReady(true)} />}
+          {mounted && (color ? <HoloConsole tab={model} most={0.95} fine={2} color={color} className="more-tile-spin" onTop={() => setReady(true)} /> : <ConsoleSpin tab={model} className="more-tile-spin" arrives={false} turnSeconds={TURN_SECONDS} onReady={() => setReady(true)} />)}
         </span>
       )}
     </button>
@@ -123,7 +128,7 @@ function MoreStage({ tab, hidden }: { tab: Screen | null; hidden: boolean }) {
   return (
     <div className={`more-stage${hidden ? ' hidden' : ''}${ready || !PRODUCTS[model] || spinning === false ? ' ready' : ''}`}>
       {PRODUCTS[model] && spinning !== false ? (
-        ink?.iron ? <HoloConsole tab={model} most={1} className="iron-more" onTop={() => setReady(true)} /> : signal ? <LetterConsole tab={model} cols={150} rows={82} size={11} onReady={() => setReady(true)} /> : <ConsoleSpin key={shown} tab={model} className="more-stage-spin" motion="sway" onReady={() => setReady(true)} />
+        ink?.iron || ink?.toy ? <HoloConsole tab={model} most={1} className={ink.toy ? 'toy-more' : 'iron-more'} onTop={() => setReady(true)} /> : signal ? <LetterConsole tab={model} cols={150} rows={82} size={11} onReady={() => setReady(true)} /> : <ConsoleSpin key={shown} tab={model} className="more-stage-spin" motion="sway" onReady={() => setReady(true)} />
       ) : logo ? (
         <img className="more-stage-logo" src={logo} alt="" />
       ) : null}
@@ -198,7 +203,7 @@ export function More({ onNavigate }: { onNavigate: (screen: Screen) => void }) {
   }
 
   return (
-    <div className="page">
+    <div className="page home-sections">
       <NavBar active="more" onNavigate={onNavigate} />
       <div className="page-viewport">
         <div className="page-scroll" {...scroll}>

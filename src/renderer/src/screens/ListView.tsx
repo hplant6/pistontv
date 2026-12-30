@@ -22,7 +22,8 @@ import { LetterConsole } from '../components/LetterConsole'
 import { SignalArt } from '../components/SignalArt'
 import { IronScale } from '../components/IronFrame'
 import { IronWall } from '../components/IronWall'
-import { wallFor } from '../components/ironShape'
+import { tableFor, wallFor } from '../components/ironShape'
+import { ToyRibbon, ToyShow } from '../components/ToyParts'
 import { Projector, type Readout } from '../components/Projector'
 import { flipTabView, hasGrid, type TabLayout, useCoverStickers, useListArt, useInk } from '../theme'
 import { useDetailsState } from '../components/Spotlight'
@@ -94,7 +95,7 @@ export interface ListSelected {
   facts: string[]
   /** Its wide art (Signal draws it behind the list); null for none, undefined while that's not known. */
   wide?: string | null
-  /** For Iron Dude, which projects a picture of it and puts what's known of it beside that (undefined until known): the picture, its gameplay video, the facts for under its name and those by name. */
+  /** For Iron Dude and Toybox: the first projects a picture of it and puts what's known of it beside that (undefined until known): the picture, its gameplay video, the facts for under its name and those by name. */
   projected?: { picture: string | null | undefined; video?: string; facts: string[]; readout: Readout }
   /** The picture on the 3D case, if one shows. */
   cover?: string
@@ -209,7 +210,7 @@ export function ListView<T extends Entry>({ placeKey, tab, items, logo, consoleN
   // Its Cover grid: as many covers across as their shape leaves room for.
   const inkGrid = useMemo(() => (ink && grid && !rows ? inkCells(listShape(items.map((i) => shapeOf(i, tab)))) : null), [!!ink, grid, !rows, items, tab])
   // Iron Dude's is a wall, as many across as fit round you.
-  const wall = useMemo(() => (ink?.iron && grid && !rows ? wallFor(listShape(items.map((i) => shapeOf(i, tab)))) : null), [!!ink?.iron, grid, !rows, items, tab])
+  const wall = useMemo(() => ((ink?.iron || ink?.toy) && grid && !rows ? (ink.toy ? tableFor : wallFor)(listShape(items.map((i) => shapeOf(i, tab)))) : null), [!!ink?.iron, !!ink?.toy, grid, !rows, items, tab])
   const cols = wall?.cols ?? inkGrid?.cols ?? GRID_COLS
   const here = item ? keyOf(item) : ''
   const [restedOn, setRestedOn] = useState<string | null>(null)
@@ -471,7 +472,7 @@ export function ListView<T extends Entry>({ placeKey, tab, items, logo, consoleN
           <div className="list-head">
             {/* Keyed as an entry's: the same button when something comes into the list, so the cursor stays. */}
             <button key="title" ref={title} className="list-title" tabIndex={-1} data-focusable="" data-focus-default="" onFocus={() => setOwning(true)} onBlur={() => setOwning(false)}>
-              {ink ? <InkName name={lists.find((l) => l.id === list)?.name ?? consoleName} ink={ink} width={1740} height={400} most={ink.signal ? 132 : ink.iron ? 104 : 300} /> : (lists.find((l) => l.id === list)?.name ?? consoleName)}
+              {ink ? <InkName name={lists.find((l) => l.id === list)?.name ?? consoleName} ink={ink} width={1740} height={400} most={ink.signal ? 132 : ink.iron || ink.toy ? 104 : 300} /> : (lists.find((l) => l.id === list)?.name ?? consoleName)}
             </button>
             <div className="list-about">
               <p className="list-facts">{empty}</p>
@@ -498,22 +499,23 @@ export function ListView<T extends Entry>({ placeKey, tab, items, logo, consoleN
   // Cover grid's covers take the whole width in Ink: no console or box.
   const signal = ink?.signal
   const iron = ink?.iron
+  const toy = ink?.toy
   // Signal: its art's behind everything instead, but for More's machines.
-  const inkArt = !ink || (ink.scene && !grid && (!(signal || iron) || !!art))
+  const inkArt = !ink || (ink.scene && !grid && (!(signal || iron || toy) || !!art))
   // A film or a record: its cover, as you'd find it on a shelf (Henry 2026-12-30); a game: its fanart.
   const sleeve = selected.caseKind === 'media' || selected.caseKind === 'music' ? selected.cover : undefined
   const dotArt = sleeve ? sleeve : selected.wide === null ? (selected.media?.still ?? selected.cover ?? null) : selected.wide
   // A game with no art at all: its console, in letters (a film's or a record's: its tab's machine). Kept once it's there, so the next one doesn't start it again.
   if (signal && !grid && !art && dotArt === null) lastMachine.current = platformOf(item) ?? (selected.caseKind === 'music' || selected.caseKind === 'media' ? selected.caseKind : null)
   const machine = signal && !grid && !art && lastMachine.current && PRODUCTS[lastMachine.current] ? lastMachine.current : null
-  // Iron Dude: each game's console, or the tab's machine, projecting it.
-  if (iron && !grid && !art && !moving) {
+  // Iron Dude and Toybox: each game's console, or the tab's machine, projecting it.
+  if ((iron || toy) && !grid && !art && !moving) {
     const system = platformOf(item) ?? selected.caseKind
     projecting.current = PRODUCTS[system] ? system : PRODUCTS[tab] ? tab : null
   }
   const projected = selected.projected ?? { picture: selected.cover ?? selected.media?.still ?? null, facts: selected.facts, readout: undefined, video: undefined }
-  const factsShown = iron ? projected.facts : selected.facts
-  const inkWidth = iron ? (grid ? 1300 : 720) : signal ? (grid ? 1740 : 1000) : !inkArt ? 1740 : 940
+  const factsShown = iron || toy ? projected.facts : selected.facts
+  const inkWidth = toy ? (grid ? 1740 : 632) : iron ? (grid ? 1300 : 720) : signal ? (grid ? 1740 : 1000) : !inkArt ? 1740 : 940
   const favorites = items.filter((i) => i.favorite).length
   const place = lists.find((l) => l.id === list)?.name
   return (
@@ -522,6 +524,7 @@ export function ListView<T extends Entry>({ placeKey, tab, items, logo, consoleN
       {signal && !grid && !art && <SignalArt url={dotArt} own={signal.art === 'color'} />}
       {machine && <div className={`signal-machine${moving || dotArt !== null || panel ? ' away' : ''}`}><LetterConsole tab={machine} cols={104} rows={58} size={14} /></div>}
       {iron && !grid && !art && <Projector machine={projecting.current} picture={projected.picture} video={projected.video} readout={projected.readout} iron={iron} away={moving} hidden={!!panel} />}
+      {toy && !grid && !art && <ToyShow machine={projecting.current} picture={projected.picture} video={projected.video} readout={projected.readout} facts={projected.facts} favorite={!!item.favorite} toy={toy} away={moving} hidden={!!panel} />}
       {/* Everything on the left, as one: the lists' column pushes it over as it comes out. */}
       <div className="list-main">
         {/* List (Henry 2026-12-14): the console's logo and its model turning beside it stay top left, over the title, as
@@ -566,7 +569,7 @@ export function ListView<T extends Entry>({ placeKey, tab, items, logo, consoleN
               {/* A favourite says so first, in gold (Henry 2026-12-13: list view had no way to tell). */}
               {item.favorite && (
                 <span>
-                  <span className="list-fact list-favorite">★ Favourite</span>
+                  <span className="list-fact list-favorite">★ Favorite</span>
                   {factsShown.length > 0 && <><span className="list-fact-dot">{"  ·  "}</span><wbr /></>}
                 </span>
               )}
@@ -589,7 +592,7 @@ export function ListView<T extends Entry>({ placeKey, tab, items, logo, consoleN
             keyOf={keyOf}
             coverOf={coverOf}
           />
-        ) : wall && iron ? <IronWall items={items} at={at} wall={wall} keyOf={keyOf} coverOf={coverOf} pace={iron.pace} /> : inkGrid ? <InkGrid items={items} at={at} cells={inkGrid} keyOf={keyOf} coverOf={coverOf} /> : rows ? <CoverRows rows={rows} list={list} at={at} keyOf={keyOf} coverOf={coverOf} /> : grid ? <CoverGrid items={items} at={at} keyOf={keyOf} coverOf={coverOf} /> : ink ? <InkWheel items={items} at={at} keyOf={keyOf} colorOf={(entry) => (ink.color === 'system' && (systemColor(tab) ?? systemColor(platformOf(entry)))) || '#ffffff'} width={inkWidth} most={INK_MOST} ink={ink} /> : (
+        ) : wall && (iron || toy) ? <><IronWall items={items} at={at} wall={wall} keyOf={keyOf} coverOf={coverOf} pace={(iron ?? toy)!.pace} table={!!toy} />{toy && ink && <ToyRibbon name={item.title} ink={ink} facts={projected.facts} rating={projected.readout?.dial?.value} favorite={!!item.favorite} />}</> : inkGrid ? <InkGrid items={items} at={at} cells={inkGrid} keyOf={keyOf} coverOf={coverOf} /> : rows ? <CoverRows rows={rows} list={list} at={at} keyOf={keyOf} coverOf={coverOf} /> : grid ? <CoverGrid items={items} at={at} keyOf={keyOf} coverOf={coverOf} /> : ink ? <InkWheel items={items} at={at} keyOf={keyOf} colorOf={(entry) => (ink.color === 'system' && (systemColor(tab) ?? systemColor(platformOf(entry)))) || '#ffffff'} width={inkWidth} most={INK_MOST} ink={ink} /> : (
         <ol className="list-names" aria-label="Next">
           {near.map((next, n) => {
             const d = from + n - at
@@ -601,7 +604,7 @@ export function ListView<T extends Entry>({ placeKey, tab, items, logo, consoleN
               <li key={keyOf(next)} className="list-name" data-d={d < 0 ? 'past' : d === 0 ? 'title' : d > UPCOMING ? 'next' : 'row'} style={style}>
                 {next.title}
                 {next.favorite && (
-                  <span className="list-name-star" aria-label="Favourite">
+                  <span className="list-name-star" aria-label="Favorite">
                     ★
                   </span>
                 )}

@@ -48,12 +48,15 @@ Each tab shows its own console turning slowly in 3D: an arcade cabinet on Arcade
 - **Ink** is super minimal: plain black, with no backdrop or panels. It starts in **Cover grid**: the game's name runs across the top in its system's own color, and covers fill the width of the screen below, black and white except the one you're on. In the **List** layout, the names roll past like a wheel, the one you're on always large, and when you stop, its console, TV and box appear beside it. The top bar is just the name of the page you're on until you move up to it.
 - **Signal** is a red terminal. It starts in **List**, with the game you're on in solid red blocks and its art behind it in red dots. A game with no art shows its console instead, drawn in letters.
 - **Iron Dude** is a blue hologram display. It starts in **List**, with the console as a glowing wireframe that projects a picture or clip of the game you're on. **Cover grid** is a wall of blue covers curved around you, with the one you're on in full color in the middle. Press L2 there for lists and filters.
+- **Toybox** is a bright cartoon, with a color for each tab. It starts in **List**, with games as toy blocks and the console drawn in ink beside a picture or clip of the one you're on. **Cover grid** lays your covers out like stickers, the one you're on large in the middle with its name on a ribbon.
 
 Under **Ink options** you can make every name white instead of its system's color, set how fast lists roll, leave the console and box out, turn capitals off, and choose whether the covers you're not on are black and white. Ink keeps layouts of its own, so trying one there won't change how your other themes are laid out.
 
 Under **Signal options** you can show the art of the game you're on in its own colors, and set how fast lists roll. Signal keeps layouts of its own too.
 
 Under **Iron Dude options** you can project a gameplay video or a still picture, and set how fast lists and covers go by. Videos need clips you've scraped, and play without sound. If you turn off Spinning consoles, the wireframes go too. Iron Dude keeps layouts of its own as well.
+
+Under **Toybox options** you can choose one color for every page, show a gameplay video or a still picture, and set how fast lists and covers go by. Videos need clips you've scraped, and play without sound. Toybox keeps layouts of its own too.
 
 ### Layout
 

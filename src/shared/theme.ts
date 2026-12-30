@@ -9,7 +9,7 @@ import type { BackdropStyle } from './types'
 // Each theme keeps its own options (config.themeOptions[theme]), so switching themes and back
 // brings back what you'd set.
 
-export type ThemeId = 'pistontv' | 'slate' | 'ink' | 'signal' | 'irondude'
+export type ThemeId = 'pistontv' | 'slate' | 'ink' | 'signal' | 'irondude' | 'toybox'
 
 export type ThemeBase = 'black' | 'graphite'
 export type ThemeAccent = 'white' | 'blue' | 'mint' | 'amber' | 'rose'
@@ -199,6 +199,22 @@ export function ironOptions(saved: Partial<IronOptions> | undefined): IronOption
   return { picture: saved?.picture === 'still' ? 'still' : 'video', pace: saved?.pace === 'calm' ? 'calm' : 'quick' }
 }
 
+/** Toybox's options: a cartoon, each tab its own flat color, with consoles drawn in ink (Henry 2026-12-30). Built on Ink too (renderer toy.css). */
+export const TOY_COLORS = ['teal', 'red', 'blue', 'plum'] as const
+export type ToyColor = (typeof TOY_COLORS)[number]
+export interface ToyOptions {
+  /** Each tab its own color, or one for them all. */
+  color: 'tabs' | ToyColor
+  /** What's shown of the game you're on: its gameplay video, where it has one, or a picture. */
+  picture: 'video' | 'still'
+  pace: 'quick' | 'calm'
+}
+export const TOY_DEFAULT: ToyOptions = { color: 'tabs', picture: 'video', pace: 'quick' }
+export const TOY_LAYOUT = 'list'
+export function toyOptions(saved: Partial<ToyOptions> | undefined): ToyOptions {
+  return { color: TOY_COLORS.find((c) => c === saved?.color) ?? 'tabs', picture: saved?.picture === 'still' ? 'still' : 'video', pace: saved?.pace === 'calm' ? 'calm' : 'quick' }
+}
+
 /** Slate's options from what's saved: anything missing or no longer offered takes the default. */
 export function slateOptions(saved: Partial<ThemeOptions> | undefined): ThemeOptions {
   const out = { ...SLATE_DEFAULT }
@@ -213,6 +229,6 @@ export function slateOptions(saved: Partial<ThemeOptions> | undefined): ThemeOpt
 /**
  * Each theme's own backdrop, the one it starts with: pistonTV's Studio, Slate's Gradient Drift
  * (Henry 2026-12-09). Choosing a theme brings its backdrop along, but only when the backdrop in use
- * is still the old theme's own: one you picked yourself stays. (Ink, Signal and Iron Dude draw none.)
+ * is still the old theme's own: one you picked yourself stays. (Ink and the themes built on it draw none.)
  */
-export const THEME_BACKDROPS: Record<ThemeId, BackdropStyle> = { pistontv: 'studio', slate: 'drift', ink: 'studio', signal: 'studio', irondude: 'studio' }
+export const THEME_BACKDROPS: Record<ThemeId, BackdropStyle> = { pistontv: 'studio', slate: 'drift', ink: 'studio', signal: 'studio', irondude: 'studio', toybox: 'studio' }

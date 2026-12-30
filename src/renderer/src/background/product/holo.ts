@@ -4,15 +4,14 @@ import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js'
 import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js'
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js'
 import { reportContextLost } from '../gpuRecovery'
-import { pacer } from '../pace'
 import type { Product } from '../products'
-import { edgesOf } from './holoEdges'
-import { borrowConsole } from './scene'
+import { type Shape, shapeFor } from './shape'
+import { type Look, type Stand, type StandOptions, startStand } from './stand'
 
 // Consoles as holograms, for the Iron Dude theme: the same models as everywhere else (scene.ts), drawn as their own
 // lines over a faint see-through body, on a ringed stand. As with the turning consoles (spin.ts), every view draws with
-// one renderer kept for the session and copies its picture onto its own canvas, whose black adds nothing to what's
-// behind it (iron.css blends it).
+// one renderer kept for the session and copies its picture onto its own canvas, see-through
+// where nothing glows.
 
 /**
  * The picture with its glow, as see-through as it's dark. Not a black one blended in CSS: anything fading round it stops
@@ -59,79 +58,15 @@ function sharedRenderer(): Shared {
   return (shared = { renderer, composer, pass, width: 0, height: 0 })
 }
 
-/** A model as a hologram's drawn from: its faces and its lines, standing on the floor in the middle. */
-interface Shape {
-  body: THREE.BufferGeometry
-  lines: THREE.BufferGeometry
-  size: THREE.Vector3
-}
 /** Kept for next time: the last few, the most recent last. */
 const KEEP = 8
 const shapes = new Map<string, Promise<Shape>>()
 
-/** The most of a frame spent finding a model's lines, in ms. */
-const SLICE_MS = 5
 /** Faces that turn this much from each other have a line between them (degrees). */
 const ANGLE = 24
 
-async function spread<T>(work: Generator<void, T>): Promise<T> {
-  for (;;) {
-    const until = performance.now() + SLICE_MS
-    while (performance.now() < until) {
-      const step = work.next()
-      if (step.done) return step.value
-    }
-    await new Promise((done) => setTimeout(done, 0))
-  }
-}
-
-async function shapeFor(product: Product): Promise<Shape> {
-  const stand = new THREE.Group()
-  const { release } = await borrowConsole(stand, product)
-  // A handheld stands up, so its screen's seen.
-  if (product.spinTilt) stand.rotation.x = THREE.MathUtils.degToRad(product.spinTilt)
-  stand.updateMatrixWorld(true)
-  const box = new THREE.Box3().setFromObject(stand)
-  const size = box.getSize(new THREE.Vector3())
-  const middle = box.getCenter(new THREE.Vector3())
-  const meshes: THREE.Mesh[] = []
-  stand.traverse((o) => void ((o as THREE.Mesh).isMesh && o.visible && meshes.push(o as THREE.Mesh)))
-  const total = meshes.reduce((n, m) => n + m.geometry.getAttribute('position').count, 0)
-  const corners = meshes.reduce((n, m) => n + (m.geometry.index?.count ?? m.geometry.getAttribute('position').count), 0)
-  const [points, normals, index] = [new Float32Array(total * 3), new Float32Array(total * 3), new Uint32Array(corners)]
-  const at = new THREE.Vector3()
-  const turn = new THREE.Matrix3()
-  let [vertex, corner] = [0, 0]
-  for (const mesh of meshes) {
-    const position = mesh.geometry.getAttribute('position')
-    const normal = mesh.geometry.getAttribute('normal')
-    turn.getNormalMatrix(mesh.matrixWorld)
-    for (let i = 0; i < position.count; i++) {
-      at.fromBufferAttribute(position, i).applyMatrix4(mesh.matrixWorld)
-      points.set([at.x - middle.x, at.y - box.min.y, at.z - middle.z], (vertex + i) * 3)
-      if (!normal) continue
-      at.fromBufferAttribute(normal, i).applyMatrix3(turn).normalize()
-      normals.set([at.x, at.y, at.z], (vertex + i) * 3)
-    }
-    const own = mesh.geometry.index
-    const count = own?.count ?? position.count
-    for (let i = 0; i < count; i++) index[corner + i] = vertex + (own ? own.getX(i) : i)
-    vertex += position.count
-    corner += count
-  }
-  release()
-  const found = await spread(edgesOf(points, index, Math.max(size.x, size.y, size.z), ANGLE))
-  const body = new THREE.BufferGeometry()
-  body.setAttribute('position', new THREE.BufferAttribute(points, 3))
-  body.setAttribute('normal', new THREE.BufferAttribute(normals, 3))
-  body.setIndex(new THREE.BufferAttribute(index, 1))
-  const lines = new THREE.BufferGeometry()
-  lines.setAttribute('position', new THREE.BufferAttribute(found, 3))
-  return { body, lines, size }
-}
-
 function shapeOf(product: Product): Promise<Shape> {
-  const shape = shapes.get(product.model) ?? shapeFor(product)
+  const shape = shapes.get(product.model) ?? shapeFor(product, ANGLE)
   shapes.delete(product.model)
   shapes.set(product.model, shape)
   shape.catch(() => shapes.delete(product.model))
@@ -198,165 +133,39 @@ function pad(): THREE.Group {
   return group
 }
 
-const FOV = 26
-const FPS = 30
-/** The stand's rings, and the room a console has on it: out from the middle, and up. */
-const PAD = 0.92
-const REACH = 1
-/** How far below its middle the stand's near edge is seen. */
-const FRONT = 0.3
-/** Its front turned this far to one side, then a little either way, once every this many seconds. */
-const SWAY_BASE = 0.42
-const SWAY_REACH = 0.2
-const SWAY_SECONDS = 16
-const RISE_SECONDS = 0.9
-const FALL_SECONDS = 0.2
-
-export interface Holo {
-  /** Changes the console: the last goes down into the stand, and this one comes up. Null: none. */
-  show(product: Product | null): void
-  stop(): void
-  /** How tall it may be from now on, up to `most`: it grows or shrinks to that. */
-  room: (most: number) => void
-  /** Stops turning, and drawing, once what's wanted is up: for while a list rolls beside it. */
-  hold: (held: boolean) => void
-}
-
-/**
- * A stand with a console on it, drawn on `canvas` (sized by CSS). `most`: how tall a console may be, against the stand's
- * width (1.84). `onTop`: once one's up, where its top is, in px down the canvas.
- */
-export function startHolo(canvas: HTMLCanvasElement, { most, onTop, onError }: { most: number; onTop?: (y: number) => void; onError: (err: unknown) => void }): Holo {
-  const [width, height] = [canvas.clientWidth, canvas.clientHeight]
-  const scale = canvas.getBoundingClientRect().width / width || 1
-  const pixels = Math.min(1, scale * window.devicePixelRatio)
-  canvas.width = Math.round(width * pixels)
-  canvas.height = Math.round(height * pixels)
-  const target = canvas.getContext('2d')
-  if (!target) throw new Error('no 2D canvas')
-  sharedRenderer()
-
-  const scene = new THREE.Scene()
-  const camera = new THREE.PerspectiveCamera(FOV, width / height, 0.1, 50)
-  const stand = pad()
-  stand.scale.setScalar(PAD)
-  const turntable = new THREE.Group()
-  scene.add(stand, turntable)
+/** A console as a hologram on its stand, on `canvas` (sized by CSS). */
+export function startHolo(canvas: HTMLCanvasElement, options: StandOptions): Stand {
   const paint = materials()
-  // Near enough that the stand fills the width, or what stands on it the height.
-  const aim = new THREE.Vector3(0, (most - FRONT) / 2, 0)
-  const half = Math.tan(THREE.MathUtils.degToRad(FOV / 2))
-  const far = Math.max(1.41 / camera.aspect, (most + FRONT + 0.25) / 2) / half
-  camera.position.copy(aim).add(new THREE.Vector3(0, far * 0.17, far))
-  camera.lookAt(aim)
-  camera.updateMatrixWorld()
-
-  const still = matchMedia('(prefers-reduced-motion: reduce)').matches
-  let wanted: Product | null = null
-  let on: Product | null = null
-  let ready: { product: Product; shape: Shape } | null = null
-  let stopped = false
-  const show = (product: Product | null): void => {
-    if (wanted === product) return
-    wanted = product
-    if (!product) return
-    shapeOf(product).then((shape) => {
-      if (!stopped && wanted === product) ready = { product, shape }
-    }, onError)
-  }
-  /** How tall it may be just now, and the size that makes what's on the stand. */
-  let room = most
-  let tall = 0
-  let sizeTo: (room: number) => number = () => 1
-  const tellTop = (): void => {
-    const top = new THREE.Vector3(0, tall * sizeTo(room), 0).project(camera)
-    onTop?.(((1 - top.y) / 2) * height)
-  }
-  const place = ({ product, shape: { body, lines, size } }: { product: Product; shape: Shape }): void => {
-    turntable.clear()
-    const depth = new THREE.Mesh(body, paint.depth)
-    depth.renderOrder = -1
-    turntable.add(depth, new THREE.Mesh(body, paint.body), new THREE.LineSegments(lines, paint.lines))
-    // As far as it reaches to either side, turned as far as it goes.
-    const across = Math.max(...[-1, 0, 1].map((way) => SWAY_BASE + way * SWAY_REACH).map((a) => (size.x * Math.cos(a) + size.z * Math.sin(a)) / 2))
-    sizeTo = (room) => Math.min(REACH / across, room / size.y)
-    tall = size.y
-    turntable.scale.setScalar(sizeTo(room))
-    turntable.userData.face = product.spin?.face ?? 0
-    paint.tall.value = size.y
-    paint.rise.value = still ? 1 : 0
-    on = product
-    tellTop()
-  }
-
-  let away = false
-  const onBlur = (): void => void (away = true)
-  const onFocus = (): void => void (away = false)
-  window.addEventListener('blur', onBlur)
-  window.addEventListener('focus', onFocus)
-  let held = false
-  let drawn = false
-  let swayed = 0
-  let last: number | null = null
-  let raf = 0
-  const pace = pacer(FPS)
-  const frame = (now: number): void => {
-    raf = requestAnimationFrame(frame)
-    // Behind a game, or beside a list on the move: still, once what's wanted is there.
-    if (document.hidden || ((away || held) && drawn && on === wanted && paint.rise.value >= 1)) {
-      last = null
-      return
-    }
-    if (!pace(now)) return
-    const step = last === null ? 0 : Math.min((now - last) / 1000, 0.1)
-    last = now
-    if (on !== wanted) {
-      if (on && paint.rise.value > 0 && !still) paint.rise.value = Math.max(0, Math.min(1, paint.rise.value) - step / FALL_SECONDS)
-      else if (ready && ready.product === wanted) place(ready)
-      else if (on) {
-        turntable.clear()
-        on = null
-      }
-    } else if (paint.rise.value < 1.06) paint.rise.value += step / RISE_SECONDS
-    if (!still) swayed += step
-    if (on) {
-      const size = sizeTo(room)
-      const now = turntable.scale.x
-      turntable.scale.setScalar(still || Math.abs(size - now) < 0.002 ? size : now + (size - now) * (1 - Math.exp(-step * 9)))
-    }
-    turntable.rotation.y = ((turntable.userData.face as number | undefined) ?? 0) + SWAY_BASE + Math.sin((swayed / SWAY_SECONDS) * Math.PI * 2) * SWAY_REACH
-    stand.rotation.y = -swayed * 0.05
-    const s = sharedRenderer()
-    const { renderer, composer, pass } = s
-    if (renderer.getContext().isContextLost()) return
-    if (s.width !== canvas.width || s.height !== canvas.height) {
-      s.width = canvas.width
-      s.height = canvas.height
-      composer.setSize(s.width, s.height)
-      renderer.setSize(s.width, s.height, false)
-    }
-    pass.scene = scene
-    pass.camera = camera
-    composer.render()
-    target.clearRect(0, 0, canvas.width, canvas.height)
-    target.drawImage(renderer.domElement, 0, 0)
-    drawn = true
-  }
-  raf = requestAnimationFrame(frame)
-  return {
-    show,
-    hold: (next) => void (held = next),
-    room: (next) => {
-      if (next === room) return
-      room = next
-      if (on) tellTop()
+  const look: Look<Shape> = {
+    slope: 0.17,
+    front: 0.3,
+    across: 1.41,
+    reach: 1,
+    riseSeconds: 0.9,
+    turns: true,
+    stand: pad,
+    load: shapeOf,
+    put: (turntable, { body, lines, size }) => {
+      const depth = new THREE.Mesh(body, paint.depth)
+      depth.renderOrder = -1
+      turntable.add(depth, new THREE.Mesh(body, paint.body), new THREE.LineSegments(lines, paint.lines))
+      paint.tall.value = size.y
     },
-    stop: () => {
-      stopped = true
-      cancelAnimationFrame(raf)
-      window.removeEventListener('blur', onBlur)
-      window.removeEventListener('focus', onFocus)
-      stand.traverse((o) => (o as THREE.Line).geometry?.dispose())
+    rise: (risen) => void (paint.rise.value = risen),
+    draw: (scene, camera, width, height) => {
+      const s = sharedRenderer()
+      if (s.renderer.getContext().isContextLost()) return null
+      if (s.width !== width || s.height !== height) {
+        s.width = width
+        s.height = height
+        s.composer.setSize(width, height)
+        s.renderer.setSize(width, height, false)
+      }
+      s.pass.scene = scene
+      s.pass.camera = camera
+      s.composer.render()
+      return s.renderer.domElement
     }
   }
+  return startStand(canvas, look, options)
 }

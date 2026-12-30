@@ -29,18 +29,29 @@ const BELOW = 753
 export const ROW = 62
 /** How fast a name goes through the middle, in px a row. */
 const THROUGH = 215
+/** Where a list has its names: the middles of the large one and those just above and below it, and from each to the next beyond. */
+export interface Rows {
+  middle: number
+  above: number
+  below: number
+  row: number
+  through: number
+}
+const ROWS: Rows = { middle: MIDDLE, above: ABOVE, below: BELOW, row: ROW, through: THROUGH }
+/** Toybox's, a block round each name. */
+export const TOY_ROWS: Rows = { middle: 540, above: 402, below: 678, row: 94, through: 170 }
 
 /** A name's middle, `d` rows from the wheel's: even rows, running quicker through the wider gap round the large name with no jolt between. */
-export function placeAt(d: number): number {
+export function placeAt(d: number, { middle, above, below, row, through }: Rows = ROWS): number {
   const away = Math.abs(d)
-  const gap = d < 0 ? MIDDLE - ABOVE : BELOW - MIDDLE
-  const far = away >= 1 ? gap + (away - 1) * ROW : ((-2 * gap + THROUGH + ROW) * away + 3 * gap - 2 * THROUGH - ROW) * away * away + THROUGH * away
-  return MIDDLE + Math.sign(d) * far
+  const gap = d < 0 ? middle - above : below - middle
+  const far = away >= 1 ? gap + (away - 1) * row : ((-2 * gap + through + row) * away + 3 * gap - 2 * through - row) * away * away + through * away
+  return middle + Math.sign(d) * far
 }
 
 /** The names' middles once none runs into the next: the one nearest the wheel's middle keeps its place, and pushes the rest along. */
-export function spread(from: { d: number; tall: number }[], apart: number): number[] {
-  const at = from.map(({ d }) => placeAt(d))
+export function spread(from: { d: number; tall: number }[], apart: number, rows: Rows = ROWS): number[] {
+  const at = from.map(({ d }) => placeAt(d, rows))
   const nearest = from.reduce((best, { d }, i) => (Math.abs(d) < Math.abs(from[best].d) ? i : best), 0)
   const room = (i: number, j: number): number => (from[i].tall + from[j].tall) / 2 + apart
   for (let i = nearest - 1; i >= 0; i--) at[i] = Math.min(at[i], at[i + 1] - room(i, i + 1))

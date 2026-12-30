@@ -14,10 +14,11 @@ import { sunTimes, type SunTimes } from '../shared/sun'
 import type { AnyTab, AppDetails, AssistantKind, ClaudeLoginState, LocalServerFound, ConsoleTab, CustomTabId, LibraryTab, TabsShown, TabSystem, MediaChoice, MediaPlayback, MediaLibrary, MediaServer, MediaSort, PlaylistChoice, PlaylistPlace, SearchContext, GameOptions, SteamGameDetails, PlaceMatch, Playlist, TemperatureUnit, BackdropStyle, BrowseKind, ConsoleStatus, CustomBackdrop, DriveFolder, InstallOptions, MuseumShows, ScreensaverClockSpot, ScreensaverSources, ScreensaverStyle, BackdropTime, ClockCorners, ConsoleBackdropQuality, HomeData, LaunchKind, LayoutTab, VisualizerLook, CoverMotion, VisualizerPower, MusicKind, MusicVolume, PowerAction, RecentsTab, Settings, SteamLayout, TabArrangement, UpdateInfo, UpdateState, HideableTab, VoicePurpose, BugReportInput, TranslatorSettings, TvPatch, InkOptions,
   SignalOptions,
   IronOptions,
+  ToyOptions,
   ThemeId,
   ThemeOptions
 } from '../shared/types'
-import { inkOptions, ironOptions, signalOptions, slateOptions } from '../shared/theme'
+import { inkOptions, ironOptions, signalOptions, slateOptions, toyOptions } from '../shared/theme'
 import { clampLevel, LEVEL_FROM_VOLUME } from '../shared/musicLevel'
 import { configPath, loadConfig, recentsLayout, retireConsoleBackdrops, saveConfig, type Config } from './config'
 import * as media from './media/servers'
@@ -1054,12 +1055,12 @@ ipcMain.handle('battery:get', () => systemBattery())
 ipcMain.handle('system-stats:get', () => systemStats())
 ipcMain.handle('clock:get', async () => cleanClockCorners((await loadConfig()).clockCorners))
 ipcMain.handle('clock:set', (_event, corners: ClockCorners) => saveConfig({ clockCorners: cleanClockCorners(corners) }))
-const THEMES: ThemeId[] = ['pistontv', 'slate', 'ink', 'signal', 'irondude']
-ipcMain.handle('theme:get', async (): Promise<{ id: ThemeId; slate: ThemeOptions; ink: InkOptions; signal: SignalOptions; irondude: IronOptions; views?: Record<string, unknown> }> => {
+const THEMES: ThemeId[] = ['pistontv', 'slate', 'ink', 'signal', 'irondude', 'toybox']
+ipcMain.handle('theme:get', async (): Promise<{ id: ThemeId; slate: ThemeOptions; ink: InkOptions; signal: SignalOptions; irondude: IronOptions; toybox: ToyOptions; views?: Record<string, unknown> }> => {
   const config = await loadConfig()
   // 'graphite', then 'mono', were Slate's names while it was first built (2026-12-09, never released).
   const saved = config.theme === 'graphite' || config.theme === 'mono' ? 'slate' : config.theme
-  return { id: saved && THEMES.includes(saved) ? saved : 'pistontv', slate: slateOptions(config.themeOptions?.slate), ink: inkOptions(config.themeOptions?.ink), signal: signalOptions(config.themeOptions?.signal), irondude: ironOptions(config.themeOptions?.irondude), views: config.views }
+  return { id: saved && THEMES.includes(saved) ? saved : 'pistontv', slate: slateOptions(config.themeOptions?.slate), ink: inkOptions(config.themeOptions?.ink), signal: signalOptions(config.themeOptions?.signal), irondude: ironOptions(config.themeOptions?.irondude), toybox: toyOptions(config.themeOptions?.toybox), views: config.views }
 })
 ipcMain.handle('theme:setViews', (_event, views: Record<string, unknown>) => (views && typeof views === 'object' ? saveConfig({ views }) : undefined))
 ipcMain.handle('theme:set', (_event, id: ThemeId) => (THEMES.includes(id) ? saveConfig({ theme: id }) : undefined))
@@ -1070,6 +1071,7 @@ ipcMain.handle('theme:setSlate', (_event, options: ThemeOptions) =>
 ipcMain.handle('theme:setInk', (_event, options: InkOptions) => saveConfig((current) => ({ themeOptions: { ...current.themeOptions, ink: inkOptions(options) } })))
 ipcMain.handle('theme:setSignal', (_event, options: SignalOptions) => saveConfig((current) => ({ themeOptions: { ...current.themeOptions, signal: signalOptions(options) } })))
 ipcMain.handle('theme:setIron', (_event, options: IronOptions) => saveConfig((current) => ({ themeOptions: { ...current.themeOptions, irondude: ironOptions(options) } })))
+ipcMain.handle('theme:setToy', (_event, options: ToyOptions) => saveConfig((current) => ({ themeOptions: { ...current.themeOptions, toybox: toyOptions(options) } })))
 
 // No intro in screenshot runs (they want the page as it settles).
 ipcMain.handle('intro:get', async () => {

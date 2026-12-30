@@ -47,6 +47,28 @@
   src: url('./assets/fonts/Anton.woff2') format('woff2');
 }
 
+/* Toybox's lettering (toy.css): Chewy (Apache License 2.0) for names and titles, Sour Gummy (SIL Open Font License) for the rest, on the middle of their lines by their capitals. */
+@font-face {
+  font-family: 'Chewy';
+  font-weight: 400;
+  font-display: block;
+  ascent-override: 102%;
+  descent-override: 27%;
+  line-gap-override: 0%;
+  src: url('./assets/fonts/Chewy.ttf') format('truetype');
+}
+
+@font-face {
+  font-family: 'Sour Gummy';
+  font-weight: 100 900;
+  font-stretch: 100% 125%;
+  font-display: block;
+  ascent-override: 95%;
+  descent-override: 25%;
+  line-gap-override: 0%;
+  src: url('./assets/fonts/SourGummy.ttf') format('truetype');
+}
+
 /* Iron Dude's lettering (iron.css): Tektur, SIL Open Font License, on the middle of its line by its capitals. Its text is a little smaller, as it's wide. */
 @font-face {
   font-family: 'Tektur';
