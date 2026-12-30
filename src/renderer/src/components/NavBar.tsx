@@ -9,6 +9,8 @@ import type { CustomTabId } from '../../../shared/types'
 import { MORE_LABEL, tabLabel, type ListedTab } from '../../../shared/tabs'
 import { NowPlayingRow, useNowPlayingOpen } from './NowPlayingRow'
 import { THEME_CHANGED_EVENT, useInk } from '../theme'
+import { useBarAlone } from '../barAlone'
+import { useFlippingTabs } from '../tabFlip'
 import { drawnAt, drawnPlaces, goToPlace, layStrip, middleAt, nearestPlace, onStripDraw, placeLeft, setStrip, stripNow, useStrip } from '../tabStrip'
 
 /** What can be on screen: every tab, More, Settings, and two pages only a dev build has. */
@@ -28,6 +30,8 @@ const MUSIC_RETURN = 'data-music-return'
 export function NavBar({ active, onNavigate }: { active: Screen; onNavigate: (screen: Screen) => void }) {
   const [powerOpen, setPowerOpen] = useState(false)
   const ink = useInk()
+  const flipping = useFlippingTabs()
+  const alone = useBarAlone()
   // Tabs with nothing to show (no Steam, or no games for a console) are left out; the rest
   // sit in the bar or More, as arranged in Settings → Tabs. More's tab comes last, once
   // anything's in it, and is the one lit while you're on one of its tabs.
@@ -224,7 +228,7 @@ export function NavBar({ active, onNavigate }: { active: Screen; onNavigate: (sc
     onNavigate(id)
   }
 
-  // Beside the scrolling row's ends, as L1 and R1 go: the last tab, power, Settings, Home.
+  // Beside the scrolling row's ends, as L1 and R1 go: the last tab, power, Settings, Home. With neither button there, straight round.
   const GEAR = '.nav [aria-label="Settings"]'
   const POWER = '#power-button'
   const place = (v: number): string => `.nav [data-place="${v}"]`
@@ -261,8 +265,8 @@ export function NavBar({ active, onNavigate }: { active: Screen; onNavigate: (sc
         tabIndex={-1}
         aria-label={label}
         data-place={v}
-        data-nav-left={index === 0 ? GEAR : place(v - 1)}
-        data-nav-right={index === count - 1 ? POWER : place(v + 1)}
+        data-nav-left={index === 0 && !alone ? GEAR : place(v - 1)}
+        data-nav-right={index === count - 1 && !alone ? POWER : place(v + 1)}
         {...(mid || on ? { 'data-focusable': '' } : {})}
         data-select-sound="move"
         onFocus={() => goToPlace(v)}
@@ -277,10 +281,10 @@ export function NavBar({ active, onNavigate }: { active: Screen; onNavigate: (sc
   return (
     <>
       <ClockCorner side="left" />
-      {/* Ink: the page's name alone, the bar in its place once the cursor's in it. */}
+      {/* Ink: the page's name alone, the bar in its place while the cursor's in it or you're flipping through tabs. */}
       {ink && <p className="ink-here">{active === 'settings' ? 'Settings' : active === 'more' ? MORE_LABEL : tabLabel(active)}</p>}
       {/* Up from the second row goes to the tab above it. */}
-      <nav ref={navRef} className={`nav${open ? ' more-open' : ''}${rowFocused ? ' music-selecting' : ''}${arriving ? ' cursor-arriving' : ''}`} data-focus-direct="">
+      <nav ref={navRef} className={`nav${open ? ' more-open' : ''}${rowFocused ? ' music-selecting' : ''}${arriving ? ' cursor-arriving' : ''}${ink && flipping ? ' flipping' : ''}`} data-focus-direct="">
         {/* The bar's shade (Henry's design): lighter than the cards, filled from the top of the screen down
             to the upper curve, a soft shadow under it and a 1px edge. Under it a second, fainter layer that
             peeks out below and slides down to hold the second row (the music). */}
@@ -334,7 +338,7 @@ export function NavBar({ active, onNavigate }: { active: Screen; onNavigate: (sc
           </defs>
         </svg>
         <div className="nav-tabs" data-focus-memory="nav" onBlur={onLeave}>
-          {tab('settings', <GearIcon />, 'Settings', true)}
+          {!alone && tab('settings', <GearIcon />, 'Settings', true)}
           <div className={`nav-tab-list${scrolling ? ' nav-strip' : ''}`} ref={tabList}>
             {scrolling ? (
               <>
@@ -359,7 +363,7 @@ export function NavBar({ active, onNavigate }: { active: Screen; onNavigate: (sc
               ))}
             </div>
           )}
-          <span className="nav-power">
+          {!alone && <span className="nav-power">
             <button
               id="power-button"
               className={`nav-tab display nav-icon-tab${powerOpen ? ' open' : ''}`}
@@ -375,7 +379,7 @@ export function NavBar({ active, onNavigate }: { active: Screen; onNavigate: (sc
               <PowerIcon />
             </button>
             {powerOpen && <PowerMenu onClose={() => setPowerOpen(false)} />}
-          </span>
+          </span>}
         </div>
         {/* After the bar's tabs, so a screen with nothing in it starts on Settings, not here.
             B from it goes up to the bar's tab you're on. */}

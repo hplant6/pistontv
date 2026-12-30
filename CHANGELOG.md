@@ -9,7 +9,7 @@ groups of `- ` points. Collect changes under `## Unreleased` until then.
 ## Unreleased
 
 ### Added
-- **A new theme: Ink.** Plain black, with your games' names as big as they'll go. Stop on one and it turns its system's own color, and its console, TV and box appear beside it. Or pick its Cover grid: the name across the top, and black and white covers across the whole screen, only the one you're on in color. Settings → Theme.
+- **A new theme: Ink.** Plain black, with your games' names as big as they'll go. The one you're on runs across the top in its system's own color, over black and white covers, with only its own in color. Or pick its List: names that roll past like a wheel, and when you stop, that game's console, TV and box beside it. Settings → Theme.
 
 ## 2.0.0
 

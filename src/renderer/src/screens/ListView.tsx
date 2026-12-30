@@ -1,6 +1,7 @@
 import { type CSSProperties, type ReactNode, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { systemColor } from '../../../shared/systemColors'
 import { InkName } from '../components/InkName'
+import { InkWheel } from '../components/InkWheel'
 import { InkGrid, InkRows } from '../components/InkGrid'
 import { coverShape, inkCells, listShape } from '../components/inkShape'
 import { blankBoxAspect } from '../components/cardboardBox'
@@ -187,7 +188,7 @@ export function ListView<T extends Entry>({ placeKey, tab, items, logo, consoleN
   const item = items[at] ?? null
   const selected = useSelected(item, viewTab ?? tab)
   const title = useRef<HTMLButtonElement>(null)
-  // Ink: only names while the cursor's moving; stopped, the name grows into its system's color and its machine comes in.
+  // Ink: the machine's away while the cursor's moving, and comes in once it stops. The name's always large.
   const ink = useInk()
   // Its Cover grid: as many covers across as their shape leaves room for.
   const inkGrid = useMemo(() => (ink && grid && !rows ? inkCells(listShape(items.map((i) => shapeOf(i, tab)))) : null), [!!ink, grid, !rows, items, tab])
@@ -443,7 +444,7 @@ export function ListView<T extends Entry>({ placeKey, tab, items, logo, consoleN
           <div className="list-head">
             {/* Keyed as an entry's: the same button when something comes into the list, so the cursor stays. */}
             <button key="title" ref={title} className="list-title" tabIndex={-1} data-focusable="" data-focus-default="" onFocus={() => setOwning(true)} onBlur={() => setOwning(false)}>
-              {ink ? <InkName name={lists.find((l) => l.id === list)?.name ?? consoleName} letters={ink.letters} capitals={ink.capitals} width={1740} height={400} most={300} /> : (lists.find((l) => l.id === list)?.name ?? consoleName)}
+              {ink ? <InkName name={lists.find((l) => l.id === list)?.name ?? consoleName} capitals={ink.capitals} width={1740} height={400} most={300} /> : (lists.find((l) => l.id === list)?.name ?? consoleName)}
             </button>
             <div className="list-about">
               <p className="list-facts">{empty}</p>
@@ -508,7 +509,7 @@ export function ListView<T extends Entry>({ placeKey, tab, items, logo, consoleN
           >
             {/* Keyed, so a new entry's name fades in; the button itself stays (it has the cursor). */}
             {ink ? (
-              <InkName name={item.title} letters={ink.letters} capitals={ink.capitals} width={inkWidth} {...(grid ? { height: 190, most: 200 } : { height: 470, most: 400 })} />
+              <InkName name={item.title} capitals={ink.capitals} width={inkWidth} {...(grid ? { height: 190, most: 200 } : { height: INK_MOST, most: INK_MOST })} />
             ) : (
               <span key={keyOf(item)}>{item.title}</span>
             )}
@@ -542,7 +543,7 @@ export function ListView<T extends Entry>({ placeKey, tab, items, logo, consoleN
             keyOf={keyOf}
             coverOf={coverOf}
           />
-        ) : inkGrid ? <InkGrid items={items} at={at} cells={inkGrid} keyOf={keyOf} coverOf={coverOf} /> : rows ? <CoverRows rows={rows} list={list} at={at} keyOf={keyOf} coverOf={coverOf} /> : grid ? <CoverGrid items={items} at={at} keyOf={keyOf} coverOf={coverOf} /> : ink ? <InkNames items={items} at={at} keyOf={keyOf} moving={moving} beside={inkArt} /> : (
+        ) : inkGrid ? <InkGrid items={items} at={at} cells={inkGrid} keyOf={keyOf} coverOf={coverOf} /> : rows ? <CoverRows rows={rows} list={list} at={at} keyOf={keyOf} coverOf={coverOf} /> : grid ? <CoverGrid items={items} at={at} keyOf={keyOf} coverOf={coverOf} /> : ink ? <InkWheel items={items} at={at} keyOf={keyOf} colorOf={(entry) => (ink.color === 'system' && (systemColor(tab) ?? systemColor(platformOf(entry)))) || '#ffffff'} width={inkWidth} most={INK_MOST} ink={ink} /> : (
         <ol className="list-names" aria-label="Next">
           {near.map((next, n) => {
             const d = from + n - at
@@ -600,40 +601,29 @@ export function ListView<T extends Entry>({ placeKey, tab, items, logo, consoleN
       )}
       {/* The box and the video board, floating in 3D (BoxStage): put away while a panel's out. */}
       {inkArt && <div className="list-art">
-        {art ? art(item, !!panel) : (
+        <Still when={moving}>{art ? art(item, !!panel) : (
           <BoxStage cover={selected.cover} blankCase={selected.blankCase} title={item?.title} platform={selected.caseKind} year={selected.year} marquee={selected.marquee} noConsole={selected.noConsole} stickers={stickers} media={selected.media} soloBoard={selected.soloBoard} tvScene={selected.tvScene} inside={selected.inside}
             hidden={!!panel}
             compact={grid}
             onScene={setInScene}
           />
-        )}
+        )}</Still>
       </div>}
       {side}
     </div>
   )
 }
 
-/** Ink's names (ink.css): one size, sliding a row at a time while the cursor moves; stopped, the one you're on gives way to
-    its large name, with one either side left in sight. */
-const INK_ROW = 116
-const INK_AT = 454
-function InkNames<T extends Entry>({ items, at, keyOf, moving, beside }: { items: T[]; at: number; keyOf: (item: T) => string; moving: boolean; beside: boolean }) {
-  const first = Math.max(0, at - 4)
-  return (
-    <ol className={`ink-names${beside ? ' beside' : ''}`} aria-hidden="true">
-      {items.slice(first, at + 6).map((entry, n) => {
-        const d = first + n - at
-        const y = moving ? INK_AT + d * INK_ROW : d < 0 ? 112 + (d + 1) * INK_ROW : d > 0 ? 824 + (d - 1) * INK_ROW : INK_AT
-        const gone = moving ? d < -3 || d > 4 : Math.abs(d) !== 1
-        return (
-          <li key={keyOf(entry)} data-at={d === 0 ? '' : undefined} data-gone={gone ? '' : undefined} style={{ transform: `translateY(${y}px)` }}>
-            {entry.title}
-          </li>
-        )
-      })}
-    </ol>
-  )
+/** What's in it as it was, for as long as `when`: Ink's console and box are out of sight while you move, so each game's isn't
+    set up on the way past, which took frames from the names. */
+function Still({ when, children }: { when: boolean; children: ReactNode }) {
+  const was = useRef(children)
+  if (!when) was.current = children
+  return <>{was.current}</>
 }
+
+/** The tallest a name gets in Ink's list, leaving room for four more above and below. */
+const INK_MOST = 250
 
 /** Ink's foot: the list you're in and where you are in it; Home, whose lists are left and right of each other, names them all. */
 function InkFoot({ lists, list, at, count, every, hint }: { lists: FilterList[]; list: string; at: number; count: number; every: boolean; hint: string }) {

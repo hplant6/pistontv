@@ -5,7 +5,9 @@ import { LocationDialog, WEATHER_CHANGED_EVENT } from './LocationDialog'
 import { OPEN_UPDATE_EVENT } from './UpdateDialog'
 import { FilePicker } from './FilePicker'
 import { RemoveFileRow } from './RemoveBackdrop'
+import { PowerSettings } from './PowerMenu'
 import { toast } from './Toast'
+import { useBarAlone } from '../barAlone'
 import { focus } from '../input/focus'
 
 const UNITS: { id: TemperatureUnit; name: string; detail?: string }[] = [
@@ -14,8 +16,9 @@ const UNITS: { id: TemperatureUnit; name: string; detail?: string }[] = [
   { id: 'celsius', name: 'Celsius', detail: '°C' }
 ]
 
-/** Settings → General: where the weather is for, its units, the intro video and updates. */
+/** Settings → General: where the weather is for, its units, the intro video, updates and, when the top bar has no button for it, power. */
 export function GeneralSettings() {
+  const barAlone = useBarAlone()
   const [location, setLocation] = useState<LocationSettings | null>(null)
   const [picking, setPicking] = useState(false)
 
@@ -132,6 +135,8 @@ export function GeneralSettings() {
 
   return (
     <>
+      {/* First: it's what the top bar's button was for, so as near as can be. */}
+      {barAlone && <PowerSettings />}
       <div className="settings-group">
         <h3 className="settings-heading display">Weather</h3>
         <p className="settings-help">The town pistonTV shows the weather for, in the top bar and on the screensaver. It’s guessed until you choose one.</p>

@@ -1,4 +1,3 @@
-import type { InkLetters } from '../../../shared/theme'
 import { useEffect, useState } from 'react'
 import { styleFor, SLATE_STYLES, THEME_STYLES, type ThemeId, type ThemeOptions, type ThemeStyle } from '../../../shared/theme'
 import { SelectRow } from '../music/LookOptions'
@@ -72,15 +71,6 @@ const DENSITIES: Choices<'density'> = [
 const TITLES: Choices<'titles'> = [
   { id: 'always', name: 'Always' },
   { id: 'focused', name: 'Under the cursor' }
-]
-
-const INK_LETTERS: { id: InkLetters; name: string }[] = [
-  { id: 'anton', name: 'Anton' },
-  { id: 'fjalla', name: 'Fjalla One' },
-  { id: 'oswald', name: 'Oswald' },
-  { id: 'league', name: 'League Gothic' },
-  { id: 'barlow', name: 'Barlow' },
-  { id: 'shoulders', name: 'Big Shoulders' }
 ]
 
 const STICKERS: { on: boolean; name: string }[] = [
@@ -252,13 +242,10 @@ export function ThemeSettings() {
           <h3 className="settings-heading display">Ink options</h3>
           <p className="settings-help">Ink is always on plain black, so your backdrop and the picture behind Home’s games wait until you’re back on another theme. Its layouts are its own too: changing them here leaves the other themes’ as they are.</p>
           <div className="setting-list" data-focus-memory="settings-theme-ink">
-            <SelectRow name="Lettering" detail="The font of names and titles">
-              <RowSelect id="ink-letters" label="Font" value={ink.letters} options={INK_LETTERS} onPick={(letters) => setInk({ ...ink, letters })} />
-            </SelectRow>
             <SelectRow name="Name color" detail="The game you’re on, and highlights: each system’s own color, or white for all">
               <RowSelect id="ink-color" label="Name color" value={ink.color} options={[{ id: 'system', name: 'By system' }, { id: 'white', name: 'White' }]} onPick={(color) => setInk({ ...ink, color })} />
             </SelectRow>
-            <SelectRow name="When you stop on a game" detail="How soon its name grows and its console comes in">
+            <SelectRow name="Speed in lists" detail="How fast names roll by, and how soon the console and box come in">
               <RowSelect id="ink-pace" label="Speed" value={ink.pace} options={[{ id: 'quick', name: 'Quick' }, { id: 'calm', name: 'Calm' }]} onPick={(pace) => setInk({ ...ink, pace })} />
             </SelectRow>
             <ToggleRow label="Console and game box" detail={ink.scene ? 'In List, they appear beside the name' : 'In List, names only, set across the whole screen'} on={ink.scene} onToggle={() => setInk({ ...ink, scene: !ink.scene })} />

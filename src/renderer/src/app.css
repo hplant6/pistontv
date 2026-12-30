@@ -11212,6 +11212,8 @@ button {
 .terminal-host {
   flex: 1;
   min-height: 0;
+  /* The terminal's drawing never over the border. */
+  overflow: hidden;
   margin: 0 48px;
   padding: 16px 20px;
   border-radius: 18px;

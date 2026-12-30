@@ -9,7 +9,8 @@ import { CollectionGrid, PosterGrid } from '../components/CollectionGrid'
 import { NavBar, type Screen } from '../components/NavBar'
 import { SideBar, sideListId, type SideList } from '../components/SideBar'
 import { ListView, useGameSelected } from './ListView'
-import { isList, useTabLayout } from '../theme'
+import { isList, useInk, useTabLayout } from '../theme'
+import { InkEmpty } from '../components/InkEmpty'
 import { LibraryToolbar, type ToolbarMenu } from '../components/LibraryToolbar'
 import { TabCustomize } from '../components/TabCustomize'
 import { ArcadeExtrasPage, CombinedTabDialog, CustomTabPage } from '../components/CombinedTabs'
@@ -66,6 +67,7 @@ export function Library({ screen, load, empty, onFavorite, logos, onNavigate }: 
   const [tab, setTab] = useState<LibraryTab | null>(last?.tab ?? null)
   const bar = hasSideBar(screen)
   const layout = useTabLayout(screen)
+  const ink = useInk()
   const [playlists, setPlaylists] = useState<PlaylistRow[]>(last?.playlists ?? [])
   // In List the left bar's button opens the Filters instead (ListView), so the bar's state is left alone.
   const open = useSideBarOpen(screen, bar && !isList(layout))
@@ -397,6 +399,13 @@ export function Library({ screen, load, empty, onFavorite, logos, onNavigate }: 
   }
 
   const firstFilled = rows?.find((row) => row.items.length)?.id
+  if (ink && rows?.length === 0)
+    return (
+      <div className="page list-layout">
+        <NavBar active={screen} onNavigate={onNavigate} />
+        <InkEmpty name="No games yet" note={empty} />
+      </div>
+    )
 
   return (
     <div className="page">

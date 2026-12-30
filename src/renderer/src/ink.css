@@ -22,11 +22,11 @@
   --color-nav-hover: var(--ink);
   --color-focus-tint: rgb(var(--ink-rgb) / 0.16);
 
-  /* The lettering: its font, its size against Big Shoulders' (so capitals are one height in any), and how far its capitals
-     sit below the middle of a line. */
-  --ink-font: 'Big Shoulders';
-  --ink-scale: 1;
-  --ink-shift: -0.021em;
+  /* The lettering: Anton, its size against Big Shoulders' (the sizes below were set in it), and how far its capitals
+     sit off the middle of their line. */
+  --ink-font: 'Anton';
+  --ink-scale: 0.946;
+  --ink-shift: -0.006em;
   --font-display: var(--ink-font), 'Inter', sans-serif;
   /* One weight each: never smeared into a false bold. */
   font-synthesis: none;
@@ -47,39 +47,13 @@
   --color-panel: transparent;
   --color-panel-line: rgba(255, 255, 255, 0.14);
 
+  /* A window's own list: no card inside the card. */
+  --game-settings-fill: none;
+  --game-settings-solid: #0d0d0d;
+
   --nav-text: var(--ink-quiet);
   --nav-focus-text: #000000;
   --nav-focus-fill: #ffffff;
-}
-
-:root[data-ink-letters='fjalla'] {
-  --ink-font: 'Fjalla One';
-  --ink-scale: 0.963;
-  --ink-shift: -0.041em;
-}
-
-:root[data-ink-letters='anton'] {
-  --ink-font: 'Anton';
-  --ink-scale: 0.946;
-  --ink-shift: -0.006em;
-}
-
-:root[data-ink-letters='oswald'] {
-  --ink-font: 'Oswald';
-  --ink-scale: 1.0;
-  --ink-shift: 0.046em;
-}
-
-:root[data-ink-letters='league'] {
-  --ink-font: 'League Gothic';
-  --ink-scale: 1.083;
-  --ink-shift: -0.008em;
-}
-
-:root[data-ink-letters='barlow'] {
-  --ink-font: 'Barlow Condensed';
-  --ink-scale: 1.156;
-  --ink-shift: 0.048em;
 }
 
 .stage-ink {
@@ -108,6 +82,185 @@
 
 :root[data-theme='ink'] .dialog-panel button {
   border-radius: 6px;
+}
+
+/* Square-cornered all through: what the other themes make pills of. */
+:root[data-theme='ink']
+  :is(
+    .dialog-button, .control-button, .row-select, .control-cell, .files-group, .files-row, .files-action, .search-field, .search-consent,
+    .guide-article pre, .guide-tip, .guide-image, .playlist-action, .playlist-new, .media-tracks, .media-badge, .media-season, .media-skip,
+    .media-keys, .media-subs-loading, .claude-user, .claude-new, .claude-starter, .claude-approve, .claude-approve-btn, .claude-draft,
+    .claude-change-tab, .claude-review-side, .claude-review-item, .station-panel, .phone-upload, .volume-pop, .backdrop-choice, .nav-now,
+    .onboarding-command, .customize-nav, .customize-nav-item, .browser-address, .browser-search, .browser-forget, .terminal-host,
+    .terminal-key, .side-bar-sort-button, .game-cover, .art-progress, .setting-badge
+  ) {
+  border-radius: 6px;
+}
+
+/* A window's list sits on the window itself. */
+:root[data-theme='ink'] .game-settings,
+:root[data-theme='ink'] .dialog-panel > :is(.setting-list, .artwork-list) {
+  background: none;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+:root[data-theme='ink'] .game-settings {
+  padding: 0;
+}
+
+:root[data-theme='ink'] .game-title {
+  margin-top: 0;
+  font: 800 calc(64px * var(--ink-scale)) / 1.2 var(--font-display);
+  text-transform: var(--display-transform);
+}
+
+/* The choice you're on, in a window: solid in the color, its words black (a tint of it left them unreadable). */
+:root[data-theme='ink'] .dialog-panel .setting-row:focus,
+:root[data-theme='ink'] .dialog-panel .onboarding-nav .setting-row:focus,
+:root[data-theme='ink'] .dialog-panel > :is(.setting-list, .artwork-list):has(> :only-child) > :focus,
+:root[data-theme='ink'] .dialog-button:focus,
+:root[data-theme='ink'] .playlist-new:focus {
+  background: var(--ink);
+  color: #000;
+  outline: none;
+}
+
+:root[data-theme='ink'] :is(.dialog-panel .setting-row, .playlist-new):focus :is(.setting-name, .setting-detail, .setting-detail *, span, small) {
+  color: #000;
+}
+
+:root[data-theme='ink'] .dialog-panel .setting-row:focus .setting-detail {
+  opacity: 0.72;
+}
+
+:root[data-theme='ink'] .dialog-panel .setting-row:focus .radio {
+  border-color: #000;
+}
+
+:root[data-theme='ink'] .dialog-panel .setting-row.on:focus .radio {
+  background: radial-gradient(circle, #000 7.5px, transparent 8.3px);
+}
+
+:root[data-theme='ink'] .dialog-panel .setting-row:focus .toggle {
+  background: rgb(0 0 0 / 0.3);
+}
+
+:root[data-theme='ink'] .dialog-panel .setting-row.on:focus .toggle {
+  background: #000;
+}
+
+:root[data-theme='ink'] .dialog-panel .setting-row.on:focus .toggle-knob {
+  background: var(--ink);
+}
+
+/* Single buttons the same: a tint on a dark round button barely showed (the film player's, seen from the sofa). */
+:root[data-theme='ink']
+  :is(.media-button, .files-action, .search-mic, .claude-talk, .claude-new, .claude-approve-btn, .claude-stop, .station-down, .browser-forget, .terminal-key):focus {
+  border-color: transparent;
+  background: var(--ink);
+  color: #000;
+}
+
+/* Setting up and the tour: a page, so black. */
+:root[data-theme='ink'] .dialog-backdrop .dialog-panel.onboarding-panel.full-screen {
+  background: #000;
+  border-radius: 0;
+}
+
+/* The buttons' help: a black strip along the foot, nothing behind it showing through. */
+:root[data-theme='ink'] .controls-guide {
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 22px 40px 26px;
+  border-radius: 0;
+  background: #0d0d0d;
+  box-shadow: none;
+  backdrop-filter: none;
+  transform: translateY(20px);
+}
+
+:root[data-theme='ink'] .controls-guide.visible {
+  transform: none;
+}
+
+:root[data-theme='ink'] .playlist-new {
+  box-shadow: none;
+}
+
+/* Getting artwork: solid, nothing showing through. */
+:root[data-theme='ink'] .art-progress {
+  background: #1a1a1a;
+  backdrop-filter: none;
+}
+
+/* Opening or closing a game: its name as large as the lists', on black. */
+:root[data-theme='ink'] .launch-overlay {
+  z-index: 1000;
+  background: #000;
+}
+
+:root[data-theme='ink'] .launch-label {
+  max-width: 1740px;
+  font-size: calc(120px * var(--ink-scale));
+  line-height: 1.15;
+  text-align: center;
+}
+
+/* A message, and the volume: black on white. */
+:root[data-theme='ink'] :is(.toast, .volume-osd) {
+  border-radius: 6px;
+  background: #fff;
+  color: #000;
+  box-shadow: none;
+}
+
+:root[data-theme='ink'] .toast {
+  font-weight: 600;
+}
+
+:root[data-theme='ink'] .volume-osd .volume-icon {
+  color: #000;
+}
+
+:root[data-theme='ink'] .volume-osd .volume-track {
+  background: rgb(0 0 0 / 0.18);
+}
+
+:root[data-theme='ink'] .volume-osd .volume-fill {
+  background: #000;
+}
+
+/* A tab with nothing in it (InkEmpty.tsx). */
+.ink-nothing {
+  position: absolute;
+  left: 90px;
+  top: 0;
+  height: 1080px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 28px;
+}
+
+.ink-nothing h1 {
+  margin: 0;
+  font-family: var(--font-display);
+  color: var(--ink-rest);
+}
+
+.ink-nothing p {
+  margin: 0;
+  font: 500 26px/1.35 var(--font-body);
+}
+
+.ink-nothing .dialog-button {
+  margin-top: 16px;
+  font-family: var(--font-body);
+  font-weight: 600;
+  background: #242424;
 }
 
 /* Settings: its menu a column of words, no panel round it. */
@@ -142,7 +295,7 @@
   text-transform: none;
 }
 
-/* ---- Top bar: the page's name alone, until the cursor's in it ---- */
+/* ---- Top bar: the page's name alone, until the cursor's in it or you're flipping through tabs (tabFlip.ts) ---- */
 
 :root[data-theme='ink'] .nav .nav-shade {
   display: none;
@@ -160,15 +313,15 @@
 }
 
 /* Pages laid out as the other themes' (Sections, Settings) start nearer the edge. */
-:root[data-theme='ink'] .page:not(:has(.list-view)) {
+:root[data-theme='ink'] .page:not(:has(.list-view, .ink-nothing)) {
   --ink-left: 36px;
 }
 
-.page:not(:has(.list-view)) .clock-corner.right {
+.page:not(:has(.list-view, .ink-nothing)) .clock-corner.right {
   --ink-right: 36px;
 }
 
-.page:has(.nav.cursor-arriving, .nav-tabs :focus:not([data-waiting]), .power-menu) .ink-here {
+.page:has(.nav:is(.cursor-arriving, .flipping), .nav-tabs :focus:not([data-waiting]), .power-menu) .ink-here {
   opacity: 0;
 }
 
@@ -187,7 +340,7 @@
   transition: opacity 180ms ease-out;
 }
 
-:root[data-theme='ink'] .nav:is(.cursor-arriving, :has(.nav-tabs :focus:not([data-waiting]), .power-menu)) .nav-tabs {
+:root[data-theme='ink'] .nav:is(.cursor-arriving, .flipping, :has(.nav-tabs :focus:not([data-waiting]), .power-menu)) .nav-tabs {
   opacity: 1;
 }
 
@@ -200,6 +353,18 @@
 :root[data-theme='ink'] .nav-tabs .nav-tab.active:not(:focus) {
   color: #fff;
   background: none;
+}
+
+/* A bar that scrolls has only its tabs (barAlone.ts), so it runs on almost to the clock. (Set by the copy that's measured,
+   there whether or not they all fit, so the width can't change what fits.) */
+:root[data-theme='ink'] .nav-tabs:has(.nav-tab-sizer) {
+  --nav-strip: 1500px;
+}
+
+/* Flipping: the tab you've come to on the cursor's pill, unless names are going by with the button held (theirs has it). */
+:root[data-theme='ink'] .nav.flipping .nav-tabs:not(:has(:focus:not([data-waiting]), .passing)) .nav-tab.active {
+  color: var(--nav-focus-text);
+  background: var(--nav-focus-fill);
 }
 
 /* The clock where the page's margins are; the other corner is the page's name. */
@@ -225,23 +390,23 @@
   font-size: 18px;
 }
 
-/* ---- List: type while you move, the name and its machine when you stop ---- */
+/* ---- List: the name you're on always large, its machine when you stop ---- */
 
 :root[data-theme='ink'] .list-view {
-  --ink-in: 420ms;
+  --ink-in: 120ms;
 }
 
 :root[data-theme='ink'][data-ink-pace='calm'] .list-view {
-  --ink-in: 800ms;
+  --ink-in: 500ms;
 }
 
 .ink-list .list-head {
   left: var(--ink-left);
-  top: 232px;
+  top: 364px;
   bottom: auto;
-  height: 552px;
+  height: 350px;
   justify-content: center;
-  gap: 26px;
+  gap: 20px;
 }
 
 :root[data-theme='ink'] .list-title {
@@ -278,26 +443,16 @@
   color: var(--ink-quiet);
 }
 
-/* Moving: the head's away and the names are all there is. */
-.ink-list .list-title {
-  transform-origin: 0 50%;
-  transition: opacity var(--ink-in) ease-out, transform var(--ink-in) cubic-bezier(0.16, 1, 0.3, 1);
+/* The names are a wheel (InkWheel.tsx), which places, sizes and colors each from its own clock. The title itself is under
+   the large one, unseen: it has the cursor, and keeps the facts' place. */
+.ink-list:not(.ink-empty) .list-title .ink-name {
+  visibility: hidden;
 }
 
+/* One line's room, however much it says, so the large name stays on the wheel's middle. */
 .ink-list .list-about {
   animation: none;
-  transition: opacity 300ms ease-out calc(var(--ink-in) * 0.5);
-}
-
-.ink-list.moving .list-title {
-  opacity: 0;
-  transform: scale(0.6);
-  transition: none;
-}
-
-.ink-list.moving .list-about {
-  opacity: 0;
-  transition: none;
+  height: 35px;
 }
 
 .ink-names {
@@ -306,51 +461,30 @@
   margin: 0;
   padding: 0;
   list-style: none;
-  overflow: hidden;
   pointer-events: none;
-  /* The names running off either end fade out before the page's name and the foot. */
-  mask-image: linear-gradient(transparent 92px, #000 122px, #000 946px, transparent 982px);
+  /* Rolling off either end, gone before the page's name and the foot. */
+  mask-image: linear-gradient(transparent 88px, #000 116px, #000 962px, transparent 984px);
 }
 
 .ink-names li {
   position: absolute;
   left: var(--ink-left);
   top: 0;
-  max-width: 1740px;
-  /* Room for a small g's tail, with Capitals off. */
-  padding-bottom: 18px;
-  overflow: hidden;
-  text-overflow: ellipsis;
+}
+
+/* Each piece of a name grows from its left edge, on the middle of its line. */
+.ink-names li > span {
+  position: absolute;
+  left: 0;
+  top: calc(-0.5em - var(--ink-shift));
+  line-height: 1;
   white-space: nowrap;
-  font: 800 calc(104px * var(--ink-scale)) / 104px var(--font-display);
-  text-transform: var(--display-transform);
-  color: var(--ink-rest);
-  will-change: transform;
-  transition:
-    transform 220ms cubic-bezier(0.25, 0.8, 0.3, 1),
-    opacity 200ms ease-out,
-    color 120ms linear;
-}
-
-.ink-names li[data-at] {
-  color: #fff;
-}
-
-.ink-list:not(.moving) .ink-names li {
-  transition-duration: var(--ink-in), 260ms, 120ms;
-}
-
-.ink-names li[data-gone] {
-  opacity: 0;
-}
-
-.ink-list:not(.moving) .ink-names.beside li {
-  max-width: 940px;
+  transform-origin: 0 calc(0.5em + var(--ink-shift));
 }
 
 /* The console, TV and box: a beat after the name, gone at once as you move. */
 :root[data-theme='ink'] .list-art {
-  transition: opacity 700ms ease-out calc(var(--ink-in) + 120ms);
+  transition: opacity 700ms ease-out var(--ink-in);
 }
 
 :root[data-theme='ink'] .list-view:is(.moving, .with-lists, .with-filters) .list-art {
@@ -406,15 +540,6 @@
   left: var(--ink-left);
   bottom: calc(1080px - 364px);
   gap: 24px;
-}
-
-:root[data-theme='ink'] .list-grid .list-title {
-  transition: color 260ms ease-out;
-}
-
-:root[data-theme='ink'] .list-grid.moving .list-title {
-  color: #fff;
-  transition: none;
 }
 
 :root[data-theme='ink'] .list-grid :is(.list-about, .list-facts) {

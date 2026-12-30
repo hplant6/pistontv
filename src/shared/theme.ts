@@ -146,29 +146,27 @@ export const THEME_CHOICES: { [K in keyof ThemeOptions]: readonly ThemeOptions[K
 }
 
 /** Ink's options: black, large type, and the selected game's name in its system's color. */
-export type InkLetters = 'fjalla' | 'anton' | 'oswald' | 'league' | 'barlow' | 'shoulders'
 export interface InkOptions {
-  /** The font of the names and titles (ink.css; components/InkName.tsx sizes names in it). */
-  letters: InkLetters
   /** The selected name, and the highlights: its system's color, or white. */
   color: 'system' | 'white'
   /** The console, TV and box coming in beside a game you've stopped on. */
   scene: boolean
   capitals: boolean
-  /** How soon the name grows once you stop. */
+  /** How fast the list's names roll, and how soon the console and box come in. */
   pace: 'quick' | 'calm'
   /** Covers you're not on in black and white. */
   greyCovers: boolean
 }
-export const INK_DEFAULT: InkOptions = { letters: 'anton', color: 'system', scene: true, capitals: true, pace: 'quick', greyCovers: true }
+export const INK_DEFAULT: InkOptions = { color: 'system', scene: true, capitals: true, pace: 'calm', greyCovers: true }
 const INK_CHOICES: { [K in keyof InkOptions]: readonly InkOptions[K][] } = {
-  letters: ['fjalla', 'anton', 'oswald', 'league', 'barlow', 'shoulders'],
   color: ['system', 'white'],
   scene: [true, false],
   capitals: [true, false],
   pace: ['quick', 'calm'],
   greyCovers: [true, false]
 }
+/** How Ink lays tabs out unless you choose (Henry 2026-12-30). */
+export const INK_LAYOUT = 'grid'
 export function inkOptions(saved: Partial<InkOptions> | undefined): InkOptions {
   const out = { ...INK_DEFAULT }
   for (const key of Object.keys(INK_CHOICES) as (keyof InkOptions)[]) if ((INK_CHOICES[key] as readonly unknown[]).includes(saved?.[key])) (out as Record<string, unknown>)[key] = saved![key]

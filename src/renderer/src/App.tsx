@@ -282,10 +282,12 @@ export function App() {
       const current = screenRef.current
       // Only the tabs on show, in the bar's order then More, so L1/R1 skips empty ones. On one
       // of More's tabs, it steps on from More.
-      const order = tabOrder() as Screen[]
       const power = document.getElementById('power-button')
+      // A bar with no Settings or power button (barAlone.ts) goes straight round its tabs.
+      const order = (tabOrder() as Screen[]).filter((id) => power || id !== 'settings')
       const onPower = !!power && document.activeElement === power
-      const i = onPower ? (step > 0 ? -1 : order.length) : order.indexOf(inMore(current) ? 'more' : current)
+      const outside = onPower || (!power && current === 'settings')
+      const i = outside ? (step > 0 ? -1 : order.length) : order.indexOf(inMore(current) ? 'more' : current)
       const next = i + step
       if (power && !onPower && (next < 0 || next >= order.length)) {
         focus(power)

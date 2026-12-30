@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { INK_DEFAULT, type InkOptions, inkOptions, SLATE_DEFAULT, slateOptions, THEME_BACKDROPS, type ThemeHome, type ThemeId, type ThemeOptions } from '../../shared/theme'
+import { INK_DEFAULT, INK_LAYOUT, type InkOptions, inkOptions, SLATE_DEFAULT, slateOptions, THEME_BACKDROPS, type ThemeHome, type ThemeId, type ThemeOptions } from '../../shared/theme'
 
 // The app's look (Settings → Theme; the model is shared/theme.ts). The CSS side is tokens.css: :root is
 // pistonTV, and Slate is :root[data-theme='slate'] plus one attribute on <html> per option
@@ -81,20 +81,20 @@ export type ListArt = 'both' | 'video' | 'poster' | 'physical' | 'media' | 'scre
 const LIST_ARTS: ListArt[] = ['both', 'video', 'poster', 'physical', 'media', 'screenshot']
 
 /** tabViews: a tab's own layout, where it's been set apart from the default (tabLayout), by its screen id. */
-type State = { id: ThemeId; slate: ThemeOptions; ink: InkOptions; /** Ink's own layouts: it's made for List, whatever the other themes use. */ inkLayout?: TabLayout; inkViews?: Record<string, TabLayout>; pistonShelf?: boolean; shelfPicture?: ShelfPicture; tabLayout?: TabLayout; tabViews?: Record<string, TabLayout>; listArt?: ListArt; tabArts?: Record<string, ListArt>; coverStickers?: boolean; tabStickers?: Record<string, boolean> }
+type State = { id: ThemeId; slate: ThemeOptions; ink: InkOptions; /** Ink's own layouts, whatever the other themes use. */ inkLayout?: TabLayout; inkViews?: Record<string, TabLayout>; pistonShelf?: boolean; shelfPicture?: ShelfPicture; tabLayout?: TabLayout; tabViews?: Record<string, TabLayout>; listArt?: ListArt; tabArts?: Record<string, ListArt>; coverStickers?: boolean; tabStickers?: Record<string, boolean> }
 
 function remembered(): State {
   try {
     return stateFrom(JSON.parse(localStorage.getItem(STORE) ?? 'null') as Partial<State> | null)
   } catch {
-    return { id: 'pistontv', slate: slateOptions(undefined), ink: INK_DEFAULT }
+    return { id: 'pistontv', slate: slateOptions(undefined), ink: INK_DEFAULT, inkLayout: INK_LAYOUT }
   }
 }
 
 /** What's saved, with anything no longer offered left out. */
 function stateFrom(saved: Partial<State> | null): State {
   const picture = SHELF_PICTURES.find((p) => p === saved?.shelfPicture) ?? 'art'
-  return { id: saved?.id === 'slate' || saved?.id === 'ink' ? saved.id : 'pistontv', slate: slateOptions(saved?.slate), ink: inkOptions(saved?.ink), inkLayout: LAYOUTS.find((l) => l === saved?.inkLayout) ?? 'list', inkViews: tabViewsFrom(saved?.inkViews), pistonShelf: saved?.pistonShelf === true, shelfPicture: picture, tabLayout: LAYOUTS.find((l) => l === saved?.tabLayout) ?? 'sections', tabViews: tabViewsFrom(saved?.tabViews), listArt: LIST_ARTS.find((a) => a === saved?.listArt) ?? 'both', tabArts: tabArtsFrom(saved?.tabArts), coverStickers: saved?.coverStickers !== false, tabStickers: tabStickersFrom(saved?.tabStickers) }
+  return { id: saved?.id === 'slate' || saved?.id === 'ink' ? saved.id : 'pistontv', slate: slateOptions(saved?.slate), ink: inkOptions(saved?.ink), inkLayout: LAYOUTS.find((l) => l === saved?.inkLayout) ?? INK_LAYOUT, inkViews: tabViewsFrom(saved?.inkViews), pistonShelf: saved?.pistonShelf === true, shelfPicture: picture, tabLayout: LAYOUTS.find((l) => l === saved?.tabLayout) ?? 'sections', tabViews: tabViewsFrom(saved?.tabViews), listArt: LIST_ARTS.find((a) => a === saved?.listArt) ?? 'both', tabArts: tabArtsFrom(saved?.tabArts), coverStickers: saved?.coverStickers !== false, tabStickers: tabStickersFrom(saved?.tabStickers) }
 }
 
 function tabViewsFrom(saved: unknown): Record<string, TabLayout> {
@@ -151,10 +151,9 @@ const inkAttributes = (o: InkOptions): Record<string, string> => ({
   ghosts: 'off',
   grow: 'small',
   inkGrey: o.greyCovers ? 'on' : 'off',
-  inkPace: o.pace,
-  inkLetters: o.letters
+  inkPace: o.pace
 })
-const ATTRIBUTES = [...Object.keys(attributes(slateOptions(undefined))), 'inkGrey', 'inkPace', 'inkLetters']
+const ATTRIBUTES = [...Object.keys(attributes(slateOptions(undefined))), 'inkGrey', 'inkPace']
 
 /** All but the theme and Slate's options: how the tabs are laid out, their art and stickers. */
 function viewsOf({ id: _id, slate: _slate, ink: _ink, ...views }: State): Record<string, unknown> {

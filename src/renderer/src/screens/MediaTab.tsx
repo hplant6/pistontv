@@ -14,7 +14,8 @@ import { focus, focusContentDefault } from '../input/focus'
 import { HOME_CHANGED_EVENT } from './Settings'
 import { remember, remembered, SideGrid, useSideBarOpen } from './sideLayout'
 import { ListView, useMediaSelected } from './ListView'
-import { isList, useTabLayout } from '../theme'
+import { isList, useInk, useTabLayout } from '../theme'
+import { InkEmpty } from '../components/InkEmpty'
 
 // The Video tab, laid out as the game tabs are: its lists stacked down the page as sections, each
 // in the style chosen in its Customize window (Spotlight, Carousel or a grid), filled from every
@@ -91,6 +92,7 @@ export function MediaTab({ onNavigate }: { onNavigate: (screen: Screen) => void 
   // Playlists set to show here (Settings → Home → a playlist → Show on), their films and episodes.
   const [playlists, setPlaylists] = useState<PlaylistRow[]>([])
   const layout = useTabLayout('media')
+  const ink = useInk()
   // In List the left bar's button brings out the lists' panel instead (ListView): the bar's state is left alone.
   const open = useSideBarOpen(SCREEN, !isList(layout))
   const [selected, setSelected] = useState(() => remembered().lists[SCREEN] ?? 'continue')
@@ -319,6 +321,28 @@ export function MediaTab({ onNavigate }: { onNavigate: (screen: Screen) => void 
     }
   ]
 
+  const customize = customizing && (
+      <TabCustomize
+        tab={SCREEN}
+        label="Video"
+        pages={[{ id: 'sources', name: 'Sources', content: <VideoSources /> }]}
+        startPage={customizing === 'sources' ? 'sources' : undefined}
+        lists={all}
+        sections={sections}
+        onSections={(next) => {
+          setSavedSections(next)
+          void window.steamtv.tabSections.set(SCREEN, next)
+        }}
+        onPlaylistsChanged={() =>
+          window.steamtv.gamePlaylists
+            .forTab(SCREEN)
+            .then(setPlaylists)
+            .catch(() => undefined)
+        }
+        onClose={() => setCustomizing(false)}
+      />
+  )
+
   // List view (Settings → Theme → Layout → List), as the game tabs: the list chosen in the lists
   // panel, its Sort and Show in the filters, its poster on a DVD case. Once there's something to
   // list, and while the servers are asked (a slow one showed Sections meanwhile); with nothing, the tab as usual (its
@@ -346,28 +370,22 @@ export function MediaTab({ onNavigate }: { onNavigate: (screen: Screen) => void 
           menus={menus}
           onCustomize={() => setCustomizing('lists')}
         />
-      {customizing && (
-        <TabCustomize
-          tab={SCREEN}
-          label="Video"
-          pages={[{ id: 'sources', name: 'Sources', content: <VideoSources /> }]}
-          startPage={customizing === 'sources' ? 'sources' : undefined}
-          lists={all}
-          sections={sections}
-          onSections={(next) => {
-            setSavedSections(next)
-            void window.steamtv.tabSections.set(SCREEN, next)
-          }}
-          onPlaylistsChanged={() =>
-            window.steamtv.gamePlaylists
-              .forTab(SCREEN)
-              .then(setPlaylists)
-              .catch(() => undefined)
-          }
-          onClose={() => setCustomizing(false)}
-        />
-      )}
+      {customize}
       {showing && <MediaShowPage source={showing.source} id={showing.id} title={showing.title} onBack={closeShow} />}
+      </div>
+    )
+
+  // Ink's own page for a tab with nothing in it (Sections has its bar and Add videos, as in the other themes).
+  if (ink && isList(layout))
+    return (
+      <div className="page list-layout">
+        <NavBar active="media" onNavigate={onNavigate} />
+        <InkEmpty name="No videos yet" note="Add a folder of videos, or sign in to an Emby or Jellyfin server.">
+          <button className="dialog-button" tabIndex={-1} data-focusable="" data-focus-default="" onClick={() => setCustomizing('sources')}>
+            Add videos
+          </button>
+        </InkEmpty>
+        {customize}
       </div>
     )
 
@@ -447,27 +465,7 @@ export function MediaTab({ onNavigate }: { onNavigate: (screen: Screen) => void 
           )}
         </SideGrid>
       </div>
-      {customizing && (
-        <TabCustomize
-          tab={SCREEN}
-          label="Video"
-          pages={[{ id: 'sources', name: 'Sources', content: <VideoSources /> }]}
-          startPage={customizing === 'sources' ? 'sources' : undefined}
-          lists={all}
-          sections={sections}
-          onSections={(next) => {
-            setSavedSections(next)
-            void window.steamtv.tabSections.set(SCREEN, next)
-          }}
-          onPlaylistsChanged={() =>
-            window.steamtv.gamePlaylists
-              .forTab(SCREEN)
-              .then(setPlaylists)
-              .catch(() => undefined)
-          }
-          onClose={() => setCustomizing(false)}
-        />
-      )}
+      {customize}
       {showing && <MediaShowPage source={showing.source} id={showing.id} title={showing.title} onBack={closeShow} />}
     </div>
   )

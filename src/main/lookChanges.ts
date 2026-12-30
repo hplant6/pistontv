@@ -2,7 +2,7 @@ import { BACKDROP_TIMES, BACKDROPS, DIAMOND_COLORS, DOT_WAVE_COLORS, DOT_WAVE_SP
 import { clampLevel, LEVEL_FROM_VOLUME } from '../shared/musicLevel'
 import { COVER_MOTIONS, VISUALIZERS } from '../shared/musicLooks'
 import { CLOCK_SPOTS, MUSEUM_SHOWS, SCREENSAVER_DELAYS, SCREENSAVER_STYLES } from '../shared/screensaverChoices'
-import { SLATE_STYLES, slateOptions, styleFor, THEME_BACKDROPS, THEME_CHOICES, type ThemeId, type ThemeOptions } from '../shared/theme'
+import { INK_LAYOUT, SLATE_STYLES, slateOptions, styleFor, THEME_BACKDROPS, THEME_CHOICES, type ThemeId, type ThemeOptions } from '../shared/theme'
 import type { BackdropStyle, CustomBackdrop, HideableTab, MusicKind, MusicTrack } from '../shared/types'
 import { ChangeError, type Proposal } from './appChanges'
 import type { Config } from './config'
@@ -207,7 +207,7 @@ export function lookSettings(ctx: LookContext): LookSetting[] {
       name: 'Tabs’ layout',
       note: 'every tab without one of its own',
       choices: LAYOUTS,
-      read: (c) => String((themeOf(c) === 'ink' ? view(c).inkLayout ?? 'list' : view(c).tabLayout) ?? 'sections'),
+      read: (c) => String((themeOf(c) === 'ink' ? view(c).inkLayout ?? INK_LAYOUT : view(c).tabLayout) ?? 'sections'),
       write: (c, v) => ({ views: { ...view(c), [themeOf(c) === 'ink' ? 'inkLayout' : 'tabLayout']: String(v) } })
     },
     ...games.map(

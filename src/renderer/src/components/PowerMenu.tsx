@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { PowerAction } from '../../../shared/types'
 import { focus, useTrapClose } from '../input/focus'
+import { ActionRow } from './GooglePhotos'
 import { requestSleep } from './SleepPrompt'
 import { toast } from './Toast'
 
@@ -19,10 +20,52 @@ const CONFIRMED: Partial<Record<PowerAction, string>> = {
 }
 const CONFIRM_MS = 4000
 
+/** What each choice does, and which is waiting for its second press. `done`: one's been picked. */
+function usePowerChoices(done: () => void): { confirming: PowerAction | null; choose: (action: PowerAction) => void } {
+  const [confirming, setConfirming] = useState<PowerAction | null>(null)
+  useEffect(() => {
+    if (!confirming) return
+    const timer = setTimeout(() => setConfirming(null), CONFIRM_MS)
+    return () => clearTimeout(timer)
+  }, [confirming])
+
+  const choose = (action: PowerAction): void => {
+    if (CONFIRMED[action] && confirming !== action) {
+      setConfirming(action)
+      return
+    }
+    if (action === 'sleep') {
+      done()
+      requestSleep()
+      return
+    }
+    window.steamtv.power(action).then((ok) => {
+      if (!ok) toast("Couldn't do that from here")
+    })
+    done()
+  }
+  return { confirming, choose }
+}
+
+/** Settings → General → Power: the same choices as rows, while the top bar has no power button (barAlone.ts). */
+export function PowerSettings() {
+  const { confirming, choose } = usePowerChoices(() => undefined)
+  return (
+    <div className="settings-group">
+      <h3 className="settings-heading display">Power</h3>
+      <p className="settings-help">Leave pistonTV, or put this machine to sleep, restart it or turn it off.</p>
+      <div className="setting-list" data-focus-memory="settings-power">
+        {ITEMS.map((item) => (
+          <ActionRow key={item.action} label={item.label} detail={item.action === confirming ? CONFIRMED[item.action] : undefined} onSelect={() => choose(item.action)} />
+        ))}
+      </div>
+    </div>
+  )
+}
+
 /** The power icon's drop-down. Up/down and A inside it; B closes it. */
 export function PowerMenu({ onClose }: { onClose: () => void }) {
   const menu = useRef<HTMLDivElement>(null)
-  const [confirming, setConfirming] = useState<PowerAction | null>(null)
 
   const close = (): void => {
     onClose()
@@ -37,27 +80,7 @@ export function PowerMenu({ onClose }: { onClose: () => void }) {
   }, [])
   useTrapClose(close)
 
-  useEffect(() => {
-    if (!confirming) return
-    const timer = setTimeout(() => setConfirming(null), CONFIRM_MS)
-    return () => clearTimeout(timer)
-  }, [confirming])
-
-  const choose = (action: PowerAction): void => {
-    if (CONFIRMED[action] && confirming !== action) {
-      setConfirming(action)
-      return
-    }
-    if (action === 'sleep') {
-      close()
-      requestSleep()
-      return
-    }
-    window.steamtv.power(action).then((ok) => {
-      if (!ok) toast("Couldn't do that from here")
-    })
-    close()
-  }
+  const { confirming, choose } = usePowerChoices(close)
 
   return (
     <div className="power-menu" role="menu" ref={menu} data-focus-trap="">

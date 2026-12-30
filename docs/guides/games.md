@@ -25,6 +25,7 @@ If you'd rather have every tab in the bar than use More, set **Settings → Tabs
 - **L1 / R1** move one tab at a time. **Hold** one to run along the names; the tab you stop on opens.
 - With the cursor in the bar, **left and right** slide it and **A** opens a tab.
 - **Settings** is one press left of Home, and the power button one more.
+- In the **Ink** theme the bar is only your tabs. **Select** opens Settings, and sleep, restart and power off are in **Settings → General → Power**.
 - There's no More screen, so **B** from any tab goes Home, and **Settings → Tabs** has one list, **Tabs**, instead of two.
 
 Set it back to **Locked** and your nine tabs and More return.
