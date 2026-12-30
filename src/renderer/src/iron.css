@@ -1,0 +1,717 @@
+/*
+ * Iron Dude: the display inside a helmet (Settings → Theme; Henry 2026-12-30). Ice blue on near black, each console a
+ * hologram traced from its own model, amber for what's a measure of something. It's Ink (ink.css) with this over it:
+ * theme.ts puts data-theme='ink' and data-skin='iron' on <html>. Every arc and mark is either the frame or says something.
+ * Loaded after ink.css.
+ */
+
+:root[data-skin='iron'] {
+  --iron: #8feaff;
+  --iron-rgb: 143 234 255;
+  --iron-light: #eafcff;
+  --iron-quiet: #6fa9b8;
+  --iron-rest: #1f4552;
+  --iron-back: #01060a;
+  --iron-hot: #ffb65c;
+  --iron-on: #02141c;
+
+  --ink: var(--iron);
+  --ink-rgb: var(--iron-rgb);
+  --ink-quiet: var(--iron-quiet);
+  --ink-rest: #3d7486;
+  --ink-left: 96px;
+
+  --base-rgb: 1 6 10;
+  --color-base: var(--iron-back);
+  --color-text: #d8f8ff;
+
+  --ink-font: 'Tektur';
+  --ink-scale: 0.82;
+  --ink-shift: 0em;
+  --font-display: 'Tektur', 'Inter', sans-serif;
+  --font-clock: 'Tektur Text', 'Inter', sans-serif;
+  --font-body: 'Tektur Text', 'Inter', sans-serif;
+  --display-weight: 400;
+  --nav-weight: 400;
+  --clock-weight: 300;
+
+  --s0: var(--iron-back);
+  --s1: #04121a;
+  --s2: #071c26;
+  --s3: #0e303e;
+  --s1-tab: #04121a;
+  --panel-solid-faint: #071c26;
+  --color-panel-line: rgb(var(--iron-rgb) / 0.28);
+  --game-settings-solid: #04121a;
+
+  --nav-text: var(--iron-quiet);
+  --nav-focus-text: var(--iron-on);
+  --nav-focus-fill: var(--iron);
+  --iron-glow: 0 0 18px rgb(100 220 255 / 0.55);
+}
+
+:root[data-skin='iron'] :is(.stage-ink, .launch-overlay, .iron-window, .dialog-backdrop .dialog-panel.onboarding-panel.full-screen) {
+  background: radial-gradient(1200px 760px at 62% 56%, #08222e 0, #041019 45%, var(--iron-back) 100%);
+}
+
+.iron-lines {
+  position: absolute;
+  inset: 0;
+  width: 1920px;
+  height: 1080px;
+  fill: none;
+  stroke: var(--iron);
+  stroke-width: 1.5;
+  pointer-events: none;
+}
+
+:root[data-skin='iron'] .display:not(.clock-corner) {
+  font-weight: 400;
+}
+
+:root[data-skin='iron'] :is(.settings-pane .settings-heading, .game-title, .filter-heading) {
+  font-weight: 350;
+  font-stretch: semi-condensed;
+  color: var(--iron-light);
+}
+
+/* pistonTV's own logo keeps its colours (Henry 2026-12-30). */
+:root[data-skin='iron'] :is(.list-hint svg, .list-hint img) {
+  filter: grayscale(1) brightness(0.8) sepia(1) hue-rotate(150deg) saturate(2.4) brightness(1.15);
+}
+
+:root[data-skin='iron'] :is(.dialog-panel:not(.full-screen), .power-menu, .art-progress, .controls-guide) {
+  background: #04121af2;
+  box-shadow: inset 0 0 0 1px rgb(var(--iron-rgb) / 0.4), 0 0 60px rgb(70 205 255 / 0.16);
+}
+
+:root[data-skin='iron'] :is(.toast, .volume-osd) {
+  background: var(--iron);
+  color: var(--iron-on);
+}
+
+:root[data-skin='iron'] .volume-osd .volume-icon {
+  color: var(--iron-on);
+}
+
+:root[data-skin='iron'] .volume-osd .volume-fill {
+  background: var(--iron-on);
+}
+
+:root[data-skin='iron'] :is(.dialog-button, .row-select):not(:focus) {
+  color: var(--color-text);
+  background: rgb(var(--iron-rgb) / 0.07);
+  box-shadow: inset 0 0 0 1px rgb(var(--iron-rgb) / 0.32);
+}
+
+:root[data-skin='iron'] .filter-panel {
+  background: linear-gradient(90deg, #02090e 70%, #02090ef0);
+}
+
+:root[data-skin='iron'] .launch-label {
+  font-weight: 350;
+  font-stretch: semi-condensed;
+  color: var(--iron-light);
+  text-shadow: var(--iron-glow);
+}
+
+/* ---- Holograms (HoloConsole.tsx): their black adds nothing to what's behind ---- */
+
+.holo {
+  display: block;
+  mix-blend-mode: screen;
+  mask-image: linear-gradient(transparent, #000 40px, #000 calc(100% - 40px), transparent);
+  pointer-events: none;
+}
+
+.iron-launch {
+  width: 1100px;
+  height: 640px;
+}
+
+.iron-more {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 1000px;
+  height: 760px;
+  translate: -50% -50%;
+}
+
+/* ---- Top bar: in the middle, always there, the tab you're on a slanted block ---- */
+
+:root[data-skin='iron'] .ink-here {
+  display: none;
+}
+
+:root[data-skin='iron'] .nav-tabs {
+  left: 0;
+  right: 0;
+  margin: 0 auto;
+  opacity: 1;
+}
+
+:root[data-skin='iron'] :is(.nav, .clock-corner) {
+  z-index: 4;
+}
+
+:root[data-skin='iron'] .nav .nav-tabs .nav-tab {
+  border-radius: 0;
+  font: 400 25px/1.2 var(--font-body);
+}
+
+:root[data-skin='iron'] .nav-tabs .nav-tab.active:not(:focus) {
+  color: var(--iron-light);
+  background: rgb(var(--iron-rgb) / 0.16);
+  clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
+}
+
+:root[data-skin='iron'] :is(.nav-tabs .nav-tab:focus, .nav.flipping .nav-tabs:not(:has(:focus:not([data-waiting]), .passing)) .nav-tab.active) {
+  color: var(--nav-focus-text);
+  background: var(--nav-focus-fill);
+  clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
+}
+
+:root[data-skin='iron'] .clock-corner.right {
+  right: var(--ink-right, 84px);
+}
+
+/* ---- List: the names on a curve, and turned a little to face you ---- */
+
+:root[data-skin='iron'] .ink-list {
+  --names-left: 204px;
+}
+
+:root[data-skin='iron'] .ink-names {
+  transform: perspective(1500px) rotateY(13deg);
+  transform-origin: 96px 540px;
+  mask-image: linear-gradient(transparent 146px, #000 200px, #000 916px, transparent 960px);
+}
+
+:root[data-skin='iron'] .ink-names li {
+  left: var(--names-left);
+  color: var(--iron);
+}
+
+:root[data-skin='iron'] .ink-names li[data-on] {
+  color: var(--iron-light);
+  text-shadow: var(--iron-glow);
+}
+
+:root[data-skin='iron'] .ink-list .list-head {
+  left: var(--names-left);
+  transform: perspective(1500px) rotateY(13deg);
+  transform-origin: -108px 176px;
+}
+
+:root[data-skin='iron'] .ink-list.ink-empty .list-head {
+  transform: none;
+}
+
+:root[data-skin='iron'] .list-title {
+  color: var(--iron-light);
+}
+
+:root[data-skin='iron'] .ink-list.ink-empty .list-title {
+  color: var(--ink-rest);
+}
+
+:root[data-skin='iron'] .list-facts {
+  font: 400 25px/1.4 var(--font-body);
+  color: var(--iron);
+}
+
+:root[data-skin='iron'] .ink-list .list-facts {
+  max-width: 740px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+:root[data-skin='iron'] :is(.list-favorite, .list-cover-star, .ink-cover .list-cover-star) {
+  color: var(--iron-hot);
+}
+
+:root[data-skin='iron'] .ink-foot {
+  color: var(--iron-quiet);
+  font-weight: 400;
+}
+
+:root[data-skin='iron'] :is(.ink-foot [data-on], .ink-rows section[data-on] h3) {
+  color: var(--color-text);
+}
+
+:root[data-skin='iron'] .ink-rows h3 {
+  color: var(--iron-quiet);
+}
+
+.iron-place {
+  stroke: var(--iron-hot);
+  transition: transform 260ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+/* ---- The projector (Projector.tsx) ---- */
+
+.iron-projector {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  transition: opacity 220ms ease-out;
+}
+
+.iron-projector.hidden {
+  opacity: 0;
+}
+
+/* Home's rows reach the foot of the screen: it'd show between their covers. */
+:root[data-skin='iron'] body:has(.ink-rows) .iron-foot {
+  display: none;
+}
+
+.iron-holo {
+  position: absolute;
+  left: 640px;
+  top: 162px;
+  width: 1180px;
+  height: 858px;
+}
+
+.iron-beam {
+  animation: iron-beam 260ms ease-out;
+}
+
+@keyframes iron-beam {
+  from {
+    opacity: 0;
+  }
+}
+
+.iron-picture {
+  position: absolute;
+  opacity: 0;
+  box-shadow: 0 0 50px rgb(80 210 255 / 0.35);
+  transition: opacity 90ms ease-out;
+}
+
+.iron-picture.lit {
+  opacity: 1;
+  animation: iron-open 280ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+/* Thrown up from the console: it opens from its foot. */
+@keyframes iron-open {
+  from {
+    opacity: 0;
+    transform: scaleY(0.03);
+    transform-origin: 50% 100%;
+  }
+  to {
+    transform: none;
+    transform-origin: 50% 100%;
+  }
+}
+
+.iron-picture :is(img, video) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.iron-picture.small :is(img, video) {
+  image-rendering: pixelated;
+}
+
+.iron-picture video {
+  opacity: 0;
+  transition: opacity 260ms ease-out;
+}
+
+.iron-picture video.on {
+  opacity: 1;
+}
+
+/* Light, in lines. */
+.iron-picture::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 1px solid rgb(var(--iron-rgb) / 0.6);
+  background: linear-gradient(rgb(60 200 255 / 0.1), rgb(60 200 255 / 0.1)), repeating-linear-gradient(0deg, rgb(0 20 30 / 0.2) 0 1px, transparent 1px 3px);
+}
+
+/* Its four corners. */
+.iron-picture i {
+  position: absolute;
+  width: 54px;
+  height: 54px;
+  border: 0 solid var(--iron);
+}
+
+.iron-picture i:nth-of-type(1) {
+  left: -16px;
+  top: -16px;
+  border-width: 3px 0 0 3px;
+}
+
+.iron-picture i:nth-of-type(2) {
+  right: -16px;
+  top: -16px;
+  border-width: 3px 3px 0 0;
+}
+
+.iron-picture i:nth-of-type(3) {
+  right: -16px;
+  bottom: -16px;
+  border-width: 0 3px 3px 0;
+}
+
+.iron-picture i:nth-of-type(4) {
+  left: -16px;
+  bottom: -16px;
+  border-width: 0 0 3px 3px;
+}
+
+.iron-readout {
+  position: absolute;
+  right: 84px;
+  top: 220px;
+  width: 260px;
+  transform: perspective(1500px) rotateY(-15deg);
+  transform-origin: 100% 320px;
+  transition: opacity 200ms ease-out;
+}
+
+.iron-readout.away {
+  opacity: 0;
+  transition-duration: 90ms;
+}
+
+:is(.iron-readout, .iron-window-facts) dl {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 26px;
+}
+
+.iron-readout dl {
+  text-align: right;
+}
+
+:is(.iron-readout, .iron-window-facts) dt {
+  font: 400 22px/1.3 var(--font-body);
+  color: var(--iron-quiet);
+}
+
+:is(.iron-readout, .iron-window-facts) dd {
+  margin: 0;
+  font: 300 34px/1.2 var(--font-body);
+  color: #d8f8ff;
+}
+
+.iron-dial {
+  position: relative;
+  width: 200px;
+  height: 200px;
+}
+
+.iron-readout .iron-dial {
+  margin: 0 -8px 36px auto;
+}
+
+.iron-dial svg {
+  fill: none;
+  stroke: var(--iron);
+  stroke-width: 1.5;
+}
+
+.iron-dial .iron-dial-share {
+  stroke: var(--iron-hot);
+  stroke-dasharray: 1;
+  animation: iron-dial 700ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+@keyframes iron-dial {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+.iron-dial p {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font: 400 20px/1.2 var(--font-body);
+  color: var(--iron-quiet);
+}
+
+.iron-dial strong {
+  font: 300 38px/1.1 var(--font-body);
+  color: var(--iron-light);
+}
+
+/* ---- Cover grid: a wall of covers round you (IronWall.tsx) ---- */
+
+.iron-wall {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  mask-image: linear-gradient(transparent 118px, #000 150px, #000 900px, transparent 960px);
+}
+
+.iron-wall ol {
+  position: absolute;
+  left: 960px;
+  top: 470px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  transform-style: preserve-3d;
+  transform: perspective(1150px) translateZ(1130px);
+}
+
+.iron-wall li {
+  position: absolute;
+  --near: 0;
+  outline: 1px solid rgb(var(--iron-rgb) / 0.55);
+}
+
+.iron-wall li :is(canvas, img) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* In its own colors as it comes to the middle. */
+.iron-wall li img {
+  opacity: var(--near);
+}
+
+.iron-wall li::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  opacity: var(--near);
+  outline: 1px solid var(--iron-hot);
+  box-shadow: 0 0 34px rgb(255 182 92 / 0.4);
+}
+
+/* The name's place, whatever's behind it. */
+.iron-wall::after {
+  content: '';
+  position: absolute;
+  left: 260px;
+  top: 660px;
+  width: 1400px;
+  height: 300px;
+  background: radial-gradient(closest-side, rgb(1 8 13 / 0.94) 40%, transparent);
+}
+
+.iron-no-cover {
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  padding: 14px;
+  overflow: hidden;
+  font: 400 22px/1.2 var(--font-body);
+  color: var(--iron);
+  background: var(--s2);
+}
+
+:root[data-skin='iron'] .list-grid:not(.list-rows) .list-head {
+  left: 160px;
+  right: 160px;
+  top: 726px;
+  bottom: auto;
+  z-index: 2;
+  height: 190px;
+  justify-content: flex-start;
+  align-items: center;
+  gap: 14px;
+  text-align: center;
+}
+
+:root[data-skin='iron'] .list-grid:not(.list-rows):not(.ink-empty) .list-title {
+  text-align: center;
+  text-shadow: var(--iron-glow);
+}
+
+:root[data-skin='iron'] .list-grid:not(.list-rows) :is(.list-about, .list-facts) {
+  max-width: 1600px;
+  text-align: center;
+}
+
+:root[data-skin='iron'] .list-grid:not(.list-rows) .ink-foot {
+  left: var(--ink-left);
+  top: 994px;
+}
+
+:root[data-skin='iron'] .list-grid:not(.list-rows) .ink-foot .list-hint {
+  display: flex;
+}
+
+/* Home's rows: covers in blue but the one you're on. */
+:root[data-skin='iron'] .ink-cover canvas {
+  display: block;
+  opacity: 0.8;
+}
+
+:root[data-skin='iron'] .ink-rows section:not([data-on]) canvas {
+  opacity: 0.45;
+}
+
+:root[data-skin='iron'] .ink-cover canvas + img {
+  display: none;
+}
+
+:root[data-skin='iron'] li[data-on] > .ink-cover img {
+  outline: 2px solid var(--iron-hot);
+  outline-offset: 5px;
+  box-shadow: 0 0 40px rgb(255 182 92 / 0.35);
+}
+
+:root[data-skin='iron'] .ink-no-cover {
+  color: var(--iron);
+  background: var(--s2);
+  box-shadow: inset 0 0 0 1px rgb(var(--iron-rgb) / 0.4);
+}
+
+/* ---- A game's window (IronPanes.tsx) ---- */
+
+.iron-window {
+  animation: none;
+}
+
+.iron-panes {
+  position: relative;
+  flex: none;
+  width: 1920px;
+  height: 1080px;
+}
+
+.iron-side {
+  position: absolute;
+  left: 96px;
+  top: 96px;
+  bottom: 72px;
+  width: 600px;
+  display: flex;
+  flex-direction: column;
+}
+
+.iron-side h2 {
+  flex: none;
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  /* Room for its glow, and a g's tail. */
+  margin: -20px;
+  padding: 20px 20px 24px;
+  font: 400 70px/1.08 var(--font-display);
+  font-stretch: semi-condensed;
+  color: var(--iron-light);
+  text-shadow: var(--iron-glow);
+}
+
+.iron-known {
+  margin: 14px 0 0;
+  flex: none;
+  font: 400 25px/1.35 var(--font-body);
+  white-space: pre-wrap;
+  color: var(--iron);
+}
+
+:is(.iron-side, .iron-story) h3 {
+  margin: 40px 0 12px;
+  flex: none;
+  font: 400 22px/1.3 var(--font-body);
+  color: var(--iron-quiet);
+}
+
+:root[data-skin='iron'] .iron-side .game-settings {
+  flex: 0 1 auto;
+  min-height: 0;
+  gap: 0;
+  border-top: 1px solid rgb(var(--iron-rgb) / 0.4);
+}
+
+:root[data-skin='iron'] .iron-side .setting-row {
+  flex-wrap: wrap;
+  height: auto;
+  min-height: 70px;
+  padding: 13px 24px;
+  row-gap: 0;
+  line-height: 1.3;
+  background: none;
+  transform: none;
+  scale: none;
+  border-radius: 0;
+}
+
+:root[data-skin='iron'] .iron-side .setting-row:focus {
+  color: var(--iron-on);
+  background: var(--iron);
+  outline: none;
+}
+
+:root[data-skin='iron'] .iron-side .setting-row:focus :is(span, small) {
+  color: var(--iron-on);
+}
+
+.iron-window-holo {
+  position: absolute;
+  left: 690px;
+  top: 90px;
+  width: 940px;
+  height: 720px;
+}
+
+.iron-window-cover {
+  position: absolute;
+  right: 84px;
+  bottom: 84px;
+  max-width: 230px;
+  max-height: 230px;
+  box-shadow: 0 0 40px rgb(80 210 255 / 0.3);
+}
+
+.iron-window-facts {
+  position: absolute;
+  right: 84px;
+  top: 110px;
+  width: 250px;
+}
+
+.iron-window-facts .iron-dial {
+  margin: 0 0 28px -16px;
+}
+
+.iron-story {
+  position: absolute;
+  left: 780px;
+  top: 800px;
+  width: 780px;
+}
+
+.iron-story h3 {
+  margin-top: 0;
+}
+
+.iron-story p {
+  margin: 0;
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 5;
+  font: 300 25px/1.4 var(--font-body);
+  color: #c8f4ff;
+}

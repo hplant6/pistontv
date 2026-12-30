@@ -2,7 +2,7 @@ import { BACKDROP_TIMES, BACKDROPS, DIAMOND_COLORS, DOT_WAVE_COLORS, DOT_WAVE_SP
 import { clampLevel, LEVEL_FROM_VOLUME } from '../shared/musicLevel'
 import { COVER_MOTIONS, VISUALIZERS } from '../shared/musicLooks'
 import { CLOCK_SPOTS, MUSEUM_SHOWS, SCREENSAVER_DELAYS, SCREENSAVER_STYLES } from '../shared/screensaverChoices'
-import { INK_LAYOUT, SIGNAL_LAYOUT, SLATE_STYLES, slateOptions, styleFor, THEME_BACKDROPS, THEME_CHOICES, type ThemeId, type ThemeOptions } from '../shared/theme'
+import { INK_LAYOUT, IRON_LAYOUT, SIGNAL_LAYOUT, SLATE_STYLES, slateOptions, styleFor, THEME_BACKDROPS, THEME_CHOICES, type ThemeId, type ThemeOptions } from '../shared/theme'
 import type { BackdropStyle, CustomBackdrop, HideableTab, MusicKind, MusicTrack } from '../shared/types'
 import { ChangeError, type Proposal } from './appChanges'
 import type { Config } from './config'
@@ -77,11 +77,12 @@ const SLATE_NAMES: Partial<Record<keyof ThemeOptions, string>> = {
 const title = (id: string): string => (id === 'googlesans' ? 'Google Sans' : id.charAt(0).toUpperCase() + id.slice(1))
 const DEFAULT: Choice = { id: 'default', name: 'Same as the rest' }
 
-const themeOf = (config: Config): ThemeId => (config.theme === 'ink' || config.theme === 'signal' ? config.theme : config.theme && config.theme !== 'pistontv' ? 'slate' : 'pistontv')
+const themeOf = (config: Config): ThemeId => (config.theme === 'ink' || config.theme === 'signal' || config.theme === 'irondude' ? config.theme : config.theme && config.theme !== 'pistontv' ? 'slate' : 'pistontv')
 /** The themes with layouts of their own: where the views keep the default and each tab's, and the default to start. */
-const OWN_VIEWS: Partial<Record<ThemeId, { all: 'inkLayout' | 'signalLayout'; tabs: 'inkViews' | 'signalViews'; start: string }>> = {
+const OWN_VIEWS: Partial<Record<ThemeId, { all: 'inkLayout' | 'signalLayout' | 'ironLayout'; tabs: 'inkViews' | 'signalViews' | 'ironViews'; start: string }>> = {
   ink: { all: 'inkLayout', tabs: 'inkViews', start: INK_LAYOUT },
-  signal: { all: 'signalLayout', tabs: 'signalViews', start: SIGNAL_LAYOUT }
+  signal: { all: 'signalLayout', tabs: 'signalViews', start: SIGNAL_LAYOUT },
+  irondude: { all: 'ironLayout', tabs: 'ironViews', start: IRON_LAYOUT }
 }
 const slateOf = (config: Config): ThemeOptions => slateOptions(config.themeOptions?.slate)
 const setSlate = (config: Config, options: Partial<ThemeOptions>): Partial<Config> => ({ themeOptions: { ...config.themeOptions, slate: { ...slateOf(config), ...options } } })
@@ -138,7 +139,7 @@ export function lookSettings(ctx: LookContext): LookSetting[] {
     }
   }
   const view = (c: Config): NonNullable<Config['views']> => c.views ?? {}
-  // Ink and Signal keep layouts of their own (renderer theme.ts).
+  // Ink, Signal and Iron Dude keep layouts of their own (renderer theme.ts).
   const tabViewsOf = (c: Config): Record<string, string> | undefined => (OWN_VIEWS[themeOf(c)] ? (view(c)[OWN_VIEWS[themeOf(c)]!.tabs] as Record<string, string> | undefined) : view(c).tabViews)
   const games = ctx.tabs.filter((t) => t.id !== 'apps')
   return [
@@ -149,7 +150,8 @@ export function lookSettings(ctx: LookContext): LookSetting[] {
         { id: 'pistontv', name: 'pistonTV', detail: 'Warm charcoal and amber, lamp-lit, like old hi-fi' },
         { id: 'slate', name: 'Slate', detail: 'Clean and modern, like a new streaming box' },
         { id: 'ink', name: 'Ink', detail: 'Super minimal: black, with huge names in each system’s color, and no backdrop' },
-        { id: 'signal', name: 'Signal', detail: 'A red terminal: black and red, with games’ art drawn in red dots, and no backdrop' }
+        { id: 'signal', name: 'Signal', detail: 'A red terminal: black and red, with games’ art drawn in red dots, and no backdrop' },
+        { id: 'irondude', name: 'Iron Dude', detail: 'A helmet’s display: ice blue on near black, with each console a hologram, and no backdrop' }
       ],
       read: themeOf,
       write: (c, v) => {

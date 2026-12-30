@@ -10,6 +10,7 @@ import { NewPlaylistButtons, NewPlaylistKeyboard, PlaylistChoices, usePlaylistCo
 import { OnScreenKeyboard } from './Keyboard'
 import { formatPlaytime } from './RecentCard'
 import { SignalPanes } from './SignalPanes'
+import { IronPanes } from './IronPanes'
 import { toast } from './Toast'
 import { useInk } from '../theme'
 import { installGame } from '../launch'
@@ -80,7 +81,7 @@ export function GamePanel({
   children,
   footer
 }: {
-  /** A game's, for what's known of it (Signal shows that beside its settings). */
+  /** A game's, for what's known of it (Signal and Iron Dude show that beside its settings). */
   id?: string
   panel: RefObject<HTMLDivElement | null>
   title?: string
@@ -94,7 +95,9 @@ export function GamePanel({
   /** Below the settings box, outside it (a game's Playlists: its New playlist buttons). The panel's taller with one. */
   footer?: ReactNode
 }) {
-  const signal = useInk()?.signal
+  const ink = useInk()
+  const signal = ink?.signal
+  if (ink?.iron && id) return <IronPanes {...{ id, panel, title, cover, facts, heading, error, children, footer }} />
   if (signal && id) return <SignalPanes {...{ id, signal, panel, title, cover, facts, heading, error, children, footer }} />
   return (
     <div className="dialog-backdrop">

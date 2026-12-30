@@ -1,14 +1,15 @@
 import { type CSSProperties, type ReactNode, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { systemColor } from '../../../shared/systemColors'
-import { InkName } from '../components/InkName'
+import { InkName, lettersOf } from '../components/InkName'
 import { InkWheel } from '../components/InkWheel'
 import { InkGrid, InkRows } from '../components/InkGrid'
 import { coverShape, inkCells, listShape } from '../components/inkShape'
 import { blankBoxAspect } from '../components/cardboardBox'
+import { DEFAULT_CONTROLS } from '../../../shared/controls'
 import { useInkColor } from '../inkColor'
 import type { MediaItem, RecentItem } from '../../../shared/types'
 import { openMedia } from '../components/MediaPoster'
-import { DpadIcon } from '../components/ButtonIcon'
+import { ButtonIcon, DpadIcon, useControllerFamily } from '../components/ButtonIcon'
 import type { ToolbarMenu } from '../components/LibraryToolbar'
 import { initialOf, letterJump } from './listJump'
 import { type Direction, focus, JUMP_EVENT, OWN_DIRECTION_EVENT, SIDE_BAR_EVENT, TRAP_SIDE_BAR_EVENT, useTrapClose } from '../input/focus'
@@ -19,9 +20,14 @@ import { hasBlankSleeves } from '../components/keepCase'
 import { PRODUCTS } from '../background/products'
 import { LetterConsole } from '../components/LetterConsole'
 import { SignalArt } from '../components/SignalArt'
+import { IronScale } from '../components/IronFrame'
+import { IronWall } from '../components/IronWall'
+import { wallFor } from '../components/ironShape'
+import { Projector, type Readout } from '../components/Projector'
 import { flipTabView, hasGrid, type TabLayout, useCoverStickers, useListArt, useInk } from '../theme'
 import { useDetailsState } from '../components/Spotlight'
-import { backdropOf, shelfFactsOf } from '../components/spotlightParts'
+import { formatDate, formatPlaytime } from '../components/cardText'
+import { backdropOf, shelfFactsOf, shelfPlayOf } from '../components/spotlightParts'
 import { ConsoleSpin } from '../background/ConsoleSpin'
 import { tvFor } from '../components/tvSet'
 
@@ -88,6 +94,8 @@ export interface ListSelected {
   facts: string[]
   /** Its wide art (Signal draws it behind the list); null for none, undefined while that's not known. */
   wide?: string | null
+  /** For Iron Dude, which projects a picture of it and puts what's known of it beside that (undefined until known): the picture, its gameplay video, the facts for under its name and those by name. */
+  projected?: { picture: string | null | undefined; video?: string; facts: string[]; readout: Readout }
   /** The picture on the 3D case, if one shows. */
   cover?: string
   /** No cover: a blank case, not none (a game's, in the layouts with a case). */
@@ -195,11 +203,14 @@ export function ListView<T extends Entry>({ placeKey, tab, items, logo, consoleN
   const title = useRef<HTMLButtonElement>(null)
   /** Signal: the console last shown in letters, for a game with no art. */
   const lastMachine = useRef<string | null>(null)
+  const projecting = useRef<string | null>(null)
   // Ink: the machine's away while the cursor's moving, and comes in once it stops. The name's always large.
   const ink = useInk()
   // Its Cover grid: as many covers across as their shape leaves room for.
   const inkGrid = useMemo(() => (ink && grid && !rows ? inkCells(listShape(items.map((i) => shapeOf(i, tab)))) : null), [!!ink, grid, !rows, items, tab])
-  const cols = inkGrid?.cols ?? GRID_COLS
+  // Iron Dude's is a wall, as many across as fit round you.
+  const wall = useMemo(() => (ink?.iron && grid && !rows ? wallFor(listShape(items.map((i) => shapeOf(i, tab)))) : null), [!!ink?.iron, grid, !rows, items, tab])
+  const cols = wall?.cols ?? inkGrid?.cols ?? GRID_COLS
   const here = item ? keyOf(item) : ''
   const [restedOn, setRestedOn] = useState<string | null>(null)
   useEffect(() => {
@@ -316,6 +327,12 @@ export function ListView<T extends Entry>({ placeKey, tab, items, logo, consoleN
         return
       }
       // Cover grid: left and right move along the row, bringing out the panels only from its ends; up and down a row.
+      if (wall) {
+        // A wall: left and right go along the list and, on a long one, round it. The panels are on L2, together.
+        const round = items.length >= cols * 3
+        const along = direction === 'right' ? 1 : direction === 'left' ? -1 : 0
+        if (along) return round ? move((at + along + items.length) % items.length) : at + along < 0 ? openPanel('lists') : void (at + along < items.length && move(at + along))
+      }
       if (grid) {
         const col = at % cols
         if (direction === 'left' && col > 0) return move(at - 1)
@@ -345,7 +362,7 @@ export function ListView<T extends Entry>({ placeKey, tab, items, logo, consoleN
     }
     window.addEventListener(OWN_DIRECTION_EVENT, onDirection)
     return () => window.removeEventListener(OWN_DIRECTION_EVENT, onDirection)
-  }, [owning, at, items.length, menus.length, grid, cols, rows, list, lists, placeKey])
+  }, [owning, at, items.length, menus.length, grid, cols, wall, rows, list, lists, placeKey])
 
   // The right stick, while the list has the cursor (Henry 2026-12-13: long lists): up/down a page, left/right a letter.
   useEffect(() => {
@@ -382,11 +399,18 @@ export function ListView<T extends Entry>({ placeKey, tab, items, logo, consoleN
     return () => clearTimeout(t)
   }, [jumped])
 
+  const filters = (option: Option): ReactNode =>
+    menus.map((menu) => (
+      <section key={menu.id} className="filter-group">
+        <h3 className="filter-label">{menu.label}</h3>
+        {menu.options.map((o) => option(`${menu.id}:${o.id}`, o.name, o.id === menu.value, () => menu.onPick(o.id)))}
+      </section>
+    ))
   const side = headings ? null : (
     <>
       <SidePanel
         side="left"
-        heading="Lists"
+        heading={wall && menus.length ? 'Lists and filters' : 'Lists'}
         open={panel === 'lists'}
         onClose={closePanel}
         footer={
@@ -414,24 +438,20 @@ export function ListView<T extends Entry>({ placeKey, tab, items, logo, consoleN
           )
         }
       >
-        {(option) =>
-          lists.map((l) => (
-            <div key={l.id}>
-              {l.section && <h4 className="filter-section">{l.section}</h4>}
-              {option(l.id, l.name, l.id === list, () => onList(l.id), String(l.count))}
-            </div>
-          ))
-        }
+        {(option) => (
+          <>
+            {lists.map((l) => (
+              <div key={l.id}>
+                {l.section && <h4 className="filter-section">{l.section}</h4>}
+                {option(l.id, l.name, l.id === list, () => onList(l.id), String(l.count))}
+              </div>
+            ))}
+            {wall && filters(option)}
+          </>
+        )}
       </SidePanel>
       <SidePanel side="right" heading="Filters" open={panel === 'filters'} onClose={closePanel}>
-        {(option) =>
-          menus.map((menu) => (
-            <section key={menu.id} className="filter-group">
-              <h3 className="filter-label">{menu.label}</h3>
-              {menu.options.map((o) => option(`${menu.id}:${o.id}`, o.name, o.id === menu.value, () => menu.onPick(o.id)))}
-            </section>
-          ))
-        }
+        {filters}
       </SidePanel>
     </>
   )
@@ -451,7 +471,7 @@ export function ListView<T extends Entry>({ placeKey, tab, items, logo, consoleN
           <div className="list-head">
             {/* Keyed as an entry's: the same button when something comes into the list, so the cursor stays. */}
             <button key="title" ref={title} className="list-title" tabIndex={-1} data-focusable="" data-focus-default="" onFocus={() => setOwning(true)} onBlur={() => setOwning(false)}>
-              {ink ? <InkName name={lists.find((l) => l.id === list)?.name ?? consoleName} ink={ink} width={1740} height={400} most={ink.signal ? 132 : 300} /> : (lists.find((l) => l.id === list)?.name ?? consoleName)}
+              {ink ? <InkName name={lists.find((l) => l.id === list)?.name ?? consoleName} ink={ink} width={1740} height={400} most={ink.signal ? 132 : ink.iron ? 104 : 300} /> : (lists.find((l) => l.id === list)?.name ?? consoleName)}
             </button>
             <div className="list-about">
               <p className="list-facts">{empty}</p>
@@ -477,15 +497,23 @@ export function ListView<T extends Entry>({ placeKey, tab, items, logo, consoleN
   const near = items.slice(from, at + UPCOMING + 2)
   // Cover grid's covers take the whole width in Ink: no console or box.
   const signal = ink?.signal
+  const iron = ink?.iron
   // Signal: its art's behind everything instead, but for More's machines.
-  const inkArt = !ink || (ink.scene && !grid && (!signal || !!art))
+  const inkArt = !ink || (ink.scene && !grid && (!(signal || iron) || !!art))
   // A film or a record: its cover, as you'd find it on a shelf (Henry 2026-12-30); a game: its fanart.
   const sleeve = selected.caseKind === 'media' || selected.caseKind === 'music' ? selected.cover : undefined
   const dotArt = sleeve ? sleeve : selected.wide === null ? (selected.media?.still ?? selected.cover ?? null) : selected.wide
   // A game with no art at all: its console, in letters (a film's or a record's: its tab's machine). Kept once it's there, so the next one doesn't start it again.
   if (signal && !grid && !art && dotArt === null) lastMachine.current = platformOf(item) ?? (selected.caseKind === 'music' || selected.caseKind === 'media' ? selected.caseKind : null)
   const machine = signal && !grid && !art && lastMachine.current && PRODUCTS[lastMachine.current] ? lastMachine.current : null
-  const inkWidth = signal ? (grid ? 1740 : 1000) : !inkArt ? 1740 : 940
+  // Iron Dude: each game's console, or the tab's machine, projecting it.
+  if (iron && !grid && !art && !moving) {
+    const system = platformOf(item) ?? selected.caseKind
+    projecting.current = PRODUCTS[system] ? system : PRODUCTS[tab] ? tab : null
+  }
+  const projected = selected.projected ?? { picture: selected.cover ?? selected.media?.still ?? null, facts: selected.facts, readout: undefined, video: undefined }
+  const factsShown = iron ? projected.facts : selected.facts
+  const inkWidth = iron ? (grid ? 1300 : 720) : signal ? (grid ? 1740 : 1000) : !inkArt ? 1740 : 940
   const favorites = items.filter((i) => i.favorite).length
   const place = lists.find((l) => l.id === list)?.name
   return (
@@ -493,6 +521,7 @@ export function ListView<T extends Entry>({ placeKey, tab, items, logo, consoleN
       {backdrop?.(item)}
       {signal && !grid && !art && <SignalArt url={dotArt} own={signal.art === 'color'} />}
       {machine && <div className={`signal-machine${moving || dotArt !== null || panel ? ' away' : ''}`}><LetterConsole tab={machine} cols={104} rows={58} size={14} /></div>}
+      {iron && !grid && !art && <Projector machine={projecting.current} picture={projected.picture} video={projected.video} readout={projected.readout} iron={iron} away={moving} hidden={!!panel} />}
       {/* Everything on the left, as one: the lists' column pushes it over as it comes out. */}
       <div className="list-main">
         {/* List (Henry 2026-12-14): the console's logo and its model turning beside it stay top left, over the title, as
@@ -526,7 +555,7 @@ export function ListView<T extends Entry>({ placeKey, tab, items, logo, consoleN
           >
             {/* Keyed, so a new entry's name fades in; the button itself stays (it has the cursor). */}
             {ink ? (
-              <InkName name={item.title} ink={ink} width={inkWidth} {...(signal ? (grid ? { height: 190, most: 110 } : { height: 300, most: 132 }) : grid ? { height: 190, most: 200 } : { height: INK_MOST, most: INK_MOST })} />
+              <InkName name={item.title} ink={ink} width={inkWidth} {...(iron ? (grid ? { height: 100, most: 92 } : (lettersOf(ink).room ?? { height: 240, most: 104 })) : signal ? (grid ? { height: 190, most: 110 } : { height: 300, most: 132 }) : grid ? { height: 190, most: 200 } : { height: INK_MOST, most: INK_MOST })} />
             ) : (
               <span key={keyOf(item)}>{item.title}</span>
             )}
@@ -538,10 +567,10 @@ export function ListView<T extends Entry>({ placeKey, tab, items, logo, consoleN
               {item.favorite && (
                 <span>
                   <span className="list-fact list-favorite">★ Favourite</span>
-                  {selected.facts.length > 0 && <><span className="list-fact-dot">{"  ·  "}</span><wbr /></>}
+                  {factsShown.length > 0 && <><span className="list-fact-dot">{"  ·  "}</span><wbr /></>}
                 </span>
               )}
-              {selected.facts.map((fact, i) => (
+              {factsShown.map((fact, i) => (
                 <span key={i}>
                   {i > 0 && <><span className="list-fact-dot">{"  ·  "}</span><wbr /></>}
                   <span className="list-fact">{fact}</span>
@@ -560,7 +589,7 @@ export function ListView<T extends Entry>({ placeKey, tab, items, logo, consoleN
             keyOf={keyOf}
             coverOf={coverOf}
           />
-        ) : inkGrid ? <InkGrid items={items} at={at} cells={inkGrid} keyOf={keyOf} coverOf={coverOf} /> : rows ? <CoverRows rows={rows} list={list} at={at} keyOf={keyOf} coverOf={coverOf} /> : grid ? <CoverGrid items={items} at={at} keyOf={keyOf} coverOf={coverOf} /> : ink ? <InkWheel items={items} at={at} keyOf={keyOf} colorOf={(entry) => (ink.color === 'system' && (systemColor(tab) ?? systemColor(platformOf(entry)))) || '#ffffff'} width={inkWidth} most={INK_MOST} ink={ink} /> : (
+        ) : wall && iron ? <IronWall items={items} at={at} wall={wall} keyOf={keyOf} coverOf={coverOf} pace={iron.pace} /> : inkGrid ? <InkGrid items={items} at={at} cells={inkGrid} keyOf={keyOf} coverOf={coverOf} /> : rows ? <CoverRows rows={rows} list={list} at={at} keyOf={keyOf} coverOf={coverOf} /> : grid ? <CoverGrid items={items} at={at} keyOf={keyOf} coverOf={coverOf} /> : ink ? <InkWheel items={items} at={at} keyOf={keyOf} colorOf={(entry) => (ink.color === 'system' && (systemColor(tab) ?? systemColor(platformOf(entry)))) || '#ffffff'} width={inkWidth} most={INK_MOST} ink={ink} /> : (
         <ol className="list-names" aria-label="Next">
           {near.map((next, n) => {
             const d = from + n - at
@@ -586,9 +615,10 @@ export function ListView<T extends Entry>({ placeKey, tab, items, logo, consoleN
             {jumped.letter}
           </div>
         )}
+        {iron && !grid && <IronScale at={at} count={items.length} />}
         {/* Home's rows of covers say it all themselves. */}
         {ink ? (
-          !rows && <InkFoot lists={lists} list={list} at={at} count={items.length} every={headings} hint={menus.length ? 'Lists and filters' : 'Lists'} />
+          !rows && <InkFoot lists={lists} list={list} at={at} count={items.length} every={headings} hint={menus.length ? 'Lists and filters' : 'Lists'} onButton={!!wall} />
         ) : !rows && (
         <p className="list-count">
           {/* Home shows no counts (Henry 2026-12-28). */}
@@ -642,8 +672,16 @@ function Still({ when, children }: { when: boolean; children: ReactNode }) {
 /** The tallest a name gets in Ink's list, leaving room for four more above and below. */
 const INK_MOST = 250
 
+/** The button that brings the lists out, on the controller you have. */
+function ListsButton() {
+  const family = useControllerFamily()
+  const [button, setButton] = useState(DEFAULT_CONTROLS.sideBar)
+  useEffect(() => void window.steamtv.getSettings().then((s) => setButton(s.controls.sideBar)), [])
+  return <ButtonIcon button={button} family={family} />
+}
+
 /** Ink's foot: the list you're in and where you are in it; Home, whose lists are left and right of each other, names them all. */
-function InkFoot({ lists, list, at, count, every, hint }: { lists: FilterList[]; list: string; at: number; count: number; every: boolean; hint: string }) {
+function InkFoot({ lists, list, at, count, every, hint, onButton }: { lists: FilterList[]; list: string; at: number; count: number; every: boolean; hint: string; /** The panels are only on the lists' button (L2), left and right being the wall's. */ onButton?: boolean }) {
   return (
     <p className="ink-foot">
       {lists
@@ -656,7 +694,7 @@ function InkFoot({ lists, list, at, count, every, hint }: { lists: FilterList[];
         ))}
       {!every && (
         <span className="list-hint">
-          <DpadIcon leftRight /> {hint}
+          {onButton ? <ListsButton /> : <DpadIcon leftRight />} {hint}
         </span>
       )}
     </p>
@@ -902,8 +940,19 @@ export function useGameSelected(item: RecentItem | null, tab?: string): ListSele
   const shots = d.screenshots?.length ? d.screenshots : d.screenshot ? [d.screenshot] : []
   const shotMedia = useBoardMedia(ready && art === 'screenshot', shots[0], shots.length ? undefined : d.video, shots.length > 0, shots)
   const inside: Inside | undefined = item && (art === 'physical' || art === 'media') ? { layout: art === 'physical' ? 'beside' : 'alone', picture: d.medium, cameOn: d.cameOn, ready } : undefined
+  const play = item ? shelfPlayOf(item) : []
+  const projected: ListSelected['projected'] = {
+    picture: !item ? null : ready ? (d.screenshot ?? d.titlescreen ?? backdropOf(item, d)?.url ?? item.box ?? item.cover ?? null) : undefined,
+    video: ready && !d.videoIsDefault ? d.video : undefined,
+    facts: item ? shelfFactsOf(item, undefined, { ...d, players: undefined }).filter((f) => !play.includes(f)) : [],
+    readout: {
+      dial: ready && d.rating ? { value: `${Math.round(d.rating * 100)}%`, label: 'rating', share: d.rating } : undefined,
+      facts: !item ? [] : [...(d.players ? [['Players', d.players.replace(/\s*-\s*/, '–')] as [string, string]] : []), ...(item.lastPlayed ? [['Last played', formatDate(item.lastPlayed)] as [string, string]] : []), ...(item.playtime ? [['Played for', formatPlaytime(item.playtime)] as [string, string]] : [])]
+    }
+  }
   const boxed = art === 'both' || art === 'poster' || !!inside
   return {
+    projected,
     wide: !item ? null : ready ? (backdropOf(item, d)?.url ?? null) : undefined,
     facts: item ? shelfFactsOf(item, undefined, d) : [],
     inside,

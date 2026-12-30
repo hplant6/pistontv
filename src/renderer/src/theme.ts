@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { INK_DEFAULT, INK_LAYOUT, type InkOptions, inkOptions, SIGNAL_DEFAULT, SIGNAL_LAYOUT, type SignalOptions, signalOptions, SLATE_DEFAULT, slateOptions, THEME_BACKDROPS, type ThemeHome, type ThemeId, type ThemeOptions } from '../../shared/theme'
+import { INK_DEFAULT, INK_LAYOUT, type InkOptions, inkOptions, IRON_DEFAULT, IRON_LAYOUT, type IronOptions, ironOptions, SIGNAL_DEFAULT, SIGNAL_LAYOUT, type SignalOptions, signalOptions, SLATE_DEFAULT, slateOptions, THEME_BACKDROPS, type ThemeHome, type ThemeId, type ThemeOptions } from '../../shared/theme'
 
 // The app's look (Settings → Theme; the model is shared/theme.ts). The CSS side is tokens.css: :root is
 // pistonTV, and Slate is :root[data-theme='slate'] plus one attribute on <html> per option
@@ -11,7 +11,8 @@ export const THEMES: { id: ThemeId; name: string; detail: string }[] = [
   { id: 'pistontv', name: 'pistonTV', detail: 'Warm charcoal and amber, lamp-lit' },
   { id: 'slate', name: 'Slate', detail: 'Clean and modern: glass, tonal or flat, your colours and type' },
   { id: 'ink', name: 'Ink', detail: 'Super minimal: black, with huge names in each system’s color' },
-  { id: 'signal', name: 'Signal', detail: 'A red terminal, with your games’ art drawn in red dots' }
+  { id: 'signal', name: 'Signal', detail: 'A red terminal, with your games’ art drawn in red dots' },
+  { id: 'irondude', name: 'Iron Dude', detail: 'A helmet’s display, with your consoles as holograms' }
 ]
 
 type Ramp = [number, [number, number, number]][]
@@ -54,7 +55,8 @@ export const PANEL_LOOKS: Record<ThemeId, PanelLook> = {
     flat: true
   },
   ink: { stops: [[0, [0, 0, 0]], [1, [0, 0, 0]]], columnStops: [[0, [0, 0, 0]], [1, [0, 0, 0]]], shine: [0, 0, 0], panelFill: [0, 0, 0, 0], flat: true },
-  signal: { stops: [[0, [0, 0, 0]], [1, [0, 0, 0]]], columnStops: [[0, [0, 0, 0]], [1, [0, 0, 0]]], shine: [0, 0, 0], panelFill: [0, 0, 0, 0], flat: true }
+  signal: { stops: [[0, [0, 0, 0]], [1, [0, 0, 0]]], columnStops: [[0, [0, 0, 0]], [1, [0, 0, 0]]], shine: [0, 0, 0], panelFill: [0, 0, 0, 0], flat: true },
+  irondude: { stops: [[0, [0, 0, 0]], [1, [0, 0, 0]]], columnStops: [[0, [0, 0, 0]], [1, [0, 0, 0]]], shine: [0, 0, 0], panelFill: [0, 0, 0, 0], flat: true }
 }
 
 /** Fired on window when the theme or Slate's options change; detail is the ThemeId. */
@@ -83,20 +85,20 @@ export type ListArt = 'both' | 'video' | 'poster' | 'physical' | 'media' | 'scre
 const LIST_ARTS: ListArt[] = ['both', 'video', 'poster', 'physical', 'media', 'screenshot']
 
 /** tabViews: a tab's own layout, where it's been set apart from the default (tabLayout), by its screen id. */
-type State = { id: ThemeId; slate: ThemeOptions; ink: InkOptions; /** Ink's own layouts, whatever the other themes use. */ inkLayout?: TabLayout; inkViews?: Record<string, TabLayout>; signal: SignalOptions; signalLayout?: TabLayout; signalViews?: Record<string, TabLayout>; pistonShelf?: boolean; shelfPicture?: ShelfPicture; tabLayout?: TabLayout; tabViews?: Record<string, TabLayout>; listArt?: ListArt; tabArts?: Record<string, ListArt>; coverStickers?: boolean; tabStickers?: Record<string, boolean> }
+type State = { id: ThemeId; slate: ThemeOptions; ink: InkOptions; /** Ink's own layouts, whatever the other themes use. */ inkLayout?: TabLayout; inkViews?: Record<string, TabLayout>; signal: SignalOptions; signalLayout?: TabLayout; signalViews?: Record<string, TabLayout>; iron: IronOptions; ironLayout?: TabLayout; ironViews?: Record<string, TabLayout>; pistonShelf?: boolean; shelfPicture?: ShelfPicture; tabLayout?: TabLayout; tabViews?: Record<string, TabLayout>; listArt?: ListArt; tabArts?: Record<string, ListArt>; coverStickers?: boolean; tabStickers?: Record<string, boolean> }
 
 function remembered(): State {
   try {
     return stateFrom(JSON.parse(localStorage.getItem(STORE) ?? 'null') as Partial<State> | null)
   } catch {
-    return { id: 'pistontv', slate: slateOptions(undefined), ink: INK_DEFAULT, inkLayout: INK_LAYOUT, signal: SIGNAL_DEFAULT, signalLayout: SIGNAL_LAYOUT }
+    return { id: 'pistontv', slate: slateOptions(undefined), ink: INK_DEFAULT, inkLayout: INK_LAYOUT, signal: SIGNAL_DEFAULT, signalLayout: SIGNAL_LAYOUT, iron: IRON_DEFAULT, ironLayout: IRON_LAYOUT }
   }
 }
 
 /** What's saved, with anything no longer offered left out. */
 function stateFrom(saved: Partial<State> | null): State {
   const picture = SHELF_PICTURES.find((p) => p === saved?.shelfPicture) ?? 'art'
-  return { id: THEMES.find((t) => t.id === saved?.id)?.id ?? 'pistontv', slate: slateOptions(saved?.slate), ink: inkOptions(saved?.ink), inkLayout: LAYOUTS.find((l) => l === saved?.inkLayout) ?? INK_LAYOUT, inkViews: tabViewsFrom(saved?.inkViews), signal: signalOptions(saved?.signal), signalLayout: LAYOUTS.find((l) => l === saved?.signalLayout) ?? SIGNAL_LAYOUT, signalViews: tabViewsFrom(saved?.signalViews), pistonShelf: saved?.pistonShelf === true, shelfPicture: picture, tabLayout: LAYOUTS.find((l) => l === saved?.tabLayout) ?? 'sections', tabViews: tabViewsFrom(saved?.tabViews), listArt: LIST_ARTS.find((a) => a === saved?.listArt) ?? 'both', tabArts: tabArtsFrom(saved?.tabArts), coverStickers: saved?.coverStickers !== false, tabStickers: tabStickersFrom(saved?.tabStickers) }
+  return { id: THEMES.find((t) => t.id === saved?.id)?.id ?? 'pistontv', slate: slateOptions(saved?.slate), ink: inkOptions(saved?.ink), inkLayout: LAYOUTS.find((l) => l === saved?.inkLayout) ?? INK_LAYOUT, inkViews: tabViewsFrom(saved?.inkViews), signal: signalOptions(saved?.signal), signalLayout: LAYOUTS.find((l) => l === saved?.signalLayout) ?? SIGNAL_LAYOUT, signalViews: tabViewsFrom(saved?.signalViews), iron: ironOptions(saved?.iron), ironLayout: LAYOUTS.find((l) => l === saved?.ironLayout) ?? IRON_LAYOUT, ironViews: tabViewsFrom(saved?.ironViews), pistonShelf: saved?.pistonShelf === true, shelfPicture: picture, tabLayout: LAYOUTS.find((l) => l === saved?.tabLayout) ?? 'sections', tabViews: tabViewsFrom(saved?.tabViews), listArt: LIST_ARTS.find((a) => a === saved?.listArt) ?? 'both', tabArts: tabArtsFrom(saved?.tabArts), coverStickers: saved?.coverStickers !== false, tabStickers: tabStickersFrom(saved?.tabStickers) }
 }
 
 function tabViewsFrom(saved: unknown): Record<string, TabLayout> {
@@ -159,16 +161,22 @@ const inkAttributes = (o: InkOptions): Record<string, string> => ({
 const signalAttributes = (o: SignalOptions): Record<string, string> => ({ ...inkAttributes(signalInk(o)), skin: 'signal', signalArt: o.art })
 /** Signal's options as Ink's, for all they share. */
 const signalInk = (o: SignalOptions): InkOptions => ({ color: 'white', scene: true, capitals: false, pace: o.pace, greyCovers: false })
+/** Iron Dude the same (iron.css). */
+const ironInk = (o: IronOptions): InkOptions => ({ color: 'white', scene: true, capitals: false, pace: o.pace, greyCovers: false })
+const ironAttributes = (o: IronOptions): Record<string, string> => ({ ...inkAttributes(ironInk(o)), skin: 'iron' })
+/** The themes built on Ink: to the styles they're 'ink', with a skin over it. */
+const onInk = (id: ThemeId): boolean => id === 'signal' || id === 'irondude'
+const attributesOf = (s: State): Record<string, string> => (s.id === 'signal' ? signalAttributes(s.signal) : s.id === 'irondude' ? ironAttributes(s.iron) : s.id === 'ink' ? inkAttributes(s.ink) : attributes(s.slate))
 const ATTRIBUTES = [...Object.keys(attributes(slateOptions(undefined))), 'inkGrey', 'inkPace', 'skin', 'signalArt']
 
 /** All but the theme and Slate's options: how the tabs are laid out, their art and stickers. */
-function viewsOf({ id: _id, slate: _slate, ink: _ink, signal: _signal, ...views }: State): Record<string, unknown> {
+function viewsOf({ id: _id, slate: _slate, ink: _ink, signal: _signal, iron: _iron, ...views }: State): Record<string, unknown> {
   return JSON.parse(JSON.stringify(views)) as Record<string, unknown>
 }
 
 function apply(next: State): void {
   if (synced && JSON.stringify(viewsOf(next)) !== JSON.stringify(viewsOf(state))) void window.steamtv.theme.setViews(viewsOf(next))
-  const changed = next.id !== state.id || JSON.stringify(next.ink) !== JSON.stringify(state.ink) || next.inkLayout !== state.inkLayout || JSON.stringify([next.signal, next.signalLayout, next.signalViews ?? {}]) !== JSON.stringify([state.signal, state.signalLayout, state.signalViews ?? {}]) || JSON.stringify(next.inkViews ?? {}) !== JSON.stringify(state.inkViews ?? {}) || JSON.stringify(next.slate) !== JSON.stringify(state.slate) || !!next.pistonShelf !== !!state.pistonShelf || next.shelfPicture !== state.shelfPicture || next.tabLayout !== state.tabLayout || JSON.stringify(next.tabViews ?? {}) !== JSON.stringify(state.tabViews ?? {}) || next.coverStickers !== state.coverStickers || JSON.stringify(next.tabStickers ?? {}) !== JSON.stringify(state.tabStickers ?? {}) || next.listArt !== state.listArt || JSON.stringify(next.tabArts ?? {}) !== JSON.stringify(state.tabArts ?? {})
+  const changed = next.id !== state.id || JSON.stringify(next.ink) !== JSON.stringify(state.ink) || next.inkLayout !== state.inkLayout || JSON.stringify([next.signal, next.signalLayout, next.signalViews ?? {}, next.iron, next.ironLayout, next.ironViews ?? {}]) !== JSON.stringify([state.signal, state.signalLayout, state.signalViews ?? {}, state.iron, state.ironLayout, state.ironViews ?? {}]) || JSON.stringify(next.inkViews ?? {}) !== JSON.stringify(state.inkViews ?? {}) || JSON.stringify(next.slate) !== JSON.stringify(state.slate) || !!next.pistonShelf !== !!state.pistonShelf || next.shelfPicture !== state.shelfPicture || next.tabLayout !== state.tabLayout || JSON.stringify(next.tabViews ?? {}) !== JSON.stringify(state.tabViews ?? {}) || next.coverStickers !== state.coverStickers || JSON.stringify(next.tabStickers ?? {}) !== JSON.stringify(state.tabStickers ?? {}) || next.listArt !== state.listArt || JSON.stringify(next.tabArts ?? {}) !== JSON.stringify(state.tabArts ?? {})
   state = next
   localStorage.setItem(STORE, JSON.stringify(next))
   const html = document.documentElement
@@ -176,9 +184,9 @@ function apply(next: State): void {
     delete html.dataset.theme
     for (const key of ATTRIBUTES) delete html.dataset[key]
   } else {
-    html.dataset.theme = next.id === 'signal' ? 'ink' : next.id
+    html.dataset.theme = onInk(next.id) ? 'ink' : next.id
     for (const key of ATTRIBUTES) delete html.dataset[key]
-    for (const [key, value] of Object.entries(next.id === 'signal' ? signalAttributes(next.signal) : next.id === 'ink' ? inkAttributes(next.ink) : attributes(next.slate))) html.dataset[key] = value
+    for (const [key, value] of Object.entries(attributesOf(next))) html.dataset[key] = value
   }
   if (changed) window.dispatchEvent(new CustomEvent(THEME_CHANGED_EVENT, { detail: next.id }))
 }
@@ -218,12 +226,18 @@ export function setSignal(options: SignalOptions): void {
   void window.steamtv.theme.setSignal(options)
 }
 
-/** Ink's options, with Signal's own where that's the theme. */
-export type InkLook = InkOptions & { signal?: SignalOptions }
+/** Settings → Theme: Iron Dude's options, shown at once and saved. */
+export function setIron(options: IronOptions): void {
+  apply({ ...state, iron: options })
+  void window.steamtv.theme.setIron(options)
+}
 
-/** Ink's options while it, or Signal on top of it, is the theme in use, else null; re-rendering when either changes. */
+/** Ink's options, with Signal's or Iron Dude's own where that's the theme. */
+export type InkLook = InkOptions & { signal?: SignalOptions; iron?: IronOptions }
+
+/** Ink's options while it, or a theme on top of it, is the theme in use, else null; re-rendering when either changes. */
 export function useInk(): InkLook | null {
-  const read = (): InkLook | null => (state.id === 'ink' ? state.ink : state.id === 'signal' ? { ...signalInk(state.signal), signal: state.signal } : null)
+  const read = (): InkLook | null => (state.id === 'ink' ? state.ink : state.id === 'signal' ? { ...signalInk(state.signal), signal: state.signal } : state.id === 'irondude' ? { ...ironInk(state.iron), iron: state.iron } : null)
   const [ink, setInk] = useState(read)
   useEffect(() => {
     const on = (): void => setInk(read())
@@ -239,7 +253,7 @@ apply(state)
 export async function reloadTheme(): Promise<void> {
   const saved = await window.steamtv.theme.get()
   synced = false
-  apply(saved.views ? stateFrom({ ...(saved.views as Partial<State>), id: saved.id, slate: saved.slate, ink: saved.ink, signal: saved.signal }) : { ...state, id: saved.id, slate: slateOptions(saved.slate), ink: inkOptions(saved.ink), signal: signalOptions(saved.signal) })
+  apply(saved.views ? stateFrom({ ...(saved.views as Partial<State>), id: saved.id, slate: saved.slate, ink: saved.ink, signal: saved.signal, iron: saved.irondude }) : { ...state, id: saved.id, slate: slateOptions(saved.slate), ink: inkOptions(saved.ink), signal: signalOptions(saved.signal), iron: ironOptions(saved.irondude) })
   synced = true
   // From when these were kept on the page alone.
   if (!saved.views) await window.steamtv.theme.setViews(viewsOf(state))
@@ -325,16 +339,22 @@ export function useListArt(tab?: string): ListArt {
  * the default; a tab set apart (Settings → Tabs, or the View row in the tab's Customize window or List's panel)
  * keeps its own. Without a tab: the default.
  */
-const viewsNow = (): Record<string, TabLayout> | undefined => (state.id === 'ink' ? state.inkViews : state.id === 'signal' ? state.signalViews : state.tabViews)
+/** Where the themes with layouts of their own keep them: the default, and each tab's. */
+const OWN: Partial<Record<ThemeId, { layout: 'inkLayout' | 'signalLayout' | 'ironLayout'; views: 'inkViews' | 'signalViews' | 'ironViews' }>> = {
+  ink: { layout: 'inkLayout', views: 'inkViews' },
+  signal: { layout: 'signalLayout', views: 'signalViews' },
+  irondude: { layout: 'ironLayout', views: 'ironViews' }
+}
+const viewsNow = (): Record<string, TabLayout> | undefined => state[OWN[state.id]?.views ?? 'tabViews']
 export const tabLayout = (tab?: string): TabLayout => {
-  const layout = (tab ? viewsNow()?.[tab] : undefined) ?? (state.id === 'ink' ? state.inkLayout : state.id === 'signal' ? state.signalLayout : state.tabLayout) ?? 'sections'
+  const layout = (tab ? viewsNow()?.[tab] : undefined) ?? state[OWN[state.id]?.layout ?? 'tabLayout'] ?? 'sections'
   // Cover grid on a tab without posters is its List.
   return layout === 'grid' && tab && !hasGrid(tab) ? 'list' : layout
 }
 
 /** The default layout, for every tab not set apart. */
 export function setTabLayout(layout: TabLayout): void {
-  apply(state.id === 'ink' ? { ...state, inkLayout: layout } : state.id === 'signal' ? { ...state, signalLayout: layout } : { ...state, tabLayout: layout })
+  apply({ ...state, [OWN[state.id]?.layout ?? 'tabLayout']: layout })
 }
 
 /** A tab's own layout, or null to follow the default again. */
@@ -344,7 +364,7 @@ export function setTabView(tab: string, layout: TabLayout | null): void {
   const views = { ...viewsNow() }
   if (layout) views[tab] = layout
   else delete views[tab]
-  apply(state.id === 'ink' ? { ...state, inkViews: views } : state.id === 'signal' ? { ...state, signalViews: views } : { ...state, tabViews: views })
+  apply({ ...state, [OWN[state.id]?.views ?? 'tabViews']: views })
 }
 
 /** Flipping a tab from the tab itself (its Customize window, List's Filters): the default's own layout clears its

@@ -1,6 +1,7 @@
 import { Fragment, useCallback, useEffect, useRef, useState, type CSSProperties } from 'react'
 import { systemColor } from '../../shared/systemColors'
 import { useInkColor } from './inkColor'
+import { IronFrame } from './components/IronFrame'
 import { useInk } from './theme'
 import type { BackdropStyle, CustomBackdrop, DiamondColor, DotWaveColor, DotWaveSpeed, DriftSpeed, HexFieldColor } from '../../shared/types'
 import { CustomBackground } from './background/CustomBackground'
@@ -379,7 +380,7 @@ export function App() {
       {/* Started again when the GPU resets, or Performance changes how they're drawn. */}
       <Fragment key={`${gpuGeneration}:${backdropQuality}`}>
         {ink ? (
-          <div className="stage-ink" />
+          ink.iron ? <IronFrame /> : <div className="stage-ink" />
         ) : shownBackdrop === 'custom' && custom ? (
           // Your own picture or video needs no WebGL.
           <CustomBackground items={custom.items} start={custom.start} shuffle={custom.shuffle} />

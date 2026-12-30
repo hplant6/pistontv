@@ -11,6 +11,7 @@ groups of `- ` points. Collect changes under `## Unreleased` until then.
 ### Added
 - **A new theme: Ink.** Plain black, with your games' names as big as they'll go. The one you're on runs across the top in its system's own color, over black and white covers, with only its own in color. Or pick its List: names that roll past like a wheel, and when you stop, that game's console, TV and box beside it. Settings → Theme.
 - **A new theme: Signal.** A red terminal. The game you're on is in solid red blocks over its own art, drawn in red dots (or in its own colors, if you'd rather). A game with no art shows its console, drawn in letters and slowly turning. Start fills the screen with the game's settings, a picture, its story and how long you've played, and opening a game types the command for it.
+- **A new theme: Iron Dude.** Your consoles as glowing blue wireframes, standing on a projector and slowly turning. In List, the console projects the game you're on above it, as a picture or a silent clip, with its rating on a dial. In Cover grid, your covers curve around you in blue, and the one you're on comes forward in full color. Settings → Theme.
 
 ## 2.0.0
 

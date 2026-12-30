@@ -100,6 +100,7 @@ const api: SteamTvApi = {
     setSlate: (options) => ipcRenderer.invoke('theme:setSlate', options),
     setInk: (options) => ipcRenderer.invoke('theme:setInk', options),
     setSignal: (options) => ipcRenderer.invoke('theme:setSignal', options),
+    setIron: (options) => ipcRenderer.invoke('theme:setIron', options),
     setViews: (views) => ipcRenderer.invoke('theme:setViews', views)
   },
   tabs: {

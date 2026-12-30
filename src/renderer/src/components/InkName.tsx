@@ -14,16 +14,23 @@ export interface Letters {
   small: number
   /** Sizes go in steps of this: a pixel font's own pixels. */
   step: number
+  /** Its weight, and how narrow it's set, as in CSS's font. */
+  weight: number
+  stretch?: 'semi-condensed'
+  /** The room a name has in the list, and the largest it's set, where that's not what the list says (Ink's is). */
+  room?: { height: number; most: number }
 }
 const INK_CAP = 0.859
 /** Ink's: Anton (tokens.css; Henry settled on it 2026-12-30). */
-const ANTON: Letters = { family: 'Anton', cap: INK_CAP, line: INK_CAP * INK_LINE, block: INK_CAP, small: 40.6 / INK_CAP, step: 1 }
+const ANTON: Letters = { family: 'Anton', cap: INK_CAP, line: INK_CAP * INK_LINE, block: INK_CAP, small: 40.6 / INK_CAP, step: 1, weight: 400 }
 /** Signal's: each line of the name is a solid block (signal.css), and they touch. At each `step` its pixels are whole ones of the stage's. */
-const JERSEY: Letters = { family: 'Jersey 15', cap: 0.7, line: 1.1, block: 1.1, small: 43.2, step: 21.6 }
-export const lettersOf = (ink: InkLook): Letters => (ink.signal ? JERSEY : ANTON)
+const JERSEY: Letters = { family: 'Jersey 15', cap: 0.7, line: 1.1, block: 1.1, small: 43.2, step: 21.6, weight: 400, room: { height: 300, most: 132 } }
+/** Iron Dude's: Tektur, at its lightest and a little narrow. */
+const TEKTUR: Letters = { family: 'Tektur', cap: 0.7, line: 1.04, block: 0.92, small: 37, step: 1, weight: 400, stretch: 'semi-condensed', room: { height: 240, most: 98 } }
+export const lettersOf = (ink: InkLook): Letters => (ink.signal ? JERSEY : ink.iron ? TEKTUR : ANTON)
 
 const AT = 200
-const fontOf = (letters: Letters): string => `400 ${AT}px '${letters.family}'`
+const fontOf = (letters: Letters): string => `${letters.weight} ${letters.stretch ?? ''} ${AT}px '${letters.family}'`
 let pen: CanvasRenderingContext2D | null = null
 /** How wide a text is on one line, at size 1. */
 export const inkWidthOf = (text: string, letters: Letters): number => {
@@ -65,7 +72,7 @@ export function InkName({ name, ink, width, height, most }: { name: string; ink:
   const ready = useLettering(letters)
   const { lines, size } = useMemo(() => fitInk(capitals ? name.toUpperCase() : name, width, height, most, letters), [name, capitals, width, height, most, letters, ready])
   return (
-    <span className="ink-name" style={{ fontSize: size, lineHeight: letters.line, fontWeight: 400 } as CSSProperties}>
+    <span className="ink-name" style={{ fontSize: size, lineHeight: letters.line, fontWeight: letters.weight, fontStretch: letters.stretch } as CSSProperties}>
       {lines.map((words, i) => (
         <span key={i}>{words}</span>
       ))}

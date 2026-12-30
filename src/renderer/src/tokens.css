@@ -47,6 +47,30 @@
   src: url('./assets/fonts/Anton.woff2') format('woff2');
 }
 
+/* Iron Dude's lettering (iron.css): Tektur, SIL Open Font License, on the middle of its line by its capitals. Its text is a little smaller, as it's wide. */
+@font-face {
+  font-family: 'Tektur';
+  font-weight: 400 900;
+  font-stretch: 75% 100%;
+  font-display: block;
+  ascent-override: 95%;
+  descent-override: 25%;
+  line-gap-override: 0%;
+  src: url('./assets/fonts/Tektur.ttf') format('truetype');
+}
+
+@font-face {
+  font-family: 'Tektur Text';
+  font-weight: 400 900;
+  font-stretch: 75% 100%;
+  font-display: block;
+  ascent-override: 95%;
+  descent-override: 25%;
+  line-gap-override: 0%;
+  size-adjust: 94%;
+  src: url('./assets/fonts/Tektur.ttf') format('truetype');
+}
+
 /* Signal's lettering (signal.css), all SIL Open Font License: Jersey 15 for names and titles, Silkscreen for the rest
    (Henry 2026-12-30), each on the middle of its line by its capitals. Silkscreen's pixels are whole ones at 16 and 24px.
    Space Mono only draws the consoles, whose letters must all be as wide. */

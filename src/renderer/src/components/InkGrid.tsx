@@ -1,6 +1,7 @@
 import { type CSSProperties, useRef, useState } from 'react'
 import { useInk } from '../theme'
 import { DotCover } from './SignalArt'
+import { BlueCover } from './IronWall'
 import { INK_GAP, INK_ROW_GAP, INK_TOP, INK_WIDTH, type InkCells, rowSlide } from './inkShape'
 
 // The Ink theme's Cover grid (Henry 2026-12-29): the name large across the top (ListView's title), and the covers under it
@@ -16,7 +17,8 @@ interface Entry {
 const NEAR = 1.14
 
 function Cover({ entry, cover, width, height, on }: { entry: Entry; cover?: string; width: number; height: number; on: boolean }) {
-  const signal = useInk()?.signal
+  const ink = useInk()
+  const signal = ink?.signal
   // A cover that won't load is a game without one.
   const [broken, setBroken] = useState<string>()
   return (
@@ -24,6 +26,8 @@ function Cover({ entry, cover, width, height, on }: { entry: Entry; cover?: stri
       {cover && cover !== broken && signal ? (
         <DotCover url={cover} width={width} height={height} own={on && signal.art === 'color'} near={NEAR} onBroken={() => setBroken(cover)} />
       ) : cover && cover !== broken ? (
+        <>
+        {ink?.iron && !on && <BlueCover url={cover} width={width} height={height} />}
         <img
           src={cover}
           alt=""
@@ -34,6 +38,7 @@ function Cover({ entry, cover, width, height, on }: { entry: Entry; cover?: stri
             img.toggleAttribute('data-fills', off < NEAR && off > 1 / NEAR)
           }}
         />
+        </>
       ) : (
         <span className="ink-no-cover">{entry.title}</span>
       )}

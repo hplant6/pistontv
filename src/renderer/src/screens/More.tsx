@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useTabArrangement } from '../availableTabs'
 import { LetterConsole } from '../components/LetterConsole'
 import { useInk, useTabLayout } from '../theme'
+import { HoloConsole } from '../components/HoloConsole'
 import { ListView, type ListSelected } from './ListView'
 import { remember, remembered } from './sideLayout'
 import { ConsoleSpin, useSpinningConsoles } from '../background/ConsoleSpin'
@@ -107,7 +108,8 @@ function useEntrySelected(entry: MoreEntry | null): ListSelected {
  */
 function MoreStage({ tab, hidden }: { tab: Screen | null; hidden: boolean }) {
   const spinning = useSpinningConsoles()
-  const signal = !!useInk()?.signal
+  const ink = useInk()
+  const signal = !!ink?.signal
   const [shown, setShown] = useState<Screen | null>(null)
   const [ready, setReady] = useState(false)
   useEffect(() => {
@@ -121,7 +123,7 @@ function MoreStage({ tab, hidden }: { tab: Screen | null; hidden: boolean }) {
   return (
     <div className={`more-stage${hidden ? ' hidden' : ''}${ready || !PRODUCTS[model] || spinning === false ? ' ready' : ''}`}>
       {PRODUCTS[model] && spinning !== false ? (
-        signal ? <LetterConsole tab={model} cols={150} rows={82} size={11} onReady={() => setReady(true)} /> : <ConsoleSpin key={shown} tab={model} className="more-stage-spin" motion="sway" onReady={() => setReady(true)} />
+        ink?.iron ? <HoloConsole tab={model} most={1} className="iron-more" onTop={() => setReady(true)} /> : signal ? <LetterConsole tab={model} cols={150} rows={82} size={11} onReady={() => setReady(true)} /> : <ConsoleSpin key={shown} tab={model} className="more-stage-spin" motion="sway" onReady={() => setReady(true)} />
       ) : logo ? (
         <img className="more-stage-logo" src={logo} alt="" />
       ) : null}
