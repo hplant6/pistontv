@@ -21,7 +21,7 @@ describe('the museum’s own-consoles choice', () => {
 
   it('has every machine for someone with everything, but those pistonTV plays nothing for', () => {
     const have = new Set(models(['steam', ...CONSOLE_TABS]))
-    expect(EXHIBITS.map((e) => e.model).filter((m) => !have.has(m)).sort()).toEqual(['aynthor', 'odyssey', 'retroidnova', 'steamdeck'])
+    expect(EXHIBITS.map((e) => e.model).filter((m) => !have.has(m)).sort()).toEqual(['aynthor', 'n64dd', 'odyssey', 'retroidnova', 'steamdeck', 'sufami', 'supergameboy'])
   })
 
   it('takes turns even with two on one colour', () => {
