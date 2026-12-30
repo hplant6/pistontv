@@ -300,6 +300,9 @@ const ASSETS = [
   { from: 'models/adam.glb', to: 'adam.vtm', name: 'Coleco Adam model', keepAttributes: true },
   { from: 'models/plus4.glb', to: 'plus4.vtm', name: 'Commodore Plus/4 model', keepAttributes: true },
   { from: 'models/oricatmos.glb', to: 'oricatmos.vtm', name: 'Oric Atmos model', keepAttributes: true },
+  // No tab shows these two either: Android handhelds, in the Console Museum (nova/build/_nova.py, thor/build/_thor.py).
+  { from: 'models/retroidnova.glb', to: 'retroidnova.vtm', name: 'Retroid Pocket Nova model', keepAttributes: true },
+  { from: 'models/aynthor.glb', to: 'aynthor.vtm', name: 'AYN Thor model', keepAttributes: true },
   // No tab shows these two (nothing plays the Odyssey's games; the System II's are the Channel F's): they're in the Console Museum
   // screensaver (background/museum/exhibits.ts).
   { from: 'models/odyssey.glb', to: 'odyssey.vtm', name: 'Magnavox Odyssey model', keepAttributes: true },
