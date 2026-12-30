@@ -7,7 +7,7 @@ import { sameSong } from './musicFavorites'
 import { indexedSong, librarySongs } from './musicIndex'
 import { libraryPlaylistFiles, parseM3u, readTags } from './musicLibrary'
 import { loadConfig } from './config'
-import { musicFolder, playlists as backgroundPlaylists } from './music'
+import { musicFolder, newerAmbient, playlists as backgroundPlaylists } from './music'
 
 // Your own playlists: made from a radio station (Save as playlist), by adding songs or albums
 // (Add to playlist), or by asking Claude ("make me a playlist of rainy-day jazz"). Kept with
@@ -70,7 +70,7 @@ function load(): Promise<Saved[]> {
 }
 
 async function read(): Promise<Saved[]> {
-  let got: { playlists?: Saved[]; migrated?: boolean } = {}
+  let got: { playlists?: Saved[]; migrated?: boolean; ambient?: number } = {}
   try {
     got = JSON.parse(await readFile(FILE, 'utf8')) as typeof got
   } catch {
@@ -78,8 +78,12 @@ async function read(): Promise<Saved[]> {
   }
   const all = Array.isArray(got.playlists) ? got.playlists : []
   if (!got.migrated) all.push(...(await migrated()).filter((o) => !all.some((p) => p.id === o.id)))
+  // Songs added to Ambient since it was saved: once, and only if it's as it came.
+  const ambient = got.ambient === 2 ? undefined : all.find((p) => p.id === 'zabriskie')
+  const newer = ambient && newerAmbient(ambient.songs.map((s) => s.path))
+  if (newer) ambient.songs = await Promise.all(newer.map(record))
   saved = all
-  if (!got.migrated) await save()
+  if (!got.migrated || got.ambient !== 2) await save()
   return saved
 }
 
@@ -87,7 +91,7 @@ async function save(): Promise<void> {
   if (!saved) return
   await mkdir(dirname(FILE), { recursive: true })
   const temp = `${FILE}.tmp`
-  await writeFile(temp, JSON.stringify({ migrated: true, playlists: saved }, null, 1))
+  await writeFile(temp, JSON.stringify({ migrated: true, ambient: 2, playlists: saved }, null, 1))
   await rename(temp, FILE)
 }
 

@@ -41,10 +41,14 @@ const BUILT_IN: (MusicTrack & { url: string; kind: MusicKind })[] = [
   // Chris Zabriskie, CC BY 4.0 (chriszabriskie.com/use): Bandcamp FLACs re-encoded to Opus, credited here, in
   // Settings beside each track, and in NOTICE.md.
   { file: 'builtin:zabriskie-any-kind-of-black-magic-darkness-will-be-removed', name: 'Any Kind of Black Magic Darkness Will Be Removed', credit: 'Chris Zabriskie · Mayor Feedback · CC BY 4.0', url: 'music/zabriskie-any-kind-of-black-magic-darkness-will-be-removed.ogg', kind: 'music' },
+  { file: 'builtin:zabriskie-are-you-afraid-of-the-dark-content', name: 'Are You Afraid of the Dark Content?', credit: 'Chris Zabriskie · I Want You to Think About Me · CC BY 4.0', url: 'music/zabriskie-are-you-afraid-of-the-dark-content.ogg', kind: 'music' },
   { file: 'builtin:zabriskie-cut-to-rip-torn', name: 'Cut to Rip Torn', credit: 'Chris Zabriskie · Mayor Feedback · CC BY 4.0', url: 'music/zabriskie-cut-to-rip-torn.ogg', kind: 'music' },
   { file: 'builtin:zabriskie-hitchcock-would-have-fucked-up-charade', name: 'Hitchcock Would Have Fucked Up Charade', credit: 'Chris Zabriskie · Angie\'s Sunday Service · CC BY 4.0', url: 'music/zabriskie-hitchcock-would-have-fucked-up-charade.ogg', kind: 'music' },
   { file: 'builtin:zabriskie-i-fuck-you-not', name: 'I Fuck You Not', credit: 'Chris Zabriskie · Mayor Feedback · CC BY 4.0', url: 'music/zabriskie-i-fuck-you-not.ogg', kind: 'music' },
   { file: 'builtin:zabriskie-i-hope-to-be-able-to-live', name: 'I Hope to Be Able to Live the Rest of My Life Without Ever Having to Make That Choice', credit: 'Chris Zabriskie · I Want You to Think About Me · CC BY 4.0', url: 'music/zabriskie-i-hope-to-be-able-to-live.ogg', kind: 'music' },
+  { file: 'builtin:zabriskie-last-night-i-dreamt', name: 'Last Night I Dreamt I Saw True Love in Your Eyes', credit: 'Chris Zabriskie · It\'s a Wonderful Jaws · CC BY 4.0', url: 'music/zabriskie-last-night-i-dreamt.ogg', kind: 'music' },
+  { file: 'builtin:zabriskie-let-the-pain-speak-to-me', name: 'Let the Pain Speak to Me', credit: 'Chris Zabriskie · It\'s a Wonderful Jaws · CC BY 4.0', url: 'music/zabriskie-let-the-pain-speak-to-me.ogg', kind: 'music' },
+  { file: 'builtin:zabriskie-no-one-in-star-wars-makes-art', name: 'No One In Star Wars Makes Art', credit: 'Chris Zabriskie · Mayor Feedback · CC BY 4.0', url: 'music/zabriskie-no-one-in-star-wars-makes-art.ogg', kind: 'music' },
   { file: 'builtin:zabriskie-what-if-she-doesnt-need-a-scarf', name: 'What If She Doesn’t Need a Scarf?', credit: 'Chris Zabriskie · I Want You to Think About Me · CC BY 4.0', url: 'music/zabriskie-what-if-she-doesnt-need-a-scarf.ogg', kind: 'music' },
   { file: 'builtin:zabriskie-your-journey-is-resuming-now', name: 'Your Journey Is Resuming Now', credit: 'Chris Zabriskie · Abandon Babylon · CC BY 4.0', url: 'music/zabriskie-your-journey-is-resuming-now.ogg', kind: 'music' },
   // Retro: chiptunes from opengameart.org (credited here, in Settings beside each track, and in NOTICE.md), re-encoded
@@ -68,7 +72,7 @@ const BUILT_IN: (MusicTrack & { url: string; kind: MusicKind })[] = [
 
 /** The included music's albums, as the library shows them: by file prefix. */
 const INCLUDED_ALBUMS = [
-  // Covers by Henry, in the page's own files.
+  // Covers in the page's own files: Ambient's is a portrait of Chris Zabriskie, Retro's is by Henry.
   { prefix: 'builtin:zabriskie-', album: 'Ambient', albumArtist: 'Chris Zabriskie', genre: 'Ambient', cover: 'music/cover-ambient.jpg' },
   { prefix: 'builtin:retro-', album: 'Retro', albumArtist: 'Various Artists', genre: 'Chiptune', cover: 'music/cover-retro.jpg' }
 ]
@@ -96,6 +100,14 @@ export function songUrl(path: string): string {
 }
 
 const builtInFiles = (prefix: string): string[] => BUILT_IN.filter((t) => t.file.startsWith(prefix)).map((t) => t.file)
+
+/** The Ambient playlist's songs as it first shipped: a saved copy still just these gets the ones added since. */
+const FIRST_AMBIENT = ['any-kind-of-black-magic-darkness-will-be-removed', 'cut-to-rip-torn', 'hitchcock-would-have-fucked-up-charade', 'i-fuck-you-not', 'i-hope-to-be-able-to-live', 'what-if-she-doesnt-need-a-scarf', 'your-journey-is-resuming-now']
+
+/** The Ambient playlist's songs now, if `files` is it as it first shipped; null if it was changed by hand. */
+export function newerAmbient(files: string[]): string[] | null {
+  return files.join() === FIRST_AMBIENT.map((f) => `builtin:zabriskie-${f}`).join() ? builtInFiles('builtin:zabriskie-') : null
+}
 
 /** The playlists that ship with pistonTV, in order: the built-in tracks of each. */
 const DEFAULT_PLAYLISTS: Playlist[] = [

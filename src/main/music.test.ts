@@ -34,15 +34,15 @@ describe('background music', () => {
   it('splits tracks into music and ambience', async () => {
     const tracks = await musicTracks({ musicFolder: music })
     // The built-in tracks first (Chris Zabriskie's, then Retro's), each with its credit, then the folder's.
-    expect(tracks.music).toHaveLength(22)
-    expect(tracks.music.slice(0, 7).every((t) => t.file.startsWith('builtin:zabriskie-') && t.credit?.includes('CC BY 4.0'))).toBe(true)
-    expect(tracks.music.slice(7, 20).every((t) => t.file.startsWith('builtin:retro-') && /CC0|CC BY 3\.0|Oblidivm/.test(t.credit ?? ''))).toBe(true)
+    expect(tracks.music).toHaveLength(26)
+    expect(tracks.music.slice(0, 11).every((t) => t.file.startsWith('builtin:zabriskie-') && t.credit?.includes('CC BY 4.0'))).toBe(true)
+    expect(tracks.music.slice(11, 24).every((t) => t.file.startsWith('builtin:retro-') && /CC0|CC BY 3\.0|Oblidivm/.test(t.credit ?? ''))).toBe(true)
     // Yours: a subfolder is the album; nothing is built in.
-    expect(tracks.music.slice(20)).toEqual([
+    expect(tracks.music.slice(24)).toEqual([
       { file: 'Loose song .wav', name: 'Loose song' },
       { file: join('Albums', 'Track.mp3'), name: 'Track', album: 'Albums' }
     ])
-    expect(tracks.music.slice(0, 20).every((t) => t.builtIn)).toBe(true)
+    expect(tracks.music.slice(0, 24).every((t) => t.builtIn)).toBe(true)
     expect(tracks.ambience.map((t) => t.name)).toEqual(['Rain (built in)', 'Crickets (built in)', 'Ocean waves (built in)', 'Birdsong (built in)', 'Waves'])
   })
 
@@ -54,7 +54,7 @@ describe('background music', () => {
 
   it('plays a playlist: the built-in one until any are saved, in its order, less missing tracks', async () => {
     const builtIn = await currentMusic({ musicFolder: music, music: 'playlist:zabriskie' })
-    expect(builtIn.music.urls).toHaveLength(7)
+    expect(builtIn.music.urls).toHaveLength(11)
     expect(builtIn.music.shuffle).toBe(false)
     const mine = await currentMusic({
       musicFolder: music,
@@ -93,7 +93,7 @@ describe('background music', () => {
   it('plays every track of a layer when shuffled', async () => {
     const layers = await currentMusic({ musicFolder: music, music: 'shuffle', ambience: 'Ambience/Waves.wav' })
     expect(layers.music.shuffle).toBe(true)
-    expect(layers.music.urls).toHaveLength(22)
+    expect(layers.music.urls).toHaveLength(26)
     // The built-in music is loudness-matched quieter, so music (not ambience) plays at twice the level.
     expect(layers.music.volume).toBe(0.5)
     expect(layers.ambience.volume).toBe(0.25)

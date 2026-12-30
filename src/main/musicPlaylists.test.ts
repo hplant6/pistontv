@@ -1,4 +1,4 @@
-import { mkdtemp } from 'node:fs/promises'
+import { mkdir, mkdtemp, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { beforeAll, describe, expect, it, vi } from 'vitest'
@@ -40,6 +40,26 @@ describe('music playlists', () => {
     expect(p.songs.map((s) => s.path)).toEqual(['/m/9'])
     await m.deletePlaylist(id)
     expect(await m.musicPlaylists()).toEqual([])
+  })
+})
+
+describe('a saved Ambient playlist', () => {
+  const FIRST = ['any-kind-of-black-magic-darkness-will-be-removed', 'cut-to-rip-torn', 'hitchcock-would-have-fucked-up-charade', 'i-fuck-you-not', 'i-hope-to-be-able-to-live', 'what-if-she-doesnt-need-a-scarf', 'your-journey-is-resuming-now']
+  const count = async (songs: string[], extra = {}): Promise<number> => {
+    const saved = { id: 'zabriskie', name: 'Ambient', created: 1, updated: 1, home: false, fresh: false, songs: songs.map((f) => ({ path: `builtin:zabriskie-${f}`, title: f })) }
+    const dir = join(home, '.config', 'steamtv')
+    await mkdir(dir, { recursive: true })
+    await writeFile(join(dir, 'music-playlists.json'), JSON.stringify({ migrated: true, playlists: [saved], ...extra }))
+    vi.resetModules()
+    return (await (await import('./musicPlaylists')).musicPlaylists())[0].songs.length
+  }
+
+  it('gets the songs added since, once, unless it was changed by hand', async () => {
+    expect(await count(FIRST)).toBe(11)
+    expect(await count(FIRST.slice(1))).toBe(6)
+    expect(await count(FIRST, { ambient: 2 })).toBe(7)
+    await writeFile(join(home, '.config', 'steamtv', 'music-playlists.json'), JSON.stringify({ migrated: true, ambient: 2, playlists: [] }))
+    vi.resetModules()
   })
 })
 
