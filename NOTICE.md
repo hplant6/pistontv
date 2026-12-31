@@ -2,10 +2,13 @@
 
 Copyright (C) 2026 Henry Plant
 
-pistonTV is free software: you can redistribute it and/or modify it under the terms
-of the GNU General Public License as published by the Free Software Foundation,
-either version 3 of the License, or (at your option) any later version. See
-[LICENSE](LICENSE). It comes with no warranty.
+pistonTV is licensed under the PolyForm Noncommercial License 1.0.0: you can use, change
+and share it for any noncommercial purpose. See [LICENSE.md](LICENSE.md). It comes with
+no warranty. Versions up to 1.5.0, and
+source published before this licence, were released under the GNU GPL, version 3 or later.
+
+The work listed below belongs to others and is under its own licence, not pistonTV's.
+Where that's the GPL, its text is in [licenses/GPL-3.0.txt](licenses/GPL-3.0.txt).
 
 ## Included third-party work
 
@@ -45,25 +48,18 @@ either version 3 of the License, or (at your option) any later version. See
 | whisper.cpp (`whisper-cli`, speech to text for voice search; built by `scripts/whisper.sh`, shipped beside the app with its licence) | `voice/` in the app | Georgi Gerganov and the ggml authors ([ggml-org/whisper.cpp](https://github.com/ggml-org/whisper.cpp)) | MIT |
 | Whisper English model (`ggml-small.en.bin`), downloaded on first use, not shipped | `~/.local/share/steamtv/voice/` | OpenAI (Whisper), converted by the whisper.cpp project | MIT |
 | sherpa-onnx (`sherpa-onnx-node`, `sherpa-onnx-linux-x64`, with onnxruntime; runs the Claude app's voice; fetched by `scripts/kokoro.sh`, shipped beside the app) | `voice/kokoro/` in the app | Xiaomi Corporation and the k2-fsa authors ([k2-fsa/sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx)); onnxruntime by Microsoft | Apache-2.0 (sherpa-onnx), MIT (onnxruntime) |
+| eSpeak NG (built into sherpa-onnx's library), and the worker that loads it (`worker.cjs`), a separate program pistonTV starts | `voice/kokoro/` in the app | The eSpeak NG authors ([espeak-ng/espeak-ng](https://github.com/espeak-ng/espeak-ng)); source: [k2-fsa/sherpa-onnx v1.12.40](https://github.com/k2-fsa/sherpa-onnx/tree/v1.12.40) | GPL-3.0-or-later |
 | espeak-ng's data (in the Kokoro model package; spells out words the lexicon lacks) | `~/.local/share/steamtv/voice/kokoro-multi-lang-v1_0/` | The eSpeak NG authors ([espeak-ng/espeak-ng](https://github.com/espeak-ng/espeak-ng)) | GPL-3.0-or-later |
 | Kokoro-82M v1.0 (the Claude app's voice, `bm_george`), as packed by sherpa-onnx (`kokoro-multi-lang-v1_0`), downloaded on first use, not shipped | `~/.local/share/steamtv/voice/` | hexgrad ([hexgrad/Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M)) | Apache-2.0 |
-| Arcade game names, years and parent sets (`arcade-names.json`) | `src/main/library/` | MAME 0289 `-listxml`, the MAME team; rebuilt by `scripts/make-arcade-names.py` | GPL-2.0-or-later (MAME) |
+| Arcade game names, years and parent sets (`arcade-names.json`), a separate file beside the app | `data/mame/` | MAME 0289 `-listxml`, the MAME team; rebuilt by `scripts/make-arcade-names.py` | GPL-2.0-or-later (MAME) |
 | RetroArch icon (arcade card footers, recoloured white) | `src/renderer/public/fixtures/logos/retroarch.svg` | Simple Icons; the RetroArch logo is libretro's trademark | CC0 1.0 (SVG data) |
-| Ryujinx icon (Switch card footers; Ryubing's design) | `src/renderer/public/fixtures/logos/ryujinx.png` | EmuDeck's icon pack ([dragoonDorise/EmuDeck](https://github.com/dragoonDorise/EmuDeck)); the Ryujinx/Ryubing project's mark (its code is MIT) | GPL-3.0 (EmuDeck) |
-| RPCS3 icon (PS3 card footers) | `src/renderer/public/fixtures/logos/rpcs3.png` | RPCS3's own icon (`rpcs3.svg` from its AppImage), RPCS3 team | GPL-2.0-only (shipped as a separate image) |
-| PCSX2 icon (PS2 card footers) | `src/renderer/public/fixtures/logos/pcsx2.png` | EmuDeck's icon pack; the PCSX2 project's mark (its code is GPL-3.0) | GPL-3.0 (EmuDeck) |
-| xemu icon (Xbox card footers) | `src/renderer/public/fixtures/logos/xemu.png` | xemu's own icon (from its Flatpak), the xemu project | GPL-2.0 |
-| Xenia icon (Xbox 360 card footers) | `src/renderer/public/fixtures/logos/xenia.png` | EmuDeck's icon pack; the Xenia project's mark (its code is BSD-3-Clause) | GPL-3.0 (EmuDeck) |
-| Dolphin icon (GameCube card footers) | `src/renderer/public/fixtures/logos/dolphin.png` | Dolphin's own icon (from its Flatpak), Dolphin Emulator Project; its designer has also released the logo as CC0 | GPL-2.0-or-later |
-| PPSSPP icon (PSP card footers) | `src/renderer/public/fixtures/logos/ppsspp.png` | PPSSPP's own icon (from its Flatpak, scaled to 96px), Henrik Rydgård and the PPSSPP project | GPL-2.0-or-later |
 | Cemu icon (Wii U card footers) | `src/renderer/public/fixtures/logos/cemu.png` | Cemu's own icon (from its AppImage, scaled to 96px), the Cemu project | MPL-2.0 |
-| Flycast icon, and a white copy (Dreamcast card footers) | `src/renderer/public/fixtures/logos/flycast.png`, `flycast-white.png` | EmuDeck's icon pack; the Flycast project's mark (its code is GPL-2.0) | GPL-3.0 (EmuDeck) |
 | Battery icons (top bar) | `src/renderer/src/assets/battery/` | Henry Plant, from his alpha-es-de theme for ES-DE | CC0 1.0 |
 | UI sounds | `src/renderer/src/assets/sounds/` | alpha-es-de theme for ES-DE | CC0 1.0 |
 | ES-DE logo (Apps tile) | `src/renderer/public/fixtures/tiles/esde.webp` | ES-DE (Northwestern Software AB, Leon Styhre) | MIT |
 | Controller button icons (welcome tour, Settings → Controller) | `src/renderer/src/assets/buttons/` | alpha-es-de theme for ES-DE | CC0-1.0 |
 | IBM Plex Sans (descriptions and help text) | npm `@fontsource/ibm-plex-sans` | IBM | SIL Open Font License 1.1 |
-| Marvin Visions Big Bold (headings, tabs, clock and date) | not in this repository; added to Henry's builds from a private folder by `scripts/private-assets.mjs` (cut down to Latin characters, WOFF2) | Atelier Triay Ltd ([readvisions.com](https://www.readvisions.com/marvin)) | Commercial licence held by Henry Plant for pistonTV. **Not** covered by the GPL and not redistributable; builds without it use Tilt Warp and Big Shoulders |
+| Marvin Visions Big Bold (headings, tabs, clock and date) | not in this repository; added to Henry's builds from a private folder by `scripts/private-assets.mjs` (cut down to Latin characters, WOFF2) | Atelier Triay Ltd ([readvisions.com](https://www.readvisions.com/marvin)) | Commercial licence held by Henry Plant for pistonTV. **Not** covered by pistonTV's licence and not redistributable; builds without it use Tilt Warp and Big Shoulders |
 | Tilt Warp (menus and titles) | `src/renderer/src/assets/fonts/` | Andy Clymer (The Tilt Project Authors) | SIL Open Font License 1.1 (`TiltWarp-OFL.txt`) |
 | Big Shoulders (clock and date) | `src/renderer/src/assets/fonts/` | Patric King (The Big Shoulders Project Authors) | SIL Open Font License 1.1 (`BigShoulders-OFL.txt`) |
 | League Spartan (Slate's Flat type) | `src/renderer/src/assets/fonts/` | Tyler Finck, Micah Rich and Caroline Hadilaksono (The League Spartan Project Authors) | SIL Open Font License 1.1 (`LeagueSpartan-OFL.txt`) |

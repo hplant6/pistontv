@@ -1,15 +1,15 @@
 import { execFile } from 'node:child_process'
 import { existsSync } from 'node:fs'
-import { copyFile, lstat, mkdir, mkdtemp, readlink, rm, stat } from 'node:fs/promises'
+import { copyFile, lstat, mkdir, mkdtemp, open, readlink, rm, stat } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { dirname, join, normalize } from 'node:path'
 import type { Config } from './config'
 import { artUrl } from './library/art'
-import { duckstationPath, n3dsEmulator, shadps4Path } from './library/emulators'
+import { duckstationPath, n3dsEmulator, pcsx2Path, rpcs3Path, shadps4Path } from './library/emulators'
 import { ART_CACHE } from './library/steamgriddb'
 
 // Emulator icons for the card footers, for the emulators whose icons don't ship with pistonTV
-// (DuckStation's is under a non-commercial licence, which pistonTV's GPL build can't carry). Each
+// (most are GPL, which pistonTV's own licence can't carry; DuckStation's is non-commercial). Each
 // is taken from the user's own install instead: the Flatpak's exported icon, else the one inside
 // the AppImage, else EmuDeck's copy, and kept in the art cache. Platforms whose emulator has a
 // bundled icon (fixtures/home.json platformLogos) keep that one.
@@ -26,6 +26,39 @@ interface IconSource {
 }
 
 const SOURCES: Record<string, IconSource> = {
+  ryujinx: {
+    platforms: ['switch'],
+    emudeck: ['icons/Ryujinx.png', 'configs/steam-input/Icons/EmuDeck_Ryujinx.png']
+  },
+  pcsx2: {
+    platforms: ['ps2'],
+    appImage: pcsx2Path,
+    emudeck: ['icons/pcsx2-Qt.png', 'configs/steam-input/Icons/EmuDeck_PCSX2.png']
+  },
+  ppsspp: {
+    platforms: ['psp'],
+    flatpak: 'org.ppsspp.PPSSPP',
+    emudeck: ['icons/PPSSPP.png', 'configs/steam-input/Icons/EmuDeck_PPSSPP.png']
+  },
+  rpcs3: {
+    platforms: ['ps3'],
+    appImage: rpcs3Path,
+    emudeck: ['configs/steam-input/Icons/EmuDeck_RPCS3.png']
+  },
+  xemu: {
+    platforms: ['xbox'],
+    flatpak: 'app.xemu.xemu',
+    emudeck: ['icons/Xemu-Emu.png', 'configs/steam-input/Icons/EmuDeck_xemu.png']
+  },
+  xenia: {
+    platforms: ['xbox360'],
+    emudeck: ['icons/Xenia.png', 'configs/steam-input/Icons/EmuDeck_xenia.png']
+  },
+  dolphin: {
+    platforms: ['gamecube', 'wii'],
+    flatpak: 'org.DolphinEmu.dolphin-emu',
+    emudeck: ['icons/Dolphin.png', 'configs/steam-input/Icons/EmuDeck_Dolphin.png']
+  },
   duckstation: {
     platforms: ['psx'],
     flatpak: 'org.duckstation.DuckStation',
@@ -69,6 +102,17 @@ async function flatpakIcon(appId: string): Promise<string | null> {
   return null
 }
 
+/** A PNG by its first bytes: some AppImages' icon is an SVG (RPCS3's), which wouldn't show from a .png file. */
+export async function isPng(path: string): Promise<boolean> {
+  const file = await open(path)
+  try {
+    const { buffer } = await file.read(Buffer.alloc(8), 0, 8, 0)
+    return buffer.equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]))
+  } finally {
+    await file.close()
+  }
+}
+
 /** Pulls `inner` out of the AppImage into `dir` (squashfs-root/…); it runs the AppImage only to extract, never the app. */
 function extract(appImage: string, dir: string, inner: string): Promise<void> {
   return new Promise((resolve) => execFile(appImage, ['--appimage-extract', inner], { cwd: dir, timeout: 30_000 }, () => resolve()))
@@ -86,6 +130,7 @@ async function appImageIcon(appImage: string, into: string): Promise<boolean> {
       const info = await lstat(path).catch(() => null)
       if (!info) return false
       if (info.isFile()) {
+        if (!(await isPng(path))) return false
         await copyFile(path, into)
         return true
       }

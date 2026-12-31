@@ -195,6 +195,6 @@ npm run dist         # build the AppImage (dist/vaporTV.AppImage)
 
 ## Licence
 
-pistonTV is free software under the [GNU General Public License v3.0 or later](LICENSE). Third-party fonts, sounds, artwork and code it includes, and their licences, are listed in [NOTICE.md](NOTICE.md).
+pistonTV is free to use, change and share for anything noncommercial, under the [PolyForm Noncommercial License 1.0.0](LICENSE.md). Versions up to 1.5.0, and source published before this licence, were released under the GNU GPL v3.0 or later and stay available under it. Third-party fonts, sounds, artwork and code it includes, and their licences, are listed in [NOTICE.md](NOTICE.md).
 
 pistonTV ships no service logos: app tiles are downloaded from SteamGridDB on your box, and show the app's name until then. Service, console and game names belong to their owners; pistonTV is not affiliated with them. Privacy policy: https://itshenry.me/vaportv/privacy/

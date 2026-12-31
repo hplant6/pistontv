@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: GPL-3.0-or-later (sherpa-onnx, loaded below, has eSpeak NG built in; pistonTV itself is
+// another program, under LICENSE.md, that starts this one and talks to it over stdin and stdout).
+//
 // The Claude app's voice: Kokoro (through sherpa-onnx), run apart from pistonTV (Electron as plain
 // Node) so a crash in the engine can't take pistonTV with it, and its work doesn't hold up
 // pistonTV's main process. Loads the model once, then reads a sentence a line on stdin, writes
