@@ -2,7 +2,7 @@
 
 pistonTV is free, and its source is there for anyone to read, change and share, as long as it's not to make money. If it's earned a place under your TV and you'd like to say thanks, you can buy me a coffee on [Ko-fi](https://ko-fi.com/pistontv). The QR code beside this page opens it on your phone.
 
-> Tips are a thank-you, nothing more. They don't unlock anything, and every feature is for everyone.
+> Every feature is free for everyone. Tips are a thank-you, and members get their questions answered first.
 
 ## What's next
 
