@@ -6,19 +6,6 @@ so write for the people using it: what's new, what's fixed. Start a version's se
 as `## <version>` (as in package.json), then `### Added`, `### Fixed` or `### Changed`
 groups of `- ` points. Collect changes under `## Unreleased` until then.
 
-## Unreleased
-
-### Added
-- **A new theme: Ink.** Plain black, with your games' names as big as they'll go. The one you're on runs across the top in its system's own color, over black and white covers, with only its own in color. Or pick its List: names that roll past like a wheel, and when you stop, that game's console, TV and box beside it. Settings → Theme.
-- **A new theme: Signal.** A red terminal. The game you're on is in solid red blocks over its own art, drawn in red dots (or in its own colors, if you'd rather). A game with no art shows its console, drawn in letters and slowly turning. Start fills the screen with the game's settings, a picture, its story and how long you've played, and opening a game types the command for it.
-- **A new theme: Iron Dude.** Your consoles as glowing blue wireframes, standing on a projector and slowly turning. In List, the console projects the game you're on above it, as a picture or a silent clip, with its rating on a dial. In Cover grid, your covers curve around you in blue, and the one you're on comes forward in full color. Settings → Theme.
-- **A new theme: Toybox.** A bright cartoon. Your consoles are drawn in ink on a round toy block, the games are chunky buttons with the one you're on in yellow, and each tab has a color of its own. In Cover grid, your covers are laid out like stickers, with the name of the one you're on across a ribbon. A game's window has a big Play button, with its console, box and story. Settings → Theme.
-- **A new theme: Stripes.** Ink in bright flat colors, with chunky names. In Cover grid, the name of the game you're on sits on its system's color, over covers each tinted red, yellow, green, blue, pink, purple, orange or teal, with only the one you're on in its own colors. In List, every game is a stripe across the whole screen, and the stripes roll as you scroll. In Sections, the top and the left bar are the system’s color, its lists are stripes, and the cards are bright blocks on cream. Settings → Theme.
-- **The Studio backdrop comes in six colors**: Orange (as it was), Black, Purple, Red, Green and Blue. The light on your consoles and boxes, and the dust in the air, match. Settings → Theme, on Studio's row.
-- **Ink and Stripes can keep the tab bar in sight**: turn off Hide the tab bar in Settings → Theme, under the theme's options.
-- **Settings → Theme says which screens have a backdrop of their own**, so it's clear why Home or a tab doesn't change when you pick another.
-- **Four more songs on the Ambient album**, from Chris Zabriskie, and a new cover.
-
 ## 2.0.0
 
 ### Tabs, your way
@@ -39,6 +26,17 @@ groups of `- ` points. Collect changes under `## Unreleased` until then.
 - **Saved configurations.** Save your tabs, looks and sound under a name, and say the name to go back to them.
 - **Find out why a game won't start.** pistonTV says what's wrong if it can tell, and Piston AI can look further or try another emulator.
 
+### Themes
+- **Five new themes**, in Settings → Theme:
+  - **Ink:** plain black, with your games' names as big as they'll go, in each system's own color, and only the cover you're on in color.
+  - **Stripes:** Ink in bright flat colors, with chunky names. Every game is a stripe or a tinted cover.
+  - **Signal:** a red terminal, with your games' art drawn in red dots.
+  - **Iron Dude:** your consoles as glowing blue wireframes, projecting the game you're on.
+  - **Toybox:** a bright cartoon, with consoles drawn in ink and a color for every tab.
+- **The Studio backdrop comes in six colors**: Orange (as it was), Black, Purple, Red, Green and Blue. The light on your consoles and boxes, and the dust in the air, match. Settings → Theme, on Studio's row.
+- **Ink and Stripes can keep the tab bar in sight**: turn off Hide the tab bar in Settings → Theme, under the theme's options.
+- **Settings → Theme says which screens have a backdrop of their own**, so it's clear why Home or a tab doesn't change when you pick another.
+
 ### Things to look at
 - **A loader of our own.** The piston from pistonTV's logo runs on its crank while a game launches, a video loads or a search is on, in your theme's colors.
 - **Console Museum**, a new screensaver: over 100 consoles, handhelds, computers and arcade cabinets, each with its story. Show them all, or only the systems you have games for.
@@ -47,6 +45,7 @@ groups of `- ` points. Collect changes under `## Unreleased` until then.
 - **Every console has its own controller** beside it.
 - **New arcade cabinets** for driving, motorcycle, light gun and four-player games, and a cocktail table for the early ones.
 - **The album you're playing turns on the record player** in the Music tab.
+- **Four more songs on the Ambient album**, from Chris Zabriskie, and a new cover.
 
 ### New systems
 - **Consoles:** Jaguar CD, Commodore CDTV, CreatiVision, V.Smile, Bally Astrocade, Atari XEGS.
@@ -57,6 +56,7 @@ groups of `- ` points. Collect changes under `## Unreleased` until then.
 
 ### Changed
 - Handhelds' screens stay off until you pick a game.
+- pistonTV has a new licence, PolyForm Noncommercial. It's still free to use, change and share, as long as it's not to make money. Versions up to 1.5.0 stay under the GPL.
 - The update window waits until you're done with your game or film. **Later** asks again in three days, and **Skip this version** stops asking until the next one.
 - The 3D models have softer shadows and truer details.
 

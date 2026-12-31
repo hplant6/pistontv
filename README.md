@@ -120,7 +120,7 @@ Each console's tab shows that console turning slowly at the top of its list on t
 - A **web browser** you steer with the controller, and a **Terminal**
 
 **Make it yours**
-- **Two themes:** pistonTV's own, and **Slate**, clean and modern, in your colors and type
+- **Seven themes:** pistonTV's own; **Slate**, clean and modern, in your colors and type; **Ink**, black with huge names; **Stripes**, bright and flat; **Signal**, a red terminal; **Iron Dude**, blue wireframes; and **Toybox**, a cartoon
 - **Ten live backdrops:** Sea, City Rain, Dot Wave, Hex Field, Diamond, Northern Lights, Gradient Drift, Chromatic Waves, Star Tunnel and Studio; or **your own videos and pictures**. Home and each tab can have their own
 - **Saved configurations:** save your tabs, looks and sound under a name, and switch between them
 - **Screensavers:** a slideshow, the backdrop with a big clock, your own consoles (two ways), the **Console Museum**, or a clock with the weather
