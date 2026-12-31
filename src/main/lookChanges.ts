@@ -1,4 +1,4 @@
-import { BACKDROP_TIMES, BACKDROPS, DIAMOND_COLORS, DOT_WAVE_COLORS, DOT_WAVE_SPEEDS, DRIFT_SPEEDS, HEX_FIELD_COLORS, STUDIO_COLORS, TUNNEL_COLORS } from '../shared/backdropChoices'
+import { BACKDROP_TIMES, BACKDROPS, DIAMOND_COLORS, DOT_WAVE_COLORS, DOT_WAVE_SPEEDS, DRIFT_COLORS, DRIFT_SPEEDS, HEX_FIELD_COLORS, STUDIO_COLORS, TUNNEL_COLORS } from '../shared/backdropChoices'
 import { clampLevel, LEVEL_FROM_VOLUME } from '../shared/musicLevel'
 import { COVER_MOTIONS, VISUALIZERS } from '../shared/musicLooks'
 import { CLOCK_SPOTS, MUSEUM_SHOWS, SCREENSAVER_DELAYS, SCREENSAVER_STYLES } from '../shared/screensaverChoices'
@@ -209,6 +209,7 @@ export function lookSettings(ctx: LookContext): LookSetting[] {
     ),
     one('sea_time', 'Sea’s time of day', 'backdropTime', BACKDROP_TIMES, 'auto'),
     one('drift_speed', 'Gradient Drift’s speed', 'driftSpeed', DRIFT_SPEEDS, 'gentle'),
+    one('drift_color', 'Gradient Drift’s color', 'driftColor', DRIFT_COLORS, 'dusk'),
     one('tunnel_colors', 'Star Tunnel’s colors', 'tunnelColors', TUNNEL_COLORS, 'nebula'),
     one('dotwave_color', 'Dot Wave’s color', 'dotWaveColor', DOT_WAVE_COLORS, 'grey'),
     one('dotwave_speed', 'Dot Wave’s speed', 'dotWaveSpeed', DOT_WAVE_SPEEDS, 'gentle'),

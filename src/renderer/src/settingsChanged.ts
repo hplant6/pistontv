@@ -21,7 +21,7 @@ export const SETTINGS_CHANGED_EVENT = 'steamtv:settings-changed'
 
 const TABS = ['tabLayout', 'tabsHidden', 'customTabs', 'tabsHidByCustom', 'arcadeSplit', 'tabBar']
 const THEME = ['theme', 'themeOptions', 'views']
-const BACKDROP = ['backdrop', 'homeBackdrop', 'tabBackdrops', 'backdropTime', 'driftSpeed', 'backdropFile', 'tunnelColors', 'dotWaveColor', 'dotWaveSpeed', 'hexFieldColor', 'diamondColor', 'studioColor', 'spinningConsoles', 'studioMotion']
+const BACKDROP = ['backdrop', 'homeBackdrop', 'tabBackdrops', 'backdropTime', 'driftSpeed', 'driftColor', 'backdropFile', 'tunnelColors', 'dotWaveColor', 'dotWaveSpeed', 'hexFieldColor', 'diamondColor', 'studioColor', 'spinningConsoles', 'studioMotion']
 const SOUND = ['music', 'ambience', 'ambienceLevel']
 
 /** Whether any of these stores' things changed (main/listChanges.ts). */

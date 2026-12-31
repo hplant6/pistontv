@@ -19,7 +19,7 @@ Both offer **Same as default**, or any backdrop. So Home can be a quiet sea whil
 | **Hex Field** | Hexagonal columns rising and falling in waves, in the theme’s orange (or another palette) |
 | **Diamond** | Looking into a diamond as it slowly turns |
 | **Northern Lights** | A snowy valley under the aurora, always at night |
-| **Gradient Drift** | Bold gradients folding through each other |
+| **Gradient Drift** | Curved bands of light sliding over each other |
 | **Chromatic Waves** | Colour-split lines rolling on navy |
 | **Star Tunnel** | Drifting down a tube of stars |
 | **Studio** | An arcade stick in the light of the amber studio |
@@ -32,6 +32,7 @@ Some backdrops have their own options, as drop-downs at the end of their row in 
 - **Color** (Studio): **Orange** (the amber it's always been), Black, Purple, Red, Green or Blue.
 - **Colours** (Diamond): **pistonTV** (the theme’s own orange), White, Ice, Violet or Holographic.
 - **Colour** (Dot Wave): Grey, Orange, or the neon gradients Cyan (cyan, blue and pink) and Violet (violet, pink and cyan). **Speed**: Still, Slow, Gentle or Lively (Still freezes the swells and draws nothing more).
+- **Color** (Gradient Drift): **Dusk** (pink and violet), Ember, Tide, Aurora or Piston.
 - **Speed** (Gradient Drift): **Slow**, **Gentle** or **Lively**: once round every two minutes, every minute or every 30 seconds.
 - **Colours** (Star Tunnel): Nebula, Starlight, Ice or Ember.
 - **Plays** (Your videos): one to loop, or **Shuffle all**.

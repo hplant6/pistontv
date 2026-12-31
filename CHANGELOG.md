@@ -34,6 +34,7 @@ groups of `- ` points. Collect changes under `## Unreleased` until then.
   - **Iron Dude:** your consoles as glowing blue wireframes, projecting the game you're on.
   - **Toybox:** a bright cartoon, with consoles drawn in ink and a color for every tab.
 - **The Studio backdrop comes in six colors**: Orange (as it was), Black, Purple, Red, Green and Blue. The light on your consoles and boxes, and the dust in the air, match. Settings → Theme, on Studio's row.
+- **Gradient Drift is redrawn**, as curved bands of light, in five colors: Dusk, Ember, Tide, Aurora and Piston. Settings → Theme, on its row.
 - **Ink and Stripes can keep the tab bar in sight**: turn off Hide the tab bar in Settings → Theme, under the theme's options.
 - **Settings → Theme says which screens have a backdrop of their own**, so it's clear why Home or a tab doesn't change when you pick another.
 

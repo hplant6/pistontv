@@ -24,7 +24,7 @@ export const BACKDROPS: { id: BackdropStyle; name: string; detail: string; cost:
   { id: 'hexfield', name: 'Hex Field', detail: 'Hexagonal columns rising and falling in waves', cost: 'moderate' },
   { id: 'diamond', name: 'Diamond', detail: 'Looking into a diamond as it slowly turns', cost: 'heavy' },
   { id: 'aurora', name: 'Northern Lights', detail: 'A snowy valley under the aurora, always at night', cost: 'heavy' },
-  { id: 'drift', name: 'Gradient Drift', detail: 'Bold gradients folding through each other', cost: 'light' },
+  { id: 'drift', name: 'Gradient Drift', detail: 'Curved bands of light sliding over each other', cost: 'light' },
   { id: 'waves', name: 'Chromatic Waves', detail: 'Colour-split lines rolling on navy', cost: 'light' },
   { id: 'tunnel', name: 'Star Tunnel', detail: 'Drifting down a tube of stars', cost: 'light' },
   { id: 'studio', name: 'Studio', detail: 'An arcade stick in the light of the amber studio', cost: 'heavy' }
@@ -74,6 +74,14 @@ export const STUDIO_COLORS: { id: Settings['studioColor']; name: string; detail:
   { id: 'red', name: 'Red', detail: 'Deep red light' },
   { id: 'green', name: 'Green', detail: 'Emerald light' },
   { id: 'blue', name: 'Blue', detail: 'Cool blue light' }
+]
+
+export const DRIFT_COLORS: { id: Settings['driftColor']; name: string; detail: string }[] = [
+  { id: 'dusk', name: 'Dusk', detail: 'Pink and violet, peach at the edges' },
+  { id: 'ember', name: 'Ember', detail: 'Red and magenta, gold at the edges' },
+  { id: 'tide', name: 'Tide', detail: 'Blue and teal, mint at the edges' },
+  { id: 'aurora', name: 'Aurora', detail: 'Green and purple, lime and cyan at the edges' },
+  { id: 'piston', name: 'Piston', detail: 'Amber and teal, pistonTV’s own' }
 ]
 
 export const DOT_WAVE_SPEEDS: { id: Settings['dotWaveSpeed']; name: string; detail: string }[] = [

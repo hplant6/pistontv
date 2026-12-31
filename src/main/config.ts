@@ -469,6 +469,8 @@ export interface Config extends TabLayouts {
   hexFieldColor?: 'vaportv' | 'ocean' | 'violet' | 'emerald' | 'graphite'
   /** The Studio backdrop's color (Henry 2026-12-31). */
   studioColor?: 'orange' | 'black' | 'purple' | 'red' | 'green' | 'blue'
+  /** Gradient Drift's colors (default dusk). */
+  driftColor?: 'ember' | 'tide' | 'dusk' | 'aurora' | 'piston'
   diamondColor?: 'pistontv' | 'white' | 'ice' | 'violet' | 'holo'
   dotWaveSpeed?: 'still' | 'slow' | 'gentle' | 'lively'
   /** The consoles' own tab backdrops: how sharp, and how much work (default high). */

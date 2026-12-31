@@ -2,7 +2,7 @@ import { expect, it, vi } from 'vitest'
 import { heldMinutes, sceneAt } from '../background/timeOfDay'
 import { currentGlow, glowOf, setGlow, watchGlow, type GlowColors } from './backdropGlow'
 
-const colors: GlowColors = { dotWave: 'grey', hexField: 'emerald', diamond: 'white', studio: 'orange', tunnel: 'ice' }
+const colors: GlowColors = { dotWave: 'grey', hexField: 'emerald', diamond: 'white', studio: 'orange', drift: 'dusk', tunnel: 'ice' }
 
 it("takes a backdrop's light from the colours picked for it", () => {
   const green = glowOf('hexfield', colors)
@@ -40,4 +40,8 @@ it('tells the scenes only when it changes, and not once they stop', () => {
   stop()
   setGlow({ floor: 3, edge: 4 })
   expect(tell).toHaveBeenCalledTimes(1)
+})
+
+it("lights models in Gradient Drift's colors", () => {
+  expect(glowOf('drift', { ...colors, drift: 'tide' }).edge & 255).toBeGreaterThan(glowOf('drift', { ...colors, drift: 'ember' }).edge & 255)
 })

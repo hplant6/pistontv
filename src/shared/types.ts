@@ -1077,6 +1077,8 @@ export type ConsoleBackdropQuality = 'high' | 'medium' | 'low'
 export type DotWaveColor = 'grey' | 'orange' | 'cyan' | 'violet'
 /** Hex Field's colours. */
 export type HexFieldColor = 'vaportv' | 'ocean' | 'violet' | 'emerald' | 'graphite'
+/** Gradient Drift's colors. */
+export type DriftColor = 'ember' | 'tide' | 'dusk' | 'aurora' | 'piston'
 export type StudioColor = 'orange' | 'black' | 'purple' | 'red' | 'green' | 'blue'
 export type DiamondColor = 'pistontv' | 'white' | 'ice' | 'violet' | 'holo'
 /** How fast Gradient Drift's pretend pointer goes round the screen. */
@@ -1136,6 +1138,7 @@ export interface Settings {
   hexFieldColor: HexFieldColor
   diamondColor: DiamondColor
   studioColor: StudioColor
+  driftColor: DriftColor
   consoleBackdropQuality: ConsoleBackdropQuality
   /** Settings → Performance: each console's tab shows it turning slowly; off, just its logo. */
   spinningConsoles: boolean
@@ -1898,6 +1901,7 @@ export interface SteamTvApi {
     hexFieldColor: HexFieldColor
     diamondColor: DiamondColor
     studioColor: StudioColor
+    driftColor: DriftColor
     consoleBackdropQuality: ConsoleBackdropQuality
     /** With style or homeStyle 'custom': your pictures and videos, the one to start on, and whether to shuffle them (else it loops). */
     custom: { items: CustomBackdrop[]; start: string; shuffle: boolean } | null
@@ -1918,6 +1922,7 @@ export interface SteamTvApi {
   setHexFieldColor(color: HexFieldColor): Promise<void>
   setDiamondColor(color: DiamondColor): Promise<void>
   setStudioColor(color: StudioColor): Promise<void>
+  setDriftColor(color: DriftColor): Promise<void>
   setConsoleBackdropQuality(quality: ConsoleBackdropQuality): Promise<void>
   setSpinningConsoles(on: boolean): Promise<void>
   setStudioMotion(on: boolean): Promise<void>

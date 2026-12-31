@@ -16,7 +16,7 @@ export type SetupPart = 'tabs' | 'looks' | 'sound'
 export const SETUP_KEYS: Record<SetupPart, (keyof Config)[]> = {
   tabs: ['tabLayout', 'tabsHidden', 'arcadeSplit', 'tabBar'],
   looks: [
-    'theme', 'themeOptions', 'views', 'backdrop', 'backdropFile', 'homeBackdrop', 'tabBackdrops', 'backdropTime', 'driftSpeed', 'tunnelColors', 'dotWaveColor', 'dotWaveSpeed', 'hexFieldColor', 'diamondColor', 'studioColor',
+    'theme', 'themeOptions', 'views', 'backdrop', 'backdropFile', 'homeBackdrop', 'tabBackdrops', 'backdropTime', 'driftSpeed', 'driftColor', 'tunnelColors', 'dotWaveColor', 'dotWaveSpeed', 'hexFieldColor', 'diamondColor', 'studioColor',
     'screensaverStyle', 'museumShows', 'screensaverDelay', 'screensaverClock', 'screensaverSources', 'screensaverDetails', 'musicVisualizer', 'musicCoverMotion'
   ],
   sound: ['music', 'musicLevel', 'ambience', 'ambienceLevel']
