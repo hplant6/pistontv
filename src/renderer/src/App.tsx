@@ -1,6 +1,7 @@
 import { Fragment, useCallback, useEffect, useRef, useState, type CSSProperties } from 'react'
 import { systemColor } from '../../shared/systemColors'
 import { useInkColor } from './inkColor'
+import { headerColor } from './stripes'
 import { IronFrame } from './components/IronFrame'
 import { ToyPage } from './components/ToyParts'
 import { useInk } from './theme'
@@ -141,7 +142,7 @@ export function App() {
   // Null until the setting loads, so the sea doesn't flash up before another backdrop.
   // Ink: plain black, whatever backdrop is picked, and the tab's system for its color.
   const ink = useInk()
-  useInkColor('tab', ink?.color === 'system' ? systemColor(screen) : undefined)
+  useInkColor('tab', ink?.stripes ? headerColor(screen) : ink?.color === 'system' ? systemColor(screen) : undefined)
   const [backdrop, setBackdrop] = useState<BackdropStyle | null>(null)
   // Home's own backdrop (Settings → Home → Backdrop), or null for the default.
   const [homeBackdrop, setHomeBackdrop] = useState<BackdropStyle | null>(null)

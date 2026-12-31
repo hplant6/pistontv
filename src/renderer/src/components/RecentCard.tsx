@@ -1,3 +1,4 @@
+import { CardTint } from './TintCover'
 import { MediaPoster } from './MediaPoster'
 import type { RecentItem } from '../../../shared/types'
 import { openGame } from '../launch'
@@ -10,6 +11,8 @@ interface Props {
   item: RecentItem
   logo?: string
   isDefault: boolean
+  /** Where it is in its row or grid. */
+  place: number
   onFocus?: () => void
 }
 
@@ -17,9 +20,9 @@ interface Props {
  * A game's card. Its art loads as it comes near the screen (lazy; before `src`, which starts the load): a tab makes all its
  * cards at once, and PICO-8's 1,283 pictures asked for together used up the files the page may have open, freezing it.
  */
-export function RecentCard({ item, logo, isDefault, onFocus }: Props) {
+export function RecentCard({ item, logo, isDefault, place, onFocus }: Props) {
   // A film, show or episode in a playlist: its own card, which plays (or opens) it.
-  if (item.media) return <MediaPoster item={item.media} isDefault={isDefault} onFocus={onFocus} />
+  if (item.media) return <MediaPoster item={item.media} place={place} isDefault={isDefault} onFocus={onFocus} />
   return (
     <button
       className={`recent-card${awayClass(item)}`}
@@ -33,12 +36,16 @@ export function RecentCard({ item, logo, isDefault, onFocus }: Props) {
       {item.favorite && <span className="favorite-star" aria-label="Favourite">★</span>}
       <div className="recent-art">
         {item.cover ? (
-          <img loading="lazy" src={item.cover} alt="" />
+          <>
+            <img loading="lazy" src={item.cover} alt="" />
+            <CardTint url={item.cover} place={place} />
+          </>
         ) : item.wide ? (
           // Only wide art (an app's tile, a video thumbnail): centred over a blurred copy.
           <>
             <img loading="lazy" className="recent-art-backdrop" src={item.wide} alt="" />
             <img loading="lazy" className="recent-art-centred" src={item.wide} alt="" />
+            <CardTint url={item.wide} place={place} whole />
           </>
         ) : (
           <div className="recent-no-art display">

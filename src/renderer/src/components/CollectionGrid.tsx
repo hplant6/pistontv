@@ -1,3 +1,4 @@
+import { CardTint } from './TintCover'
 import { WatchCard } from './ContinueWatching'
 import type { RecentItem } from '../../../shared/types'
 import { openGame } from '../launch'
@@ -31,7 +32,7 @@ export function CollectionGrid({
         {items.map((item, index) =>
           // A film, show or episode in a playlist: its own wide card, which plays it.
           item.media ? (
-            <WatchCard key={item.id} item={item.media} isDefault={hasDefault && index === 0} />
+            <WatchCard key={item.id} item={item.media} place={index} isDefault={hasDefault && index === 0} />
           ) : (
           <button
             key={item.id}
@@ -46,12 +47,16 @@ export function CollectionGrid({
             <span className="wide-card-art">
               {item.favorite && <span className="favorite-star" aria-label="Favourite">★</span>}
               {item.wide ? (
-                <img loading="lazy" src={item.wide} alt="" />
+                <>
+                  <img loading="lazy" src={item.wide} alt="" />
+                  <CardTint url={item.wide} place={index} />
+                </>
               ) : item.cover ? (
                 // No wide art: the poster, centred over a blurred copy of itself.
                 <>
                   <img loading="lazy" className="wide-card-backdrop" src={item.cover} alt="" />
                   <img loading="lazy" className="wide-card-poster" src={item.cover} alt="" />
+                  <CardTint url={item.cover} place={index} whole />
                 </>
               ) : (
                 <span className="wide-card-title display">
@@ -88,7 +93,7 @@ export function PosterGrid({
       <h2 className="section-label display">{title}</h2>
       <div className="poster-grid" data-focus-memory={memoryKey}>
         {items.map((item, index) => (
-          <RecentCard key={item.id} item={item} logo={logos[item.id] ?? logos[item.platform]} isDefault={hasDefault && index === 0} />
+          <RecentCard key={item.id} item={item} place={index} logo={logos[item.id] ?? logos[item.platform]} isDefault={hasDefault && index === 0} />
         ))}
       </div>
     </section>

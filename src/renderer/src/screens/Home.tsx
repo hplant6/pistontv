@@ -10,7 +10,10 @@ import { TAB_LIST } from '../../../shared/tabs'
 import { ContinueWatching } from '../components/ContinueWatching'
 import { MusicRow } from '../components/MusicRow'
 import { NavBar, type Screen } from '../components/NavBar'
-import { useHomeTop, useShelfPicture, useTabLayout } from '../theme'
+import { useInkColor } from '../inkColor'
+import { vivid } from '../stripes'
+import { systemColor } from '../../../shared/systemColors'
+import { useHomeTop, useInk, useShelfPicture, useTabLayout } from '../theme'
 import { HomeList } from './HomeList'
 import { usePageScroll } from './usePageScroll'
 
@@ -104,6 +107,9 @@ function HomeSections({ data, onNavigate }: { data: HomeData; onNavigate: (scree
 export function HomeShelf({ item }: { item: RecentItem | null }) {
   const consoleName = item ? TAB_LIST.find((tab) => tab.id === item.platform)?.label : undefined
   const picture = useShelfPicture()
+  // Stripes: the top of the page is the color of the game's system.
+  const system = item ? systemColor(item.platform) : undefined
+  useInkColor('item', useInk()?.stripes && system ? vivid(system) : undefined)
   return (
     <>
       <div className="home-shelf-picture" aria-hidden="true">

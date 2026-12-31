@@ -29,7 +29,9 @@ const JERSEY: Letters = { family: 'Jersey 15', cap: 0.7, line: 1.1, block: 1.1, 
 const TEKTUR: Letters = { family: 'Tektur', cap: 0.7, line: 1.04, block: 0.92, small: 37, step: 1, weight: 400, stretch: 'semi-condensed', room: { height: 240, most: 98 } }
 /** Toybox's: Chewy, on toy blocks (toy.css). */
 const CHEWY: Letters = { family: 'Chewy', cap: 0.75, line: 1.02, block: 0.95, small: 37, step: 1, weight: 400, room: { height: 184, most: 98 } }
-export const lettersOf = (ink: InkLook): Letters => (ink.signal ? JERSEY : ink.iron ? TEKTUR : ink.toy ? CHEWY : ANTON)
+/** Stripes': Dela Gothic One, wide and heavy (stripes.css). */
+const DELA: Letters = { family: 'Dela Gothic One', cap: 0.726, line: 1, block: 0.9, small: 46, step: 1, weight: 400, room: { height: 184, most: 124 } }
+export const lettersOf = (ink: InkLook): Letters => (ink.stripes ? DELA : ink.signal ? JERSEY : ink.iron ? TEKTUR : ink.toy ? CHEWY : ANTON)
 
 const AT = 200
 const fontOf = (letters: Letters): string => `${letters.weight} ${letters.stretch ?? ''} ${AT}px '${letters.family}'`

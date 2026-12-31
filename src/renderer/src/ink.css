@@ -321,7 +321,8 @@
   --ink-right: 36px;
 }
 
-.page:has(.nav:is(.cursor-arriving, .flipping), .nav-tabs :focus:not([data-waiting]), .power-menu) .ink-here {
+.page:has(.nav:is(.cursor-arriving, .flipping), .nav-tabs :focus:not([data-waiting]), .power-menu) .ink-here,
+:root[data-ink-tabs='show'] .ink-here {
   opacity: 0;
 }
 
@@ -340,7 +341,8 @@
   transition: opacity 180ms ease-out;
 }
 
-:root[data-theme='ink'] .nav:is(.cursor-arriving, .flipping, :has(.nav-tabs :focus:not([data-waiting]), .power-menu)) .nav-tabs {
+:root[data-theme='ink'] .nav:is(.cursor-arriving, .flipping, :has(.nav-tabs :focus:not([data-waiting]), .power-menu)) .nav-tabs,
+:root[data-theme='ink'][data-ink-tabs='show'] .nav-tabs {
   opacity: 1;
 }
 

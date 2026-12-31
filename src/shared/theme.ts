@@ -9,7 +9,7 @@ import type { BackdropStyle } from './types'
 // Each theme keeps its own options (config.themeOptions[theme]), so switching themes and back
 // brings back what you'd set.
 
-export type ThemeId = 'pistontv' | 'slate' | 'ink' | 'signal' | 'irondude' | 'toybox'
+export type ThemeId = 'pistontv' | 'slate' | 'ink' | 'signal' | 'irondude' | 'toybox' | 'stripes'
 
 export type ThemeBase = 'black' | 'graphite'
 export type ThemeAccent = 'white' | 'blue' | 'mint' | 'amber' | 'rose'
@@ -156,14 +156,17 @@ export interface InkOptions {
   pace: 'quick' | 'calm'
   /** Covers you're not on in black and white. */
   greyCovers: boolean
+  /** The tab bar out of sight, the page's name in its place, until you go to it or flip through tabs (Henry 2026-12-31: a choice). */
+  hideTabs: boolean
 }
-export const INK_DEFAULT: InkOptions = { color: 'system', scene: true, capitals: true, pace: 'calm', greyCovers: true }
+export const INK_DEFAULT: InkOptions = { color: 'system', scene: true, capitals: true, pace: 'calm', greyCovers: true, hideTabs: true }
 const INK_CHOICES: { [K in keyof InkOptions]: readonly InkOptions[K][] } = {
   color: ['system', 'white'],
   scene: [true, false],
   capitals: [true, false],
   pace: ['quick', 'calm'],
-  greyCovers: [true, false]
+  greyCovers: [true, false],
+  hideTabs: [true, false]
 }
 /** How Ink lays tabs out unless you choose (Henry 2026-12-30). */
 export const INK_LAYOUT = 'grid'
@@ -219,6 +222,21 @@ export function toyOptions(saved: Partial<ToyOptions> | undefined): ToyOptions {
   return { bar: TOY_BARS.find((b) => b === saved?.bar) ?? 'awning', color: TOY_COLORS.find((c) => c === saved?.color) ?? 'tabs', picture: saved?.picture === 'still' ? 'still' : 'video', pace: saved?.pace === 'calm' ? 'calm' : 'quick' }
 }
 
+/** Stripes' options: Ink in bright flat colors, one for each game (Henry 2026-12-31). Built on Ink too (renderer stripes.css). */
+export interface StripesOptions {
+  /** Covers you're not on: each in one of the theme's colors, or their own. */
+  covers: 'tinted' | 'own'
+  /** As Ink's. */
+  hideTabs: boolean
+  /** How fast the list's stripes roll, and how soon the console and box come in. */
+  pace: 'quick' | 'calm'
+}
+export const STRIPES_DEFAULT: StripesOptions = { covers: 'tinted', pace: 'quick', hideTabs: true }
+export const STRIPES_LAYOUT = 'grid'
+export function stripesOptions(saved: Partial<StripesOptions> | undefined): StripesOptions {
+  return { covers: saved?.covers === 'own' ? 'own' : 'tinted', pace: saved?.pace === 'calm' ? 'calm' : 'quick', hideTabs: saved?.hideTabs !== false }
+}
+
 /** Slate's options from what's saved: anything missing or no longer offered takes the default. */
 export function slateOptions(saved: Partial<ThemeOptions> | undefined): ThemeOptions {
   const out = { ...SLATE_DEFAULT }
@@ -235,4 +253,4 @@ export function slateOptions(saved: Partial<ThemeOptions> | undefined): ThemeOpt
  * (Henry 2026-12-09). Choosing a theme brings its backdrop along, but only when the backdrop in use
  * is still the old theme's own: one you picked yourself stays. (Ink and the themes built on it draw none.)
  */
-export const THEME_BACKDROPS: Record<ThemeId, BackdropStyle> = { pistontv: 'studio', slate: 'drift', ink: 'studio', signal: 'studio', irondude: 'studio', toybox: 'studio' }
+export const THEME_BACKDROPS: Record<ThemeId, BackdropStyle> = { pistontv: 'studio', slate: 'drift', ink: 'studio', signal: 'studio', irondude: 'studio', toybox: 'studio', stripes: 'studio' }

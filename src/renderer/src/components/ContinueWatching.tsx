@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import type { MediaItem } from '../../../shared/types'
+import { CardTint } from './TintCover'
 import { useDrag } from '../input/drag'
 import { useScrollTilt } from '../scrollTilt'
 import { HOME_CHANGED_EVENT } from '../screens/Settings'
@@ -67,7 +68,7 @@ export function ContinueWatching() {
         {...drag.handlers}
       >
         {items.map((item, index) => (
-          <WatchCard key={`${item.source}:${item.id}`} item={item} onFocus={() => reveal(index)} />
+          <WatchCard key={`${item.source}:${item.id}`} item={item} place={index} onFocus={() => reveal(index)} />
         ))}
       </div>
     </section>
@@ -83,7 +84,7 @@ export function ContinueWatching() {
  * `barOnHold` (the Video tab's grids): only the picture, its name and how much is left sliding up
  * once the cursor's rested on it a moment, as Steam's grid's bar does; the gold line stays in sight.
  */
-export function WatchCard({ item, isDefault, onFocus, barOnHold = false }: { item: MediaItem; isDefault?: boolean; onFocus?: () => void; barOnHold?: boolean }) {
+export function WatchCard({ item, place = 0, isDefault, onFocus, barOnHold = false }: { item: MediaItem; /** Where it is in its row or grid. */ place?: number; isDefault?: boolean; onFocus?: () => void; barOnHold?: boolean }) {
   return (
     <button
       className={`wide-card watch-card${barOnHold ? ' bar-on-hold' : ''}`}
@@ -104,11 +105,15 @@ export function WatchCard({ item, isDefault, onFocus, barOnHold = false }: { ite
           </span>
         )}
         {item.wide ? (
-          <img loading="lazy" src={item.wide} alt="" />
+          <>
+            <img loading="lazy" src={item.wide} alt="" />
+            <CardTint url={item.wide} place={place} />
+          </>
         ) : item.cover ? (
           <>
             <img loading="lazy" className="wide-card-backdrop" src={item.cover} alt="" />
             <img loading="lazy" className="wide-card-poster" src={item.cover} alt="" />
+            <CardTint url={item.cover} place={place} whole />
           </>
         ) : null}
         <span className="watch-card-info">

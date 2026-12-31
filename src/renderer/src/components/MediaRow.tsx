@@ -54,7 +54,7 @@ export function MediaRow({ title, items, wide, memoryKey, hasDefault, className 
             onItemFocus?.(item)
           }
           return wide ? (
-            <WatchCard key={`${item.source}:${item.id}`} item={item} isDefault={hasDefault && index === 0} onFocus={onFocus} />
+            <WatchCard key={`${item.source}:${item.id}`} item={item} place={index} isDefault={hasDefault && index === 0} onFocus={onFocus} />
           ) : (
             <MediaPoster key={`${item.source}:${item.id}`} item={item} index={index} isDefault={hasDefault && index === 0} onFocus={onFocus} />
           )

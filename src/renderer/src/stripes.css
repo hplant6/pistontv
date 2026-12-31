@@ -1,0 +1,696 @@
+/*
+ * Stripes: Ink in bright flat colors (Settings → Theme; Henry 2026-12-31). In List each game is a band the whole width,
+ * the one you're on tall and cream; in Cover grid the name's on the system's color and the covers under it are each tinted
+ * one of the eight (stripes.ts). Everything else is white on purple, and yellow is what you're on. It's Ink (ink.css) with
+ * this over it: theme.ts puts data-theme='ink' and data-skin='stripes' on <html>. Loaded after ink.css.
+ */
+
+:root[data-skin='stripes'] {
+  --stripe: var(--ink-item, var(--ink-tab, #8a5cff));
+  --stripe-words: var(--ink-item-words, var(--ink-tab-words, #ffffff));
+  --stripe-ink: #120d16;
+  --stripe-cream: #fff3dc;
+  --stripe-page: #5a2de0;
+  --stripe-deep: #3f1bb0;
+
+  --ink: #ffd21a;
+  --ink-rgb: 255 210 26;
+  --ink-quiet: #d9ccff;
+  --ink-rest: #ffffff;
+
+  --base-rgb: 43 16 122;
+  --color-base: var(--stripe-page);
+
+  --ink-font: 'Dela Gothic One';
+  --ink-scale: 0.72;
+  --ink-shift: 0em;
+  --font-display: 'Dela Gothic One', 'Inter', sans-serif;
+  --display-weight: 400;
+
+  --s0: var(--stripe-page);
+  --s1: #4d22c9;
+  --s2: #6b40ec;
+  --s3: #8059f5;
+  --s1-tab: #4d22c9;
+  --panel-solid-faint: #4d22c9;
+  --game-settings-solid: #4d22c9;
+  --color-panel-line: rgb(255 255 255 / 0.28);
+}
+
+:root[data-skin='stripes'] .display:not(.clock-corner) {
+  font-weight: 400;
+}
+
+:root[data-skin='stripes'] body {
+  font-weight: 600;
+}
+
+:root[data-skin='stripes'] :is(.stage-ink, .filter-panel, .dialog-backdrop .dialog-panel.onboarding-panel.full-screen) {
+  background: var(--stripe-page);
+}
+
+:root[data-skin='stripes'] :is(.controls-guide, .power-menu, .art-progress, .ink-nothing .dialog-button) {
+  background: var(--stripe-deep);
+}
+
+:root[data-skin='stripes'] .ink-nothing .dialog-button:focus {
+  background: var(--ink);
+}
+
+:root[data-skin='stripes'] .settings-pane .settings-heading,
+:root[data-skin='stripes'] .filter-heading {
+  font-weight: 400;
+}
+
+/* A page to read has nothing over its color. */
+:root[data-skin='stripes'] .settings-scrim {
+  display: none;
+}
+
+/* What you're on, in Settings and the side panels: solid yellow, its words in ink. */
+:root[data-skin='stripes'] :is(.setting-row, .settings-sidebar button, .filter-panel button, .row-select, .side-bar button):focus {
+  background: var(--ink);
+  color: var(--stripe-ink);
+  outline: none;
+}
+
+:root[data-skin='stripes'] :is(.setting-row, .settings-sidebar button, .filter-panel button, .side-bar button):focus :is(span, small) {
+  color: var(--stripe-ink);
+}
+
+:root[data-skin='stripes'] .setting-row:focus .radio {
+  border-color: var(--stripe-ink);
+}
+
+:root[data-skin='stripes'] .setting-row.on:focus .radio {
+  background: radial-gradient(circle, var(--stripe-ink) 7.5px, transparent 8.3px);
+}
+
+:root[data-skin='stripes'] .setting-row:focus .toggle {
+  background: rgb(18 13 22 / 0.35);
+}
+
+:root[data-skin='stripes'] .setting-row.on:focus .toggle {
+  background: var(--stripe-ink);
+}
+
+:root[data-skin='stripes'] .setting-row.on:focus .toggle-knob {
+  background: var(--ink);
+}
+
+/* A drop-down in a row: ink on yellow when you're on it or it's open, its arrow too. */
+:root[data-skin='stripes'] .row-select.open {
+  background: var(--ink);
+  outline: none;
+}
+
+:root[data-skin='stripes'] :is(.row-select:focus, .row-select.open, .setting-row:focus .row-select) .row-select-text {
+  color: var(--stripe-ink);
+}
+
+:root[data-skin='stripes'] :is(.row-select:focus, .row-select.open, .setting-row:focus .row-select) .side-bar-sort-arrow {
+  background: var(--stripe-ink);
+}
+
+/* The page of Settings you're reading. */
+:root[data-skin='stripes'] .settings-sidebar button:is(.active, .on, [aria-current], [aria-selected='true']):not(:focus) {
+  background: var(--stripe-deep);
+}
+
+/* The clock over the header, and the panels from under it. */
+:root[data-skin='stripes'] .clock-corner {
+  z-index: 3;
+}
+
+:root[data-skin='stripes'] .filter-panel {
+  top: 100px;
+}
+
+/* ---- Cover grid: the name on the system's color, the covers on cream ---- */
+
+.stripes-page {
+  position: absolute;
+  inset: 0;
+  background: var(--stripe-cream);
+}
+
+.stripes-page::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 384px;
+  background: var(--stripe);
+  transition: background-color 260ms ease-out;
+}
+
+:root[data-skin='stripes'] .list-grid :is(.list-title, .list-facts, .list-fact-dot, .list-favorite, .ink-foot, .ink-foot [data-on], .ink-foot .ink-count) {
+  color: var(--stripe-words);
+}
+
+:root[data-skin='stripes'] .list-facts,
+:root[data-skin='stripes'] .ink-foot {
+  font-weight: 600;
+}
+
+:root[data-skin='stripes'] .page:has(.list-grid) :is(.ink-here, .clock-corner) {
+  color: var(--stripe-words);
+}
+
+:root[data-skin='stripes'] .page:has(.list-grid) {
+  --nav-text: color-mix(in srgb, var(--stripe-words) 78%, var(--stripe));
+  --nav-focus-text: var(--stripe);
+  --nav-focus-fill: var(--stripe-words);
+}
+
+:root[data-skin='stripes'] .page:has(.list-grid) .nav-tabs .nav-tab.active:not(:focus) {
+  color: var(--stripe-words);
+}
+
+:root[data-skin='stripes'] .ink-here {
+  font-weight: 600;
+}
+
+/* Room for a y's tail over the facts. */
+:root[data-skin='stripes'] .list-grid .list-head {
+  gap: 30px;
+}
+
+/* Room for the frame of the one you're on. */
+:root[data-skin='stripes'] :is(.ink-grid, .ink-rows) {
+  top: 22px;
+}
+
+:root[data-skin='stripes'] .ink-grid {
+  mask-image: linear-gradient(transparent 362px, #000 362px);
+}
+
+:root[data-skin='stripes'] .ink-cover :is(img, .ink-no-cover),
+:root[data-skin='stripes'] .ink-rows section:not([data-on]) img {
+  filter: none;
+}
+
+.tint-cover {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transition: opacity 160ms ease-out;
+}
+
+/* The one you're on in its own colors, the rest tinted. */
+.tint-cover + img {
+  opacity: 0;
+  transition: opacity 160ms ease-out;
+}
+
+li[data-on] > .ink-cover .tint-cover {
+  opacity: 0;
+}
+
+li[data-on] > .ink-cover .tint-cover + img {
+  opacity: 1;
+}
+
+:root[data-skin='stripes'] li[data-on] > .ink-cover :is(img, .ink-no-cover) {
+  outline: 8px solid var(--stripe-ink);
+}
+
+:root[data-skin='stripes'] .ink-no-cover {
+  font: 400 24px/1.2 var(--font-display);
+  overflow-wrap: anywhere;
+  color: var(--stripe-ink);
+  background: var(--tint);
+}
+
+:root[data-skin='stripes'] .ink-cover .list-cover-star {
+  color: var(--ink);
+}
+
+:root[data-skin='stripes'] li[data-on] > .ink-cover .ink-no-cover {
+  background: var(--tint);
+}
+
+/* Home's rows of them. */
+:root[data-skin='stripes'] :is(.ink-rows h3, .ink-rows section[data-on] h3, .ink-rows h3 .ink-count) {
+  font-weight: 600;
+  color: var(--stripe-ink);
+}
+
+:root[data-skin='stripes'] .ink-rows section:not([data-on]) h3 {
+  opacity: 0.6;
+}
+
+/* ---- List: a band for each game (InkWheel.tsx) ---- */
+
+:root[data-skin='stripes'] .ink-names {
+  mask-image: none;
+  overflow: hidden;
+  background: var(--stripe-cream);
+}
+
+:root[data-skin='stripes'] .ink-names li {
+  color: var(--stripe-ink);
+}
+
+.ink-names li > b {
+  position: absolute;
+  left: calc(var(--ink-left) * -1);
+  z-index: -1;
+  width: 1920px;
+}
+
+.ink-names li > b > b {
+  position: absolute;
+  inset: 0;
+}
+
+/* The tabs over the list's or the grid's top, which is drawn after them. */
+:root[data-skin='stripes'] .page:has(.list-view) .nav {
+  z-index: 1;
+}
+
+/* The strips the bands go under: the page's name and the clock, and your lists. */
+.stripes-ends {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.stripes-ends::before,
+.stripes-ends::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 100px;
+  background: var(--stripe-ink);
+}
+
+.stripes-ends::after {
+  top: 984px;
+  height: 96px;
+}
+
+:root[data-skin='stripes'] .ink-list {
+  --ink-quiet: #a79fb0;
+}
+
+:root[data-skin='stripes'] .page:has(.ink-list:not(.ink-empty)) {
+  --nav-text: #c9c2d1;
+}
+
+:root[data-skin='stripes'] .ink-list .ink-foot {
+  top: 1014px;
+  color: #a79fb0;
+}
+
+:root[data-skin='stripes'] .ink-list .ink-foot [data-on] {
+  color: #fff;
+}
+
+:root[data-skin='stripes'] .ink-list:not(.ink-empty) .list-head {
+  top: 367px;
+  /* Over the bands. */
+  z-index: 1;
+}
+
+:root[data-skin='stripes'] .ink-list:not(.ink-empty) :is(.list-facts, .list-fact-dot, .list-favorite) {
+  color: var(--stripe-ink);
+}
+
+:root[data-skin='stripes'] .ink-empty .ink-foot {
+  color: var(--ink-quiet);
+}
+
+/* ---- More's tiles, in Sections: flat, a stripe each ---- */
+
+:root[data-skin='stripes'] .app-tile.more-tile {
+  background: var(--tint);
+}
+
+:root[data-skin='stripes'] .app-tile.more-tile::before,
+:root[data-skin='stripes'] .more-tile-ghost {
+  display: none;
+}
+
+:root[data-skin='stripes'] .app-tile img.more-tile-logo {
+  filter: none;
+}
+
+/* ---- Opening a game ---- */
+
+:root[data-skin='stripes'] .launch-overlay {
+  background: var(--stripe);
+}
+
+:root[data-skin='stripes'] .launch-label {
+  font-weight: 400;
+  color: var(--stripe-words);
+}
+
+/* ---- Sections: the top and the left bar in the system's color, its lists as stripes, and cards on cream ---- */
+
+:root[data-skin='stripes'] .page:is(.side-layout, .home-sections) {
+  --nav-text: color-mix(in srgb, var(--stripe-words) 78%, var(--stripe));
+  --nav-focus-text: var(--stripe);
+  --nav-focus-fill: var(--stripe-words);
+  background: linear-gradient(var(--stripe) 100px, var(--stripe-cream) 100px);
+}
+
+:root[data-skin='stripes'] .page:is(.side-layout, .home-sections) :is(.ink-here, .clock-corner),
+:root[data-skin='stripes'] .page:is(.side-layout, .home-sections) .nav-tabs .nav-tab.active:not(:focus) {
+  color: var(--stripe-words);
+}
+
+/* What scrolls goes by under the top, with no blur there. */
+:root[data-skin='stripes'] .page:is(.side-layout, .home-sections) .page-viewport {
+  --viewport-cut: 100px;
+  --color-text: var(--stripe-ink);
+  color: var(--stripe-ink);
+}
+
+:root[data-skin='stripes'] .page:is(.side-layout, .home-sections) .page-viewport::after {
+  display: none;
+}
+
+:root[data-skin='stripes'] .page:is(.side-layout, .home-sections) .page-scroll {
+  isolation: isolate;
+}
+
+:root[data-skin='stripes'] .page:is(.side-layout, .home-sections) .section-label {
+  font-size: 30px;
+  line-height: 27px;
+  translate: 0 -4px;
+  color: var(--stripe-ink);
+}
+
+:root[data-skin='stripes'] .page:is(.side-layout, .home-sections) :is(.empty-note, .row-note) {
+  font-weight: 600;
+  color: rgb(18 13 22 / 0.7);
+}
+
+/* The left bar, to the foot of the screen: the top's color runs down into it. */
+:root[data-skin='stripes'] .side-bar-panel {
+  left: -36px;
+  right: -43px;
+  top: -18px;
+  bottom: -40px;
+  border-radius: 0;
+  background: var(--stripe);
+}
+
+:root[data-skin='stripes'] .side-bar-ghost {
+  display: none;
+}
+
+:root[data-skin='stripes'] :is(.side-bar-name, .side-bar-customize) {
+  color: var(--stripe-words);
+}
+
+:root[data-skin='stripes'] .side-bar-name {
+  font-size: 60px;
+}
+
+/* Its lists, a stripe each across it; the one you're in runs into the page. */
+:root[data-skin='stripes'] .side-bar-lists {
+  gap: 0;
+  width: 435px;
+  margin-left: -36px;
+}
+
+:root[data-skin='stripes'] .side-bar-item {
+  height: 60px;
+  padding: 0 24px 0 60px;
+  border-radius: 0;
+  font: 600 25px/60px var(--font-body);
+  letter-spacing: 0;
+  color: var(--stripe-ink);
+  background: var(--tint);
+  box-shadow: inset 0 -4px var(--stripe-cream);
+}
+
+:root[data-skin='stripes'] .side-bar-item.active {
+  background: var(--stripe-cream);
+}
+
+:root[data-skin='stripes'] .side-bar .side-bar-item:focus {
+  box-shadow: none;
+  color: var(--ink);
+  background: var(--stripe-ink);
+}
+
+:root[data-skin='stripes'] .side-bar-heading {
+  margin: 0;
+  padding: 16px 24px 8px 60px;
+  color: var(--stripe-words);
+}
+
+:root[data-skin='stripes'] .side-bar-actions {
+  border-color: color-mix(in srgb, var(--stripe-words) 40%, transparent);
+}
+
+:root[data-skin='stripes'] .side-bar .side-bar-customize:focus {
+  color: var(--ink);
+  background: var(--stripe-ink);
+}
+
+/* Search and the drop-downs over the cards. */
+:root[data-skin='stripes'] .page:is(.side-layout, .home-sections) .library-toolbar .side-bar-sort-button {
+  border-radius: 6px;
+  color: #fff;
+  background: var(--stripe-ink);
+  box-shadow: none;
+  backdrop-filter: none;
+}
+
+:root[data-skin='stripes'] .page:is(.side-layout, .home-sections) .side-bar-sort-button::after {
+  display: none;
+}
+
+:root[data-skin='stripes'] .page:is(.side-layout, .home-sections) .library-toolbar .side-bar-sort-button:is(:focus, .open) {
+  color: var(--stripe-ink);
+  background: var(--ink);
+  outline: 5px solid var(--stripe-ink);
+}
+
+:root[data-skin='stripes'] .page:is(.side-layout, .home-sections) .side-bar-sort-button:is(:focus, .open) .side-bar-sort-arrow {
+  background: var(--stripe-ink);
+}
+
+:root[data-skin='stripes'] .page:is(.side-layout, .home-sections) .side-bar-sort-menu {
+  top: calc(100% + 9px);
+  border-radius: 6px;
+  background: var(--stripe-ink);
+  box-shadow: none;
+  backdrop-filter: none;
+}
+
+:root[data-skin='stripes'] .page:is(.side-layout, .home-sections) .side-bar-sort-option {
+  border-radius: 4px;
+  color: #fff;
+}
+
+:root[data-skin='stripes'] .page:is(.side-layout, .home-sections) .side-bar-sort-option:focus {
+  color: var(--stripe-ink);
+  background: var(--ink);
+}
+
+/* Cards: flat blocks, one of the eight each (as stripeAt has them), and a thick black frame on the one you're on. */
+:root[data-skin='stripes'] :is(.recent-card, .wide-card, .app-tile, .side-bar-item) { --tint: #ff4d3d; }
+:root[data-skin='stripes'] :is(.recent-card, .wide-card, .app-tile, .side-bar-item):nth-child(8n + 2) { --tint: #ffc21a; }
+:root[data-skin='stripes'] :is(.recent-card, .wide-card, .app-tile, .side-bar-item):nth-child(8n + 3) { --tint: #19c37d; }
+:root[data-skin='stripes'] :is(.recent-card, .wide-card, .app-tile, .side-bar-item):nth-child(8n + 4) { --tint: #2f7bff; }
+:root[data-skin='stripes'] :is(.recent-card, .wide-card, .app-tile, .side-bar-item):nth-child(8n + 5) { --tint: #ff6fb5; }
+:root[data-skin='stripes'] :is(.recent-card, .wide-card, .app-tile, .side-bar-item):nth-child(8n + 6) { --tint: #8a5cff; }
+:root[data-skin='stripes'] :is(.recent-card, .wide-card, .app-tile, .side-bar-item):nth-child(8n + 7) { --tint: #ff8a1f; }
+:root[data-skin='stripes'] :is(.recent-card, .wide-card, .app-tile, .side-bar-item):nth-child(8n + 8) { --tint: #12c4d6; }
+
+:root[data-skin='stripes'] .page:is(.side-layout, .home-sections) :is(.recent-card, .wide-card, .app-tile) {
+  border-radius: 0;
+  background: var(--tint);
+  box-shadow: none;
+}
+
+:root[data-skin='stripes'] .page:is(.side-layout, .home-sections) :is(.recent-card, .wide-card, .app-tile)::after {
+  display: none;
+}
+
+:root[data-skin='stripes'] .page:is(.side-layout, .home-sections) :is(.recent-card, .wide-card, .app-tile):focus {
+  outline: 8px solid var(--stripe-ink);
+  outline-offset: 0;
+  background: var(--stripe-ink);
+  box-shadow: none;
+}
+
+:root[data-skin='stripes'] .page:is(.side-layout, .home-sections) .app-tile:focus {
+  background: var(--tint);
+}
+
+:root[data-skin='stripes'] .page:is(.side-layout, .home-sections) :is(.recent-art, .wide-card-art, .app-tile-name, .wide-card-title) {
+  background: var(--tint);
+}
+
+/* A cover the wrong shape stands on the card's color, not on a blur of itself. */
+:root[data-skin='stripes'] .page:is(.side-layout, .home-sections) :is(.wide-card-backdrop, .recent-art-backdrop) {
+  display: none;
+}
+
+.card-tint {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background: var(--tint);
+  transition: opacity 160ms ease-out;
+}
+
+:is(.recent-card, .wide-card):focus .card-tint {
+  opacity: 0;
+}
+
+:root[data-skin='stripes'] .page:is(.side-layout, .home-sections) .no-art-band[data-title] {
+  font-weight: 400;
+  letter-spacing: 0;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+  color: var(--stripe-ink);
+}
+
+:root[data-skin='stripes'] .page:is(.side-layout, .home-sections) .no-art-band[data-title]::before {
+  display: none;
+}
+
+:root[data-skin='stripes'] .page:is(.side-layout, .home-sections) .app-tool-icon {
+  stroke: var(--stripe-ink);
+  stroke-width: 1.8;
+  filter: none;
+}
+
+:root[data-skin='stripes'] .page:is(.side-layout, .home-sections) .recent-footer {
+  color: var(--stripe-ink);
+  background: var(--tint);
+}
+
+:root[data-skin='stripes'] .page:is(.side-layout, .home-sections) .recent-footer :is(.recent-title, .recent-date) {
+  color: inherit;
+}
+
+/* The one you're on says so on black. */
+:root[data-skin='stripes'] .page:is(.side-layout, .home-sections) :is(.recent-card:focus .recent-footer, .wide-card-bar) {
+  color: #fff;
+  background: var(--stripe-ink);
+}
+
+:root[data-skin='stripes'] .page:is(.side-layout, .home-sections) .favorite-star {
+  color: var(--stripe-ink);
+  background: var(--ink);
+}
+
+/* Home's Shelf: its game's name on its system's color, and its picture cut off at a slant, not faded. */
+:root[data-skin='stripes'] .page:is(.side-layout, .home-sections) .home-shelf-picture {
+  height: 424px;
+  background: var(--stripe);
+  mask-image: none;
+  transition: background-color 260ms ease-out;
+}
+
+:root[data-skin='stripes'] .page:is(.side-layout, .home-sections) .home-shelf-picture .spotlight-backdrop {
+  left: 46%;
+  clip-path: polygon(14% 0, 100% 0, 100% 100%, 0 100%);
+}
+
+:root[data-skin='stripes'] .page:is(.side-layout, .home-sections) .home-shelf-picture .spotlight-shade {
+  display: none;
+}
+
+:root[data-skin='stripes'] .page:is(.side-layout, .home-sections) .spotlight-poster {
+  inset: 116px 0 16px;
+}
+
+:root[data-skin='stripes'] .page:is(.side-layout, .home-sections) .shelf-caption {
+  height: 290px;
+  color: var(--stripe-words);
+  text-shadow: none;
+}
+
+:root[data-skin='stripes'] .page:is(.side-layout, .home-sections) .shelf-about {
+  max-width: 760px;
+}
+
+:root[data-skin='stripes'] .page:is(.side-layout, .home-sections) .shelf-name {
+  font-size: 56px;
+  font-weight: 400;
+  line-height: 1.25;
+}
+
+:root[data-skin='stripes'] .page:is(.side-layout, .home-sections) .shelf-facts {
+  white-space: pre-wrap;
+}
+
+/* The cards' own words and marks, in ink on their color. */
+:root[data-skin='stripes'] .page:is(.side-layout, .home-sections) .recent-card:not(:focus) .recent-logo img {
+  filter: brightness(0);
+}
+
+:root[data-skin='stripes'] .page:is(.side-layout, .home-sections) .app-setup-badge.display {
+  font-weight: 600;
+  color: var(--stripe-ink);
+  box-shadow: inset 0 0 0 2px var(--stripe-ink);
+}
+
+:root[data-skin='stripes'] .page:is(.side-layout, .home-sections) :is(.media-badge, .install-mark) {
+  color: #fff;
+  background: var(--stripe-ink);
+}
+
+:root[data-skin='stripes'] .page:is(.side-layout, .home-sections) .app-tile :is(img.more-tile-logo, img.more-tile-controller) {
+  filter: brightness(0);
+}
+
+:root[data-skin='stripes'] .page:is(.side-layout, .home-sections) .app-tile.more-tile .more-tile-name.display {
+  color: var(--stripe-ink);
+  text-shadow: none;
+}
+
+/* Room over the first section's name, and for a long choice in the drop-downs. */
+:root[data-skin='stripes'] .page:is(.side-layout, .home-sections) .library-toolbar {
+  margin-bottom: 32px;
+}
+
+:root[data-skin='stripes'] .page:is(.side-layout, .home-sections) .library-toolbar-menu .side-bar-sort-button {
+  gap: 12px;
+  font-size: 19px;
+}
+
+/* The Shelf's picture has nothing over it: the name's beside it. */
+:root[data-skin='stripes'] .page:is(.side-layout, .home-sections) .shelf-mark {
+  display: none;
+}
+
+:root[data-skin='stripes'] .page:is(.side-layout, .home-sections) :is(.shelf-facts, .shelf-synopsis) {
+  font-family: var(--font-body);
+}
+
+:root[data-skin='stripes'] .page:is(.side-layout, .home-sections) .shelf-synopsis {
+  font-size: 21px;
+  font-weight: 500;
+  opacity: 1;
+  -webkit-line-clamp: 3;
+}
+
+/* Under the top once you're a row down, it's gone altogether. */
+:root[data-skin='stripes'] .page:is(.side-layout, .home-sections) .favorites.no-recents > .section-label {
+  font-size: 26px;
+  translate: 0 -11px;
+}
+
+/* A row of Settings with a drop-down you're on. */
+:root[data-skin='stripes'] .select-row:focus-within {
+  background: var(--stripe-deep);
+}
+
+:root[data-skin='stripes'] .page:is(.side-layout, .home-sections) .add-music-plus {
+  color: var(--stripe-ink);
+}

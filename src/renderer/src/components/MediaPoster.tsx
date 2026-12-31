@@ -1,5 +1,6 @@
 import type { MediaItem } from '../../../shared/types'
 import { MEDIA_PLAY_EVENT } from './ContinueWatching'
+import { CardTint } from './TintCover'
 import { toast } from './Toast'
 
 /** A show opens its seasons (MediaShow listens: detail is { source, id, title }). */
@@ -34,12 +35,15 @@ export function openMedia(item: MediaItem): void {
 export function MediaPoster({
   item,
   index,
+  place = index ?? 0,
   isDefault,
   onFocus,
   barOnHold = false
 }: {
   item: MediaItem
   index?: number
+  /** Where it is in its row or grid. */
+  place?: number
   isDefault?: boolean
   onFocus?: () => void
   barOnHold?: boolean
@@ -67,11 +71,15 @@ export function MediaPoster({
         )}
         {item.cover ? (
           // Lazy: a library's grid can run to thousands; the server's pictures come as they near the screen.
-          <img loading="lazy" src={item.cover} alt="" />
+          <>
+            <img loading="lazy" src={item.cover} alt="" />
+            <CardTint url={item.cover} place={place} />
+          </>
         ) : item.wide ? (
           <>
             <img loading="lazy" className="recent-art-backdrop" src={item.wide} alt="" />
             <img loading="lazy" className="recent-art-centred" src={item.wide} alt="" />
+            <CardTint url={item.wide} place={place} whole />
           </>
         ) : (
           <span className="recent-no-art display">

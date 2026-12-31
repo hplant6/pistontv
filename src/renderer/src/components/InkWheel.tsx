@@ -1,7 +1,8 @@
 import { useLayoutEffect, useRef } from 'react'
 import type { InkLook } from '../theme'
 import { fitInk, inkWidthOf, lettersOf, useLettering } from './InkName'
-import { between, growthAt, piecesOf, PULL, spread, TOY_ROWS, turn, type Piece, type Wheel } from './inkWheel'
+import { STRIPE_CREAM, stripeAt } from '../stripes'
+import { BAND, BAND_LIFT, BAND_ROWS, bandEdges, between, growthAt, piecesOf, PULL, spread, TOY_ROWS, turn, type Piece, type Wheel } from './inkWheel'
 
 /** Names in sight each side, and how many are kept drawn: the wheel can be a few rows behind you. */
 const EACH_SIDE = 4
@@ -33,11 +34,13 @@ export function InkWheel<T extends { title: string }>({ items, at, keyOf, colorO
   const { capitals, pace } = ink
   const letters = lettersOf(ink)
   // Signal and Iron Dude color their names in their styles.
-  const styled = !!(ink.signal || ink.iron || ink.toy)
+  const styled = !!(ink.signal || ink.iron || ink.toy || ink.stripes)
   // Iron Dude's names stand on a curve.
   const curve = ink.iron ? 78 : 0
   // Toybox's are each on a toy block, which grows with it.
   const blocks = !!ink.toy
+  // Stripes' each a band the whole width.
+  const bands = !!ink.stripes
   const ready = useLettering(letters)
   const list = useRef<HTMLOListElement>(null)
   const wheel = useRef<Wheel>({ at, speed: 0 })
@@ -66,13 +69,13 @@ export function InkWheel<T extends { title: string }>({ items, at, keyOf, colorO
 
   const first = Math.max(0, at - KEPT)
   const kept = items.slice(first, at + KEPT + 1)
-  const shown = useRef({ first, kept, setOf, colorOf, letters, styled, curve, blocks })
-  shown.current = { first, kept, setOf, colorOf, letters, styled, curve, blocks }
+  const shown = useRef({ first, kept, setOf, colorOf, letters, styled, curve, blocks, bands })
+  shown.current = { first, kept, setOf, colorOf, letters, styled, curve, blocks, bands }
 
   const draw = useRef(() => {
     const root = list.current
     if (!root) return
-    const { first, kept, setOf, colorOf, letters, styled, curve, blocks } = shown.current
+    const { first, kept, setOf, colorOf, letters, styled, curve, blocks, bands } = shown.current
     const sides = blocks ? TOY_SIDE : EACH_SIDE
     const looks = kept.map((item, n) => {
       const d = first + n - wheel.current.at
@@ -81,9 +84,10 @@ export function InkWheel<T extends { title: string }>({ items, at, keyOf, colorO
       const size = set.small + (set.big - set.small) * grown
       // Lines part first, then slide back to the left: a word never crosses the one it was after.
       const down = between(0, 0.45, grown)
-      return { d, set, grown, size, down, tall: size * (letters.block + (set.lines - 1) * letters.line * down) + (blocks ? 39 + 14 * grown : 0) }
+      return { d, set, grown, size, down, tall: bands ? BAND.small + (BAND.big - BAND.small) * grown : size * (letters.block + (set.lines - 1) * letters.line * down) + (blocks ? 39 + 14 * grown : 0) }
     })
-    const places = blocks ? spread(looks, 20, TOY_ROWS) : spread(looks, APART)
+    const places = bands ? spread(looks, 0, BAND_ROWS) : blocks ? spread(looks, 20, TOY_ROWS) : spread(looks, APART)
+    const edges = bands ? bandEdges(places, looks.map((l) => l.tall)) : null
     kept.forEach((item, n) => {
       const el = root.children[n] as HTMLElement | undefined
       if (!el) return
@@ -97,7 +101,7 @@ export function InkWheel<T extends { title: string }>({ items, at, keyOf, colorO
       el.style.transform = `translate(${(curve * -((d / 4.6) ** 2)).toFixed(2)}px, ${places[n].toFixed(2)}px)`
       // Signal's colors, and Iron Dude's, are their styles': the one nearest the middle is a solid block, the rest fade with distance.
       el.toggleAttribute('data-on', styled && (away < 0.5 || (away === 0.5 && d > 0)))
-      el.style.opacity = (styled ? seen * Math.min(1, 1.06 - 0.12 * away) : seen).toFixed(3)
+      el.style.opacity = (edges ? 1 : styled ? seen * Math.min(1, 1.06 - 0.12 * away) : seen).toFixed(3)
       el.style.color = styled ? '' : `rgb(${rgb(colorOf(item)).map((c) => Math.round(grey + (c - grey) * tint)).join()})`
       const back = between(0.2, 0.85, grown)
       if (blocks) {
@@ -109,11 +113,19 @@ export function InkWheel<T extends { title: string }>({ items, at, keyOf, colorO
         block.style.transform = `translate(${(-32 - 12 * wide).toFixed(1)}px, -50%)`
         block.style.setProperty('--on', wide.toFixed(3))
       }
+      if (edges) {
+        const band = el.lastElementChild as HTMLElement
+        // A pixel over the next, so no line shows between them.
+        band.style.top = `${(edges[n].top - places[n]).toFixed(2)}px`
+        band.style.height = `${(edges[n].bottom - edges[n].top + 1).toFixed(2)}px`
+        ;(band.firstElementChild as HTMLElement).style.opacity = between(0.35, 1, grown).toFixed(3)
+      }
+      const lift = bands ? BAND_LIFT * between(0.2, 1, grown) : 0
       set.pieces.forEach((piece, p) => {
         const part = el.children[p] as HTMLElement | undefined
         if (!part) return
         const x = (piece.x + (piece.bigX - piece.x) * back) * size
-        const y = (piece.line - (set.lines - 1) / 2) * letters.line * size * down
+        const y = (piece.line - (set.lines - 1) / 2) * letters.line * size * down - lift
         part.style.transform = `translate(${x.toFixed(2)}px, ${y.toFixed(2)}px) scale(${(size / set.small).toFixed(4)})`
         if (piece.dash) part.style.opacity = (1 - down).toFixed(3)
       })
@@ -156,7 +168,7 @@ export function InkWheel<T extends { title: string }>({ items, at, keyOf, colorO
 
   return (
     <ol className="ink-names" ref={list} aria-hidden="true" style={{ fontFamily: `'${letters.family}'`, fontWeight: letters.weight, fontStretch: letters.stretch }}>
-      {kept.map((item) => {
+      {kept.map((item, n) => {
         const set = setOf(item.title)
         return (
           <li key={keyOf(item)} style={{ fontSize: set.small }}>
@@ -164,6 +176,7 @@ export function InkWheel<T extends { title: string }>({ items, at, keyOf, colorO
               <span key={p}>{piece.text}</span>
             ))}
             {blocks && <i />}
+            {bands && <b style={{ background: stripeAt(first + n) }}><b style={{ background: STRIPE_CREAM }} /></b>}
           </li>
         )
       })}

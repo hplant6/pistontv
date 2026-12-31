@@ -15,11 +15,12 @@ import type { AnyTab, AppDetails, AssistantKind, ClaudeLoginState, LocalServerFo
   SignalOptions,
   IronOptions,
   ToyOptions,
+  StripesOptions,
   ThemeId,
   ThemeOptions
 } from '../shared/types'
 import { STUDIO_COLORS } from '../shared/backdropChoices'
-import { inkOptions, ironOptions, signalOptions, slateOptions, toyOptions } from '../shared/theme'
+import { inkOptions, ironOptions, signalOptions, slateOptions, stripesOptions, toyOptions } from '../shared/theme'
 import { clampLevel, LEVEL_FROM_VOLUME } from '../shared/musicLevel'
 import { configPath, loadConfig, recentsLayout, retireConsoleBackdrops, saveConfig, type Config } from './config'
 import * as media from './media/servers'
@@ -1061,12 +1062,12 @@ ipcMain.handle('battery:get', () => systemBattery())
 ipcMain.handle('system-stats:get', () => systemStats())
 ipcMain.handle('clock:get', async () => cleanClockCorners((await loadConfig()).clockCorners))
 ipcMain.handle('clock:set', (_event, corners: ClockCorners) => saveConfig({ clockCorners: cleanClockCorners(corners) }))
-const THEMES: ThemeId[] = ['pistontv', 'slate', 'ink', 'signal', 'irondude', 'toybox']
-ipcMain.handle('theme:get', async (): Promise<{ id: ThemeId; slate: ThemeOptions; ink: InkOptions; signal: SignalOptions; irondude: IronOptions; toybox: ToyOptions; views?: Record<string, unknown> }> => {
+const THEMES: ThemeId[] = ['pistontv', 'slate', 'ink', 'signal', 'irondude', 'toybox', 'stripes']
+ipcMain.handle('theme:get', async (): Promise<{ id: ThemeId; slate: ThemeOptions; ink: InkOptions; signal: SignalOptions; irondude: IronOptions; toybox: ToyOptions; stripes: StripesOptions; views?: Record<string, unknown> }> => {
   const config = await loadConfig()
   // 'graphite', then 'mono', were Slate's names while it was first built (2026-12-09, never released).
   const saved = config.theme === 'graphite' || config.theme === 'mono' ? 'slate' : config.theme
-  return { id: saved && THEMES.includes(saved) ? saved : 'pistontv', slate: slateOptions(config.themeOptions?.slate), ink: inkOptions(config.themeOptions?.ink), signal: signalOptions(config.themeOptions?.signal), irondude: ironOptions(config.themeOptions?.irondude), toybox: toyOptions(config.themeOptions?.toybox), views: config.views }
+  return { id: saved && THEMES.includes(saved) ? saved : 'pistontv', slate: slateOptions(config.themeOptions?.slate), ink: inkOptions(config.themeOptions?.ink), signal: signalOptions(config.themeOptions?.signal), irondude: ironOptions(config.themeOptions?.irondude), toybox: toyOptions(config.themeOptions?.toybox), stripes: stripesOptions(config.themeOptions?.stripes), views: config.views }
 })
 ipcMain.handle('theme:setViews', (_event, views: Record<string, unknown>) => (views && typeof views === 'object' ? saveConfig({ views }) : undefined))
 ipcMain.handle('theme:set', (_event, id: ThemeId) => (THEMES.includes(id) ? saveConfig({ theme: id }) : undefined))
@@ -1078,6 +1079,7 @@ ipcMain.handle('theme:setInk', (_event, options: InkOptions) => saveConfig((curr
 ipcMain.handle('theme:setSignal', (_event, options: SignalOptions) => saveConfig((current) => ({ themeOptions: { ...current.themeOptions, signal: signalOptions(options) } })))
 ipcMain.handle('theme:setIron', (_event, options: IronOptions) => saveConfig((current) => ({ themeOptions: { ...current.themeOptions, irondude: ironOptions(options) } })))
 ipcMain.handle('theme:setToy', (_event, options: ToyOptions) => saveConfig((current) => ({ themeOptions: { ...current.themeOptions, toybox: toyOptions(options) } })))
+ipcMain.handle('theme:setStripes', (_event, options: StripesOptions) => saveConfig((current) => ({ themeOptions: { ...current.themeOptions, stripes: stripesOptions(options) } })))
 
 // No intro in screenshot runs (they want the page as it settles).
 ipcMain.handle('intro:get', async () => {

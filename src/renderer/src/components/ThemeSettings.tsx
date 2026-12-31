@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { styleFor, SLATE_STYLES, THEME_STYLES, type ThemeId, type ThemeOptions, type ThemeStyle } from '../../../shared/theme'
 import { SelectRow } from '../music/LookOptions'
-import { setInk, setIron, setSignal, setToy, useInk, isList, currentSlate, currentTheme, chooseTheme, type ListArt, setListArt, setSlate, setCoverStickers, setTabLayout, type TabLayout, useCoverStickers, THEME_CHANGED_EVENT, THEMES, useListArt, useTabLayout } from '../theme'
+import { setInk, setIron, setSignal, setStripes, setToy, useInk, isList, currentSlate, currentTheme, chooseTheme, type ListArt, setListArt, setSlate, setCoverStickers, setTabLayout, type TabLayout, useCoverStickers, THEME_CHANGED_EVENT, THEMES, useListArt, useTabLayout } from '../theme'
 import { RowSelect } from './RowSelect'
 import { ToggleRow } from './ToggleRow'
 
@@ -148,7 +148,7 @@ export function ThemeSettings() {
     <>
       <div className="settings-group">
         <h3 className="settings-heading display">Theme</h3>
-        <p className="settings-help">pistonTV’s whole look: its colours, lettering and panels. Slate, Ink, Signal, Iron Dude and Toybox have options of their own, which show further down once chosen.</p>
+        <p className="settings-help">pistonTV’s whole look: its colours, lettering and panels. Slate, Ink, Signal, Iron Dude, Toybox and Stripes have options of their own, which show further down once chosen.</p>
         <div className="setting-list" data-focus-memory="settings-theme">
           {THEMES.map((t) => (
             <button
@@ -255,6 +255,7 @@ export function ThemeSettings() {
             <ToggleRow label="Console and game box" detail={ink.scene ? 'In List, they appear beside the name' : 'In List, names only, set across the whole screen'} on={ink.scene} onToggle={() => setInk({ ...ink, scene: !ink.scene })} />
             <ToggleRow label="Capitals" detail={ink.capitals ? 'Names and titles in capitals' : 'Names and titles as written'} on={ink.capitals} onToggle={() => setInk({ ...ink, capitals: !ink.capitals })} />
             <ToggleRow label="Black and white covers" detail={ink.greyCovers ? 'In Cover grid, only the game you’re on is in color' : 'In Cover grid, every cover is in color'} on={ink.greyCovers} onToggle={() => setInk({ ...ink, greyCovers: !ink.greyCovers })} />
+            <ToggleRow label="Hide the tab bar" detail={ink.hideTabs ? 'Only the tab’s name, until you go up to the bar or press L1 or R1' : 'The tabs are always along the top'} on={ink.hideTabs} onToggle={() => setInk({ ...ink, hideTabs: !ink.hideTabs })} />
           </div>
         </div>
       )}
@@ -306,6 +307,22 @@ export function ThemeSettings() {
             <SelectRow name="Speed in lists" detail="How fast names and covers go by">
               <RowSelect id="toy-pace" label="Speed" value={ink.toy.pace} options={[{ id: 'quick', name: 'Quick' }, { id: 'calm', name: 'Calm' }]} onPick={(pace) => ink.toy && setToy({ ...ink.toy, pace })} />
             </SelectRow>
+          </div>
+        </div>
+      )}
+
+      {ink?.stripes && (
+        <div className="settings-group">
+          <h3 className="settings-heading display">Stripes options</h3>
+          <p className="settings-help">Stripes has no backdrop, so yours waits until you’re back on another theme. Its layouts are its own too: changing them here leaves the other themes’ as they are.</p>
+          <div className="setting-list" data-focus-memory="settings-theme-stripes">
+            <SelectRow name="Covers" detail="The ones you’re not on: each tinted one of the theme’s colors, or in their own">
+              <RowSelect id="stripes-covers" label="Covers" value={ink.stripes.covers} options={[{ id: 'tinted', name: 'Tinted' }, { id: 'own', name: 'Their own colors' }]} onPick={(covers) => ink.stripes && setStripes({ ...ink.stripes, covers })} />
+            </SelectRow>
+            <SelectRow name="Speed in lists" detail="How fast the stripes roll by, and how soon the console and box come in">
+              <RowSelect id="stripes-pace" label="Speed" value={ink.stripes.pace} options={[{ id: 'quick', name: 'Quick' }, { id: 'calm', name: 'Calm' }]} onPick={(pace) => ink.stripes && setStripes({ ...ink.stripes, pace })} />
+            </SelectRow>
+            <ToggleRow label="Hide the tab bar" detail={ink.stripes.hideTabs ? 'Only the tab’s name, until you go up to the bar or press L1 or R1' : 'The tabs are always along the top'} on={ink.stripes.hideTabs} onToggle={() => ink.stripes && setStripes({ ...ink.stripes, hideTabs: !ink.stripes.hideTabs })} />
           </div>
         </div>
       )}

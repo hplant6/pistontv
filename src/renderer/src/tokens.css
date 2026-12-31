@@ -69,6 +69,17 @@
   src: url('./assets/fonts/SourGummy.ttf') format('truetype');
 }
 
+/* Stripes' lettering (stripes.css): Dela Gothic One, SIL Open Font License, on the middle of its line by its capitals. */
+@font-face {
+  font-family: 'Dela Gothic One';
+  font-weight: 400;
+  font-display: block;
+  ascent-override: 96.3%;
+  descent-override: 23.7%;
+  line-gap-override: 0%;
+  src: url('./assets/fonts/DelaGothicOne.ttf') format('truetype');
+}
+
 /* Iron Dude's lettering (iron.css): Tektur, SIL Open Font License, on the middle of its line by its capitals. Its text is a little smaller, as it's wide. */
 @font-face {
   font-family: 'Tektur';

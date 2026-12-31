@@ -106,3 +106,21 @@ export function backdropCost(style: BackdropStyle): string {
   const cost = style === 'custom' ? CUSTOM_BACKDROP.cost : BACKDROPS.find((b) => b.id === style)?.cost
   return cost ? COST_TEXT[cost] : ''
 }
+
+/** How many screens with a backdrop of their own are named before the rest are only counted. */
+const NAMED = 4
+
+/**
+ * Settings → Theme, under Backdrop: which screens won't change with it, having another of their own (Henry 2026-12-31: Home
+ * kept its own when they picked Studio, and it looked like a bug). Null with none.
+ */
+export function ownBackdropsNote(main: BackdropStyle, home: BackdropStyle | null, tabs: { name: string; style: BackdropStyle }[]): string | null {
+  const others = [...(home ? [{ name: 'Home', style: home }] : []), ...tabs].filter((s) => s.style !== main)
+  if (!others.length) return null
+  const named = others.slice(0, NAMED).map((s) => `${s.name} (${backdropName(s.style)})`)
+  const more = others.length - named.length
+  const list = more ? [...named, `${more} more`] : named
+  const screens = list.length > 1 ? `${list.slice(0, -1).join(', ')} and ${list.at(-1)}` : list[0]
+  const where = !home || home === main ? 'in a tab’s Customize' : others.length > 1 ? 'in Settings → Home, and in a tab’s Customize' : 'in Settings → Home'
+  return `Won’t change with this: ${screens}, with ${others.length > 1 ? 'backdrops' : 'a backdrop'} of ${others.length > 1 ? 'their' : 'its'} own. Change ${others.length > 1 ? 'them' : 'it'} ${where}.`
+}

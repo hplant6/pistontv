@@ -447,7 +447,7 @@ export function MediaTab({ onNavigate }: { onNavigate: (screen: Screen) => void 
                       {list.wide ? (
                         <div className="wide-grid" data-focus-memory={memoryKey}>
                           {list.items.map((item, i) => (
-                            <WatchCard key={`${item.source}:${item.id}`} item={item} isDefault={isDefault && i === 0} barOnHold />
+                            <WatchCard key={`${item.source}:${item.id}`} item={item} place={i} isDefault={isDefault && i === 0} barOnHold />
                           ))}
                         </div>
                       ) : (

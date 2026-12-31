@@ -4196,6 +4196,12 @@ button {
   letter-spacing: 0.04em;
 }
 
+/* The screens the default backdrop doesn't reach: plainer to see than the help over it. */
+.settings-pane .settings-help.own-backdrops {
+  font-weight: 600;
+  opacity: 1;
+}
+
 /* Rows sit flat on the panel; the cursor shows as an amber tint, nothing grows. */
 .settings-pane .setting-list {
   gap: 0;

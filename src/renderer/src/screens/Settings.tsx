@@ -1,9 +1,10 @@
+import { tabLabel } from '../../../shared/tabs'
 import { LibrarySettings } from '../components/LibrarySettings'
 import { useEffect, useRef, useState, type ReactNode, useLayoutEffect } from 'react'
 import { isList, setShelf, setShelfPicture, shelfOn, type ShelfPicture, THEME_CHANGED_EVENT, useEsde, useInk, useShelfPicture, useTabLayout } from '../theme'
 import type { BackdropStyle, BackdropTime, MuseumShows, RecentsTab, ScreensaverClockSpot, ScreensaverSources, ScreensaverStyle, MusicKind, Settings as SettingsData, SteamLayout } from '../../../shared/types'
 import { MUSIC_CHANGED_EVENT } from '../components/BackgroundMusic'
-import { BACKDROP_TIMES, backdropCost, BACKDROPS, backdropName, CUSTOM_BACKDROP, DOT_WAVE_COLORS, DOT_WAVE_SPEEDS, HEX_FIELD_COLORS, DIAMOND_COLORS, DRIFT_SPEEDS, STUDIO_COLORS, TIMED_BACKDROPS, TUNNEL_COLORS } from '../../../shared/backdropChoices'
+import { BACKDROP_TIMES, backdropCost, BACKDROPS, backdropName, CUSTOM_BACKDROP, DOT_WAVE_COLORS, DOT_WAVE_SPEEDS, HEX_FIELD_COLORS, DIAMOND_COLORS, DRIFT_SPEEDS, ownBackdropsNote, STUDIO_COLORS, TIMED_BACKDROPS, TUNNEL_COLORS } from '../../../shared/backdropChoices'
 import { KeyHelp } from '../components/KeyHelp'
 import { KEY_SERVICES } from '../components/KeyPrompt'
 import { PerformanceSettings } from '../components/PerformanceSettings'
@@ -660,12 +661,22 @@ export function Settings({ onNavigate }: { onNavigate: (screen: Screen) => void 
     window.steamtv.setFavoritesLayout(layout).then(() => window.dispatchEvent(new Event(HOME_CHANGED_EVENT)))
   }
 
+  /** The screens the default backdrop doesn't reach. */
+  const ownBackdrops =
+    settings &&
+    ownBackdropsNote(
+      settings.backdrop,
+      settings.homeBackdrop,
+      Object.entries(settings.tabBackdrops).flatMap(([tab, style]) => (style ? [{ name: tabLabel(tab), style }] : []))
+    )
+
   /** Theme’s backdrop panels. */
   const backdropPanels = (
     <>
       <div className="settings-group">
         <h3 className="settings-heading display">Backdrop</h3>
         <p className="settings-help">The moving picture behind every screen. Home (in Settings → Home) and each tab (in its Customize) can have one of their own instead. A backdrop’s own options are at the end of its row. Each says how hard it works your system: on a Steam Deck the Heavy ones use the most battery.</p>
+        {ownBackdrops && <p className="settings-help own-backdrops">{ownBackdrops}</p>}
         <div className="setting-list cost-list" data-focus-memory="settings-backdrop-style">
           {settings &&
             BACKDROPS.map((b) => (

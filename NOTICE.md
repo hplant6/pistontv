@@ -77,6 +77,7 @@ either version 3 of the License, or (at your option) any later version. See
 | Tektur (Iron Dude's lettering) | `src/renderer/src/assets/fonts/`, unmodified | The Tektur Project Authors | SIL Open Font License 1.1 (`Tektur-OFL.txt`) |
 | Chewy (Toybox's lettering) | `src/renderer/src/assets/fonts/`, unmodified | Sideshow | Apache License 2.0 (`Chewy-LICENSE.txt`) |
 | Sour Gummy (Toybox's lettering) | `src/renderer/src/assets/fonts/`, unmodified | The Sour Gummy Project Authors | SIL Open Font License 1.1 (`SourGummy-OFL.txt`) |
+| Dela Gothic One (Stripes' lettering) | `src/renderer/src/assets/fonts/`, unmodified | The Dela Gothic Project Authors | SIL Open Font License 1.1 (`DelaGothicOne-OFL.txt`) |
 | Inter (Slate's Glass type) | `src/renderer/src/assets/fonts/` | Rasmus Andersson (The Inter Project Authors) | SIL Open Font License 1.1 (`Inter-OFL.txt`) |
 | Readex Pro (Slate's Tonal type) | `src/renderer/src/assets/fonts/` | The Readex Pro Project Authors (Thomas Jockin, Nadine Chahine and others) | SIL Open Font License 1.1 (`ReadexPro-OFL.txt`) |
 | Google Sans Flex (one of Slate's fonts) | `src/renderer/src/assets/fonts/`, unmodified | Google LLC (The Google Sans Flex Authors) | SIL Open Font License 1.1 (`GoogleSansFlex-OFL.txt`); "Google", "Google Sans" and "Google Sans Flex" are trademarks of Google LLC (`GoogleSansFlex-TRADEMARKS.md`); no affiliation with or endorsement by Google is implied |

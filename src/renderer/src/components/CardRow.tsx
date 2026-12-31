@@ -48,6 +48,7 @@ export function CardRow({ title, items, logos, memoryKey, hasDefault, note, clas
           <RecentCard
             key={item.id}
             item={item}
+            place={index}
             logo={logos[item.id] ?? logos[item.platform]}
             isDefault={hasDefault && index === 0}
             onFocus={() => {

@@ -2,7 +2,7 @@ import { BACKDROP_TIMES, BACKDROPS, DIAMOND_COLORS, DOT_WAVE_COLORS, DOT_WAVE_SP
 import { clampLevel, LEVEL_FROM_VOLUME } from '../shared/musicLevel'
 import { COVER_MOTIONS, VISUALIZERS } from '../shared/musicLooks'
 import { CLOCK_SPOTS, MUSEUM_SHOWS, SCREENSAVER_DELAYS, SCREENSAVER_STYLES } from '../shared/screensaverChoices'
-import { INK_LAYOUT, IRON_LAYOUT, SIGNAL_LAYOUT, SLATE_STYLES, slateOptions, styleFor, THEME_BACKDROPS, THEME_CHOICES, TOY_LAYOUT, type ThemeId, type ThemeOptions } from '../shared/theme'
+import { INK_LAYOUT, IRON_LAYOUT, SIGNAL_LAYOUT, SLATE_STYLES, STRIPES_LAYOUT, slateOptions, styleFor, THEME_BACKDROPS, THEME_CHOICES, TOY_LAYOUT, type ThemeId, type ThemeOptions } from '../shared/theme'
 import type { BackdropStyle, CustomBackdrop, HideableTab, MusicKind, MusicTrack } from '../shared/types'
 import { ChangeError, type Proposal } from './appChanges'
 import type { Config } from './config'
@@ -77,13 +77,14 @@ const SLATE_NAMES: Partial<Record<keyof ThemeOptions, string>> = {
 const title = (id: string): string => (id === 'googlesans' ? 'Google Sans' : id.charAt(0).toUpperCase() + id.slice(1))
 const DEFAULT: Choice = { id: 'default', name: 'Same as the rest' }
 
-const themeOf = (config: Config): ThemeId => (config.theme === 'ink' || config.theme === 'signal' || config.theme === 'irondude' || config.theme === 'toybox' ? config.theme : config.theme && config.theme !== 'pistontv' ? 'slate' : 'pistontv')
+const themeOf = (config: Config): ThemeId => (config.theme === 'ink' || config.theme === 'signal' || config.theme === 'irondude' || config.theme === 'toybox' || config.theme === 'stripes' ? config.theme : config.theme && config.theme !== 'pistontv' ? 'slate' : 'pistontv')
 /** The themes with layouts of their own: where the views keep the default and each tab's, and the default to start. */
-const OWN_VIEWS: Partial<Record<ThemeId, { all: 'inkLayout' | 'signalLayout' | 'ironLayout' | 'toyLayout'; tabs: 'inkViews' | 'signalViews' | 'ironViews' | 'toyViews'; start: string }>> = {
+const OWN_VIEWS: Partial<Record<ThemeId, { all: 'inkLayout' | 'signalLayout' | 'ironLayout' | 'toyLayout' | 'stripesLayout'; tabs: 'inkViews' | 'signalViews' | 'ironViews' | 'toyViews' | 'stripesViews'; start: string }>> = {
   ink: { all: 'inkLayout', tabs: 'inkViews', start: INK_LAYOUT },
   signal: { all: 'signalLayout', tabs: 'signalViews', start: SIGNAL_LAYOUT },
   irondude: { all: 'ironLayout', tabs: 'ironViews', start: IRON_LAYOUT },
-  toybox: { all: 'toyLayout', tabs: 'toyViews', start: TOY_LAYOUT }
+  toybox: { all: 'toyLayout', tabs: 'toyViews', start: TOY_LAYOUT },
+  stripes: { all: 'stripesLayout', tabs: 'stripesViews', start: STRIPES_LAYOUT }
 }
 const slateOf = (config: Config): ThemeOptions => slateOptions(config.themeOptions?.slate)
 const setSlate = (config: Config, options: Partial<ThemeOptions>): Partial<Config> => ({ themeOptions: { ...config.themeOptions, slate: { ...slateOf(config), ...options } } })
@@ -153,7 +154,8 @@ export function lookSettings(ctx: LookContext): LookSetting[] {
         { id: 'ink', name: 'Ink', detail: 'Super minimal: black, with huge names in each system’s color, and no backdrop' },
         { id: 'signal', name: 'Signal', detail: 'A red terminal: black and red, with games’ art drawn in red dots, and no backdrop' },
         { id: 'irondude', name: 'Iron Dude', detail: 'A helmet’s display: ice blue on near black, with each console a hologram, and no backdrop' },
-        { id: 'toybox', name: 'Toybox', detail: 'A bright cartoon: a color for each tab, chunky buttons and consoles drawn in ink, and no backdrop' }
+        { id: 'toybox', name: 'Toybox', detail: 'A bright cartoon: a color for each tab, chunky buttons and consoles drawn in ink, and no backdrop' },
+        { id: 'stripes', name: 'Stripes', detail: 'Bright flat colors: a stripe for each game in the list, covers each tinted a color, chunky names, and no backdrop' }
       ],
       read: themeOf,
       write: (c, v) => {

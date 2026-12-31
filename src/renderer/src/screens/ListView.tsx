@@ -7,6 +7,7 @@ import { coverShape, inkCells, listShape } from '../components/inkShape'
 import { blankBoxAspect } from '../components/cardboardBox'
 import { DEFAULT_CONTROLS } from '../../../shared/controls'
 import { useInkColor } from '../inkColor'
+import { vivid } from '../stripes'
 import type { MediaItem, RecentItem } from '../../../shared/types'
 import { openMedia } from '../components/MediaPoster'
 import { ButtonIcon, DpadIcon, useControllerFamily } from '../components/ButtonIcon'
@@ -220,7 +221,8 @@ export function ListView<T extends Entry>({ placeKey, tab, items, logo, consoleN
     return () => clearTimeout(timer)
   }, [here, ink?.pace])
   const moving = !!ink && !!item && restedOn !== here
-  useInkColor('item', ink?.color === 'system' ? (systemColor(tab) ?? systemColor(platformOf(item) ?? selected.attrs['data-more-tab'])) : undefined)
+  const system = ink?.color === 'system' ? (systemColor(tab) ?? systemColor(platformOf(item) ?? selected.attrs['data-more-tab'])) : undefined
+  useInkColor('item', system && ink?.stripes ? vivid(system) : system)
   const [owning, setOwning] = useState(false)
   /** The letter just jumped to, shown big for a moment. */
   const [jumped, setJumped] = useState<{ letter: string; n: number } | null>(null)
@@ -521,6 +523,7 @@ export function ListView<T extends Entry>({ placeKey, tab, items, logo, consoleN
   return (
     <div className={`list-view${ink && !grid ? ' ink-list' : ''}${moving ? ' moving' : ''}${grid ? ' list-grid' : ''}${rows ? ' list-rows' : ''}${panel ? ` with-${panel}` : ''}`} {...(owning ? { 'data-own-directions': '' } : {})}>
       {backdrop?.(item)}
+      {ink?.stripes && grid && <div className="stripes-page" aria-hidden="true" />}
       {signal && !grid && !art && <SignalArt url={dotArt} own={signal.art === 'color'} />}
       {machine && <div className={`signal-machine${moving || dotArt !== null || panel ? ' away' : ''}`}><LetterConsole tab={machine} cols={104} rows={58} size={14} /></div>}
       {iron && !grid && !art && <Projector machine={projecting.current} picture={projected.picture} video={projected.video} readout={projected.readout} iron={iron} away={moving} hidden={!!panel} />}
@@ -558,7 +561,7 @@ export function ListView<T extends Entry>({ placeKey, tab, items, logo, consoleN
           >
             {/* Keyed, so a new entry's name fades in; the button itself stays (it has the cursor). */}
             {ink ? (
-              <InkName name={item.title} ink={ink} width={inkWidth} {...(iron ? (grid ? { height: 100, most: 92 } : (lettersOf(ink).room ?? { height: 240, most: 104 })) : signal ? (grid ? { height: 190, most: 110 } : { height: 300, most: 132 }) : grid ? { height: 190, most: 200 } : { height: INK_MOST, most: INK_MOST })} />
+              <InkName name={item.title} ink={ink} width={inkWidth} {...(iron ? (grid ? { height: 100, most: 92 } : (lettersOf(ink).room ?? { height: 240, most: 104 })) : signal ? (grid ? { height: 190, most: 110 } : { height: 300, most: 132 }) : ink.stripes ? (grid ? { height: 196, most: 156 } : lettersOf(ink).room!) : grid ? { height: 190, most: 200 } : { height: INK_MOST, most: INK_MOST })} />
             ) : (
               <span key={keyOf(item)}>{item.title}</span>
             )}
@@ -618,6 +621,7 @@ export function ListView<T extends Entry>({ placeKey, tab, items, logo, consoleN
             {jumped.letter}
           </div>
         )}
+        {ink?.stripes && !grid && <div className="stripes-ends" aria-hidden="true" />}
         {iron && !grid && <IronScale at={at} count={items.length} />}
         {/* Home's rows of covers say it all themselves. */}
         {ink ? (

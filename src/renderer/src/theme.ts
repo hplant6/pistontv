@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { INK_DEFAULT, INK_LAYOUT, type InkOptions, inkOptions, IRON_DEFAULT, IRON_LAYOUT, type IronOptions, ironOptions, SIGNAL_DEFAULT, SIGNAL_LAYOUT, type SignalOptions, signalOptions, SLATE_DEFAULT, slateOptions, THEME_BACKDROPS, TOY_DEFAULT, TOY_LAYOUT, type ToyOptions, toyOptions, type ThemeHome, type ThemeId, type ThemeOptions } from '../../shared/theme'
+import { INK_DEFAULT, INK_LAYOUT, type InkOptions, inkOptions, IRON_DEFAULT, IRON_LAYOUT, type IronOptions, ironOptions, SIGNAL_DEFAULT, SIGNAL_LAYOUT, type SignalOptions, signalOptions, SLATE_DEFAULT, slateOptions, STRIPES_DEFAULT, STRIPES_LAYOUT, type StripesOptions, stripesOptions, THEME_BACKDROPS, TOY_DEFAULT, TOY_LAYOUT, type ToyOptions, toyOptions, type ThemeHome, type ThemeId, type ThemeOptions } from '../../shared/theme'
 
 // The app's look (Settings → Theme; the model is shared/theme.ts). The CSS side is tokens.css: :root is
 // pistonTV, and Slate is :root[data-theme='slate'] plus one attribute on <html> per option
@@ -13,7 +13,8 @@ export const THEMES: { id: ThemeId; name: string; detail: string }[] = [
   { id: 'ink', name: 'Ink', detail: 'Super minimal: black, with huge names in each system’s color' },
   { id: 'signal', name: 'Signal', detail: 'A red terminal, with your games’ art drawn in red dots' },
   { id: 'irondude', name: 'Iron Dude', detail: 'A helmet’s display, with your consoles as holograms' },
-  { id: 'toybox', name: 'Toybox', detail: 'A bright cartoon, with a color for each tab and your consoles drawn in ink' }
+  { id: 'toybox', name: 'Toybox', detail: 'A bright cartoon, with a color for each tab and your consoles drawn in ink' },
+  { id: 'stripes', name: 'Stripes', detail: 'Ink in bright flat colors, one for each game, with chunky names' }
 ]
 
 type Ramp = [number, [number, number, number]][]
@@ -58,7 +59,8 @@ export const PANEL_LOOKS: Record<ThemeId, PanelLook> = {
   ink: { stops: [[0, [0, 0, 0]], [1, [0, 0, 0]]], columnStops: [[0, [0, 0, 0]], [1, [0, 0, 0]]], shine: [0, 0, 0], panelFill: [0, 0, 0, 0], flat: true },
   signal: { stops: [[0, [0, 0, 0]], [1, [0, 0, 0]]], columnStops: [[0, [0, 0, 0]], [1, [0, 0, 0]]], shine: [0, 0, 0], panelFill: [0, 0, 0, 0], flat: true },
   irondude: { stops: [[0, [0, 0, 0]], [1, [0, 0, 0]]], columnStops: [[0, [0, 0, 0]], [1, [0, 0, 0]]], shine: [0, 0, 0], panelFill: [0, 0, 0, 0], flat: true },
-  toybox: { stops: [[0, [0, 0, 0]], [1, [0, 0, 0]]], columnStops: [[0, [0, 0, 0]], [1, [0, 0, 0]]], shine: [0, 0, 0], panelFill: [0, 0, 0, 0], flat: true }
+  toybox: { stops: [[0, [0, 0, 0]], [1, [0, 0, 0]]], columnStops: [[0, [0, 0, 0]], [1, [0, 0, 0]]], shine: [0, 0, 0], panelFill: [0, 0, 0, 0], flat: true },
+  stripes: { stops: [[0, [0, 0, 0]], [1, [0, 0, 0]]], columnStops: [[0, [0, 0, 0]], [1, [0, 0, 0]]], shine: [0, 0, 0], panelFill: [0, 0, 0, 0], flat: true }
 }
 
 /** Fired on window when the theme or Slate's options change; detail is the ThemeId. */
@@ -87,20 +89,20 @@ export type ListArt = 'both' | 'video' | 'poster' | 'physical' | 'media' | 'scre
 const LIST_ARTS: ListArt[] = ['both', 'video', 'poster', 'physical', 'media', 'screenshot']
 
 /** tabViews: a tab's own layout, where it's been set apart from the default (tabLayout), by its screen id. */
-type State = { id: ThemeId; slate: ThemeOptions; ink: InkOptions; /** Ink's own layouts, whatever the other themes use. */ inkLayout?: TabLayout; inkViews?: Record<string, TabLayout>; signal: SignalOptions; signalLayout?: TabLayout; signalViews?: Record<string, TabLayout>; iron: IronOptions; ironLayout?: TabLayout; ironViews?: Record<string, TabLayout>; toy: ToyOptions; toyLayout?: TabLayout; toyViews?: Record<string, TabLayout>; pistonShelf?: boolean; shelfPicture?: ShelfPicture; tabLayout?: TabLayout; tabViews?: Record<string, TabLayout>; listArt?: ListArt; tabArts?: Record<string, ListArt>; coverStickers?: boolean; tabStickers?: Record<string, boolean> }
+type State = { id: ThemeId; slate: ThemeOptions; ink: InkOptions; /** Ink's own layouts, whatever the other themes use. */ inkLayout?: TabLayout; inkViews?: Record<string, TabLayout>; signal: SignalOptions; signalLayout?: TabLayout; signalViews?: Record<string, TabLayout>; iron: IronOptions; ironLayout?: TabLayout; ironViews?: Record<string, TabLayout>; toy: ToyOptions; toyLayout?: TabLayout; toyViews?: Record<string, TabLayout>; stripes: StripesOptions; stripesLayout?: TabLayout; stripesViews?: Record<string, TabLayout>; pistonShelf?: boolean; shelfPicture?: ShelfPicture; tabLayout?: TabLayout; tabViews?: Record<string, TabLayout>; listArt?: ListArt; tabArts?: Record<string, ListArt>; coverStickers?: boolean; tabStickers?: Record<string, boolean> }
 
 function remembered(): State {
   try {
     return stateFrom(JSON.parse(localStorage.getItem(STORE) ?? 'null') as Partial<State> | null)
   } catch {
-    return { id: 'pistontv', slate: slateOptions(undefined), ink: INK_DEFAULT, inkLayout: INK_LAYOUT, signal: SIGNAL_DEFAULT, signalLayout: SIGNAL_LAYOUT, iron: IRON_DEFAULT, ironLayout: IRON_LAYOUT, toy: TOY_DEFAULT, toyLayout: TOY_LAYOUT }
+    return { id: 'pistontv', slate: slateOptions(undefined), ink: INK_DEFAULT, inkLayout: INK_LAYOUT, signal: SIGNAL_DEFAULT, signalLayout: SIGNAL_LAYOUT, iron: IRON_DEFAULT, ironLayout: IRON_LAYOUT, toy: TOY_DEFAULT, toyLayout: TOY_LAYOUT, stripes: STRIPES_DEFAULT, stripesLayout: STRIPES_LAYOUT }
   }
 }
 
 /** What's saved, with anything no longer offered left out. */
 function stateFrom(saved: Partial<State> | null): State {
   const picture = SHELF_PICTURES.find((p) => p === saved?.shelfPicture) ?? 'art'
-  return { id: THEMES.find((t) => t.id === saved?.id)?.id ?? 'pistontv', slate: slateOptions(saved?.slate), ink: inkOptions(saved?.ink), inkLayout: LAYOUTS.find((l) => l === saved?.inkLayout) ?? INK_LAYOUT, inkViews: tabViewsFrom(saved?.inkViews), signal: signalOptions(saved?.signal), signalLayout: LAYOUTS.find((l) => l === saved?.signalLayout) ?? SIGNAL_LAYOUT, signalViews: tabViewsFrom(saved?.signalViews), iron: ironOptions(saved?.iron), ironLayout: LAYOUTS.find((l) => l === saved?.ironLayout) ?? IRON_LAYOUT, ironViews: tabViewsFrom(saved?.ironViews), toy: toyOptions(saved?.toy), toyLayout: LAYOUTS.find((l) => l === saved?.toyLayout) ?? TOY_LAYOUT, toyViews: tabViewsFrom(saved?.toyViews), pistonShelf: saved?.pistonShelf === true, shelfPicture: picture, tabLayout: LAYOUTS.find((l) => l === saved?.tabLayout) ?? 'sections', tabViews: tabViewsFrom(saved?.tabViews), listArt: LIST_ARTS.find((a) => a === saved?.listArt) ?? 'both', tabArts: tabArtsFrom(saved?.tabArts), coverStickers: saved?.coverStickers !== false, tabStickers: tabStickersFrom(saved?.tabStickers) }
+  return { id: THEMES.find((t) => t.id === saved?.id)?.id ?? 'pistontv', slate: slateOptions(saved?.slate), ink: inkOptions(saved?.ink), inkLayout: LAYOUTS.find((l) => l === saved?.inkLayout) ?? INK_LAYOUT, inkViews: tabViewsFrom(saved?.inkViews), signal: signalOptions(saved?.signal), signalLayout: LAYOUTS.find((l) => l === saved?.signalLayout) ?? SIGNAL_LAYOUT, signalViews: tabViewsFrom(saved?.signalViews), iron: ironOptions(saved?.iron), ironLayout: LAYOUTS.find((l) => l === saved?.ironLayout) ?? IRON_LAYOUT, ironViews: tabViewsFrom(saved?.ironViews), toy: toyOptions(saved?.toy), toyLayout: LAYOUTS.find((l) => l === saved?.toyLayout) ?? TOY_LAYOUT, toyViews: tabViewsFrom(saved?.toyViews), stripes: stripesOptions(saved?.stripes), stripesLayout: LAYOUTS.find((l) => l === saved?.stripesLayout) ?? STRIPES_LAYOUT, stripesViews: tabViewsFrom(saved?.stripesViews), pistonShelf: saved?.pistonShelf === true, shelfPicture: picture, tabLayout: LAYOUTS.find((l) => l === saved?.tabLayout) ?? 'sections', tabViews: tabViewsFrom(saved?.tabViews), listArt: LIST_ARTS.find((a) => a === saved?.listArt) ?? 'both', tabArts: tabArtsFrom(saved?.tabArts), coverStickers: saved?.coverStickers !== false, tabStickers: tabStickersFrom(saved?.tabStickers) }
 }
 
 function tabViewsFrom(saved: unknown): Record<string, TabLayout> {
@@ -157,31 +159,35 @@ const inkAttributes = (o: InkOptions): Record<string, string> => ({
   ghosts: 'off',
   grow: 'small',
   inkGrey: o.greyCovers ? 'on' : 'off',
-  inkPace: o.pace
+  inkPace: o.pace,
+  inkTabs: o.hideTabs ? 'hide' : 'show'
 })
 /** Signal is Ink with a look of its own over it (signal.css), so it's 'ink' to the styles, and this besides. */
 const signalAttributes = (o: SignalOptions): Record<string, string> => ({ ...inkAttributes(signalInk(o)), skin: 'signal', signalArt: o.art })
 /** Signal's options as Ink's, for all they share. */
-const signalInk = (o: SignalOptions): InkOptions => ({ color: 'white', scene: true, capitals: false, pace: o.pace, greyCovers: false })
+const signalInk = (o: SignalOptions): InkOptions => ({ color: 'white', scene: true, capitals: false, pace: o.pace, greyCovers: false, hideTabs: true })
 /** Iron Dude the same (iron.css). */
-const ironInk = (o: IronOptions): InkOptions => ({ color: 'white', scene: true, capitals: false, pace: o.pace, greyCovers: false })
+const ironInk = (o: IronOptions): InkOptions => ({ color: 'white', scene: true, capitals: false, pace: o.pace, greyCovers: false, hideTabs: true })
 const ironAttributes = (o: IronOptions): Record<string, string> => ({ ...inkAttributes(ironInk(o)), skin: 'iron' })
 /** And Toybox (toy.css). */
-const toyInk = (o: ToyOptions): InkOptions => ({ color: 'white', scene: true, capitals: false, pace: o.pace, greyCovers: false })
+const toyInk = (o: ToyOptions): InkOptions => ({ color: 'white', scene: true, capitals: false, pace: o.pace, greyCovers: false, hideTabs: true })
 const toyAttributes = (o: ToyOptions): Record<string, string> => ({ ...inkAttributes(toyInk(o)), corners: 'round', skin: 'toy' })
+/** And Stripes (stripes.css). */
+const stripesInk = (o: StripesOptions): InkOptions => ({ color: 'system', scene: true, capitals: false, pace: o.pace, greyCovers: false, hideTabs: o.hideTabs })
+const stripesAttributes = (o: StripesOptions): Record<string, string> => ({ ...inkAttributes(stripesInk(o)), titles: 'always', skin: 'stripes' })
 /** The themes built on Ink: to the styles they're 'ink', with a skin over it. */
-const onInk = (id: ThemeId): boolean => id === 'signal' || id === 'irondude' || id === 'toybox'
-const attributesOf = (s: State): Record<string, string> => (s.id === 'signal' ? signalAttributes(s.signal) : s.id === 'irondude' ? ironAttributes(s.iron) : s.id === 'toybox' ? toyAttributes(s.toy) : s.id === 'ink' ? inkAttributes(s.ink) : attributes(s.slate))
-const ATTRIBUTES = [...Object.keys(attributes(slateOptions(undefined))), 'inkGrey', 'inkPace', 'skin', 'signalArt']
+const onInk = (id: ThemeId): boolean => id === 'signal' || id === 'irondude' || id === 'toybox' || id === 'stripes'
+const attributesOf = (s: State): Record<string, string> => (s.id === 'signal' ? signalAttributes(s.signal) : s.id === 'irondude' ? ironAttributes(s.iron) : s.id === 'toybox' ? toyAttributes(s.toy) : s.id === 'stripes' ? stripesAttributes(s.stripes) : s.id === 'ink' ? inkAttributes(s.ink) : attributes(s.slate))
+const ATTRIBUTES = [...Object.keys(attributes(slateOptions(undefined))), 'inkGrey', 'inkPace', 'inkTabs', 'skin', 'signalArt']
 
 /** All but the theme and Slate's options: how the tabs are laid out, their art and stickers. */
-function viewsOf({ id: _id, slate: _slate, ink: _ink, signal: _signal, iron: _iron, toy: _toy, ...views }: State): Record<string, unknown> {
+function viewsOf({ id: _id, slate: _slate, ink: _ink, signal: _signal, iron: _iron, toy: _toy, stripes: _stripes, ...views }: State): Record<string, unknown> {
   return JSON.parse(JSON.stringify(views)) as Record<string, unknown>
 }
 
 function apply(next: State): void {
   if (synced && JSON.stringify(viewsOf(next)) !== JSON.stringify(viewsOf(state))) void window.steamtv.theme.setViews(viewsOf(next))
-  const changed = next.id !== state.id || JSON.stringify(next.ink) !== JSON.stringify(state.ink) || next.inkLayout !== state.inkLayout || JSON.stringify([next.signal, next.signalLayout, next.signalViews ?? {}, next.iron, next.ironLayout, next.ironViews ?? {}, next.toy, next.toyLayout, next.toyViews ?? {}]) !== JSON.stringify([state.signal, state.signalLayout, state.signalViews ?? {}, state.iron, state.ironLayout, state.ironViews ?? {}, state.toy, state.toyLayout, state.toyViews ?? {}]) || JSON.stringify(next.inkViews ?? {}) !== JSON.stringify(state.inkViews ?? {}) || JSON.stringify(next.slate) !== JSON.stringify(state.slate) || !!next.pistonShelf !== !!state.pistonShelf || next.shelfPicture !== state.shelfPicture || next.tabLayout !== state.tabLayout || JSON.stringify(next.tabViews ?? {}) !== JSON.stringify(state.tabViews ?? {}) || next.coverStickers !== state.coverStickers || JSON.stringify(next.tabStickers ?? {}) !== JSON.stringify(state.tabStickers ?? {}) || next.listArt !== state.listArt || JSON.stringify(next.tabArts ?? {}) !== JSON.stringify(state.tabArts ?? {})
+  const changed = next.id !== state.id || JSON.stringify(next.ink) !== JSON.stringify(state.ink) || next.inkLayout !== state.inkLayout || JSON.stringify([next.signal, next.signalLayout, next.signalViews ?? {}, next.iron, next.ironLayout, next.ironViews ?? {}, next.toy, next.toyLayout, next.toyViews ?? {}, next.stripes, next.stripesLayout, next.stripesViews ?? {}]) !== JSON.stringify([state.signal, state.signalLayout, state.signalViews ?? {}, state.iron, state.ironLayout, state.ironViews ?? {}, state.toy, state.toyLayout, state.toyViews ?? {}, state.stripes, state.stripesLayout, state.stripesViews ?? {}]) || JSON.stringify(next.inkViews ?? {}) !== JSON.stringify(state.inkViews ?? {}) || JSON.stringify(next.slate) !== JSON.stringify(state.slate) || !!next.pistonShelf !== !!state.pistonShelf || next.shelfPicture !== state.shelfPicture || next.tabLayout !== state.tabLayout || JSON.stringify(next.tabViews ?? {}) !== JSON.stringify(state.tabViews ?? {}) || next.coverStickers !== state.coverStickers || JSON.stringify(next.tabStickers ?? {}) !== JSON.stringify(state.tabStickers ?? {}) || next.listArt !== state.listArt || JSON.stringify(next.tabArts ?? {}) !== JSON.stringify(state.tabArts ?? {})
   state = next
   localStorage.setItem(STORE, JSON.stringify(next))
   const html = document.documentElement
@@ -243,12 +249,18 @@ export function setToy(options: ToyOptions): void {
   void window.steamtv.theme.setToy(options)
 }
 
-/** Ink's options, with Signal's, Iron Dude's or Toybox's own where that's the theme. */
-export type InkLook = InkOptions & { signal?: SignalOptions; iron?: IronOptions; toy?: ToyOptions }
+/** Settings → Theme: Stripes' options, shown at once and saved. */
+export function setStripes(options: StripesOptions): void {
+  apply({ ...state, stripes: options })
+  void window.steamtv.theme.setStripes(options)
+}
+
+/** Ink's options, with Signal's, Iron Dude's, Toybox's or Stripes' own where that's the theme. */
+export type InkLook = InkOptions & { signal?: SignalOptions; iron?: IronOptions; toy?: ToyOptions; stripes?: StripesOptions }
 
 /** Ink's options while it, or a theme on top of it, is the theme in use, else null; re-rendering when either changes. */
 export function useInk(): InkLook | null {
-  const read = (): InkLook | null => (state.id === 'ink' ? state.ink : state.id === 'signal' ? { ...signalInk(state.signal), signal: state.signal } : state.id === 'irondude' ? { ...ironInk(state.iron), iron: state.iron } : state.id === 'toybox' ? { ...toyInk(state.toy), toy: state.toy } : null)
+  const read = (): InkLook | null => (state.id === 'ink' ? state.ink : state.id === 'signal' ? { ...signalInk(state.signal), signal: state.signal } : state.id === 'irondude' ? { ...ironInk(state.iron), iron: state.iron } : state.id === 'toybox' ? { ...toyInk(state.toy), toy: state.toy } : state.id === 'stripes' ? { ...stripesInk(state.stripes), stripes: state.stripes } : null)
   const [ink, setInk] = useState(read)
   useEffect(() => {
     const on = (): void => setInk(read())
@@ -264,7 +276,7 @@ apply(state)
 export async function reloadTheme(): Promise<void> {
   const saved = await window.steamtv.theme.get()
   synced = false
-  apply(saved.views ? stateFrom({ ...(saved.views as Partial<State>), id: saved.id, slate: saved.slate, ink: saved.ink, signal: saved.signal, iron: saved.irondude, toy: saved.toybox }) : { ...state, id: saved.id, slate: slateOptions(saved.slate), ink: inkOptions(saved.ink), signal: signalOptions(saved.signal), iron: ironOptions(saved.irondude), toy: toyOptions(saved.toybox) })
+  apply(saved.views ? stateFrom({ ...(saved.views as Partial<State>), id: saved.id, slate: saved.slate, ink: saved.ink, signal: saved.signal, iron: saved.irondude, toy: saved.toybox, stripes: saved.stripes }) : { ...state, id: saved.id, slate: slateOptions(saved.slate), ink: inkOptions(saved.ink), signal: signalOptions(saved.signal), iron: ironOptions(saved.irondude), toy: toyOptions(saved.toybox), stripes: stripesOptions(saved.stripes) })
   synced = true
   // From when these were kept on the page alone.
   if (!saved.views) await window.steamtv.theme.setViews(viewsOf(state))
@@ -351,11 +363,12 @@ export function useListArt(tab?: string): ListArt {
  * keeps its own. Without a tab: the default.
  */
 /** Where the themes with layouts of their own keep them: the default, and each tab's. */
-const OWN: Partial<Record<ThemeId, { layout: 'inkLayout' | 'signalLayout' | 'ironLayout' | 'toyLayout'; views: 'inkViews' | 'signalViews' | 'ironViews' | 'toyViews' }>> = {
+const OWN: Partial<Record<ThemeId, { layout: 'inkLayout' | 'signalLayout' | 'ironLayout' | 'toyLayout' | 'stripesLayout'; views: 'inkViews' | 'signalViews' | 'ironViews' | 'toyViews' | 'stripesViews' }>> = {
   ink: { layout: 'inkLayout', views: 'inkViews' },
   signal: { layout: 'signalLayout', views: 'signalViews' },
   irondude: { layout: 'ironLayout', views: 'ironViews' },
-  toybox: { layout: 'toyLayout', views: 'toyViews' }
+  toybox: { layout: 'toyLayout', views: 'toyViews' },
+  stripes: { layout: 'stripesLayout', views: 'stripesViews' }
 }
 const viewsNow = (): Record<string, TabLayout> | undefined => state[OWN[state.id]?.views ?? 'tabViews']
 export const tabLayout = (tab?: string): TabLayout => {
