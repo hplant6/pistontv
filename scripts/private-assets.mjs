@@ -303,6 +303,10 @@ const ASSETS = [
   // No tab shows these two either: Android handhelds, in the Console Museum (nova/build/_nova.py, thor/build/_thor.py).
   { from: 'models/retroidnova.glb', to: 'retroidnova.vtm', name: 'Retroid Pocket Nova model', keepAttributes: true },
   { from: 'models/aynthor.glb', to: 'aynthor.vtm', name: 'AYN Thor model', keepAttributes: true },
+  // Nor these three, each plugged into its console: add-ons, in the Console Museum (dd64, sft, sgb: build/).
+  { from: 'models/n64dd.glb', to: 'n64dd.vtm', name: 'Nintendo 64 + 64DD model', keepAttributes: true },
+  { from: 'models/sufami.glb', to: 'sufami.vtm', name: 'Super Famicom + SuFami Turbo model', keepAttributes: true },
+  { from: 'models/supergameboy.glb', to: 'supergameboy.vtm', name: 'SNES + Super Game Boy model', keepAttributes: true },
   // No tab shows these two (nothing plays the Odyssey's games; the System II's are the Channel F's): they're in the Console Museum
   // screensaver (background/museum/exhibits.ts).
   { from: 'models/odyssey.glb', to: 'odyssey.vtm', name: 'Magnavox Odyssey model', keepAttributes: true },
