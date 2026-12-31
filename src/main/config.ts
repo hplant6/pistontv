@@ -553,6 +553,12 @@ export interface Config extends TabLayouts {
   updateDismissed?: string
   /** The update put off with Later, and when (ms) its window may open by itself again. */
   updateLater?: { version: string; until: number }
+  /** False: this box isn't counted (dailyCount.ts, Settings → General → Updates). */
+  countBox?: boolean
+  /** The last day it was, as 2026-12-31. */
+  countedDay?: string
+  /** The version just installed from inside pistonTV, until that's been counted. */
+  updatedTo?: string
   /** The setup damage (SetupDamage's missing parts, joined) whose repair window was put off with Later. */
   repairDismissed?: string
   /** Testing the updater: a releases JSON (URL or file, shaped as GitHub's API) in place of GitHub's. */

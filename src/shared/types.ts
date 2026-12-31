@@ -1387,6 +1387,8 @@ export interface UpdateState {
   dismissed: string | null
   /** The version put off with Later, and until when (ms). */
   later: { version: string; until: number } | null
+  /** Whether this box is in the daily count (main/dailyCount.ts). */
+  counted: boolean
 }
 
 /** Setup's root files gone missing (SteamOS updates discard /etc changes not on their keep list). */
@@ -2030,6 +2032,8 @@ export interface SteamTvApi {
     later(version: string): Promise<void>
     /** Skip this version: the window doesn't open by itself again for it. */
     dismiss(version: string): Promise<void>
+    /** Whether this box is in the daily count of boxes running pistonTV. */
+    setCounted(on: boolean): Promise<void>
     /** There's a newer version (after each check pistonTV runs, every few hours). */
     onAvailable(callback: (state: UpdateState) => void): () => void
     /** Download progress, in whole percents. */

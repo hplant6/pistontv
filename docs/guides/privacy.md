@@ -1,6 +1,6 @@
 # Privacy
 
-What pistonTV sends over the internet, what it keeps on the box, and how to clear it. In short: pistonTV has no account, no analytics and no tracking. It only goes online for something you'd see on screen, or something you switched on.
+What pistonTV sends over the internet, what it keeps on the box, and how to clear it. In short: pistonTV has no account and doesn't track you. It goes online for something you'd see on screen, something you switched on, and one anonymous count a day, which you can switch off.
 
 ## What goes where
 
@@ -14,6 +14,7 @@ What pistonTV sends over the internet, what it keeps on the box, and how to clea
 | Steam games' covers, details and trailers | Steam's store | Each game's Steam number, without your Steam account |
 | Artists' photos on the Music tab | Deezer | Each artist's name |
 | Updates | GitHub | A check for a newer release; GitHub sees your internet address, as any website does |
+| The daily count of boxes running pistonTV, unless you switch it off | GitHub | A request for a tiny file, once a day, and for another after pistonTV updates itself. The file's address has pistonTV's version in it. GitHub sees your internet address, as any website does |
 | Voice search | Hugging Face, once | The speech model downloads the first time. What you say is turned into words on the box. Without Claude Code, those words go nowhere |
 | Voice search, with Claude Code, once you've allowed it on the TV | Anthropic, through Claude Code | The words voice search heard or you typed there, the names of your games, films, shows and apps (with their console, or "app"), and of your playlists. A question goes to Piston AI instead (next row), allowed or not |
 | Piston AI | Anthropic, through Claude Code | What you say, as words, and whatever Piston AI reads or runs on the box to answer: files, logs, the output of commands. Its web searches go through Anthropic too |
@@ -37,6 +38,12 @@ What pistonTV sends over the internet, what it keeps on the box, and how to clea
 | Streaming apps | Netflix, YouTube and the rest | Whatever those services collect; they open in Chrome, under their own privacy policies |
 
 To keep your location to yourself, choose a place in **Settings → General → Location**: ipwho.is is then never asked. A nearby city works as well as your street.
+
+## The daily count
+
+So we know how many boxes run pistonTV, and which versions, each one downloads a tiny file from pistonTV's GitHub page once a day. After an update from inside pistonTV, it downloads a second one, once. GitHub shows how many times each file was downloaded, and that total is all we see: no internet addresses, no names, nothing that tells one box from another, and nothing about what you play or watch. The box keeps only the date it was last counted.
+
+To leave your box out, switch off **Settings → General → Updates → Count this box**. Everything else works the same.
 
 ## Claude Code
 

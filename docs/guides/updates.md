@@ -42,6 +42,8 @@ pistonTV checks GitHub for new versions every six hours, and soon after the box 
 
 The update is always in **Settings → General → Updates** too, even one you skipped.
 
+**Count this box**, in the same place, adds one to a daily count of how many boxes run pistonTV. It says nothing about you ([Privacy](privacy.md) has the details), and you can switch it off.
+
 You can also update by hand: download the new **vaporTV.AppImage** from the [releases page](https://github.com/hplant6/pistontv/releases/latest) in Desktop Mode and run it.
 
 ## Still stuck?

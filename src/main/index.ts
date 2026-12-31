@@ -88,6 +88,7 @@ import { EXTENSION_SITES, stageNetflixExtension } from './netflixExtension'
 import { ensureChromeFlags } from './chromeFlags'
 import { canUpdate, checkForUpdate, installUpdate, restartAfterUpdate } from './updater'
 import { LATER_MS, checkDue } from '../shared/updateOffer'
+import { countBox, countsBox } from './dailyCount'
 import { installSystemUpdates, listSystemUpdates } from './systemUpdates'
 import { addIntro, INTRO_FOLDER, introSettings, removeIntro } from './intro'
 import { bootVideoSelected, refreshBootVideo, steamJustStarted } from './bootVideo'
@@ -1021,7 +1022,7 @@ let updateError: string | null = null
 
 async function updateState(): Promise<UpdateState> {
   const config = await loadConfig()
-  return { current: app.getVersion(), enabled: canUpdate(config), update, error: updateError, dismissed: config.updateDismissed ?? null, later: config.updateLater ?? null }
+  return { current: app.getVersion(), enabled: canUpdate(config), update, error: updateError, dismissed: config.updateDismissed ?? null, later: config.updateLater ?? null, counted: countsBox(config) }
 }
 
 async function checkUpdates(): Promise<UpdateState> {
@@ -1045,6 +1046,8 @@ ipcMain.handle('update:get', () => updateState())
 ipcMain.handle('update:check', () => checkUpdates())
 ipcMain.handle('update:later', (_event, version: string) => saveConfig({ updateLater: { version, until: Date.now() + LATER_MS } }))
 ipcMain.handle('update:dismiss', (_event, version: string) => saveConfig({ updateDismissed: version }))
+// Switched off, an update waiting to be counted is forgotten too.
+ipcMain.handle('update:counted', (_event, on: boolean) => saveConfig(on === true ? { countBox: undefined } : { countBox: false, updatedTo: undefined }))
 ipcMain.handle('update:install', async (event): Promise<string | null> => {
   if (!update) return 'There is no update to install'
   try {
@@ -1052,6 +1055,7 @@ ipcMain.handle('update:install', async (event): Promise<string | null> => {
   } catch (err) {
     return err instanceof Error ? err.message : String(err)
   }
+  if (countsBox(await loadConfig())) await saveConfig({ updatedTo: update.version })
   await restartAfterUpdate()
   return null
 })
@@ -2065,6 +2069,7 @@ app.whenReady().then(async () => {
     ensureChromeFlags().catch((err) => logInput(`chrome flags: ${err}`))
     setInterval(() => {
       if (checkDue(Date.now(), updateChecked, updateTried)) void checkUpdates()
+      void loadConfig().then((config) => (canUpdate(config) && !config.updateFeed ? countBox(app.getVersion(), loadConfig, saveConfig) : undefined))
     }, UPDATE_TICK_MS)
   }
 })

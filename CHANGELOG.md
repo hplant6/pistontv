@@ -56,6 +56,7 @@ groups of `- ` points. Collect changes under `## Unreleased` until then.
 
 ### Changed
 - Handhelds' screens stay off until you pick a game.
+- pistonTV now counts how many boxes run it: once a day, with the version and nothing about you or what you play. Switch it off in Settings → General → Updates.
 - pistonTV has a new licence, PolyForm Noncommercial. It's still free to use, change and share, as long as it's not to make money. Versions up to 1.5.0 stay under the GPL.
 - The update window waits until you're done with your game or film. **Later** asks again in three days, and **Skip this version** stops asking until the next one.
 - The 3D models have softer shadows and truer details.

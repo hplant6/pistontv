@@ -133,6 +133,7 @@ const api: SteamTvApi = {
     install: () => ipcRenderer.invoke('update:install'),
     later: (version) => ipcRenderer.invoke('update:later', version),
     dismiss: (version) => ipcRenderer.invoke('update:dismiss', version),
+    setCounted: (on) => ipcRenderer.invoke('update:counted', on),
     onAvailable: (callback) => {
       const listener = (_event: unknown, state: UpdateState): void => callback(state)
       ipcRenderer.on('update:available', listener)

@@ -7,6 +7,7 @@ import { FilePicker } from './FilePicker'
 import { RemoveFileRow } from './RemoveBackdrop'
 import { PowerSettings } from './PowerMenu'
 import { toast } from './Toast'
+import { ToggleRow } from './ToggleRow'
 import { useBarAlone } from '../barAlone'
 import { focus } from '../input/focus'
 
@@ -255,7 +256,7 @@ export function GeneralSettings() {
 
       <div className="settings-group">
         <h3 className="settings-heading display">Updates</h3>
-        <p className="settings-help">Choose one to check for updates, or to install what’s been found. Other apps are the likes of Chrome, Kodi and the emulators; SteamOS itself updates in Steam’s settings.</p>
+        <p className="settings-help">Choose one to check for updates, or to install what’s been found. Other apps are the likes of Chrome, Kodi and the emulators; SteamOS itself updates in Steam’s settings.{updates?.enabled && ' Count this box adds one to a daily count of how many run pistonTV.'}</p>
         <div className="setting-list" data-focus-memory="settings-updates">
           <button className="setting-row" tabIndex={-1} data-focusable="" data-select-sound="move" onClick={pressUpdates}>
             <span className="setting-name display">pistonTV {updates?.current ?? ''}</span>
@@ -265,6 +266,17 @@ export function GeneralSettings() {
             <span className="setting-name display">Other apps</span>
             <span className="setting-detail">{systemDetail}</span>
           </button>
+          {updates?.enabled && (
+            <ToggleRow
+              label="Count this box"
+              detail={updates.counted ? 'Once a day, with its version and nothing about you' : 'pistonTV doesn’t know this box is here'}
+              on={updates.counted}
+              onToggle={() => {
+                setUpdates({ ...updates, counted: !updates.counted })
+                void window.steamtv.updates.setCounted(!updates.counted)
+              }}
+            />
+          )}
         </div>
       </div>
 

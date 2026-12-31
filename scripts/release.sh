@@ -37,5 +37,9 @@ fi
 # The updater installs only what's signed with ~/.config/vaportv/update-key.pem.
 node scripts/sign-update.mjs dist/vaporTV.AppImage
 
-gh release create "$TAG" dist/vaporTV.AppImage dist/vaporTV.AppImage.sig -R "$REPO" --target "$(git rev-parse HEAD)" --title "pistonTV $VERSION" --notes "$NOTES"
+# The two files whose downloads count boxes and finished updates (src/main/dailyCount.ts): not for people to download.
+echo "pistonTV gets this file once a day, so GitHub's download count shows how many boxes run it. Nothing about you is sent. To stop: Settings > General > Updates > Count this box." >dist/count-day.txt
+echo "pistonTV gets this file once after updating itself, so GitHub's download count shows how many updates worked. Nothing about you is sent. To stop: Settings > General > Updates > Count this box." >dist/count-updated.txt
+
+gh release create "$TAG" dist/vaporTV.AppImage dist/vaporTV.AppImage.sig dist/count-day.txt dist/count-updated.txt -R "$REPO" --target "$(git rev-parse HEAD)" --title "pistonTV $VERSION" --notes "$NOTES"
 echo "Published $TAG"
