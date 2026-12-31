@@ -29,6 +29,7 @@ Some backdrops have their own options, as drop-downs at the end of their row in 
 
 - **Time** (Sea): **Auto** follows the clock, or pin it to **Dawn**, **Day**, **Sunset** or **Night**.
 - **Colours** (Hex Field): **pistonTV** (the theme’s own orange and gold, and the default), Ocean, Violet, Emerald or Graphite.
+- **Color** (Studio): **Orange** (the amber it's always been), Black, Purple, Red, Green or Blue.
 - **Colours** (Diamond): **pistonTV** (the theme’s own orange), White, Ice, Violet or Holographic.
 - **Colour** (Dot Wave): Grey, Orange, or the neon gradients Cyan (cyan, blue and pink) and Violet (violet, pink and cyan). **Speed**: Still, Slow, Gentle or Lively (Still freezes the swells and draws nothing more).
 - **Speed** (Gradient Drift): **Slow**, **Gentle** or **Lively**: once round every two minutes, every minute or every 30 seconds.

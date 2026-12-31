@@ -1,6 +1,6 @@
 import type { TunnelColors } from '../background/StarTunnelBackground'
 import type { SceneState } from '../background/timeOfDay'
-import type { BackdropStyle, DiamondColor, DotWaveColor, HexFieldColor } from '../../../shared/types'
+import type { BackdropStyle, DiamondColor, DotWaveColor, HexFieldColor, StudioColor } from '../../../shared/types'
 
 /** A backdrop's own light on what stands in front of it: up from its floor, and round the edges from behind. */
 export interface Glow {
@@ -13,6 +13,7 @@ export interface GlowColors {
   dotWave: DotWaveColor
   hexField: HexFieldColor
   diamond: DiamondColor
+  studio: StudioColor
   tunnel: TunnelColors
   /** The Sea's moment of the day (sceneAt). */
   sea?: Pick<SceneState, 'scene' | 'blend'>
@@ -30,6 +31,15 @@ const MAIN: Record<Exclude<BackdropStyle, 'studio' | 'sea' | 'dotwave' | 'hexfie
 const DOT_WAVE: Record<DotWaveColor, number> = { grey: 0xb4bac6, orange: ORANGE, cyan: 0x2bb0ff, violet: 0x9a4bff }
 const HEX_FIELD: Record<HexFieldColor, number> = { vaportv: ORANGE, ocean: 0x2fb6ff, violet: 0xa77bff, emerald: 0x3fe0a0, graphite: 0xb4bac6 }
 const DIAMOND: Record<DiamondColor, number> = { pistontv: ORANGE, white: 0xffffff, ice: 0x7fc8ff, violet: 0xa060ff, holo: 0xb08cff }
+/** The Studio's floor in each color, and its light: the amber's as its set has them. */
+const STUDIO: Record<StudioColor, Glow> = {
+  orange: { floor: 0x9a6a3c, edge: 0xffcf96 },
+  black: { floor: 0x3c3c40, edge: 0xe4e6ec },
+  purple: { floor: 0x6c3f9c, edge: 0xd3a8ff },
+  red: { floor: 0x963a34, edge: 0xffa89c },
+  green: { floor: 0x2f8455, edge: 0xa2f5c4 },
+  blue: { floor: 0x35619c, edge: 0xa0ccff }
+}
 const TUNNEL: Record<TunnelColors, number> = { nebula: 0x6a50c8, starlight: 0xffffff, ice: 0x7fe7ff, ember: 0xff9a1f }
 
 // The Sea's light at each of its palettes (seaShader.ts), and the pair each scene goes between.
@@ -48,8 +58,7 @@ const mix = (a: number, b: number, t: number): number =>
 
 /** The light of a backdrop in the colours picked for it. */
 export function glowOf(style: BackdropStyle, colors: GlowColors): Glow {
-  // The Studio's amber floor, as its set has it.
-  if (style === 'studio') return { floor: 0x9a6a3c, edge: 0xffcf96 }
+  if (style === 'studio') return STUDIO[colors.studio]
   const main =
     style === 'sea' ? seaLight(colors.sea ?? { scene: 1, blend: 0 }) : style === 'dotwave' ? DOT_WAVE[colors.dotWave] : style === 'hexfield' ? HEX_FIELD[colors.hexField] : style === 'diamond' ? DIAMOND[colors.diamond] : style === 'tunnel' ? TUNNEL[colors.tunnel] : MAIN[style]
   // A tint, not a gel: its colour half greyed for the floor's bounce, half whitened for the edges.

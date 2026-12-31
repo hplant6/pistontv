@@ -1,4 +1,4 @@
-import { BACKDROP_TIMES, BACKDROPS, DIAMOND_COLORS, DOT_WAVE_COLORS, DOT_WAVE_SPEEDS, DRIFT_SPEEDS, HEX_FIELD_COLORS, TUNNEL_COLORS } from '../shared/backdropChoices'
+import { BACKDROP_TIMES, BACKDROPS, DIAMOND_COLORS, DOT_WAVE_COLORS, DOT_WAVE_SPEEDS, DRIFT_SPEEDS, HEX_FIELD_COLORS, STUDIO_COLORS, TUNNEL_COLORS } from '../shared/backdropChoices'
 import { clampLevel, LEVEL_FROM_VOLUME } from '../shared/musicLevel'
 import { COVER_MOTIONS, VISUALIZERS } from '../shared/musicLooks'
 import { CLOCK_SPOTS, MUSEUM_SHOWS, SCREENSAVER_DELAYS, SCREENSAVER_STYLES } from '../shared/screensaverChoices'
@@ -211,6 +211,7 @@ export function lookSettings(ctx: LookContext): LookSetting[] {
     one('dotwave_color', 'Dot Wave’s color', 'dotWaveColor', DOT_WAVE_COLORS, 'grey'),
     one('dotwave_speed', 'Dot Wave’s speed', 'dotWaveSpeed', DOT_WAVE_SPEEDS, 'gentle'),
     one('hexfield_color', 'Hex Field’s color', 'hexFieldColor', HEX_FIELD_COLORS, 'vaportv'),
+    one('studio_color', 'Studio’s color', 'studioColor', STUDIO_COLORS, 'orange'),
     one('diamond_color', 'Diamond’s light', 'diamondColor', DIAMOND_COLORS, 'pistontv'),
     {
       id: 'layout',

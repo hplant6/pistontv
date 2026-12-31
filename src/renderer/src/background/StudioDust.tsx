@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import type { StudioColor } from '../../../shared/types'
 import { pacer } from './pace'
 import { stageHeight } from '../stage'
 
@@ -26,23 +27,33 @@ interface Mote {
   spin: number
 }
 
+/** The light it's in, from a mote's middle to its edge. */
+const DUST: Record<StudioColor, [string, string, string, string]> = {
+  orange: ['255, 240, 210', '255, 230, 188', '255, 220, 170', '255, 210, 150'],
+  black: ['245, 246, 250', '225, 227, 233', '205, 207, 214', '190, 192, 200'],
+  purple: ['244, 232, 255', '228, 204, 255', '210, 176, 255', '196, 150, 255'],
+  red: ['255, 232, 226', '255, 206, 196', '255, 178, 166', '255, 150, 138'],
+  green: ['228, 255, 238', '196, 250, 216', '166, 242, 196', '140, 234, 176'],
+  blue: ['230, 243, 255', '202, 227, 255', '172, 210, 255', '146, 194, 255']
+}
+
 /** A soft round speck, drawn once and stamped at every mote's size. */
-function speck(): HTMLCanvasElement {
+function speck([core, inner, outer, edge]: [string, string, string, string]): HTMLCanvasElement {
   const c = document.createElement('canvas')
   c.width = c.height = 32
   const g = c.getContext('2d')!
   const grad = g.createRadialGradient(16, 16, 0, 16, 16, 16)
   // A firm core, so even a mote a pixel or two across still catches the light.
-  grad.addColorStop(0, 'rgba(255, 240, 210, 1)')
-  grad.addColorStop(0.4, 'rgba(255, 230, 188, 0.85)')
-  grad.addColorStop(0.65, 'rgba(255, 220, 170, 0.3)')
-  grad.addColorStop(1, 'rgba(255, 210, 150, 0)')
+  grad.addColorStop(0, `rgba(${core}, 1)`)
+  grad.addColorStop(0.4, `rgba(${inner}, 0.85)`)
+  grad.addColorStop(0.65, `rgba(${outer}, 0.3)`)
+  grad.addColorStop(1, `rgba(${edge}, 0)`)
   g.fillStyle = grad
   g.fillRect(0, 0, 32, 32)
   return c
 }
 
-export function StudioDust() {
+export function StudioDust({ color }: { color: StudioColor }) {
   const canvas = useRef<HTMLCanvasElement>(null)
   const stageH = stageHeight()
   const w = Math.round(STAGE_W * AREA.w)
@@ -51,7 +62,7 @@ export function StudioDust() {
   useEffect(() => {
     const g = canvas.current?.getContext('2d')
     if (!g) return
-    const dot = speck()
+    const dot = speck(DUST[color])
     const rand = (a: number, b: number): number => a + Math.random() * (b - a)
     const motes: Mote[] = Array.from({ length: MOTES }, () => {
       const z = Math.random() ** 1.6
@@ -95,7 +106,7 @@ export function StudioDust() {
     }
     raf = requestAnimationFrame(frame)
     return () => cancelAnimationFrame(raf)
-  }, [w, h, stageH])
+  }, [w, h, stageH, color])
 
   return (
     <canvas

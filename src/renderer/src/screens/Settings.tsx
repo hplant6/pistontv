@@ -3,7 +3,7 @@ import { useEffect, useRef, useState, type ReactNode, useLayoutEffect } from 're
 import { isList, setShelf, setShelfPicture, shelfOn, type ShelfPicture, THEME_CHANGED_EVENT, useEsde, useInk, useShelfPicture, useTabLayout } from '../theme'
 import type { BackdropStyle, BackdropTime, MuseumShows, RecentsTab, ScreensaverClockSpot, ScreensaverSources, ScreensaverStyle, MusicKind, Settings as SettingsData, SteamLayout } from '../../../shared/types'
 import { MUSIC_CHANGED_EVENT } from '../components/BackgroundMusic'
-import { BACKDROP_TIMES, backdropCost, BACKDROPS, backdropName, CUSTOM_BACKDROP, DOT_WAVE_COLORS, DOT_WAVE_SPEEDS, HEX_FIELD_COLORS, DIAMOND_COLORS, DRIFT_SPEEDS, TIMED_BACKDROPS, TUNNEL_COLORS } from '../../../shared/backdropChoices'
+import { BACKDROP_TIMES, backdropCost, BACKDROPS, backdropName, CUSTOM_BACKDROP, DOT_WAVE_COLORS, DOT_WAVE_SPEEDS, HEX_FIELD_COLORS, DIAMOND_COLORS, DRIFT_SPEEDS, STUDIO_COLORS, TIMED_BACKDROPS, TUNNEL_COLORS } from '../../../shared/backdropChoices'
 import { KeyHelp } from '../components/KeyHelp'
 import { KEY_SERVICES } from '../components/KeyPrompt'
 import { PerformanceSettings } from '../components/PerformanceSettings'
@@ -585,6 +585,7 @@ export function Settings({ onNavigate }: { onNavigate: (screen: Screen) => void 
       )
     if (style === 'hexfield') return <RowSelect id="backdrop-hexfield-colours" label="Colours" value={settings.hexFieldColor} options={HEX_FIELD_COLORS} onPick={chooseHexFieldColor} />
     if (style === 'diamond') return <RowSelect id="backdrop-diamond-colours" label="Colours" value={settings.diamondColor} options={DIAMOND_COLORS} onPick={chooseDiamondColor} />
+    if (style === 'studio') return <RowSelect id="backdrop-studio-color" label="Color" value={settings.studioColor} options={STUDIO_COLORS} onPick={chooseStudioColor} />
     if (style === 'tunnel') return <RowSelect id="backdrop-tunnel-colours" label="Colours" value={settings.tunnelColors} options={TUNNEL_COLORS} onPick={chooseTunnelColors} />
     if (style === 'custom')
       return (
@@ -616,6 +617,11 @@ export function Settings({ onNavigate }: { onNavigate: (screen: Screen) => void 
     if (!settings || settings.diamondColor === color) return
     setSettings({ ...settings, diamondColor: color })
     window.steamtv.setDiamondColor(color).then(() => window.dispatchEvent(new Event(BACKDROP_CHANGED_EVENT)))
+  }
+  const chooseStudioColor = (color: SettingsData['studioColor']): void => {
+    if (!settings || settings.studioColor === color) return
+    setSettings({ ...settings, studioColor: color })
+    window.steamtv.setStudioColor(color).then(() => window.dispatchEvent(new Event(BACKDROP_CHANGED_EVENT)))
   }
   const chooseHexFieldColor = (color: SettingsData['hexFieldColor']): void => {
     if (!settings || settings.hexFieldColor === color) return

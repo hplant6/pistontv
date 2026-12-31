@@ -13,6 +13,7 @@ groups of `- ` points. Collect changes under `## Unreleased` until then.
 - **A new theme: Signal.** A red terminal. The game you're on is in solid red blocks over its own art, drawn in red dots (or in its own colors, if you'd rather). A game with no art shows its console, drawn in letters and slowly turning. Start fills the screen with the game's settings, a picture, its story and how long you've played, and opening a game types the command for it.
 - **A new theme: Iron Dude.** Your consoles as glowing blue wireframes, standing on a projector and slowly turning. In List, the console projects the game you're on above it, as a picture or a silent clip, with its rating on a dial. In Cover grid, your covers curve around you in blue, and the one you're on comes forward in full color. Settings → Theme.
 - **A new theme: Toybox.** A bright cartoon. Your consoles are drawn in ink on a round toy block, the games are chunky buttons with the one you're on in yellow, and each tab has a color of its own. In Cover grid, your covers are laid out like stickers, with the name of the one you're on across a ribbon. A game's window has a big Play button, with its console, box and story. Settings → Theme.
+- **The Studio backdrop comes in six colors**: Orange (as it was), Black, Purple, Red, Green and Blue. The light on your consoles and boxes, and the dust in the air, match. Settings → Theme, on Studio's row.
 - **Four more songs on the Ambient album**, from Chris Zabriskie, and a new cover.
 
 ## 2.0.0

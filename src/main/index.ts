@@ -18,6 +18,7 @@ import type { AnyTab, AppDetails, AssistantKind, ClaudeLoginState, LocalServerFo
   ThemeId,
   ThemeOptions
 } from '../shared/types'
+import { STUDIO_COLORS } from '../shared/backdropChoices'
 import { inkOptions, ironOptions, signalOptions, slateOptions, toyOptions } from '../shared/theme'
 import { clampLevel, LEVEL_FROM_VOLUME } from '../shared/musicLevel'
 import { configPath, loadConfig, recentsLayout, retireConsoleBackdrops, saveConfig, type Config } from './config'
@@ -648,6 +649,11 @@ async function ownTabBackdrops(config: Config): Promise<[string, Awaited<ReturnT
 /** Gradient Drift's speed: gentle unless another's chosen. */
 function driftSpeed(config: Config): NonNullable<Config['driftSpeed']> {
   return config.driftSpeed === 'slow' || config.driftSpeed === 'lively' ? config.driftSpeed : 'gentle'
+}
+
+/** The Studio's color: its own amber unless another's chosen. */
+function studioColor(config: Config): NonNullable<Config['studioColor']> {
+  return STUDIO_COLORS.find((c) => c.id === config.studioColor)?.id ?? 'orange'
 }
 
 /** Diamond's light: the theme's own orange unless another's chosen. */
@@ -1284,7 +1290,7 @@ ipcMain.handle('settings:get', async (): Promise<Settings> => {
     tunnelColors: config.tunnelColors ?? 'nebula',
     dotWaveColor: config.dotWaveColor ?? 'grey',
     dotWaveSpeed: config.dotWaveSpeed ?? 'gentle',
-    hexFieldColor: hexFieldColor(config), diamondColor: diamondColor(config),
+    hexFieldColor: hexFieldColor(config), diamondColor: diamondColor(config), studioColor: studioColor(config),
     consoleBackdropQuality: config.consoleBackdropQuality ?? 'high',
     spinningConsoles: config.spinningConsoles ?? true,
     studioMotion: config.studioMotion ?? true,
@@ -1517,6 +1523,7 @@ ipcMain.handle('settings:tabBackdrop', (_event, tab: string, style: BackdropStyl
 ipcMain.handle('settings:driftSpeed', (_event, speed: 'slow' | 'gentle' | 'lively') => saveConfig({ driftSpeed: speed }))
 ipcMain.handle('settings:tunnelColors', (_event, colors: 'nebula' | 'starlight' | 'ice' | 'ember') => saveConfig({ tunnelColors: colors }))
 ipcMain.handle('settings:diamondColor', (_event, color: 'pistontv' | 'white' | 'ice' | 'violet' | 'holo') => saveConfig({ diamondColor: color }))
+ipcMain.handle('settings:studioColor', (_event, color: NonNullable<Config['studioColor']>) => (STUDIO_COLORS.some((c) => c.id === color) ? saveConfig({ studioColor: color }) : undefined))
 ipcMain.handle('settings:hexFieldColor', (_event, color: 'vaportv' | 'ocean' | 'violet' | 'emerald' | 'graphite') => saveConfig({ hexFieldColor: color }))
 ipcMain.handle('settings:dotWave', (_event, options: { color?: 'grey' | 'orange' | 'cyan' | 'violet'; speed?: 'still' | 'slow' | 'gentle' | 'lively' }) =>
   saveConfig({ ...(options.color && { dotWaveColor: options.color }), ...(options.speed && { dotWaveSpeed: options.speed }) })
@@ -1533,7 +1540,7 @@ ipcMain.handle('backdrop:get', async () => {
   const home = await ownBackdropChoice(config, config.homeBackdrop)
   const tabs = await ownTabBackdrops(config)
   const custom = main.custom ?? home?.custom ?? tabs.find(([, t]) => t.custom)?.[1].custom ?? null
-  return { style: main.style, homeStyle: home?.style ?? null, tabStyles: Object.fromEntries(tabs.map(([tab, t]) => [tab, t.style])), custom, time: config.backdropTime ?? 'auto', driftSpeed: driftSpeed(config), tunnelColors: config.tunnelColors ?? 'nebula', dotWaveColor: config.dotWaveColor ?? 'grey', dotWaveSpeed: config.dotWaveSpeed ?? 'gentle', hexFieldColor: hexFieldColor(config), diamondColor: diamondColor(config), consoleBackdropQuality: config.consoleBackdropQuality ?? 'high' }
+  return { style: main.style, homeStyle: home?.style ?? null, tabStyles: Object.fromEntries(tabs.map(([tab, t]) => [tab, t.style])), custom, time: config.backdropTime ?? 'auto', driftSpeed: driftSpeed(config), tunnelColors: config.tunnelColors ?? 'nebula', dotWaveColor: config.dotWaveColor ?? 'grey', dotWaveSpeed: config.dotWaveSpeed ?? 'gentle', hexFieldColor: hexFieldColor(config), diamondColor: diamondColor(config), studioColor: studioColor(config), consoleBackdropQuality: config.consoleBackdropQuality ?? 'high' }
 })
 ipcMain.handle('music:get', async () => {
   const config = await loadConfig()
@@ -1876,7 +1883,7 @@ function settingsSummary(c: Config): Record<string, unknown> {
   const record = c as unknown as Record<string, unknown>
   const out: Record<string, unknown> = {}
   const CHOICES = [
-    'theme', 'backdrop', 'homeBackdrop', 'tabBackdrops', 'backdropTime', 'driftSpeed', 'tunnelColors', 'dotWaveColor', 'dotWaveSpeed', 'hexFieldColor', 'diamondColor', 'consoleBackdropQuality', 'spinningConsoles', 'studioMotion', 'backdropQuality', 'panelEffects', 'performanceDetected',
+    'theme', 'backdrop', 'homeBackdrop', 'tabBackdrops', 'backdropTime', 'driftSpeed', 'tunnelColors', 'dotWaveColor', 'dotWaveSpeed', 'hexFieldColor', 'diamondColor', 'studioColor', 'consoleBackdropQuality', 'spinningConsoles', 'studioMotion', 'backdropQuality', 'panelEffects', 'performanceDetected',
     'music', 'musicVolume', 'musicLevel', 'musicBar', 'musicVisualizer', 'musicCoverMotion', 'musicVisualizerPower', 'ambience', 'ambienceVolume', 'ambienceLevel', 'screensaverDelay', 'screensaverStyle', 'museumShows', 'screensaverClock', 'introVideo',
     'claudeModel', 'claudeSpeak', 'claudeLibrary', 'claudeVoice', 'claudeHead', 'claudeRobot', 'claudeVisual', 'sleepOnControllerOff', 'sleepWarning', 'steamTrailers', 'recentDays', 'recentLimit', 'welcomeSeen', 'favoritesLayout'
   ]

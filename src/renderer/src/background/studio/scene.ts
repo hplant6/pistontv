@@ -7,7 +7,7 @@ import { loadConsole } from '../product/scene'
 import { pacer } from '../pace'
 import { markReleased } from '../gpuRecovery'
 import { stageHeight } from '../../stage'
-import type { ConsoleBackdropQuality } from '../../../../shared/types'
+import type { ConsoleBackdropQuality, StudioColor } from '../../../../shared/types'
 import type { Product } from '../products'
 
 // The Console Studio screensaver (one console at a time) and the Studio backdrop (the arcade stick, still, lower right; StudioBackdrop.tsx): models in the website's amber studio, as the
@@ -68,10 +68,24 @@ function loadSet(): Promise<[THREE.Group, THREE.PerspectiveCamera | undefined, T
   return setFiles
 }
 
+/** What the Studio backdrop's picture is recolored to (its amber is the picture's own). How bright each is, too: black's a dark grey room. */
+const TINTS: Record<StudioColor, [number, number, number] | null> = {
+  orange: null,
+  black: [0.34, 0.34, 0.36],
+  purple: [0.56, 0.24, 0.98],
+  red: [0.92, 0.13, 0.12],
+  green: [0.1, 0.74, 0.38],
+  blue: [0.13, 0.42, 0.98]
+}
+interface Tint {
+  color: { value: THREE.Vector3 }
+  on: { value: number }
+}
+
 /** The set's picture projected onto whatever it's on from the camera it was rendered with: unlit, its look already in it. */
-function projectedMaterial(map: THREE.Texture, projection: THREE.Matrix4): THREE.ShaderMaterial {
+function projectedMaterial(map: THREE.Texture, projection: THREE.Matrix4, tint: Tint): THREE.ShaderMaterial {
   return new THREE.ShaderMaterial({
-    uniforms: { map: { value: map }, projection: { value: projection } },
+    uniforms: { map: { value: map }, projection: { value: projection }, tint: tint.color, tinted: tint.on },
     vertexShader: `
       uniform mat4 projection;
       varying vec4 vFrom;
@@ -82,11 +96,21 @@ function projectedMaterial(map: THREE.Texture, projection: THREE.Matrix4): THREE
       }`,
     fragmentShader: `
       uniform sampler2D map;
+      uniform vec3 tint;
+      uniform float tinted;
       varying vec4 vFrom;
       void main() {
         vec2 uv = clamp(vFrom.xy / vFrom.w * 0.5 + 0.5, 0.0, 1.0);
         gl_FragColor = vec4(texture2D(map, uv).rgb, 1.0);
         #include <colorspace_fragment>
+        // Another color: the picture's light and shade in it, paler where the amber is.
+        float most = max(gl_FragColor.r, max(gl_FragColor.g, gl_FragColor.b));
+        float least = min(gl_FragColor.r, min(gl_FragColor.g, gl_FragColor.b));
+        float deep = mix((most - least) / max(most, 0.001), 1.0, 0.45);
+        vec3 other = most * mix(vec3(max(tint.r, max(tint.g, tint.b))), tint, deep);
+        // Its dark end is smooth over few steps, which the eye finds sooner in some colors than in amber.
+        float grain = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - 0.5;
+        gl_FragColor.rgb = mix(gl_FragColor.rgb, other + grain / 255.0, tinted);
       }`,
     side: THREE.DoubleSide,
     toneMapped: false
@@ -163,7 +187,7 @@ const QUALITY: Record<ConsoleBackdropQuality, { pixels: number | 'native'; shado
  * Starts the studio with `product` on its mark, on `canvas`; onReady once its first frame is
  * drawn. `shownAt()`: when it began to show (performance.now()), null while it loads out of
  * sight: the camera waits up above until then. `side` the way it turns when its pose doesn't say.
- * Returns a stop function.
+ * `setColor` recolors the empty room (the Studio backdrop's; a model on its mark is lit by the amber's lights).
  */
 export function startStudio(
   canvas: HTMLCanvasElement,
@@ -173,9 +197,10 @@ export function startStudio(
   shownAt: () => number | null,
   side: 1 | -1,
   placement: Placement,
+  color: StudioColor,
   onReady: () => void,
   onError: (err: unknown) => void
-): () => void {
+): { stop: () => void; setColor: (color: StudioColor) => void } {
   const level = QUALITY[quality] ?? QUALITY.medium
   const native = (window.innerWidth * window.devicePixelRatio) / WIDTH
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' })
@@ -210,6 +235,14 @@ export function startStudio(
   let picture: THREE.Texture | null = null
   /** The room's meshes: their geometry is the kept set's, left alone when this stops. */
   const shared = new Set<THREE.Object3D>()
+
+  const tint: Tint = { color: { value: new THREE.Vector3() }, on: { value: 0 } }
+  const paint = (next: StudioColor): void => {
+    const to = TINTS[next]
+    tint.on.value = to ? 1 : 0
+    if (to) tint.color.value.set(...to)
+  }
+  paint(color)
 
   const build = async (): Promise<void> => {
     // No model (product.model ''): the empty studio, the room alone (list view's, Henry 2026-12-11).
@@ -257,7 +290,7 @@ export function startStudio(
     projector.lookAt(lookAt)
     projector.updateMatrixWorld()
     const projection = new THREE.Matrix4().multiplyMatrices(projector.projectionMatrix, projector.matrixWorldInverse)
-    const backdrop = projectedMaterial(plate, projection)
+    const backdrop = projectedMaterial(plate, projection, tint)
     set.traverse((o) => {
       const m = o as THREE.Mesh
       if (m.isMesh) {
@@ -437,9 +470,11 @@ export function startStudio(
   const down: Move = { value: 0, speed: 0 }
   const across: Move = { value: 0, speed: 0 }
   let settled = false
+  /** Recolored since it was last drawn. */
+  let repaint = false
   let last = 0
   const frame = (now: number): void => {
-    if (still && shown && !follow) return
+    if (still && shown && !follow && !repaint) return
     raf = requestAnimationFrame(frame)
     if (document.hidden || !ready || !pace(now)) return
     if (still && follow) {
@@ -449,7 +484,7 @@ export function startStudio(
       const vertical = step(down, way.y, dt)
       const sideways = step(across, way.x, dt)
       const moving = vertical || sideways
-      if (shown && settled && !moving) return
+      if (shown && settled && !moving && !repaint) return
       settled = !moving
       aim(-FOLLOW_DROP * down.value, FOLLOW_SIDE * across.value)
     } else if (!still) {
@@ -458,6 +493,7 @@ export function startStudio(
       const t = from === null ? 0 : Math.min(1, (now - from) / DESCENT_MS)
       aim((1 - t) ** 2)
     }
+    repaint = false
     renderer.render(scene, camera)
     if (!shown) {
       shown = true
@@ -466,7 +502,16 @@ export function startStudio(
   }
   raf = requestAnimationFrame(frame)
 
-  return () => {
+  const setColor = (next: StudioColor): void => {
+    if (stopped) return
+    paint(next)
+    repaint = true
+    // Holding still, it had stopped drawing.
+    cancelAnimationFrame(raf)
+    raf = requestAnimationFrame(frame)
+  }
+
+  const stop = (): void => {
     stopped = true
     cancelAnimationFrame(raf)
     scene.traverse((o) => {
@@ -484,4 +529,6 @@ export function startStudio(
     markReleased(renderer.domElement)
     renderer.forceContextLoss()
   }
+
+  return { stop, setColor }
 }

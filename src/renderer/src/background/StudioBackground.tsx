@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import type { ConsoleBackdropQuality } from '../../../shared/types'
+import type { ConsoleBackdropQuality, StudioColor } from '../../../shared/types'
 import type { Product } from './products'
 import type { Placement } from './studio/scene'
 
@@ -13,6 +13,7 @@ export function StudioBackground({
   tab,
   side,
   placement = 'mark',
+  color = 'orange',
   quality,
   show,
   onReady,
@@ -23,6 +24,7 @@ export function StudioBackground({
   tab: string
   side: 1 | -1
   placement?: Placement
+  color?: StudioColor
   quality: ConsoleBackdropQuality
   show: boolean
   onReady: () => void
@@ -42,8 +44,14 @@ export function StudioBackground({
     if (show && ready && shownAt.current === null) shownAt.current = performance.now()
   }, [show, ready])
 
+  const scene = useRef<{ stop: () => void; setColor: (color: StudioColor) => void } | null>(null)
+  const colorNow = useRef(color)
   useEffect(() => {
-    let stop: (() => void) | null = null
+    colorNow.current = color
+    scene.current?.setColor(color)
+  }, [color])
+
+  useEffect(() => {
     let cancelled = false
     const fail = (err: unknown): void => {
       console.error(`steamtv: studio ${product.model} unavailable:`, err)
@@ -57,7 +65,7 @@ export function StudioBackground({
     import('./studio/scene')
       .then(({ startStudio }) => {
         if (cancelled) return
-        stop = startStudio(canvas, product, tab, quality, () => shownAt.current, side, placement, () => {
+        scene.current = startStudio(canvas, product, tab, quality, () => shownAt.current, side, placement, colorNow.current, () => {
           setReady(true)
           callbacks.current.onReady()
         }, fail)
@@ -65,7 +73,8 @@ export function StudioBackground({
       .catch(fail)
     return () => {
       cancelled = true
-      stop?.()
+      scene.current?.stop()
+      scene.current = null
       canvas.remove()
     }
   }, [product, tab, quality, side, placement])

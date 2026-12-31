@@ -67,6 +67,15 @@ export const DIAMOND_COLORS: { id: Settings['diamondColor']; name: string; detai
   { id: 'holo', name: 'Holographic', detail: 'Violet, blue, cyan and pink, drifting' }
 ]
 
+export const STUDIO_COLORS: { id: Settings['studioColor']; name: string; detail: string }[] = [
+  { id: 'orange', name: 'Orange', detail: 'Warm amber, as it’s always been' },
+  { id: 'black', name: 'Black', detail: 'Dark greys, no color' },
+  { id: 'purple', name: 'Purple', detail: 'Violet light' },
+  { id: 'red', name: 'Red', detail: 'Deep red light' },
+  { id: 'green', name: 'Green', detail: 'Emerald light' },
+  { id: 'blue', name: 'Blue', detail: 'Cool blue light' }
+]
+
 export const DOT_WAVE_SPEEDS: { id: Settings['dotWaveSpeed']; name: string; detail: string }[] = [
   { id: 'still', name: 'Still', detail: 'Frozen swells, no motion' },
   { id: 'slow', name: 'Slow', detail: 'Barely drifting' },

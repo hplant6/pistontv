@@ -4,7 +4,7 @@ import { useInkColor } from './inkColor'
 import { IronFrame } from './components/IronFrame'
 import { ToyPage } from './components/ToyParts'
 import { useInk } from './theme'
-import type { BackdropStyle, CustomBackdrop, DiamondColor, DotWaveColor, DotWaveSpeed, DriftSpeed, HexFieldColor } from '../../shared/types'
+import type { BackdropStyle, CustomBackdrop, DiamondColor, DotWaveColor, DotWaveSpeed, DriftSpeed, HexFieldColor, StudioColor } from '../../shared/types'
 import { CustomBackground } from './background/CustomBackground'
 import type { HomeData, LibraryTab } from '../../shared/types'
 import { isGameTab, tabEmptyNote, type GameTab } from '../../shared/tabs'
@@ -155,13 +155,14 @@ export function App() {
   const [tunnelColors, setTunnelColors] = useState<TunnelColors>('nebula')
   const [hexFieldColor, setHexFieldColor] = useState<HexFieldColor>('vaportv')
   const [diamondColor, setDiamondColor] = useState<DiamondColor>('pistontv')
+  const [studioColor, setStudioColor] = useState<StudioColor>('orange')
   const [dotWave, setDotWave] = useState<{ color: DotWaveColor; speed: DotWaveSpeed }>({ color: 'grey', speed: 'gentle' })
   const [custom, setCustom] = useState<{ items: CustomBackdrop[]; start: string; shuffle: boolean } | null>(null)
   // The list view's models take some of their light from it; the Sea's changes with its time of day.
   const seaScene = useSeaScene(shownBackdrop === 'sea')
   useEffect(() => {
-    if (shownBackdrop) setGlow(glowOf(shownBackdrop, { dotWave: dotWave.color, hexField: hexFieldColor, diamond: diamondColor, tunnel: tunnelColors, sea: seaScene }))
-  }, [shownBackdrop, dotWave.color, hexFieldColor, diamondColor, tunnelColors, seaScene])
+    if (shownBackdrop) setGlow(glowOf(shownBackdrop, { dotWave: dotWave.color, hexField: hexFieldColor, diamond: diamondColor, studio: studioColor, tunnel: tunnelColors, sea: seaScene }))
+  }, [shownBackdrop, dotWave.color, hexFieldColor, diamondColor, studioColor, tunnelColors, seaScene])
   const shownRef = useRef(shownBackdrop)
   shownRef.current = shownBackdrop
   const backdropUnavailable = useCallback(() => {
@@ -171,9 +172,10 @@ export function App() {
 
   useEffect(() => {
     const load = (): void => {
-      window.steamtv.getBackdrop().then(({ style, homeStyle, tabStyles, driftSpeed, tunnelColors, dotWaveColor, dotWaveSpeed, hexFieldColor, diamondColor, custom }) => {
+      window.steamtv.getBackdrop().then(({ style, homeStyle, tabStyles, driftSpeed, tunnelColors, dotWaveColor, dotWaveSpeed, hexFieldColor, diamondColor, studioColor, custom }) => {
         setHexFieldColor(hexFieldColor)
         setDiamondColor(diamondColor)
+        setStudioColor(studioColor)
         setTunnelColors(tunnelColors)
         setDotWave((was) => (was.color === dotWaveColor && was.speed === dotWaveSpeed ? was : { color: dotWaveColor, speed: dotWaveSpeed }))
         setCustom(custom)
@@ -400,7 +402,7 @@ export function App() {
         ) : shownBackdrop === 'waves' ? (
           <WavesBackground onUnavailable={backdropUnavailable} />
         ) : shownBackdrop === 'studio' ? (
-          <StudioBackdrop screen={screen} onUnavailable={backdropUnavailable} />
+          <StudioBackdrop screen={screen} color={studioColor} onUnavailable={backdropUnavailable} />
         ) : shownBackdrop === 'tunnel' ? (
           <StarTunnelBackground colors={tunnelColors} onUnavailable={backdropUnavailable} />
         ) : shownBackdrop === 'drift' ? (

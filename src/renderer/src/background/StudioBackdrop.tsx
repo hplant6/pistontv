@@ -4,10 +4,11 @@ import { StudioDust } from './StudioDust'
 import { scrollWay } from './studio/scrollMotion'
 import { StudioBackground } from './StudioBackground'
 import { useBackdropQuality } from '../performanceLook'
+import type { StudioColor } from '../../../shared/types'
 import type { Product } from './products'
 import type { Placement } from './studio/scene'
 
-// The Studio backdrop: the amber studio of the Console Studio screensaver, empty (Henry 2026-12-11:
+// The Studio backdrop: the amber studio of the Console Studio screensaver, or in another color, empty (Henry 2026-12-11:
 // the console models standing in it were distracting; the tabs' own models are enough). The camera goes
 // the way you scroll (down, up or sideways) and back when you stop, drawn only while it moves, and fine
 // dust drifts in the light (StudioDust); Settings → Performance → Studio motion off, it's drawn once and
@@ -33,7 +34,7 @@ function useStudioMotion(): boolean {
 }
 const FADE_MS = 600
 
-export function StudioBackdrop({ onUnavailable }: { screen: string; onUnavailable: () => void }) {
+export function StudioBackdrop({ color, onUnavailable }: { screen: string; color: StudioColor; onUnavailable: () => void }) {
   const quality = useBackdropQuality()
   const motion = useStudioMotion()
   return (
@@ -43,13 +44,14 @@ export function StudioBackdrop({ onUnavailable }: { screen: string; onUnavailabl
         tab="empty"
         side={1}
         placement={motion ? MOVING : PLACE}
+        color={color}
         quality={quality === 'light' ? 'medium' : 'high'}
         show
         onReady={() => undefined}
         onUnavailable={onUnavailable}
         fadeMs={FADE_MS}
       />
-      {motion && <StudioDust />}
+      {motion && <StudioDust color={color} />}
     </>
   )
 }

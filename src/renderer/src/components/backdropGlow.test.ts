@@ -2,7 +2,7 @@ import { expect, it, vi } from 'vitest'
 import { heldMinutes, sceneAt } from '../background/timeOfDay'
 import { currentGlow, glowOf, setGlow, watchGlow, type GlowColors } from './backdropGlow'
 
-const colors: GlowColors = { dotWave: 'grey', hexField: 'emerald', diamond: 'white', tunnel: 'ice' }
+const colors: GlowColors = { dotWave: 'grey', hexField: 'emerald', diamond: 'white', studio: 'orange', tunnel: 'ice' }
 
 it("takes a backdrop's light from the colours picked for it", () => {
   const green = glowOf('hexfield', colors)
@@ -12,6 +12,12 @@ it("takes a backdrop's light from the colours picked for it", () => {
   // Your own pictures, and white light: no tint.
   expect(glowOf('custom', colors).edge).toBe(0xffffff)
   expect(glowOf('diamond', colors).edge).toBe(0xffffff)
+})
+
+it("lights models in the Studio's own color", () => {
+  expect(glowOf('studio', colors)).toEqual({ floor: 0x9a6a3c, edge: 0xffcf96 })
+  const blue = glowOf('studio', { ...colors, studio: 'blue' }).floor
+  expect(blue & 255).toBeGreaterThan(blue >> 16)
 })
 
 it("follows the Sea's time of day", () => {

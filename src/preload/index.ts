@@ -53,6 +53,7 @@ const api: SteamTvApi = {
   setTunnelColors: (colors) => ipcRenderer.invoke('settings:tunnelColors', colors),
   setDotWave: (options) => ipcRenderer.invoke('settings:dotWave', options),
   setHexFieldColor: (color) => ipcRenderer.invoke('settings:hexFieldColor', color),
+  setStudioColor: (color) => ipcRenderer.invoke('settings:studioColor', color),
   setDiamondColor: (color) => ipcRenderer.invoke('settings:diamondColor', color),
   setConsoleBackdropQuality: (quality) => ipcRenderer.invoke('settings:consoleBackdropQuality', quality),
   setSpinningConsoles: (on) => ipcRenderer.invoke('settings:spinningConsoles', on),

@@ -467,6 +467,8 @@ export interface Config extends TabLayouts {
   dotWaveColor?: 'grey' | 'orange' | 'cyan' | 'violet'
   /** Hex Field's colours (default vaportv, the theme's own). */
   hexFieldColor?: 'vaportv' | 'ocean' | 'violet' | 'emerald' | 'graphite'
+  /** The Studio backdrop's color (Henry 2026-12-31). */
+  studioColor?: 'orange' | 'black' | 'purple' | 'red' | 'green' | 'blue'
   diamondColor?: 'pistontv' | 'white' | 'ice' | 'violet' | 'holo'
   dotWaveSpeed?: 'still' | 'slow' | 'gentle' | 'lively'
   /** The consoles' own tab backdrops: how sharp, and how much work (default high). */
