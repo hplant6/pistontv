@@ -49,10 +49,26 @@
     "vitest": "^3.2.7"
   },
   "author": "Henry",
-  "license": "GPL-3.0-or-later",
+  "license": "LicenseRef-PolyForm-Noncommercial-1.0.0",
   "build": {
     "appId": "me.itshenry.vaportv",
     "extraResources": [
+      {
+        "from": "data/mame",
+        "to": "mame"
+      },
+      {
+        "from": "licenses",
+        "to": "licenses"
+      },
+      {
+        "from": "LICENSE.md",
+        "to": "licenses/pistonTV-LICENSE.md"
+      },
+      {
+        "from": "NOTICE.md",
+        "to": "licenses/NOTICE.md"
+      },
       {
         "from": "session",
         "to": "session"

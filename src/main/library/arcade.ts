@@ -1,5 +1,5 @@
 import { existsSync } from 'node:fs'
-import { readdir } from 'node:fs/promises'
+import { readdir, readFile } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { basename, dirname, join } from 'node:path'
 import { ARCADE_LISTS, arcadeListHidden, type ArcadeList } from '../../shared/arcade'
@@ -87,12 +87,17 @@ interface Names {
   neogeo: string[]
 }
 
+// MAME's list, under MAME's own licence (data/mame/README.md), so it's a file beside the app, not part of it.
+const NAMES_FILE = join('mame', 'arcade-names.json')
+const namesFile = (): string =>
+  [join(process.resourcesPath ?? '', NAMES_FILE), join(__dirname, '..', '..', 'data', NAMES_FILE)].find((path) => existsSync(path)) ?? join('data', NAMES_FILE)
+
 let names: { games: Names['games']; skip: Set<string>; cps: Names['cps']; neogeo: Set<string> } | null = null
 
 async function arcadeNames(): Promise<NonNullable<typeof names>> {
   if (!names) {
     // 2 MB of names: read only when the Arcade tab or Recents needs them.
-    const data = (await import('./arcade-names.json')).default as unknown as Names
+    const data = JSON.parse(await readFile(namesFile(), 'utf8')) as Names
     names = { games: data.games, skip: new Set(data.skip), cps: data.cps ?? {}, neogeo: new Set(data.neogeo) }
   }
   return names

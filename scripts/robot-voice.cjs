@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later OR LicenseRef-PolyForm-Noncommercial-1.0.0 (used by kokoro-worker.cjs)
 // Robot voices for the Claude app, made from Kokoro's (Apache 2.0) with effects of our own, so they can ship with pistonTV.
 // Each takes samples (-1 to 1) and gives back as many, so the words keep their timing and the head's mouth still fits.
 // Used by kokoro-worker.cjs.
