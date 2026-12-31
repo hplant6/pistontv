@@ -22,7 +22,7 @@ export interface Guide {
 
 /** Guides whose QR code opens something other than the guide. */
 const QR: Record<string, Guide['qr']> = {
-  'support.md': { url: 'https://ko-fi.com/vaportv', text: "Scan to open pistonTV's Ko-fi page on your phone." },
+  'support.md': { url: 'https://ko-fi.com/pistontv', text: "Scan to open pistonTV's Ko-fi page on your phone." },
 }
 
 const byFile = new Map(Object.entries(sources).map(([path, text]) => [path.split('/').pop() ?? path, text]))
