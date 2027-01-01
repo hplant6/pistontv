@@ -78,6 +78,10 @@
         "to": "netflix"
       },
       {
+        "from": "build/chrome-keyboard",
+        "to": "chrome-keyboard"
+      },
+      {
         "from": "build/voice",
         "to": "voice"
       },

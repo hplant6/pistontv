@@ -87,7 +87,9 @@ requestAnimationFrame(drawRing)
 function go(el) {
   if (!el) return false
   ring = el
-  el.focus({ preventScroll: true })
+  // The search box only once it's chosen (activate): focus alone brings up the on-screen keyboard.
+  if (el instanceof HTMLInputElement) document.activeElement?.blur()
+  else el.focus({ preventScroll: true })
   el.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'smooth' })
   return true
 }

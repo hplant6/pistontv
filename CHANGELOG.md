@@ -4,9 +4,9 @@ What changed in each release of pistonTV (called vaporTV until December 2026). `
 section as its GitHub release notes, which is what the update window in pistonTV shows,
 so write for the people using it: what's new, what's fixed. Start a version's section
 as `## <version>` (as in package.json), then `### Added`, `### Fixed` or `### Changed`
-groups of `- ` points. Collect changes under `## Unreleased` until then.
+groups of `- ` points. Collect changes under `## 2.0.2` until then.
 
-## Unreleased
+## 2.0.2
 
 ### Added
 - **Hide Piston AI.** Don't want an AI assistant? Turn off Show Piston AI in Settings → General, and it's gone from Home, Apps, voice search, music and the welcome tour, along with its own guides, and nothing is sent to one. Everything else works the same.
@@ -21,6 +21,9 @@ groups of `- ` points. Collect changes under `## Unreleased` until then.
 - **Piston AI asks more.** With Claude, it asks on the TV before it opens a web page, reads a file outside pistonTV's own code and log, or runs a command that clearly sends something out. With Codex, its commands can't go online without asking, and its web search can be a little behind the news.
 - **Safer updates and downloads.** Each update is now signed with its version, so an old release can't be passed off as a new one, and the voice downloads are checked before they're used.
 - **The newest security fixes** for the web browser inside pistonTV.
+
+### Fixed
+- **The on-screen keyboard comes up in the streaming websites** (Netflix, Disney+, Max and the rest) when you choose a text box, so you can sign in and search with a controller.
 
 ## 2.0.1
 

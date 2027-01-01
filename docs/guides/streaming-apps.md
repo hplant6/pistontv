@@ -44,7 +44,7 @@ The apps of their own (YouTube, Jellyfin, Plex, Kodi) work with the controller a
 
 ## Signing in
 
-Each app asks you to sign in the first time. To type in Gaming Mode, press **Steam + X** (Xbox + X on an Xbox controller) to bring up Steam's keyboard. A USB or Bluetooth keyboard also works.
+Each app asks you to sign in the first time. Choose a text box and Steam's keyboard comes up. If it doesn't, press **Steam + X** (Xbox + X on an Xbox controller). A USB or Bluetooth keyboard also works.
 
 Many apps also let you sign in from your phone with a code: that's usually quicker.
 

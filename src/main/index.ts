@@ -87,6 +87,7 @@ import { install, installStatus, repairSetup, returnToGamingMode, setupDamage, u
 import { directAppAge, installInSteam, launch, launchedIsGame, launchedName, launchUrl, openInSteam, shortcutGameId } from './launch'
 import { EXTENSION_SITES, stageNetflixExtension } from './netflixExtension'
 import { ensureChromeFlags } from './chromeFlags'
+import { ensureChromeKeyboard } from './chromeKeyboard'
 import { canUpdate, checkForUpdate, installUpdate, restartAfterUpdate } from './updater'
 import { LATER_MS, checkDue } from '../shared/updateOffer'
 import { countBox, countsBox } from './dailyCount'
@@ -1288,6 +1289,8 @@ ipcMain.handle('launch', async (_event, kind: LaunchKind, id: string, name?: str
   if (kind === 'app' && EXTENSION_SITES.includes(id)) await stageNetflixExtension().catch((err) => logInput(`netflix extension: ${err}`))
   // The streaming websites' Chrome: its flags (sound without a click first) in place before it starts.
   if (kind === 'app') await ensureChromeFlags().catch((err) => logInput(`chrome flags: ${err}`))
+  // And its on-screen keyboard, if Chrome was installed since pistonTV started.
+  if (kind === 'app') await ensureChromeKeyboard(logInput).catch((err) => logInput(`chrome keyboard: ${err}`))
   if (name) launchTitles.set(kind === 'app' ? `app:${id}` : id, name)
   // A model on this machine makes room in the graphics memory; the game doesn't wait for it.
   const model = await localServer()
@@ -2113,6 +2116,7 @@ app.whenReady().then(async () => {
     // This version's Netflix extension, for Chrome to pick up (see netflixExtension.ts).
     stageNetflixExtension().catch((err) => logInput(`netflix extension: ${err}`))
     ensureChromeFlags().catch((err) => logInput(`chrome flags: ${err}`))
+    ensureChromeKeyboard(logInput).catch((err) => logInput(`chrome keyboard: ${err}`))
     setInterval(() => {
       if (checkDue(Date.now(), updateChecked, updateTried)) void checkUpdates()
       void loadConfig().then((config) => (canUpdate(config) && !config.updateFeed ? countBox(app.getVersion(), loadConfig, saveConfig) : undefined))
