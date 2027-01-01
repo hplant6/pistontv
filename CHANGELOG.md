@@ -6,7 +6,7 @@ so write for the people using it: what's new, what's fixed. Start a version's se
 as `## <version>` (as in package.json), then `### Added`, `### Fixed` or `### Changed`
 groups of `- ` points. Collect changes under `## Unreleased` until then.
 
-## Unreleased
+## 2.0.1
 
 ### Changed
 - **Lists in Ink and Stripes move like Apex, our ES-DE theme.** The names roll past behind the big one, which changes at once. Hold up or down to speed up. The TV and console stay while you move, and the next game's box and picture come in when you stop.
