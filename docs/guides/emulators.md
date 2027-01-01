@@ -16,12 +16,12 @@ If either is missing, the tab stays hidden. Nothing breaks.
 ## 1. Install EmuDeck
 
 1. Switch to **Desktop Mode** (Steam button → Power → Switch to Desktop).
-2. Download EmuDeck from [emudeck.com](https://www.emudeck.com/) and run it.
+2. Open the **pistonTV AppImage**, tick **Get EmuDeck** under **Console games**, and choose **Install** (or **Update**). pistonTV downloads EmuDeck and opens it when it's done. Or get it yourself from [emudeck.com](https://www.emudeck.com/).
 3. Choose where your games go (the box itself, or an SD card or drive), and pick the emulators you want. **Easy Mode** installs everything pistonTV uses.
 
 EmuDeck creates an **Emulation/roms** folder with a folder for each console inside. pistonTV reads EmuDeck's settings to find it, wherever you put it. Without EmuDeck's settings it looks for an Emulation/roms folder in your home folder, then on each drive. To choose the folder yourself, open **Settings → Library** and pick **Games folder**. That page also lists each console you have games for, and any that still needs its emulator.
 
-You don't need EmuDeck's Steam ROM Manager or ES-DE for pistonTV, though they don't get in the way.
+**You don't need ES-DE.** pistonTV shows and opens your games itself. ES-DE is another app for browsing them that comes with EmuDeck: if it's there, you can open it from pistonTV, and until then setup lists it with no box to tick. You don't need EmuDeck's Steam ROM Manager either.
 
 ## 2. Add your games
 

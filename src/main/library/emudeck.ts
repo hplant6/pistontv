@@ -13,7 +13,7 @@ interface EmuDeckPaths {
 }
 
 // EmuDeck keeps its choices in a shell file: older versions in ~/emudeck, newer in ~/.config/EmuDeck.
-const SETTINGS = [join(homedir(), 'emudeck', 'settings.sh'), join(homedir(), '.config', 'EmuDeck', 'settings.sh')]
+export const EMUDECK_SETTINGS = [join(homedir(), 'emudeck', 'settings.sh'), join(homedir(), '.config', 'EmuDeck', 'settings.sh')]
 
 let cached: EmuDeckPaths | null = null
 
@@ -35,7 +35,7 @@ export function parseEmuDeckSettings(text: string): EmuDeckPaths {
 
 export function emuDeckPaths(): EmuDeckPaths {
   if (cached) return cached
-  for (const file of SETTINGS) {
+  for (const file of EMUDECK_SETTINGS) {
     try {
       cached = parseEmuDeckSettings(readFileSync(file, 'utf8'))
       return cached

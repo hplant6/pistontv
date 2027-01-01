@@ -1326,7 +1326,11 @@ export interface GooglePhotosProgress {
 }
 
 /** What's set up, as the Desktop Mode setup window sees it. */
+/** EmuDeck: set up (its games folder is there), only downloaded, or not here. */
+export type EmuDeckState = 'ready' | 'downloaded' | 'none'
+
 export interface InstallStatus {
+  emudeck: EmuDeckState
   /** Every app tile and whether it opens here yet. */
   apps: { id: string; name: string; state: AppState }[]
   /** The AppImage this window was opened from, if any. */
@@ -1419,6 +1423,8 @@ export interface InstallOptions {
   bootVideo: boolean
   /** Apps to set up as well (ids): installed from Flathub, websites added to Steam. */
   apps: string[]
+  /** Get EmuDeck if it isn't here, and open it once pistonTV is in place. */
+  emudeck: boolean
 }
 
 export interface SteamTvApi {

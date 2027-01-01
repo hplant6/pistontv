@@ -9,6 +9,7 @@
 //   4. with the admin password (one prompt): the controller wake rule (optional), the
 //      Chrome policy that installs pistonTV for Netflix (when Netflix is set up), and the
 //      keep list that carries both through SteamOS updates
+//   5. open EmuDeck, downloaded in step 1, for the emulators (optional)
 //
 // Repair (Gaming Mode, RepairDialog): step 4 again when a SteamOS update has taken its
 // files, with the password typed on pistonTV's keyboard.
@@ -25,6 +26,7 @@ import type { InstallOptions, InstallStatus, SetupDamage } from '../shared/types
 import { addShortcutsNow, appState, installForApp } from './appSetup'
 import { loadConfig } from './config'
 import { appCatalog } from './customApps'
+import { downloadEmuDeck, emuDeckState, openEmuDeck } from './getEmudeck'
 import { launchUrl } from './launch'
 import { bootVideoSelected, installBootVideo, removeBootVideo } from './bootVideo'
 import { EXTENSION_SITES, NETFLIX_POLICY, netflixPolicy, netflixPolicyCurrent, stageNetflixExtension } from './netflixExtension'
@@ -138,6 +140,7 @@ export async function installStatus(): Promise<InstallStatus> {
   const shortcuts = file ? childObject(await readShortcuts(file).catch(() => ({})), 'shortcuts') : undefined
   const ours = shortcuts && findOurs(shortcuts)
   return {
+    emudeck: emuDeckState(),
     running: process.env.APPIMAGE ?? null,
     appImage: ours ? unquote(childString(ours[1], 'Exe') ?? '') : null,
     shortcut: !!ours,
@@ -428,6 +431,14 @@ export async function install(options: InstallOptions, report: Report): Promise<
   await copyAppImage(target, report)
   // Downloads first, while Steam is still open; they can take a while.
   for (const a of apps) await installForApp(a.id, a.name, report)
+  if (options.emudeck && emuDeckState() === 'none') {
+    report('Downloading EmuDeck (about 190 MB)…')
+    // pistonTV is worth having without it: say so and carry on.
+    await downloadEmuDeck().then(
+      () => report('Downloaded EmuDeck'),
+      (err) => report(`Couldn't get EmuDeck: ${err instanceof Error ? err.message : err}. You can get it from emudeck.com instead.`)
+    )
+  }
   await stopSteam(report)
   await addShortcut(target, report)
   await addShortcutsNow(config, options.apps, report)
@@ -440,6 +451,13 @@ export async function install(options: InstallOptions, report: Report): Promise<
   const netflix = options.apps.some((app) => EXTENSION_SITES.includes(app)) || (await anyExtensionSite(config))
   if (netflix) await stageNetflixExtension()
   await adminStep(options.wake, netflix, report)
+  if (options.emudeck && emuDeckState() === 'downloaded') {
+    const opened = await openEmuDeck().then(
+      () => true,
+      () => false
+    )
+    return report(opened ? 'Done. EmuDeck is opening in its own window.' : "Done, but EmuDeck didn't open. It's in your Applications folder: double-click EmuDeck.AppImage there.")
+  }
   report('Done. Return to Gaming Mode to start pistonTV.')
 }
 

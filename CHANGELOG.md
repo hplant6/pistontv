@@ -6,6 +6,14 @@ so write for the people using it: what's new, what's fixed. Start a version's se
 as `## <version>` (as in package.json), then `### Added`, `### Fixed` or `### Changed`
 groups of `- ` points. Collect changes under `## Unreleased` until then.
 
+## Unreleased
+
+### Added
+- **Get EmuDeck from pistonTV's setup.** Console games need the emulators EmuDeck installs, and setup never said so. Now there's a Console games section: tick Get EmuDeck, and pistonTV downloads it, checks it and opens it once pistonTV is installed.
+
+### Changed
+- **Setup no longer shows a box you can't tick for ES-DE.** It says that ES-DE is optional and comes with EmuDeck; pistonTV doesn't need it.
+
 ## 2.0.2
 
 ### Added

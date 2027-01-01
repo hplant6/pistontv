@@ -171,6 +171,29 @@ body:has(.setup) {
   color: var(--color-accent);
 }
 
+.setup-app-ready {
+  display: flex;
+  align-items: baseline;
+}
+
+.setup-app-ready .mark {
+  flex: none;
+}
+
+.setup-consoles h3 {
+  display: block;
+}
+
+.setup-consoles p {
+  margin: 0 0 10px;
+}
+
+.setup-next {
+  margin: 20px 0 0;
+  padding-left: 20px;
+  line-height: 1.6;
+}
+
 /* A text button: reset the TV UI's icon-sized button default. */
 .setup .setup-link {
   width: auto;

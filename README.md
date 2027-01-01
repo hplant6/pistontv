@@ -29,7 +29,7 @@ pistonTV is a front end: it shows and opens what's already on your box. Here's w
 |---|---|
 | **pistonTV itself** | SteamOS 3.7 or later, in Gaming Mode, on a TV. **Bazzite** (the edition with Gaming Mode) is **experimental**: we haven't tested it on a real one yet, so [tell us how it goes](https://github.com/hplant6/pistontv/issues). A Steam Deck works docked to a TV; in your hands it's **experimental** (it runs and shows the battery, but it's laid out for a TV). Installing it takes one visit to **Desktop Mode**. |
 | **Your Steam games** | Nothing more: pistonTV reads your Steam library and collections. |
-| **Emulated console games** | **[EmuDeck](https://www.emudeck.com/)**, with its emulators installed and your games in its `Emulation/roms` folders. pistonTV doesn't emulate anything itself; a console's tab appears once its emulator and its games are there. The [emulators guide](docs/guides/emulators.md) lists every console's folder, emulator and file types. |
+| **Emulated console games** | **[EmuDeck](https://www.emudeck.com/)**, with its emulators installed and your games in its `Emulation/roms` folders. pistonTV doesn't emulate anything itself, but its setup can download EmuDeck and open it for you. You don't need ES-DE. A console's tab appears once its emulator and its games are there. The [emulators guide](docs/guides/emulators.md) lists every console's folder, emulator and file types. |
 | **Cover art and app tiles** | A free **[SteamGridDB](https://www.steamgriddb.com/) API key** (sign in there, then Preferences → API), added in **Settings → Scraping**. Console games also get box art from RetroArch's thumbnails without one. Until art arrives, a card shows its name. |
 | **Streaming apps** | Internet, and the setup's app picks: Netflix, Disney+ and the other services open in Google Chrome (setup installs it from Flathub); YouTube, Emby, Jellyfin, Plex and Kodi install their own apps. **No 4K or HDR from the streaming websites**: Netflix, Disney+ and the like limit browsers on Linux to HD, often 720p. See the [streaming apps guide](docs/guides/streaming-apps.md). |
 | **Controller or remote wake; Netflix with a controller or remote** (optional) | An admin password, which SteamOS doesn't have until you set one: open Konsole in Desktop Mode and run `passwd`. Without it, setup skips just these steps. |
@@ -46,6 +46,7 @@ A controller is all you need to use it; a TV remote (such as a Sofabaton) or a k
    - **Open pistonTV when Gaming Mode starts** (recommended)
    - **Let my controller wake the box from sleep**: needs the admin password (see above).
    - **Apps** to set up: streaming services, media apps and Kodi.
+   - **Get EmuDeck**, for console games: it installs the emulators. pistonTV opens it when setup is done, and you follow its steps.
 4. Click **Install**. Steam closes for a moment while pistonTV is added to your library.
 5. Click **Return to Gaming Mode**. A short welcome tour shows the buttons.
 

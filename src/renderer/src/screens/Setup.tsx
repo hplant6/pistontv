@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import type { InstallStatus } from '../../../shared/types'
+import type { EmuDeckState, InstallStatus } from '../../../shared/types'
 import '../setup.css'
 
 type Phase = 'ready' | 'working' | 'done' | 'failed'
@@ -18,7 +18,7 @@ function Check({ on, label }: { on: boolean; label: string }) {
 const SETUP_NOTE: Record<string, string> = {
   install: 'installs from Flathub',
   web: 'opens in Chrome, added to Steam',
-  emudeck: 'comes with EmuDeck',
+  emudeck: 'optional: comes with EmuDeck, and pistonTV doesn’t need it',
   shortcut: 'add its Steam shortcut yourself'
 }
 
@@ -52,12 +52,20 @@ function AppsChecklist({
                 <span className="mark">✓</span>
                 {a.name}
               </span>
+            ) : !offered.includes(a) ? (
+              // Nothing setup can do for it, so no box to tick.
+              <span className="setup-app-ready">
+                <span className="mark">–</span>
+                <span>
+                  {a.name} <span className="hint">({SETUP_NOTE[a.state.setup ?? 'shortcut']})</span>
+                </span>
+              </span>
             ) : (
               <label>
                 <input
                   type="checkbox"
                   checked={chosen.includes(a.id)}
-                  disabled={disabled || !offered.includes(a)}
+                  disabled={disabled}
                   onChange={(e) => toggle(a.id, e.target.checked)}
                 />
                 <span>
@@ -75,8 +83,36 @@ function AppsChecklist({
   )
 }
 
+/** Emulators and where games go: EmuDeck's job, so whether it's here, or the choice to get it. */
+function ConsoleGames({ state, chosen, disabled, onChange }: { state: EmuDeckState; chosen: boolean; disabled: boolean; onChange: (on: boolean) => void }) {
+  return (
+    <div className="setup-apps setup-consoles">
+      <h3>Console games</h3>
+      {state === 'ready' ? (
+        <span className="setup-app-ready">
+          <span className="mark">✓</span>
+          <span>EmuDeck is set up. pistonTV finds its emulators and games by itself.</span>
+        </span>
+      ) : (
+        <>
+          <p className="hint">
+            For games from other consoles, pistonTV uses emulators, and a free app called EmuDeck installs them. Skip this if you only want Steam games and streaming.
+          </p>
+          <label>
+            <input type="checkbox" checked={chosen} disabled={disabled} onChange={(e) => onChange(e.target.checked)} />
+            <span>
+              {state === 'none' ? 'Get EmuDeck' : 'Open EmuDeck to finish setting it up'}{' '}
+              <span className="hint">{state === 'none' ? '(190 MB; opens when pistonTV is installed, for you to follow its steps)' : '(it’s downloaded, but hasn’t been set up)'}</span>
+            </span>
+          </label>
+        </>
+      )}
+    </div>
+  )
+}
+
 /**
- * The Desktop Mode install window: what's set up so far, two options, and Install
+ * The Desktop Mode install window: what's set up so far, its options, and Install
  * (or Update) / Uninstall. Used with a mouse and keyboard, not a controller.
  */
 export function Setup() {
@@ -89,6 +125,7 @@ export function Setup() {
   const [error, setError] = useState<string | null>(null)
   const [action, setAction] = useState<'install' | 'uninstall'>('install')
   const [apps, setApps] = useState<string[]>([])
+  const [emudeck, setEmudeck] = useState(false)
 
   const refresh = (): void => {
     window.steamtv.setup.status().then(setStatus)
@@ -103,7 +140,7 @@ export function Setup() {
     setPhase('working')
     setLog([])
     setError(null)
-    const job = which === 'install' ? window.steamtv.setup.install({ autostart, wake, bootVideo, apps }) : window.steamtv.setup.uninstall()
+    const job = which === 'install' ? window.steamtv.setup.install({ autostart, wake, bootVideo, apps, emudeck }) : window.steamtv.setup.uninstall()
     job.then((err) => {
       setError(err)
       setPhase(err ? 'failed' : 'done')
@@ -155,6 +192,7 @@ export function Setup() {
               </label>
             </div>
             {status && <AppsChecklist apps={status.apps} chosen={apps} disabled={working} onChange={setApps} />}
+            {status && <ConsoleGames state={status.emudeck} chosen={emudeck} disabled={working} onChange={setEmudeck} />}
             {status?.steamRunning && <p className="hint">Steam will close for a moment while pistonTV is added.</p>}
             <div className="setup-buttons">
               <button className="primary" disabled={working} onClick={() => start('install')}>
@@ -178,6 +216,13 @@ export function Setup() {
         )}
         {error && <p className="setup-error">{error}</p>}
 
+        {phase === 'done' && action === 'install' && emudeck && status?.emudeck === 'downloaded' && (
+          <ol className="setup-next">
+            <li>Follow the steps in EmuDeck’s window. Its Easy Mode installs everything pistonTV uses.</li>
+            <li>Copy your games into the folders it makes, such as Emulation/roms/snes.</li>
+            <li>Return to Gaming Mode. Each console with games gets its own tab.</li>
+          </ol>
+        )}
         {phase === 'done' && action === 'install' && (
           <div className="setup-buttons">
             <button className="primary" onClick={() => window.steamtv.setup.gamingMode()}>

@@ -94,7 +94,7 @@ function Setup({ app, otherSites, onClose }: { app: AppItem; otherSites: AppItem
   if (setup === 'emudeck') {
     body = (
       <>
-        <p className="dialog-message">{app.name} comes with EmuDeck. Install EmuDeck in Desktop Mode and it opens from here.</p>
+        <p className="dialog-message">{app.name} comes with EmuDeck. Install EmuDeck in Desktop Mode and it opens from here. pistonTV doesn’t need it to play your games.</p>
         <div className="setting-list">{button('OK', onClose)}</div>
       </>
     )

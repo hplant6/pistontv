@@ -15,8 +15,8 @@ export const CONSOLES_CHANGED_EVENT = 'steamtv:consoles-changed'
 
 const EMUDECK_URL = 'https://www.emudeck.com'
 const EMUDECK_STEPS = [
-  'In Desktop Mode (Steam menu → Power), get EmuDeck from emudeck.com',
-  'Run it: it installs the emulators and makes the Emulation/roms folders',
+  'In Desktop Mode (Steam menu → Power), open the pistonTV AppImage again and tick Get EmuDeck, or get it from emudeck.com',
+  'Follow its steps: it installs the emulators and makes the Emulation/roms folders',
   'Copy your games into them (roms/psx, roms/snes…), then come back'
 ]
 
