@@ -4,7 +4,7 @@ What changed in each release of pistonTV (called vaporTV until December 2026). `
 section as its GitHub release notes, which is what the update window in pistonTV shows,
 so write for the people using it: what's new, what's fixed. Start a version's section
 as `## <version>` (as in package.json), then `### Added`, `### Fixed` or `### Changed`
-groups of `- ` points. Collect changes under `## 2.0.2` until then.
+groups of `- ` points. Collect changes under `## Unreleased` until then.
 
 ## 2.0.2
 
