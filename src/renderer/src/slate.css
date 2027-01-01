@@ -513,3 +513,30 @@
   --tile-cols: 5;
   --wide-cols: 5;
 }
+
+/* Customize's rows are light already, so a tint left their words hard to read: solid, as Allow is. */
+:root[data-theme='slate'] :is(.customize-option, .customize-row button):focus {
+  --color-text: var(--color-base);
+  color: var(--color-base);
+  background: var(--color-accent);
+}
+
+:root[data-theme='slate'] :is(.customize-option, .customize-row button):focus .customize-grip {
+  color: var(--color-base);
+}
+
+:root[data-theme='slate'] :is(.customize-option, .customize-row button):focus .side-bar-sort-arrow {
+  background: var(--color-base);
+}
+
+:root[data-theme='slate'] :is(.customize-option, .customize-row button):focus .toggle {
+  background: rgb(var(--base-rgb) / 0.35);
+}
+
+:root[data-theme='slate'] :is(.customize-option, .customize-shown).on:focus .toggle {
+  background: var(--color-base);
+}
+
+:root[data-theme='slate'] :is(.customize-option, .customize-shown).on:focus .toggle-knob {
+  background: var(--color-accent);
+}

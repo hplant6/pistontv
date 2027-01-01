@@ -6,6 +6,12 @@ so write for the people using it: what's new, what's fixed. Start a version's se
 as `## <version>` (as in package.json), then `### Added`, `### Fixed` or `### Changed`
 groups of `- ` points. Collect changes under `## Unreleased` until then.
 
+## Unreleased
+
+### Changed
+- **What you're on is easier to see.** Rows and most text buttons now fill with your theme's color instead of getting an outline, in Settings, Customize, lists, Files, the translator and Piston AI.
+- **The chosen sort in Music is filled in**, so it stands out from the others.
+
 ## 2.0.0
 
 ### Tabs, your way

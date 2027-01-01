@@ -255,6 +255,8 @@
   --color-panel: rgb(var(--warm-rgb) / 0.08);
   --color-panel-line: rgba(255, 226, 183, 0.18);
   --color-focus-tint: rgb(var(--accent-rgb) / 0.15);
+  /* A button or row the cursor is on, marked by its fill alone (no border): as strong as a window's rows. */
+  --color-pick: rgb(var(--accent-rgb) / 0.4);
   /* On modals, opaque (the grid stays under them), a few steps over the modal's charcoal, a step lighter
      with the cursor in the box. Warm greys, each with the grain on it (--noise-faint, set
      by textures.ts, a layer over the colour). The cursor's amber goes over --panel-solid-option. */
@@ -269,6 +271,7 @@
   /* The modals' and column's grid: faint 1px lines on a 34px square. */
   --panel-grid: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='34' height='34'%3E%3Cpath d='M34 .5H.5V34' fill='none' stroke='%23fff' stroke-width='1'/%3E%3C/svg%3E");
   --panel-solid-focus: linear-gradient(var(--color-focus-tint), var(--color-focus-tint)), var(--panel-solid-option);
+  --panel-solid-pick: linear-gradient(var(--color-pick), var(--color-pick)), var(--panel-solid-option);
 
   /* Menus and titles: Marvin Visions Big Bold where the build has it (licensed; see
      fonts.ts), else Tilt Warp, wide and easy to read from the couch. Tilt Warp has one

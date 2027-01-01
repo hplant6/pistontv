@@ -156,10 +156,21 @@
 
 /* Single buttons the same: a tint on a dark round button barely showed (the film player's, seen from the sofa). */
 :root[data-theme='ink']
-  :is(.media-button, .files-action, .search-mic, .claude-talk, .claude-new, .claude-approve-btn, .claude-stop, .station-down, .browser-forget, .terminal-key):focus {
+  :is(.media-button, .files-action, .search-mic, .claude-talk, .claude-new, .claude-approve-btn, .claude-stop, .station-down, .browser-forget, .terminal-key, .claude-starter, .claude-draft-btn, .claude-review-btn, .claude-review-side):focus {
   border-color: transparent;
   background: var(--ink);
   color: #000;
+}
+
+/* The music sort that's on: a tint, so the one the cursor is on (solid, above) stands apart. */
+:root[data-theme='ink'] .files-action.music-sort.on:not(:focus) {
+  background: var(--color-pick);
+  color: var(--color-text);
+}
+
+:root[data-theme='ink'] .files-action.music-sort.on:focus {
+  filter: none;
+  transform: none;
 }
 
 /* Setting up and the tour: a page, so black. */

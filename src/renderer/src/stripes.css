@@ -694,3 +694,61 @@ li[data-on] > .ink-cover .tint-cover + img {
 :root[data-skin='stripes'] .page:is(.side-layout, .home-sections) .add-music-plus {
   color: var(--stripe-ink);
 }
+
+/* The buttons and rows marked by their fill alone: solid, their words in ink (a tint of the yellow over these colors is mud). */
+:root[data-skin='stripes']
+  :is(
+    .control-cell, .customize-option, .customize-row button, .osk-close, .files-paste-row, .claude-pick, .claude-review-item,
+    .translator-person, .translator-setting
+  ):focus {
+  --color-text: var(--stripe-ink);
+  color: var(--stripe-ink);
+  background: var(--ink);
+}
+
+:root[data-skin='stripes'] .osk-close:focus .side-bar-sort-arrow {
+  background: var(--stripe-ink);
+}
+
+:root[data-skin='stripes'] .claude-pick:focus .claude-pick-play {
+  fill: var(--stripe-ink);
+}
+
+:root[data-skin='stripes'] .claude-review-item:focus .claude-review-check {
+  border-color: var(--stripe-ink);
+  background: var(--stripe-ink);
+  color: var(--ink);
+}
+
+/* The music sort that's on: cream, as the yellow is the cursor's. */
+:root[data-skin='stripes'] .files-action.music-sort.on:not(:focus) {
+  background: var(--stripe-cream);
+  color: var(--stripe-ink);
+}
+
+:root[data-skin='stripes'] .claude-review-item:focus .claude-review-sub,
+:root[data-skin='stripes'] .customize-row button:focus .customize-grip,
+:root[data-skin='stripes'] .control-cell:focus :is(span, svg, kbd) {
+  color: var(--stripe-ink);
+}
+
+:root[data-skin='stripes'] .customize-row button:focus .side-bar-sort-arrow {
+  background: var(--stripe-ink);
+}
+
+:root[data-skin='stripes'] :is(.customize-option, .customize-shown):focus .toggle {
+  background: rgb(18 13 22 / 0.35);
+}
+
+:root[data-skin='stripes'] :is(.customize-option, .customize-shown).on:focus .toggle {
+  background: var(--stripe-ink);
+}
+
+:root[data-skin='stripes'] :is(.customize-option, .customize-shown).on:focus .toggle-knob {
+  background: var(--ink);
+}
+
+/* A controller button's picture is white: ink here. */
+:root[data-skin='stripes'] .control-cell:focus .control-icon img {
+  filter: brightness(0);
+}

@@ -1313,3 +1313,61 @@ body:has(.toy-table) .toy-page .toy-rays path {
   opacity: 0.6;
   filter: brightness(0) invert(1);
 }
+
+/* The buttons and rows marked by their fill alone: solid, their words in ink (a tint of the yellow over these colors is mud). */
+:root[data-skin='toy']
+  :is(
+    .control-cell, .customize-option, .customize-row button, .osk-close, .files-paste-row, .claude-pick, .claude-review-item,
+    .translator-person, .translator-setting
+  ):focus {
+  --color-text: var(--toy-ink);
+  color: var(--toy-ink);
+  background: var(--toy-face);
+}
+
+:root[data-skin='toy'] .osk-close:focus .side-bar-sort-arrow {
+  background: var(--toy-ink);
+}
+
+:root[data-skin='toy'] .claude-pick:focus .claude-pick-play {
+  fill: var(--toy-ink);
+}
+
+:root[data-skin='toy'] .claude-review-item:focus .claude-review-check {
+  border-color: var(--toy-ink);
+  background: var(--toy-ink);
+  color: var(--toy-face);
+}
+
+/* The music sort that's on: cream, as the yellow is the cursor's. */
+:root[data-skin='toy'] .files-action.music-sort.on:not(:focus) {
+  background: var(--toy-cream);
+  color: var(--toy-ink);
+}
+
+:root[data-skin='toy'] .claude-review-item:focus .claude-review-sub,
+:root[data-skin='toy'] .customize-row button:focus .customize-grip,
+:root[data-skin='toy'] .control-cell:focus :is(span, svg, kbd) {
+  color: var(--toy-ink);
+}
+
+:root[data-skin='toy'] .customize-row button:focus .side-bar-sort-arrow {
+  background: var(--toy-ink);
+}
+
+:root[data-skin='toy'] :is(.customize-option, .customize-shown):focus .toggle {
+  background: rgb(18 13 22 / 0.35);
+}
+
+:root[data-skin='toy'] :is(.customize-option, .customize-shown).on:focus .toggle {
+  background: var(--toy-ink);
+}
+
+:root[data-skin='toy'] :is(.customize-option, .customize-shown).on:focus .toggle-knob {
+  background: var(--toy-face);
+}
+
+/* A controller button's picture is white: ink here. */
+:root[data-skin='toy'] .control-cell:focus .control-icon img {
+  filter: brightness(0);
+}
