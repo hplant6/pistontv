@@ -41,5 +41,5 @@ node scripts/sign-update.mjs dist/vaporTV.AppImage
 echo "pistonTV gets this file once a day, so GitHub's download count shows how many boxes run it. Nothing about you is sent. To stop: Settings > General > Updates > Count this box." >dist/count-day.txt
 echo "pistonTV gets this file once after updating itself, so GitHub's download count shows how many updates worked. Nothing about you is sent. To stop: Settings > General > Updates > Count this box." >dist/count-updated.txt
 
-gh release create "$TAG" dist/vaporTV.AppImage dist/vaporTV.AppImage.sig dist/count-day.txt dist/count-updated.txt -R "$REPO" --target "$(git rev-parse HEAD)" --title "pistonTV $VERSION" --notes "$NOTES"
+gh release create "$TAG" dist/vaporTV.AppImage dist/vaporTV.AppImage.sig dist/vaporTV.AppImage.version.sig dist/count-day.txt dist/count-updated.txt -R "$REPO" --target "$(git rev-parse HEAD)" --title "pistonTV $VERSION" --notes "$NOTES"
 echo "Published $TAG"

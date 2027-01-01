@@ -1,6 +1,7 @@
 import { app, BrowserWindow, ipcMain, powerMonitor } from 'electron'
 import { subtitleStyleOf, type SubtitleStyle } from '../shared/subtitleStyle'
-import { pauseExternal } from './media/externalPlayer'
+import { MPV, pauseExternal } from './media/externalPlayer'
+import { hdrScreen, installHdrLayer } from './media/hdr'
 import { execFile } from 'node:child_process'
 import { appendFile, chmod, mkdir, readFile, rename, statfs, writeFile } from 'node:fs/promises'
 import { existsSync } from 'node:fs'
@@ -72,7 +73,7 @@ import type { Here, ScrapedKind, ScrapedWhere } from '../shared/types'
 import { removeSetup, renameSetup, saveSetup, setupHeard, setupNamed, setupParts, setupRows } from './setupChanges'
 import { applyChange, ChangeError, endOldTrials, keepChange, propose, setChangeListener, undoChange } from './appChanges'
 import { startCodexLogin, stopCodexLogin } from './codexLogin'
-import { ASSISTANT_NAMES, assistantBin, assistantKind, assistantReady, localServer } from './assistant'
+import { ASSISTANT_NAMES, assistantBin, assistantKind, assistantOff, assistantReady, localServer } from './assistant'
 import { makeBugReport } from './bugReport'
 import { noteClosing, setTroubleListener } from './launchLog'
 import { checkGame } from './gameCheck'
@@ -80,7 +81,7 @@ import { pickLogLines } from '../shared/bugReport'
 import { captureForReport, collectMainDiagnostics, registerDiagnostics, stopDiagnosticsPage } from './diagnostics'
 import { traceIpc } from './trail'
 import { watchCrashes } from './crashes'
-import { addShortcutsWithRestart, appProgram, appState, flatpakFacts, inGamingMode, installForApp, updateFlatpak } from './appSetup'
+import { addShortcutsWithRestart, appProgram, appState, flatpakFacts, inGamingMode, installFlatpak, installForApp, updateFlatpak } from './appSetup'
 import { appCatalog, CUSTOM_TILES } from './customApps'
 import { install, installStatus, repairSetup, returnToGamingMode, setupDamage, uninstall } from './installer'
 import { directAppAge, installInSteam, launch, launchedIsGame, launchedName, launchUrl, openInSteam, shortcutGameId } from './launch'
@@ -129,6 +130,7 @@ import { dislikedPaths, musicFavorites, toggleDislike, toggleFavoriteAlbum, togg
 import { albumSongs, freshenMusic, hasOwnMusic, serverMusic, indexedSong, songLoudness, songGrooveMeasured, libraryAlbums, musicIndexStatus, placeCounts, scanMusic, setMusicIndexListener } from './musicIndex'
 import { addBackdrop, BACKDROP_FOLDER, customBackdrops, removeBackdrop } from './backdrops'
 import { chooseDriveFolder, driveFolders, driveStatus, forgetDrive, startDriveSync, syncDrive } from './addons/googleDrive'
+import { throttled } from './throttle'
 import { addTv, awake, checkTv, controllerButton, controllerOn, finishTv, forgetTv, goingToSleep, searchTvs, setTv, startTv, testTv, turnTvOff, tvStatus, tvVolume } from './tv'
 import { connectWifi, forgetWifi, rescanWifi, setWifiEnabled, wifiStatus } from './wifi'
 import { bluetoothStatus, connectBluetooth, disconnectBluetooth, findBluetoothDevices, forgetBluetooth, pairBluetooth, setBluetoothPowered } from './bluetooth'
@@ -143,10 +145,11 @@ import {
   screensaverStyle
 } from './screensaver'
 import { power, sleepBlocker } from './power'
+import { setSurround, surroundState } from './surround'
 import { captureAndQuit, screenshotMode } from './screenshot'
 import { artProgress, onArtProgress } from './artProgress'
 import { stepVolume } from './volume'
-import { registerBrowser } from './browser'
+import { registerBrowser, samePage } from './browser'
 import { registerTerminal } from './terminal'
 import { getWeather } from './weather'
 import { arrangeTabs, gameTab, isCustomTab, TAB_LIST } from '../shared/tabs'
@@ -285,6 +288,7 @@ ipcMain.on('claude:open', async (_event, open: boolean) => {
   }
 })
 ipcMain.handle('claude:send', async (_event, text: string, here?: Here) => {
+  if (await assistantOff()) return
   setHere(here ?? null)
   return sendToClaude(text, (await loadConfig()).claudeModel)
 })
@@ -486,7 +490,16 @@ ipcMain.on('claude:cancelSignIn', () => {
 // The assistant in use and its name, quickly (no checking it's signed in): for the names on screen.
 ipcMain.handle('claude:assistant', async () => {
   const assistant = await assistantKind()
-  return { assistant, engine: ASSISTANT_NAMES[assistant] }
+  return { assistant, engine: ASSISTANT_NAMES[assistant], off: await assistantOff() }
+})
+// Piston AI on or off (Settings → General). Off, whatever it was doing ends; what was set up for it stays for next time.
+ipcMain.handle('claude:setOff', async (_event, off: boolean) => {
+  await saveConfig({ assistantOff: off === true ? true : undefined })
+  if (off !== true) return
+  stopClaudeLogin()
+  stopCodexLogin()
+  cancelInstall()
+  endClaude()
 })
 // A model at home: finding the program that runs it, and choosing one of its models.
 ipcMain.handle('claude:localFind', () => findServers())
@@ -580,6 +593,12 @@ function createWindow(): void {
       // The web browser's pages (browser.ts decides what each <webview> gets).
       webviewTag: true
     }
+  })
+
+  // pistonTV's own window only ever shows pistonTV: nothing in it opens another window or leads it elsewhere.
+  window.webContents.setWindowOpenHandler(() => ({ action: 'deny' }))
+  window.webContents.on('will-navigate', (event, url) => {
+    if (!samePage(url, window.webContents.getURL())) event.preventDefault()
   })
 
   const params = setupMode ? { ...query, setup: '1' } : query
@@ -1149,8 +1168,8 @@ ipcMain.handle('art:libretro', async (_event, id: string, query?: string) => {
 ipcMain.handle('art:chooseWeb', async (_event, id: string, url: string, thumb?: string) => {
   const { game } = await artTarget(id)
   // Some sites refuse to hand pictures to anything but their own pages: the search's preview will do.
-  const png = await webCover(url).catch((err) => (thumb && thumb !== url ? webCover(thumb) : Promise.reject(err)))
-  await savePortrait(game.artKey, png, url)
+  const cover = await webCover(url).catch((err) => (thumb && thumb !== url ? webCover(thumb) : Promise.reject(err)))
+  await savePortrait(game.artKey, cover, url)
   win?.webContents.send('art:updated')
 })
 ipcMain.handle('art:covers', async (_event, id: string, gameId: number) => gameCovers((await artGame(id)).key, gameId))
@@ -1320,6 +1339,7 @@ ipcMain.handle('settings:get', async (): Promise<Settings> => {
     sleepOnControllerOff: config.sleepOnControllerOff ?? false,
     sleepWarning: config.sleepWarning ?? true,
     steamTrailers: config.steamTrailers ?? true,
+    videoHdr: config.videoHdr === true,
     controls: resolveControls(config.controls),
     subtitleStyle: subtitleStyleOf(config.subtitleStyle),
     combos: resolveCombos(config.combos),
@@ -1583,6 +1603,22 @@ ipcMain.handle('settings:combos', async (_event, combos: Combos) => {
 let closeCombo = DEFAULT_COMBOS.closeApp
 void loadConfig().then((config) => (closeCombo = resolveCombos(config.combos).closeApp))
 ipcMain.handle('settings:sleepWarning', (_event, on: boolean) => saveConfig({ sleepWarning: on }))
+ipcMain.handle('settings:videoHdr', async (_event, on: boolean) => {
+  if (on) {
+    await installFlatpak(MPV, 'mpv', () => undefined)
+    await installHdrLayer(MPV)
+  }
+  await saveConfig({ videoHdr: on })
+})
+ipcMain.handle('hdr:screen', () => hdrScreen())
+ipcMain.handle('surround:get', () => surroundState())
+ipcMain.handle('surround:set', async (_event, on: boolean) => {
+  const now = await setSurround(on)
+  logInput(`surround sound: asked ${on ? 'on' : 'off'}, now ${now}`)
+  // Off is how SteamOS has it: nothing to keep putting back.
+  if (now !== 'none') await saveConfig({ surround: now === 'on' || undefined })
+  return now
+})
 ipcMain.handle('settings:steamTrailers', async (_event, on: boolean) => {
   await saveConfig({ steamTrailers: on })
   if (!on) stopSteamTrailers()
@@ -1641,12 +1677,14 @@ ipcMain.handle('gdrive:choose', (_event, folder: DriveFolder | null) => chooseDr
 ipcMain.handle('gdrive:syncNow', () => syncDrive())
 
 // Missing art downloads in the background; the page reloads its tab as it arrives.
+// Every few seconds at most: each reload reads the whole library again, and on a first run covers
+// for every console arrive at once.
+const ART_RELOAD_MS = 4000
+const artArrived = throttled(() => win && !win.isDestroyed() && win.webContents.send('art:updated'), ART_RELOAD_MS)
 function fillArt(): void {
   loadConfig().then((config) =>
     {
-      const updated = (): void => {
-        if (win && !win.isDestroyed()) win.webContents.send('art:updated')
-      }
+      const updated = artArrived
       for (const tab of CONSOLE_TABS) SYSTEMS[tab].fillArt?.(config, updated)
       fillEmulatedArt('services', config.steamGridDbKey, async () => serviceArtGames(), updated)
       fillShortcutArt(config, updated)
@@ -1905,7 +1943,7 @@ function settingsSummary(c: Config): Record<string, unknown> {
   const CHOICES = [
     'theme', 'backdrop', 'homeBackdrop', 'tabBackdrops', 'backdropTime', 'driftSpeed', 'driftColor', 'tunnelColors', 'dotWaveColor', 'dotWaveSpeed', 'hexFieldColor', 'diamondColor', 'studioColor', 'consoleBackdropQuality', 'spinningConsoles', 'studioMotion', 'backdropQuality', 'panelEffects', 'performanceDetected',
     'music', 'musicVolume', 'musicLevel', 'musicBar', 'musicVisualizer', 'musicCoverMotion', 'musicVisualizerPower', 'ambience', 'ambienceVolume', 'ambienceLevel', 'screensaverDelay', 'screensaverStyle', 'museumShows', 'screensaverClock', 'introVideo',
-    'claudeModel', 'claudeSpeak', 'claudeLibrary', 'claudeVoice', 'claudeHead', 'claudeRobot', 'claudeVisual', 'sleepOnControllerOff', 'sleepWarning', 'steamTrailers', 'recentDays', 'recentLimit', 'welcomeSeen', 'favoritesLayout'
+    'assistantOff', 'claudeModel', 'claudeSpeak', 'claudeLibrary', 'claudeVoice', 'claudeHead', 'claudeRobot', 'claudeVisual', 'sleepOnControllerOff', 'sleepWarning', 'steamTrailers', 'videoHdr', 'surround', 'recentDays', 'recentLimit', 'welcomeSeen', 'favoritesLayout'
   ]
   for (const key of CHOICES) if (key in record) out[key] = choice(record[key])
   for (const [key, value] of Object.entries(record)) if (key.endsWith('Layout') && !(key in out)) out[key] = choice(value)
@@ -2070,6 +2108,8 @@ app.whenReady().then(async () => {
       inFrontSince = 0
       await foreground.closeAppBehind().catch((err) => logInput(`hotkey: ${err}`))
     }, BEHIND_CHECK_MS)
+    // Chosen in Settings → Audio, and put back if the TV's sound was set up afresh since.
+    void loadConfig().then((config) => (config.surround ? setSurround(true).then((now) => logInput(`surround sound: ${now}`)) : undefined)).catch((err) => logInput(`surround sound: ${err}`))
     // This version's Netflix extension, for Chrome to pick up (see netflixExtension.ts).
     stageNetflixExtension().catch((err) => logInput(`netflix extension: ${err}`))
     ensureChromeFlags().catch((err) => logInput(`chrome flags: ${err}`))

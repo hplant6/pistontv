@@ -1,3 +1,4 @@
+import { imageType } from '../imageType'
 import { createSocket } from 'node:dgram'
 import type { MusicTags, MediaChoice, MediaItem, MediaKind, MediaPlayback, MediaServer, MediaShow, MediaSort } from '../../shared/types'
 import type { MediaAccount } from '../config'
@@ -339,7 +340,7 @@ export async function chooseRemoteCover(account: MediaAccount, itemId: string, c
 export async function uploadCover(account: MediaAccount, itemId: string, image: Buffer, device: string, version: string): Promise<void> {
   await request(`${account.url}${prefix(account.kind)}/Items/${itemId}/Images/Primary`, {
     method: 'POST',
-    headers: { ...authHeaders(account.kind, device, version, account.token), 'Content-Type': 'image/png' },
+    headers: { ...authHeaders(account.kind, device, version, account.token), 'Content-Type': imageType(image) },
     body: image.toString('base64')
   })
 }

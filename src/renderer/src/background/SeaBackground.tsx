@@ -1,3 +1,4 @@
+import { outOfSight } from '../sight'
 import { useEffect, useRef } from 'react'
 import { DEFAULT_SUN_TIMES, type SunTimes } from '../../../shared/sun'
 import { WEATHER_CHANGED_EVENT } from '../components/LocationDialog'
@@ -143,7 +144,7 @@ function start(canvas: HTMLCanvasElement): () => void {
     const dt = (now - last) / 1000
     last = now
     // Nothing to draw for while a game or app is in front; on battery, fewer frames.
-    if (document.hidden || !pace(now)) return
+    if (outOfSight() || !pace(now)) return
     // A long gap is a pause, not a slow frame; don't let it drag quality down.
     if (dt < 0.25) adaptQuality(dt)
 

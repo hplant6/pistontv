@@ -28,6 +28,7 @@ import { appCatalog } from './customApps'
 import { launchUrl } from './launch'
 import { bootVideoSelected, installBootVideo, removeBootVideo } from './bootVideo'
 import { EXTENSION_SITES, NETFLIX_POLICY, netflixPolicy, netflixPolicyCurrent, stageNetflixExtension } from './netflixExtension'
+import { boxSystem } from './power'
 import { shortcutAppId } from './library/emudeck'
 import { steamRoot } from './library/recents'
 import { activeUserDir } from './library/steam'
@@ -279,7 +280,7 @@ async function installAutostart(report: Report): Promise<void> {
   await mkdir(SERVICE_DIR, { recursive: true })
   await writeFile(AUTOSTART_BIN, await readFile(resource('session', 'steamtv-autostart.sh')))
   await chmod(AUTOSTART_BIN, 0o755)
-  await writeFile(join(SERVICE_DIR, SERVICE), await readFile(resource('session', 'steamtv-autostart.service')))
+  await writeFile(join(SERVICE_DIR, SERVICE), await readFile(resource('session', boxSystem() === 'bazzite' ? 'steamtv-autostart-bazzite.service' : 'steamtv-autostart.service')))
   await run('systemctl', ['--user', 'daemon-reload'])
   await run('systemctl', ['--user', 'enable', SERVICE])
   report('pistonTV will open when Gaming Mode starts')
@@ -299,6 +300,8 @@ const WAKE_RULE_TEXT = [
 const KEEP_LIST_TEXT = ['## vaporTV: keep its wake rule and Netflix policy through SteamOS updates', WAKE_RULE, NETFLIX_POLICY, ''].join('\n')
 
 async function keepListCurrent(): Promise<boolean> {
+  // Bazzite keeps /etc through its updates, so there's no list to be on.
+  if (boxSystem() === 'bazzite') return true
   return (await readFile(KEEP_LIST, 'utf8').catch(() => '')) === KEEP_LIST_TEXT
 }
 

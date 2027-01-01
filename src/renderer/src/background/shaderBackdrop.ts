@@ -1,3 +1,4 @@
+import { outOfSight } from '../sight'
 import { DEFAULT_SUN_TIMES, type SunTimes } from '../../../shared/sun'
 import type { BackdropTime } from '../../../shared/types'
 import { WEATHER_CHANGED_EVENT } from '../components/LocationDialog'
@@ -206,7 +207,7 @@ export function startShaderBackdrop(
   const frame = (now: number): void => {
     raf = requestAnimationFrame(frame)
     // Nothing to draw for while a game or app is in front; on battery, fewer frames.
-    if (document.hidden) {
+    if (outOfSight()) {
       last = null
       return
     }

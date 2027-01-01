@@ -17,7 +17,7 @@ const ICONS = {
 const CONFIRM_MS = 4000
 
 export function SetupsSettings() {
-  const { name: assistant } = useAssistant()
+  const { name: assistant, off } = useAssistant()
   const [setups, setSetups] = useState<SetupRow[] | null>(null)
   /** Whether there's a way back to how it was before setups were used. */
   const [before, setBefore] = useState(false)
@@ -70,8 +70,7 @@ export function SetupsSettings() {
     <div className="settings-group setups">
       <h3 className="settings-heading display">Saved configurations</h3>
       <p className="settings-help">
-        Get pistonTV how you like it, then save it under a name: your tabs, theme, backdrops, screensaver and background music. A on one switches to it, tabs and music too. You can also press the microphone and say its name, or ask {assistant} to
-        “save this as 90s night”.
+        Get pistonTV how you like it, then save it under a name: your tabs, theme, backdrops, screensaver and background music. A on one switches to it, tabs and music too. You can also press the microphone and say its name{off ? '.' : `, or ask ${assistant} to “save this as 90s night”.`}
       </p>
       <div className="setting-list" data-focus-memory="settings-setups">
         {setups?.map((s) => (

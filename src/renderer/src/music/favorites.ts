@@ -1,4 +1,4 @@
-import { assistantNow } from '../assistant'
+import { assistantNow, useAssistant } from '../assistant'
 import { useEffect, useState } from 'react'
 import type { MusicFavorites, MusicTags } from '../../../shared/types'
 import { toast } from '../components/Toast'
@@ -83,6 +83,7 @@ window.addEventListener(FAVORITE_EVENT, (event) => {
 
 /** Whether radio can be offered: Claude Code on this box, and music of your own (asked as each screen opens: music may have just arrived). */
 export function useClaudeReady(): boolean {
+  const { off } = useAssistant()
   const [ready, setReady] = useState(false)
   useEffect(() => {
     let live = true
@@ -93,8 +94,9 @@ export function useClaudeReady(): boolean {
     return () => {
       live = false
     }
-  }, [])
-  return ready
+    // Asked again when Piston AI's switched off or on.
+  }, [off])
+  return ready && !off
 }
 
 /** Plays songs now (shuffled or not) and opens Now playing, coming back to `from`. */

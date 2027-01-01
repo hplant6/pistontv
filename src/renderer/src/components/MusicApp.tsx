@@ -244,7 +244,7 @@ function Browser({
   onClose: () => void
   onPlaying: () => void
 }) {
-  const { name: assistantName } = useAssistant()
+  const { name: assistantName, off } = useAssistant()
   const root = useRef<HTMLDivElement>(null)
   const list = useRef<HTMLDivElement>(null)
   const [places, setPlaces] = useState<MusicPlace[] | null>(null)
@@ -408,7 +408,7 @@ function Browser({
     setGenre(null)
     setQuery(heard)
     setAsking(true)
-    setNote(`Asking ${assistantName}…`)
+    setNote(off ? '' : `Asking ${assistantName}…`)
     window.steamtv.music
       .ask(heard)
       .then((answer) => {
@@ -1341,7 +1341,7 @@ const UP_NEXT = { before: 3, after: 100 }
  * queue; B closes the list. Background music's long lists show from just before the one playing to a while after.
  */
 function StationPanel({ player, liked, disliked }: { player: PlayerState; liked: Set<string>; disliked: Set<string> }) {
-  const { name: assistantName } = useAssistant()
+  const { name: assistantName, off } = useAssistant()
   const list = useRef<HTMLDivElement>(null)
   const station = player.station
   const all = player.order.map((i) => player.queue[i])
@@ -1373,7 +1373,7 @@ function StationPanel({ player, liked, disliked }: { player: PlayerState; liked:
           <h2 className="station-title display">{station ? `${station.seed.title} radio` : 'Up next'}</h2>
           <p className="station-facts">
             {station
-              ? `${all.length} songs · ${assistantName} picked them · right for 👎 on a song you don't want`
+              ? `${all.length} songs${off ? '' : ` · ${assistantName} picked them`} · right for 👎 on a song you don't want`
               : `${all.length - player.at - 1} to come${player.background ? ' · background music' : ''} · right to take one out`}
           </p>
         </div>

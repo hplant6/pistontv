@@ -1,3 +1,4 @@
+import { outOfSight } from '../../sight'
 import * as THREE from 'three'
 import type { ConsoleBackdropQuality } from '../../../../shared/types'
 import { addWindows, isGlossy } from '../../components/studioRoom'
@@ -156,7 +157,7 @@ export function openMuseum(canvas: HTMLCanvasElement, quality: ConsoleBackdropQu
   const pace = pacer(level.fps)
   const frame = (now: number): void => {
     raf = requestAnimationFrame(frame)
-    if (document.hidden || !on || began === null || !pace(now)) return
+    if (outOfSight() || !on || began === null || !pace(now)) return
     aim((now - began) / lasts)
     renderer.render(scene, camera)
   }

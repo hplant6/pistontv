@@ -1,3 +1,4 @@
+import { outOfSight } from '../../sight'
 import * as THREE from 'three'
 import { compileScene, uploadTextures } from '../compileScene'
 import { RectAreaLightUniformsLib } from 'three/examples/jsm/lights/RectAreaLightUniformsLib.js'
@@ -231,7 +232,7 @@ export function startSpin(
   const pace = pacer(FPS)
   const frame = (now: number): void => {
     raf = requestAnimationFrame(frame)
-    if (!ready || document.hidden || (away && shown)) {
+    if (!ready || outOfSight() || (away && shown)) {
       last = null
       return
     }
@@ -314,7 +315,7 @@ export function warmConsoles(products: Product[]): void {
   const next = (): void => {
     const product = queue.shift()
     if (!product) return
-    if (document.hidden || !document.hasFocus() || idleMs() < WARM_QUIET_MS) {
+    if (outOfSight() || !document.hasFocus() || idleMs() < WARM_QUIET_MS) {
       queue.unshift(product)
       setTimeout(next, WARM_GAP_MS)
       return

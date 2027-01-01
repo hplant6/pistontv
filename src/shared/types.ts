@@ -1156,6 +1156,8 @@ export interface Settings {
   sleepWarning: boolean
   /** Installed Steam games' trailers fetched from Steam's store for the list view (default on). */
   steamTrailers: boolean
+  /** HDR films shown in HDR (default off). */
+  videoHdr: boolean
   /** What each controller button does. */
   controls: Controls
   /** The films' subtitles: font and what's behind the words (both players). */
@@ -1771,7 +1773,9 @@ export interface SteamTvApi {
     /** Deletes a tested model from this box. */
     localRemove(model: string): Promise<void>
     /** The assistant in use and its name (quick: for names on screen). */
-    assistant(): Promise<{ assistant: AssistantKind; engine: string }>
+    assistant(): Promise<{ assistant: AssistantKind; engine: string; off: boolean }>
+    /** Switches Piston AI off (hidden everywhere, asking nothing) or back on. */
+    setOff(off: boolean): Promise<void>
     /** Changes its settings (kept) and gives them all back; a new voice says hello. */
     setLook(changes: Partial<ClaudeLook>): Promise<ClaudeLook>
     /** Approves (true) or turns down a permission request. */
@@ -2070,6 +2074,11 @@ export interface SteamTvApi {
   toggleFavoriteApp(id: string): Promise<boolean>
   setSleepWarning(on: boolean): Promise<void>
   setSteamTrailers(on: boolean): Promise<void>
+  /** HDR films in HDR, on or off; turning it on fetches what it needs first (rejects if that failed). */
+  setVideoHdr: (on: boolean) => Promise<void>
+  hdrScreen: () => Promise<HdrScreen>
+  /** 5.1 sound to the TV; `set` resolves with how it ended up. */
+  surround: { get(): Promise<SurroundState>; set(on: boolean): Promise<SurroundState> }
   /** Google Photos add-on (screensaver photos). */
   googlePhotos: {
     status(): Promise<GooglePhotosStatus>
@@ -2136,3 +2145,9 @@ export interface BrowserVisit {
   title: string
   at: number
 }
+
+/** The screen's HDR, as SteamOS has it: it can't, it's switched off, it's on, or there's no telling (outside Gaming Mode). */
+export type HdrScreen = 'none' | 'off' | 'on' | 'unknown'
+
+/** The TV's sound: in surround, in stereo though it could be, or surround not on offer. */
+export type SurroundState = 'on' | 'off' | 'none'

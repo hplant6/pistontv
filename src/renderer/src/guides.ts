@@ -1,3 +1,4 @@
+import { useAssistant } from './assistant'
 import { guideIndex, guideTitle, parseMarkdown, type Block } from '../../shared/markdown'
 
 // The guides in docs/guides, built into pistonTV: the same Markdown GitHub shows, so the
@@ -33,6 +34,13 @@ export const GUIDES: Guide[] = guideIndex(byFile.get('README.md') ?? '').flatMap
   const blocks = parseMarkdown(text)
   return [{ file, title: guideTitle(blocks), blurb, blocks, url: GITHUB + file, qr: QR[file] }]
 })
+
+/** The guides to offer: Piston AI's own leave with it when it's switched off. */
+export function useGuides(): Guide[] {
+  const { off } = useAssistant()
+  return off ? WITHOUT_AI : GUIDES
+}
+const WITHOUT_AI = GUIDES.filter((g) => g.file !== 'piston-ai.md' && g.file !== 'local-ai.md')
 
 /** A picture a guide links to (images/x.webp), as the page can load it. */
 export function guideImage(src: string): string | undefined {

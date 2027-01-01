@@ -1,3 +1,4 @@
+import { outOfSight } from '../sight'
 import { useEffect, useRef } from 'react'
 import { stageHeight } from '../stage'
 import { pacer } from './pace'
@@ -161,7 +162,7 @@ function start(canvas: HTMLCanvasElement, colors: TunnelColors): () => void {
   const frame = (now: number): void => {
     raf = requestAnimationFrame(frame)
     // Nothing to draw for while a game or app is in front; pick up where it left off.
-    if (document.hidden) {
+    if (outOfSight()) {
       last = null
       return
     }

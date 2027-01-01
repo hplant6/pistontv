@@ -1,5 +1,6 @@
 // Signs an AppImage for pistonTV's updater: writes <file>.sig, an Ed25519 signature (base64)
-// of the file's SHA-256. The updater installs only downloads whose signature checks out
+// of the file's SHA-256, and <file>.version.sig, one of the version (package.json's) with that
+// SHA-256, so an old release can't be passed off as a newer one (updater.ts versionDigest). The updater installs only downloads whose signature checks out
 // against the public key written in src/main/updater.ts. Run by scripts/release.sh.
 //
 //   node scripts/sign-update.mjs dist/vaporTV.AppImage
@@ -34,5 +35,8 @@ if (!(await readFile('src/main/updater.ts', 'utf8')).includes(`'${publicKey}'`))
 
 const hash = createHash('sha256')
 for await (const chunk of createReadStream(file)) hash.update(chunk)
-await writeFile(`${file}.sig`, sign(null, hash.digest(), key).toString('base64') + '\n')
-console.log(`Signed ${file}`)
+const digest = hash.digest()
+const { version } = JSON.parse(await readFile('package.json', 'utf8'))
+await writeFile(`${file}.sig`, sign(null, digest, key).toString('base64') + '\n')
+await writeFile(`${file}.version.sig`, sign(null, Buffer.from(`pistonTV ${version} ${digest.toString('hex')}`), key).toString('base64') + '\n')
+console.log(`Signed ${file} as ${version}`)

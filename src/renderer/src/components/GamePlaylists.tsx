@@ -507,7 +507,7 @@ function GamePlaylistDialog({
   onChanged: () => void
   onClose: () => void
 }) {
-  const { name: assistantName } = useAssistant()
+  const { name: assistantName, off } = useAssistant()
   const panel = useRef<HTMLDivElement>(null)
   const list = useRef<HTMLDivElement>(null)
   const [naming, setNaming] = useState(false)
@@ -610,7 +610,7 @@ function GamePlaylistDialog({
               onFocus={reveal}
             />
           ))}
-          {playlist.request && (
+          {playlist.request && !off && (
             <>
               <h3 className="settings-heading display">Made by {assistantName}</h3>
               <ToggleRow

@@ -7,6 +7,7 @@ import { basename, join } from 'node:path'
 import { Readable } from 'node:stream'
 import { pipeline } from 'node:stream/promises'
 import type { VoicePurpose, VoiceState } from '../shared/types'
+import { checkFile } from './checkedDownload'
 import { ownHelper } from './helpers'
 
 // Voice search: a remote's Menu tapped (or the search screen's mic) records from the default
@@ -44,7 +45,12 @@ const MAYBE_SPEECH_DB = 4
 /** pistonTV's music fades out as search opens; the room is measured once it has. */
 const MUSIC_FADE_MS = 400
 
-const MODEL_BASE = 'https://huggingface.co/ggerganov/whisper.cpp/resolve/main'
+const MODEL_BASE = 'https://huggingface.co/ggerganov/whisper.cpp/resolve/5359861c739e955e79d9a303bcbc70fb988958b1'
+/** What each model's file must be (its SHA-256). */
+const MODEL_SUMS: Record<string, string> = {
+  'ggml-small.en.bin': 'c6138d6d58ecc8322097e0f987c32f1be8bb0a18532a3f88f734d1bbf9c41e5d',
+  'ggml-small.bin': '1be3a9b2063867b937e64e2ec7483364a79917e157fa98c5d94b5c1fffea987b'
+}
 const MODEL_DIR = join(homedir(), '.local', 'share', 'steamtv', 'voice')
 /** English: small and quick. */
 const MODEL = join(MODEL_DIR, 'ggml-small.en.bin')
@@ -110,6 +116,12 @@ async function ensureModel(model: string, send: Send, log: Log): Promise<void> {
   const res = await fetch(`${MODEL_BASE}/${basename(model)}`)
   if (!res.ok || !res.body) throw new Error(`Couldn't download the speech model (${res.status})`)
   await pipeline(Readable.fromWeb(res.body as import('node:stream/web').ReadableStream), createWriteStream(part))
+  try {
+    await checkFile(part, MODEL_SUMS[basename(model)], 'The speech model')
+  } catch (err) {
+    await rm(part, { force: true })
+    throw err
+  }
   await rename(part, model)
 }
 

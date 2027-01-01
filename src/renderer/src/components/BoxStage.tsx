@@ -1,3 +1,5 @@
+import { onFrontChange } from '../front'
+import { outOfSight } from '../sight'
 import { useEffect, useRef } from 'react'
 import * as THREE from 'three'
 import { gpuGeneration, markReleased, useGpuGeneration } from '../background/gpuRecovery'
@@ -1534,7 +1536,7 @@ function makeStage(): Stage {
 
   const due = pacer(30)
   let frame = 0
-  let paused = document.hidden
+  let paused = outOfSight()
   const draw = (now: number): void => {
     frame = requestAnimationFrame(draw)
     // Put away (a panel out): the clip waits too; back, it plays on.
@@ -1791,8 +1793,9 @@ function makeStage(): Stage {
       showScene({ scene: 1, picture: 0 })
     }
   }
+  let stopFront = (): void => undefined
   const resume = (): void => {
-    paused = document.hidden
+    paused = outOfSight()
     dirty = true
     if (!paused && !live.hidden) playClip()
   }
@@ -1881,11 +1884,13 @@ function makeStage(): Stage {
     arriving = arrival(calm.matches)
     firstSeen = 0
     tvSystemWas = live.platform
-    paused = document.hidden
+    paused = outOfSight()
     dirty = true
     window.addEventListener('blur', pause)
     window.addEventListener('focus', resume)
     document.addEventListener('visibilitychange', resume)
+    // Steam's menu can take the screen, and gamescope give it back, without the window's focus changing.
+    stopFront = onFrontChange((front) => (front ? resume() : pause()))
     frame = requestAnimationFrame(draw)
   }
   const detach = (): void => {
@@ -1893,6 +1898,7 @@ function makeStage(): Stage {
     window.removeEventListener('blur', pause)
     window.removeEventListener('focus', resume)
     document.removeEventListener('visibilitychange', resume)
+    stopFront()
     live.onScene?.(false)
     live = { ...live, onScene: undefined }
     emptyCases()

@@ -1,3 +1,4 @@
+import { outOfSight } from '../../sight'
 import * as THREE from 'three'
 import { pacer } from '../pace'
 import type { Product } from '../products'
@@ -139,7 +140,7 @@ export function startStand<S extends { size: THREE.Vector3 }>(canvas: HTMLCanvas
   const frame = (now: number): void => {
     raf = requestAnimationFrame(frame)
     // Behind a game, or beside a list on the move: still, once what's wanted is there.
-    if (document.hidden || ((away || held) && drawn && on === wanted && risen >= 1)) {
+    if (outOfSight() || ((away || held) && drawn && on === wanted && risen >= 1)) {
       last = null
       return
     }

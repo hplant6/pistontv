@@ -7,6 +7,7 @@ import { join } from 'node:path'
 import { createInterface } from 'node:readline'
 import { Readable } from 'node:stream'
 import { pipeline } from 'node:stream/promises'
+import { checkFile } from './checkedDownload'
 import { ownHelper } from './helpers'
 import { wavLevels } from './wavLevels'
 import { DEFAULT_VOICE } from '../shared/claudeVoices'
@@ -22,6 +23,8 @@ import type { SpokenLine } from '../shared/types'
 const MODEL_NAME = 'kokoro-multi-lang-v1_0'
 const MODEL_URL = `https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/${MODEL_NAME}.tar.bz2`
 const VOICE_DIR = join(homedir(), '.local', 'share', 'steamtv', 'voice')
+/** What the download must be (its SHA-256). */
+const MODEL_SUM = '554078e536e7f426be00f3bda601307dbc26b3baa3607af962abe61fe167c25c'
 const MODEL_DIR = join(VOICE_DIR, MODEL_NAME)
 /** The voice (the Claude app's settings): one of the model's English speakers, or a voice of your own (ownVoices.ts). */
 let speaker: number | string = DEFAULT_VOICE
@@ -98,6 +101,7 @@ async function downloadModel(): Promise<void> {
     const res = await fetch(MODEL_URL)
     if (!res.ok || !res.body) throw new Error(`Couldn't download the speaking voice (${res.status})`)
     await pipeline(Readable.fromWeb(res.body as import('node:stream/web').ReadableStream), createWriteStream(part))
+    await checkFile(part, MODEL_SUM, 'The speaking voice')
     await rm(unpacking, { recursive: true, force: true })
     await mkdir(unpacking)
     await new Promise<void>((resolve, reject) => {

@@ -1,7 +1,7 @@
 import QRCode from 'qrcode'
 import { Fragment, useEffect, useRef, useState, type ReactNode } from 'react'
 import type { Block, Inline } from '../../../shared/markdown'
-import { GUIDES, guideImage } from '../guides'
+import { guideImage, useGuides, type Guide } from '../guides'
 import { type Direction, focus, OWN_DIRECTION_EVENT, TRAP_TAB_EVENT, useTrapCloseSlot } from '../input/focus'
 import { play } from '../input/sounds'
 import { OverStage } from './GooglePhotos'
@@ -18,22 +18,24 @@ const STEP = 240
 
 /** Mounted once in App; shows the guide while one is open. */
 export function GuideReader() {
+  const guides = useGuides()
   const [open, setOpen] = useState<{ index: number; from: HTMLElement | null } | null>(null)
   useEffect(() => {
     const onOpen = (event: Event): void => {
       const { file, from } = (event as CustomEvent<{ file: string; from?: HTMLElement }>).detail
-      const index = GUIDES.findIndex((g) => g.file === file)
+      const index = guides.findIndex((g) => g.file === file)
       if (index >= 0) setOpen({ index, from: from ?? null })
     }
     window.addEventListener(OPEN_GUIDE_EVENT, onOpen)
     return () => window.removeEventListener(OPEN_GUIDE_EVENT, onOpen)
-  }, [])
+  }, [guides])
   if (!open) return null
   return (
     <OverStage>
       <Reader
+        guides={guides}
         index={open.index}
-        onStep={(step) => setOpen({ ...open, index: (open.index + step + GUIDES.length) % GUIDES.length })}
+        onStep={(step) => setOpen({ ...open, index: (open.index + step + guides.length) % guides.length })}
         onClose={() => {
           if (open.from?.isConnected) requestAnimationFrame(() => focus(open.from!))
           setOpen(null)
@@ -43,8 +45,8 @@ export function GuideReader() {
   )
 }
 
-function Reader({ index, onStep, onClose }: { index: number; onStep: (step: number) => void; onClose: () => void }) {
-  const guide = GUIDES[index]
+function Reader({ guides, index, onStep, onClose }: { guides: Guide[]; index: number; onStep: (step: number) => void; onClose: () => void }) {
+  const guide = guides[index]
   const surface = useRef<HTMLDivElement>(null)
   const page = useRef<HTMLDivElement>(null)
   // Where the page is headed: presses add up while it's still gliding there.
@@ -77,7 +79,7 @@ function Reader({ index, onStep, onClose }: { index: number; onStep: (step: numb
       el.scrollTo({ top: next, behavior: 'smooth' })
     }
     const onTab = (event: Event): void => {
-      if (GUIDES.length < 2) return
+      if (guides.length < 2) return
       play('move')
       onStep((event as CustomEvent<number>).detail)
     }
@@ -103,7 +105,7 @@ function Reader({ index, onStep, onClose }: { index: number; onStep: (step: numb
           {qr ? <img className="guide-qr" src={qr} alt="" /> : <div className="guide-qr guide-qr-waiting" />}
           <p className="guide-side-text">{guide.qr?.text ?? 'Scan to read this guide on your phone, with links that open and commands you can copy.'}</p>
           <p className="guide-side-hint">
-            {GUIDES.length > 1 && <>L1 / R1 · other guides ({index + 1} of {GUIDES.length})<br /></>}
+            {guides.length > 1 && <>L1 / R1 · other guides ({index + 1} of {guides.length})<br /></>}
             B · back
           </p>
         </aside>

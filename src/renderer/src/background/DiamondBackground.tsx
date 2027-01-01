@@ -1,3 +1,4 @@
+import { outOfSight } from '../sight'
 import { useEffect, useRef, useState } from 'react'
 import type { DiamondColor } from '../../../shared/types'
 import { stageHeight } from '../stage'
@@ -263,7 +264,7 @@ function start(canvas: HTMLCanvasElement, color: DiamondColor, onReady: () => vo
   const frame = (now: number): void => {
     raf = requestAnimationFrame(frame)
     // Nothing to draw for while a game or app is in front; pick up where it left off.
-    if (document.hidden) {
+    if (outOfSight()) {
       last = null
       return
     }

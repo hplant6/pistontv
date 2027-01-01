@@ -28,6 +28,8 @@ const RELEASES = 'https://api.github.com/repos/hplant6/pistontv/releases?per_pag
 // looks for this name in the latest release, so it can't change without stranding them.
 const ASSET = 'vaporTV.AppImage'
 const SIGNATURE = `${ASSET}.sig`
+/** The same key's signature of the version with the file's SHA-256 (from 2.0.2): an old release can't be passed off as a new one. */
+const VERSION_SIGNATURE = `${ASSET}.version.sig`
 /** update-key.pem's public half (SPKI, base64). scripts/sign-update.mjs checks its key against this. */
 const UPDATE_KEY = createPublicKey({
   key: Buffer.from('MCowBQYDK2VwAyEADcHVJHURlakW7Eri92D0pabenNmImFqMuxRasXjDMVU=', 'base64'),
@@ -72,6 +74,9 @@ export function signedBy(digest: Buffer, signature: string, key: KeyObject = UPD
   }
 }
 
+/** What a release's version signature signs. scripts/sign-update.mjs writes the same. */
+export const versionDigest = (version: string, digest: Buffer): Buffer => Buffer.from(`pistonTV ${version.replace(/^v/, '')} ${digest.toString('hex')}`)
+
 /** Whether this copy can update itself: a public AppImage, or a test feed. */
 export function canUpdate(config: Config): boolean {
   return !!process.env.APPIMAGE && (!EXTRAS || !!config.updateFeed)
@@ -99,7 +104,8 @@ export async function checkForUpdate(config: Config): Promise<UpdateInfo | null>
         !r.prerelease &&
         newer(r.tag_name, current) &&
         r.assets.some((a) => a.name === ASSET) &&
-        r.assets.some((a) => a.name === SIGNATURE)
+        r.assets.some((a) => a.name === SIGNATURE) &&
+        r.assets.some((a) => a.name === VERSION_SIGNATURE)
     )
     .sort((a, b) => (newer(a.tag_name, b.tag_name) ? -1 : 1))
   if (!later.length) return null
@@ -120,10 +126,15 @@ export async function installUpdate(config: Config, info: UpdateInfo, progress: 
   const asset = release?.assets.find((a) => a.name === ASSET)
   const signatureAsset = release?.assets.find((a) => a.name === SIGNATURE)
   if (!asset) throw new Error(`Release ${info.version} has no ${ASSET}`)
-  if (!signatureAsset) throw new Error(`Release ${info.version} isn't signed`)
-  const signed = await fetch(signatureAsset.browser_download_url, { headers: { 'User-Agent': 'pistonTV' } })
-  if (!signed.ok) throw new Error(`Download failed (${signed.status})`)
-  const signature = await signed.text()
+  const versionAsset = release?.assets.find((a) => a.name === VERSION_SIGNATURE)
+  if (!signatureAsset || !versionAsset) throw new Error(`Release ${info.version} isn't signed`)
+  const [signature, versionSignature] = await Promise.all(
+    [signatureAsset, versionAsset].map(async (a) => {
+      const signed = await fetch(a.browser_download_url, { headers: { 'User-Agent': 'pistonTV' } })
+      if (!signed.ok) throw new Error(`Download failed (${signed.status})`)
+      return signed.text()
+    })
+  )
 
   // Beside the running copy (same disk, so the swap is a rename); the running one stays
   // readable until it exits, as Linux keeps a replaced file for whoever has it open.
@@ -151,6 +162,7 @@ export async function installUpdate(config: Config, info: UpdateInfo, progress: 
     const digest = asset.digest?.replace(/^sha256:/, '')
     if (digest && digest !== sum.toString('hex')) throw new Error("The download doesn't match the release")
     if (!signedBy(sum, signature)) throw new Error("The download isn't signed by pistonTV; not installing it")
+    if (!signedBy(versionDigest(info.version, sum), versionSignature)) throw new Error(`The download isn't pistonTV ${info.version}; not installing it`)
     // An AppImage is an ELF program.
     const head = Buffer.alloc(4)
     const fd = await open(partial)

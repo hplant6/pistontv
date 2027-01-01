@@ -31,6 +31,10 @@ export interface Config extends TabLayouts {
   screenScraper?: { user: string; password: string; auto?: boolean; on?: boolean; items?: import('../shared/types').ScrapeItem[]; consoles?: string[]; tab?: string }
   /** Fetch installed Steam games' trailers from Steam's store for the list view (default on; about 6 MB a game). */
   steamTrailers?: boolean
+  /** HDR films shown in HDR (default off: experimental; media/hdr.ts). */
+  videoHdr?: boolean
+  /** The TV's sound in 5.1 (surround.ts); unset: left as SteamOS has it. */
+  surround?: boolean
   /** The Steam tab's Customize: free-to-play games in Not installed and New (default on), and the Not installed list (default on). */
   steamFree?: boolean
   steamNotInstalled?: boolean
@@ -42,6 +46,8 @@ export interface Config extends TabLayouts {
   claudeModel?: string
   /** Which assistant the AI features use (the assistant app's settings); unset, the one installed. */
   assistant?: import('../shared/types').AssistantKind
+  /** True: Piston AI is hidden and nothing is asked of any assistant (Settings → General → Piston AI). */
+  assistantOff?: boolean
   /** The model at home the assistant is when it's a local one, and the address of the program running it. */
   localModel?: { url: string; model: string }
   /** The Codex app's model (default gpt-5.5, thinking little: it's answering aloud). */

@@ -18,6 +18,7 @@ import { SUBTITLE_FONTS, subtitleProperties, subtitleStyleOf } from '../../share
 import { app } from 'electron'
 import { loadConfig, saveConfig } from '../config'
 import { tvVolume } from '../tv'
+import { hdrReady } from './hdr'
 
 // Movies and shows play in mpv (a Flatpak, installed from Flathub the first time): it plays the
 // server's file as it is (H.265, any audio, picture subtitles) with the GPU decoding, so the
@@ -238,6 +239,15 @@ export function pauseExternal(): void {
 }
 
 export async function playInMpv(play: ExternalPlay, hooks: PlayerHooks): Promise<number | null> {
+  const wanted = (await loadConfig().catch(() => undefined))?.videoHdr === true
+  const stoppedAt = await playOnce(play, hooks, wanted)
+  // Not with HDR's options: as before, then, rather than the page's player.
+  if (stoppedAt !== null || !wanted) return stoppedAt
+  hooks.log('player: trying again without HDR')
+  return playOnce(play, hooks, false)
+}
+
+async function playOnce(play: ExternalPlay, hooks: PlayerHooks, hdrWanted: boolean): Promise<number | null> {
   const { log } = hooks
   let fonts: OsdFonts
   try {
@@ -256,12 +266,14 @@ export async function playInMpv(play: ExternalPlay, hooks: PlayerHooks): Promise
 
   const start = play.startSeconds > 5 ? Math.floor(play.startSeconds) : 0
   const subStyle = subtitleStyleOf((await loadConfig().catch(() => undefined))?.subtitleStyle)
+  const hdr = hdrWanted ? await hdrReady(MPV, CONFIG_DIR, log) : null
   const args = [
     'run',
     // X11, not Wayland: gamescope tells apps apart by X window properties (see above).
     '--nosocket=wayland',
     '--die-with-parent',
     ...(play.readable ? [`--filesystem=${play.readable}:ro`] : []),
+    ...(hdr?.sandbox ?? []),
     MPV,
     `--config-dir=${CONFIG_DIR}`,
     `--input-ipc-server=${socket}`,
@@ -283,6 +295,7 @@ export async function playInMpv(play: ExternalPlay, hooks: PlayerHooks): Promise
     '--idle=no',
     '--hwdec=auto-safe',
     '--vo=gpu-next',
+    ...(hdr?.mpv ?? []),
     // Reads well ahead (two minutes, up to 1 GiB), so a slow stretch of the network doesn't stop the picture.
     '--cache=yes',
     '--cache-secs=120',

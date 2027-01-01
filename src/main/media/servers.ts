@@ -231,8 +231,8 @@ export async function setCover(source: string, id: string, pick: { url: string; 
   const a = await account(source)
   if (pick.provider) return mediaBrowser.chooseRemoteCover(a, id, { url: pick.url, provider: pick.provider }, await device(), version())
   // Some sites refuse to hand pictures to anything but their own pages: the search's preview will do.
-  const png = await webCover(pick.url).catch((err) => (pick.thumb && pick.thumb !== pick.url ? webCover(pick.thumb) : Promise.reject(err)))
-  await mediaBrowser.uploadCover(a, id, png, await device(), version())
+  const cover = await webCover(pick.url).catch((err) => (pick.thumb && pick.thumb !== pick.url ? webCover(pick.thumb) : Promise.reject(err)))
+  await mediaBrowser.uploadCover(a, id, cover, await device(), version())
 }
 
 /** A show's page, from its own server. */

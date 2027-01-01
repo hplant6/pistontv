@@ -175,6 +175,9 @@ const api: SteamTvApi = {
   setKeys: (keys) => ipcRenderer.invoke('settings:keys', keys),
   setSleepWarning: (on) => ipcRenderer.invoke('settings:sleepWarning', on),
   setSteamTrailers: (on) => ipcRenderer.invoke('settings:steamTrailers', on),
+  setVideoHdr: (on) => ipcRenderer.invoke('settings:videoHdr', on),
+  hdrScreen: () => ipcRenderer.invoke('hdr:screen'),
+  surround: { get: () => ipcRenderer.invoke('surround:get'), set: (on) => ipcRenderer.invoke('surround:set', on) },
   art: {
     progress: () => ipcRenderer.invoke('art:progress'),
     onProgress: (callback) => {
@@ -508,6 +511,7 @@ const api: SteamTvApi = {
     localInstall: (model) => ipcRenderer.invoke('claude:localInstall', model),
     localCancel: () => ipcRenderer.send('claude:localCancel'),
     localRemove: (model) => ipcRenderer.invoke('claude:localRemove', model),
+    setOff: (off) => ipcRenderer.invoke('claude:setOff', off),
     setAssistant: (assistant) => ipcRenderer.invoke('claude:setAssistant', assistant),
     setLook: (changes) => ipcRenderer.invoke('claude:look', changes),
     onEvent: (callback) => {

@@ -9,6 +9,8 @@ pistonTV opens apps in two ways, and that changes how they're set up:
 - **Streaming websites** (Netflix, Disney+, Prime Video, Max, Hulu, Paramount+, Peacock, Tubi and Twitch) open in Google Chrome, full screen. Each one is a Steam shortcut, so that Steam can turn your controller into a mouse and keyboard for the site.
 - **Apps of their own** (YouTube, Emby, Jellyfin, Plex, Kodi and Stremio) are real programs made for a TV. pistonTV installs them from Flathub and opens them directly, with no Steam shortcut. YouTube opens in VacuumTube, a YouTube app made for TVs.
 
+**Picture quality:** expect HD at best from the streaming websites, and often 720p, whatever your plan. Netflix, Disney+ and the like don't offer 4K or HDR in a browser on Linux, which SteamOS is. It's their copy protection, so pistonTV can't change it. For those in 4K HDR, use your TV's own apps or a streaming box. Films on your own Emby or Jellyfin server aren't limited this way: see [The Video tab](video.md).
+
 You don't need the Emby or Jellyfin app to watch your own server: pistonTV's **Video** tab plays its films and shows itself, with the controller, and videos in your own folders too. See [The Video tab](video.md). Music from your server, and anywhere else, plays in the **Music** tab: see [Music](music.md).
 
 **Files**, **Web Browser** and **Terminal** are part of pistonTV, so they need no setting up. **Piston AI** is too, but needs Claude, Codex or a model of its own: see [Piston AI](piston-ai.md).

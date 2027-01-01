@@ -105,8 +105,11 @@ function Slides({ onClose }: { onClose: () => void }) {
   const [at, setAt] = useState(0)
   const [over, setOver] = useState<Over>(null)
   const [status, setStatus] = useState<Status | null>(null)
-  const slide = SLIDES[at]
-  const last = at === SLIDES.length - 1
+  const { off } = useAssistant()
+  // Without Piston AI's own slide while it's switched off.
+  const slides = off ? SLIDES.filter((s) => s !== 'claude') : SLIDES
+  const slide = slides[at]
+  const last = at === slides.length - 1
 
   const recheck = useCallback(() => void readStatus().then(setStatus), [])
   useEffect(() => {
@@ -149,8 +152,8 @@ function Slides({ onClose }: { onClose: () => void }) {
       <div className={`dialog-backdrop onboarding${over === 'terminal' ? ' behind' : ''}`}>
         <div className="dialog-panel full-screen onboarding-panel" ref={panel} {...(over ? {} : { 'data-focus-trap': '' })}>
           <div className="onboarding-head">
-            <ol className="onboarding-dots" aria-label={`${at + 1} of ${SLIDES.length}`}>
-              {SLIDES.map((s, i) => (
+            <ol className="onboarding-dots" aria-label={`${at + 1} of ${slides.length}`}>
+              {slides.map((s, i) => (
                 <li key={s} className={`${i === at ? 'here' : ''}${status?.[s] ? ' done' : ''}`} />
               ))}
             </ol>

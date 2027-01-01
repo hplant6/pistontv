@@ -1,3 +1,4 @@
+import { outOfSight } from '../../sight'
 import * as THREE from 'three'
 import { compileScene } from '../compileScene'
 import { pacer } from '../pace'
@@ -168,7 +169,7 @@ export function startHexField(canvas: HTMLCanvasElement, color: HexFieldColor, o
   const frame = (now: number): void => {
     raf = requestAnimationFrame(frame)
     // Nothing to draw for while a game or app is in front; pick up where it left off.
-    if (document.hidden || !ready) {
+    if (outOfSight() || !ready) {
       last = null
       return
     }

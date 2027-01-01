@@ -1,4 +1,4 @@
-import { GUIDES } from '../guides'
+import { useGuides } from '../guides'
 import { OPEN_BUG_REPORT_EVENT } from './BugReportDialog'
 import { OPEN_GUIDE_EVENT } from './GuideReader'
 import { OPEN_ONBOARDING_EVENT } from './Onboarding'
@@ -6,7 +6,8 @@ import { useAssistant } from '../assistant'
 
 /** Settings → Help: the welcome tour, reporting a problem, and the guides (docs/guides). */
 export function HelpSettings() {
-  const { name: assistantName } = useAssistant()
+  const { name: assistantName, off } = useAssistant()
+  const guides = useGuides()
   return (
     <>
       <div className="settings-group">
@@ -20,7 +21,7 @@ export function HelpSettings() {
             onClick={() => window.dispatchEvent(new Event(OPEN_ONBOARDING_EVENT))}
           >
             <span className="setting-name display">Welcome tour</span>
-            <span className="setting-detail">Getting around, art, your videos and music, and {assistantName}</span>
+            <span className="setting-detail">{off ? 'Getting around, art, and your videos and music' : `Getting around, art, your videos and music, and ${assistantName}`}</span>
           </button>
           <button
             className="setting-row"
@@ -34,12 +35,12 @@ export function HelpSettings() {
           </button>
         </div>
       </div>
-      {GUIDES.length > 0 && (
+      {guides.length > 0 && (
         <div className="settings-group">
           <h3 className="settings-heading display">Guides</h3>
           <p className="settings-help">How to set up and use each part of pistonTV. Choose one to read it here.</p>
           <div className="setting-list" data-focus-memory="settings-guides">
-            {GUIDES.map((guide) => (
+            {guides.map((guide) => (
               <button
                 key={guide.file}
                 className="setting-row"

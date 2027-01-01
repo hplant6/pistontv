@@ -11,6 +11,8 @@ It runs on Claude, on Codex, or on a model of your own, and shows which under it
 
 Without Claude Code, pistonTV works as it always has: **Piston AI** says it isn't installed, and voice search and music search go by names alone.
 
+Don't want it at all? Switch off **Settings → General → Show Piston AI**. It's then hidden everywhere in pistonTV, and nothing is sent to an assistant. What you'd set up is kept, for if you switch it back on.
+
 Would you rather use a model that runs on the box itself? See [Local AI on pistonTV](local-ai.md).
 
 ## 1. Install Claude Code
@@ -174,7 +176,7 @@ Steam starts its own games, so pistonTV can't see why one of those closed. It on
 
 ### When it asks first
 
-Reading files and searching the web always go ahead. Ordinary commands and edits go ahead too: Claude Code's own safety check stops anything risky.
+Searching the web, and reading pistonTV's own code and log, go ahead without asking. Running on Claude, it always asks before it opens a web page, reads any other file, or runs a command that clearly sends something out or looks in private folders. Running on Codex, its commands can't go online without asking, and its web search can be a little behind the news. Ordinary commands and edits go ahead too: Claude Code's own safety check stops anything risky.
 
 Anything Claude Code still wants your OK for comes up on the TV under **Piston AI wants to**, with what it would do and the command or file underneath. It also asks out loud: "Can I go ahead?"
 

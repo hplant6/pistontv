@@ -54,6 +54,12 @@ async function save(saved: Saved): Promise<void> {
   await writeFile(FILE, JSON.stringify(saved, null, 2))
 }
 
+/** Whether `url` is the page already showing (a reload), whatever's after the ? or #. */
+export function samePage(url: string, showing: string): boolean {
+  const page = (address: string): string => address.replace(/[?#].*$/, '')
+  return page(url) === page(showing)
+}
+
 /** A page in the browser: windows it opens load in the same view, and it only goes to web addresses. */
 function guardPage(contents: WebContents): void {
   contents.setWindowOpenHandler(({ url }) => {

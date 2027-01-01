@@ -1,6 +1,6 @@
 import { execFile } from 'node:child_process'
 import { promisify } from 'node:util'
-import { onSteamOS } from './power'
+import { onBox } from './power'
 
 // The system volume, as Steam's own slider sets it: the default PipeWire output.
 
@@ -26,7 +26,7 @@ export function parseWpctlVolume(text: string): VolumeLevel | null {
 
 /** Raises (1) or lowers (-1) the volume one step and returns the new level, or null if it couldn't. */
 export async function stepVolume(direction: 1 | -1): Promise<VolumeLevel | null> {
-  if (!onSteamOS()) {
+  if (!onBox()) {
     pretend = Math.max(0, Math.min(100, pretend + direction * STEP))
     return { level: pretend, muted: false }
   }

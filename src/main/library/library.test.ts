@@ -2731,13 +2731,32 @@ describe('updater', () => {
     expect(signedBy(digest, signature)).toBe(false)
   })
 
+  it('offers only releases signed with their version, and takes no old file as a new one', async () => {
+    vi.resetModules()
+    vi.doMock('electron', () => ({ app: { getVersion: () => '2.0.1' } }))
+    const { checkForUpdate, signedBy, versionDigest } = await import('../updater')
+    const { createHash, generateKeyPairSync, sign } = await import('node:crypto')
+    const { privateKey, publicKey } = generateKeyPairSync('ed25519')
+    const digest = createHash('sha256').update('pistonTV 2.0.2').digest()
+    const signature = sign(null, versionDigest('v2.0.2', digest), privateKey).toString('base64')
+    expect(signedBy(versionDigest('2.0.2', digest), signature, publicKey)).toBe(true)
+    expect(signedBy(versionDigest('99.0.0', digest), signature, publicKey)).toBe(false)
+    const feed = join(await mkdtemp(join(tmpdir(), 'vaportv-update-')), 'releases.json')
+    const release = (tag_name: string, names: string[]) => ({ tag_name, assets: names.map((name) => ({ name, browser_download_url: '', size: 1 })) })
+    const old = ['vaporTV.AppImage', 'vaporTV.AppImage.sig']
+    await writeFile(feed, JSON.stringify([release('v99.0.0', old), release('v98.0.0', [...old, 'vaporTV.AppImage.version.sig'])]))
+    expect((await checkForUpdate({ updateFeed: feed }))?.version).toBe('98.0.0')
+    vi.doUnmock('electron')
+    vi.resetModules()
+  })
+
   it('gives up on a download it can no longer write, rather than waiting forever', async () => {
     const { installUpdate } = await import('../updater')
     const dir = await mkdtemp(join(tmpdir(), 'vaportv-update-'))
     const feed = join(dir, 'releases.json')
     const size = 4 * 1024 * 1024
     const asset = (name: string, bytes: number) => ({ name, browser_download_url: `https://example.test/${name}`, size: bytes })
-    await writeFile(feed, JSON.stringify([{ tag_name: 'v99.0.0', assets: [asset('vaporTV.AppImage', size), asset('vaporTV.AppImage.sig', 4)] }]))
+    await writeFile(feed, JSON.stringify([{ tag_name: 'v99.0.0', assets: [asset('vaporTV.AppImage', size), asset('vaporTV.AppImage.sig', 4), asset('vaporTV.AppImage.version.sig', 4)] }]))
     // Somewhere it can't be written (as when the disk fills), and more than a stream buffers.
     vi.stubEnv('APPIMAGE', join(dir, 'gone', 'vaporTV.AppImage'))
     vi.stubGlobal('fetch', async (url: string) => new Response(url.endsWith('.sig') ? 'AAAA' : new Uint8Array(size)))

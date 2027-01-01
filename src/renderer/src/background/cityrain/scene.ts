@@ -1,3 +1,4 @@
+import { outOfSight } from '../../sight'
 import * as THREE from 'three'
 import { compileScene } from '../compileScene'
 import { HDRLoader } from 'three/examples/jsm/loaders/HDRLoader.js'
@@ -173,7 +174,7 @@ export function startCityRain(canvas: HTMLCanvasElement, onReady: () => void, on
   const pace = pacer()
   const frame = (now: number): void => {
     raf = requestAnimationFrame(frame)
-    if (document.hidden || !ready) {
+    if (outOfSight() || !ready) {
       last = null
       return
     }

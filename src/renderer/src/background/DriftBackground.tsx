@@ -1,3 +1,4 @@
+import { outOfSight } from '../sight'
 import { useEffect, useRef } from 'react'
 import type { DriftColor, DriftSpeed } from '../../../shared/types'
 import { pacer } from './pace'
@@ -105,7 +106,7 @@ export function DriftBackground({ speed, color }: { speed: DriftSpeed; color: Dr
     const frame = (now: number): void => {
       raf = requestAnimationFrame(frame)
       // Nothing to draw for while a game or app is in front; pick up where it left off.
-      if (document.hidden) {
+      if (outOfSight()) {
         last = null
         return
       }

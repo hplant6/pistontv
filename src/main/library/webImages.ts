@@ -56,6 +56,31 @@ export function gitHubLink(url: string, bytes: Buffer): string | null {
   return new URL(text.split('/').map(encodeURIComponent).join('/').replace(/%2E%2E/g, '..'), url).href
 }
 
+const isJpeg = (bytes: Buffer): boolean => bytes[0] === 0xff && bytes[1] === 0xd8
+
+/**
+ * A picture's bytes to keep: a JPEG, or a PNG if any of it is see-through. Encoding happens on the
+ * main thread, where a 600×900 PNG takes some 70 ms and a JPEG 3: a first run saving hundreds of
+ * covers as PNGs left the whole app slow to answer.
+ */
+export function encodeCover(image: Pick<Electron.NativeImage, 'toBitmap' | 'toJPEG' | 'toPNG'>, opaque: boolean): Buffer {
+  return opaque || !seeThrough(image.toBitmap()) ? image.toJPEG(90) : image.toPNG()
+}
+
+let turn: Promise<unknown> = Promise.resolve()
+/** One at a time, with everything else that's waiting let through before each: covers arriving together held the app up together. */
+function inTurn<T>(work: () => T): Promise<T> {
+  const mine = turn.then(() => new Promise((resolve) => setImmediate(resolve))).then(work)
+  turn = mine.catch(() => undefined)
+  return mine
+}
+
+/** Whether any pixel of a bitmap (four bytes each, alpha last) isn't solid. */
+function seeThrough(bitmap: Buffer): boolean {
+  for (let i = 3; i < bitmap.length; i += 4) if (bitmap[i] < 255) return true
+  return false
+}
+
 export async function webCover(url: string, followed = false): Promise<Buffer> {
   const res = await fetch(url, {
     // Some sites refuse requests that don't look like a browser's.
@@ -73,7 +98,7 @@ export async function webCover(url: string, followed = false): Promise<Buffer> {
   const image = nativeImage.createFromBuffer(bytes)
   if (image.isEmpty()) throw new Error("pistonTV can't read that picture's format (only JPEG and PNG). Try another.")
   const { width, height } = image.getSize()
-  return coverCrop(image, width, height).toPNG()
+  return inTurn(() => encodeCover(coverCrop(image, width, height), isJpeg(bytes)))
 }
 
 /** A small preview of a picture as a data URL, for pictures from sites the page may not load (TheMovieDb's, for one). */

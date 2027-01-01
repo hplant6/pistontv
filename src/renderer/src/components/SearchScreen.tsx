@@ -159,7 +159,7 @@ function Search({
   typeFirst: boolean
   onClose: () => void
 }) {
-  const { assistant, name: assistantName } = useAssistant()
+  const { assistant, name: assistantName, off } = useAssistant()
   // Whether Claude's connected, and may see the library: looked up as search opens, waited for when it matters.
   const [claude] = useState(() => window.steamtv.claude.status().catch(() => null))
   const [connected, setConnected] = useState(false)
@@ -323,7 +323,7 @@ function Search({
     const ask = ++asked.current
     const wantsPlaylist = PLAYLIST_ASK.test(spoken)
     const needsClaude = (): void => {
-      if (wantsPlaylist) setNote(`Playlists by voice need ${assistantName} connected, and allowed to see your library`)
+      if (wantsPlaylist && !off) setNote(`Playlists by voice need ${assistantName} connected, and allowed to see your library`)
     }
     setAsking(true)
     const status = await claude

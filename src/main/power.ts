@@ -3,14 +3,25 @@ import { readFileSync } from 'node:fs'
 import { app } from 'electron'
 import type { PowerAction } from '../shared/types'
 
-/** Only act on the box itself; on a dev machine these would sleep or switch off the PC. */
-export function onSteamOS(): boolean {
+/** The systems pistonTV runs on as a box: SteamOS, and Bazzite (experimental), which has the same Gaming Mode. */
+export type BoxSystem = 'steamos' | 'bazzite'
+
+/** Which of them an /etc/os-release is; null for any other (a dev machine). */
+export function boxSystemOf(osRelease: string): BoxSystem | null {
+  const id = /^ID=["']?([\w.-]+)["']?\s*$/m.exec(osRelease)?.[1]
+  return id === 'steamos' || id === 'bazzite' ? id : null
+}
+
+export function boxSystem(): BoxSystem | null {
   try {
-    return /^ID=steamos$/m.test(readFileSync('/etc/os-release', 'utf8'))
+    return boxSystemOf(readFileSync('/etc/os-release', 'utf8'))
   } catch {
-    return false
+    return null
   }
 }
+
+/** Only act on the box itself; on a dev machine these would sleep or switch off the PC. */
+export const onBox = (): boolean => boxSystem() !== null
 
 function run(command: string, args: string[]): Promise<boolean> {
   return new Promise((resolve) => {
@@ -27,13 +38,13 @@ export async function power(action: PowerAction): Promise<boolean> {
     setTimeout(() => app.quit(), 400)
     return true
   }
-  if (!onSteamOS()) {
-    console.log(`steamtv: power ${action} ignored (not SteamOS)`)
+  if (!onBox()) {
+    console.log(`steamtv: power ${action} ignored (not SteamOS or Bazzite)`)
     return false
   }
   switch (action) {
     case 'desktop':
-      // SteamOS's own switch, as Steam's "Switch to Desktop" does.
+      // The system's own switch, as Steam's "Switch to Desktop" does (Bazzite's goes to GNOME where that's its desktop).
       return run('steamos-session-select', ['plasma'])
     case 'sleep':
       return run('systemctl', ['suspend'])
@@ -59,7 +70,7 @@ export function parseSleepBlocker(list: string): string | null {
 
 /** Something's reason for keeping the box awake, or null if nothing is. */
 export async function sleepBlocker(): Promise<string | null> {
-  if (!onSteamOS()) return null
+  if (!onBox()) return null
   const list = await new Promise<string>((resolve) =>
     execFile('systemd-inhibit', ['--list', '--no-pager', '--no-legend'], (err, stdout) => resolve(err ? '' : stdout))
   )

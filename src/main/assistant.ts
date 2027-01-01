@@ -72,6 +72,11 @@ export function assistantOf(config: { assistant?: AssistantKind } | null): Assis
   return !claudeBin() && codexBin() ? 'codex' : 'claude'
 }
 
+/** Piston AI is switched off (Settings → General): hidden everywhere, and every ask below answers as if nothing were installed. */
+export async function assistantOff(): Promise<boolean> {
+  return (await loadConfig().catch(() => null))?.assistantOff === true
+}
+
 /** The model at home that's been chosen, and where it is. */
 export async function localServer(): Promise<LocalServer | null> {
   const picked = (await loadConfig().catch(() => null))?.localModel
@@ -101,6 +106,7 @@ export function assistantSignedIn(kind: AssistantKind, bin: string): Promise<boo
 /** Whether the assistant picked is installed (a local model: chosen) and signed in (a local model needs none). */
 export async function assistantState(): Promise<{ assistant: AssistantKind; installed: boolean; signedIn: boolean }> {
   const assistant = await assistantKind()
+  if (await assistantOff()) return { assistant, installed: false, signedIn: false }
   if (assistant === 'local') {
     const installed = (await localServer()) !== null
     return { assistant, installed, signedIn: installed }
@@ -111,6 +117,7 @@ export async function assistantState(): Promise<{ assistant: AssistantKind; inst
 
 /** Whether the assistant picked is here to ask (installed: signed in or not is found out by asking). */
 export async function assistantReady(): Promise<boolean> {
+  if (await assistantOff()) return false
   const kind = await assistantKind()
   return kind === 'local' ? (await localServer()) !== null : assistantBin(kind) !== null
 }
@@ -120,6 +127,7 @@ export async function assistantReady(): Promise<boolean> {
  * cache holds) and the request. Its answer's text; null without one installed, or if it fails or takes too long.
  */
 export async function askOnce(instructionsFile: string, request: string, timeoutMs: number): Promise<string | null> {
+  if (await assistantOff()) return null
   const kind = await assistantKind()
   if (kind === 'local') return askLocal(instructionsFile, request, timeoutMs)
   const bin = assistantBin(kind)

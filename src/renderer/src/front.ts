@@ -1,4 +1,5 @@
 import { registerDiagnostics } from './diagnostics'
+import { setBehind } from './sight'
 import { trail } from './trail'
 
 // Whether pistonTV is what's on screen, for what pauses while a game or app is in front (the
@@ -21,6 +22,7 @@ let lastFromMain: { front: boolean; at: number } | null = null
 const listeners = new Set<(front: boolean) => void>()
 
 function set(next: boolean, why: string): void {
+  setBehind(!next && lastFromMain?.front === false)
   if (next === front) return
   front = next
   trail(`pistonTV ${front ? 'in front' : 'behind something'} (${why})`)

@@ -47,7 +47,7 @@ To leave your box out, switch off **Settings → General → Updates → Count t
 
 ## Claude Code
 
-Piston AI is optional. Nothing goes to Anthropic until Claude Code is installed on the box and signed in (see [Piston AI on pistonTV](piston-ai.md)). Once it is, it's used under your own Claude account and Anthropic's privacy policy, as Claude Code is on any computer.
+Piston AI is optional. To hide it everywhere and switch off everything it does, turn off **Settings → General → Show Piston AI**. Nothing goes to Anthropic until Claude Code is installed on the box and signed in (see [Piston AI on pistonTV](piston-ai.md)). Once it is, it's used under your own Claude account and Anthropic's privacy policy, as Claude Code is on any computer.
 
 Most of it happens when you ask: you talk to Piston AI, use voice search, or ask for music. Two music choices ask by themselves once you've switched them on: **A station from your likes** (as background music) and a playlist's **Keep it fresh** each ask Piston AI again about once a day.
 

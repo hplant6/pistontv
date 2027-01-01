@@ -110,6 +110,10 @@ pistonTV draws its own controls over the picture:
 
 A TV remote works too: OK plays and pauses, left and right scrub, Back stops, and a remote's play, pause, stop, rewind and fast-forward keys do what they say.
 
+**HDR (experimental):** switch on **Settings → Library → HDR** to see your own HDR films in HDR. Your TV needs HDR, and **Enable HDR** has to be on in Steam's **Settings → Display**. The first time, pistonTV downloads a small add-on for mpv. Dolby Vision films play, but not in Dolby Vision. If a film looks wrong, switch it off again and please tell us which TV and graphics chip you have.
+
+**Surround sound (experimental):** switch on **Settings → Audio → Surround sound** for 5.1 from films with DTS or Dolby sound (and from games). pistonTV decodes them itself and sends plain 5.1, so a receiver shows **PCM** or **Multichannel** rather than DTS or Dolby, and there are no Atmos or DTS:X height effects. Through a TV, a soundbar may still get stereo, depending on the TV.
+
 When you stop a server's film, pistonTV tells the server where you got to, so Continue watching (and the server's own apps) pick up from there.
 
 ## If something's wrong

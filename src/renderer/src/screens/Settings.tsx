@@ -1,5 +1,6 @@
 import { tabLabel } from '../../../shared/tabs'
 import { LibrarySettings } from '../components/LibrarySettings'
+import { SurroundSettings } from '../components/SurroundSettings'
 import { useEffect, useRef, useState, type ReactNode, useLayoutEffect } from 'react'
 import { isList, setShelf, setShelfPicture, shelfOn, type ShelfPicture, THEME_CHANGED_EVENT, useEsde, useInk, useShelfPicture, useTabLayout } from '../theme'
 import type { BackdropStyle, BackdropTime, MuseumShows, RecentsTab, ScreensaverClockSpot, ScreensaverSources, ScreensaverStyle, MusicKind, Settings as SettingsData, SteamLayout } from '../../../shared/types'
@@ -885,6 +886,8 @@ export function Settings({ onNavigate }: { onNavigate: (screen: Screen) => void 
     ),
     sounds: (
       <>
+        <SurroundSettings />
+
         <div className="settings-group">
           <h3 className="settings-heading display">Volume</h3>
           <p className="settings-help">How loud the background music and ambience play. Press A on one to pick it up, left and right to set it, then A to put it down.</p>

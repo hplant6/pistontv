@@ -1,3 +1,4 @@
+import { outOfSight } from '../sight'
 import { useEffect, useRef } from 'react'
 import type { StudioColor } from '../../../shared/types'
 import { pacer } from './pace'
@@ -79,7 +80,7 @@ export function StudioDust({ color }: { color: StudioColor }) {
     let raf = 0
     const frame = (now: number): void => {
       raf = requestAnimationFrame(frame)
-      if (document.hidden || !pace(now)) return
+      if (outOfSight() || !pace(now)) return
       const dt = last ? Math.min(0.1, (now - last) / 1000) : 0
       last = now
       const t = now / 1000

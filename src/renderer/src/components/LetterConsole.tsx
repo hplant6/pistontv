@@ -1,3 +1,4 @@
+import { outOfSight } from '../sight'
 import { useEffect, useRef } from 'react'
 import { ConsoleSpin } from '../background/ConsoleSpin'
 import { closeUp, type Frame, letterFor, REDS_FINE } from './letters'
@@ -31,7 +32,7 @@ export function LetterConsole({ tab, cols, rows, size, motion = 'sway', onReady 
     const [light, solid] = [new Float32Array(cols * rows), new Float32Array(cols * rows)]
     const tick = (now: number): void => {
       frame = requestAnimationFrame(tick)
-      if (now - last < 1000 / FPS || document.hidden) return
+      if (now - last < 1000 / FPS || outOfSight()) return
       last = now
       const model = holder.current?.querySelector<HTMLCanvasElement>('canvas.ready')
       if (!model?.width) return

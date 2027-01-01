@@ -9,6 +9,8 @@ import { PowerSettings } from './PowerMenu'
 import { toast } from './Toast'
 import { ToggleRow } from './ToggleRow'
 import { useBarAlone } from '../barAlone'
+import { setAssistantOff, useAssistant } from '../assistant'
+import { HOME_CHANGED_EVENT } from '../screens/Settings'
 import { focus } from '../input/focus'
 
 const UNITS: { id: TemperatureUnit; name: string; detail?: string }[] = [
@@ -20,6 +22,7 @@ const UNITS: { id: TemperatureUnit; name: string; detail?: string }[] = [
 /** Settings → General: where the weather is for, its units, the intro video, updates and, when the top bar has no button for it, power. */
 export function GeneralSettings() {
   const barAlone = useBarAlone()
+  const { name: assistantName, off: aiOff } = useAssistant()
   const [location, setLocation] = useState<LocationSettings | null>(null)
   const [picking, setPicking] = useState(false)
 
@@ -253,6 +256,25 @@ export function GeneralSettings() {
           />
         </OverStage>
       )}
+
+      <div className="settings-group">
+        <h3 className="settings-heading display">{assistantName}</h3>
+        <p className="settings-help">The optional AI assistant. Off, it’s hidden everywhere in pistonTV and nothing is sent to one. Everything else works the same.</p>
+        <div className="setting-list" data-focus-memory="settings-ai">
+          <ToggleRow
+            label={`Show ${assistantName}`}
+            detail={aiOff ? 'Hidden, and switched off' : 'In Apps, voice search and music'}
+            on={!aiOff}
+            onToggle={() =>
+              void setAssistantOff(!aiOff).then(
+                // Home and Apps again, with or without its tile.
+                () => window.dispatchEvent(new Event(HOME_CHANGED_EVENT)),
+                () => toast('Couldn’t save that')
+              )
+            }
+          />
+        </div>
+      </div>
 
       <div className="settings-group">
         <h3 className="settings-heading display">Updates</h3>

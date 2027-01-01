@@ -1,0 +1,16 @@
+[Unit]
+Description=Open steamtv when Gaming Mode starts
+# Bazzite's Gaming Mode is gamescope-session-plus, run with Steam alone (@steam) or with OpenGamepadUI over it
+# (@ogui-steam, its default). Its gamescope-session.target is there but isn't always started, so all three are named:
+# started twice, the script does nothing when pistonTV is already open.
+PartOf=gamescope-session.target gamescope-session-plus@steam.service gamescope-session-plus@ogui-steam.service
+After=gamescope-session-plus@steam.service gamescope-session-plus@ogui-steam.service
+
+[Service]
+Type=oneshot
+# Valve's session writes this file; Bazzite's may not (the script then uses display :0).
+EnvironmentFile=-%t/gamescope-environment
+ExecStart=%h/.local/bin/steamtv-autostart
+
+[Install]
+WantedBy=gamescope-session.target gamescope-session-plus@steam.service gamescope-session-plus@ogui-steam.service

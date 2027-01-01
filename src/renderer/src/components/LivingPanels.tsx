@@ -1,3 +1,4 @@
+import { outOfSight } from '../sight'
 import { PAPER_GRAIN } from '../textures'
 import { PANEL_LOOKS, currentTheme, useTheme, type PanelLook } from '../theme'
 import { useEffect, useRef, useState } from 'react'
@@ -378,7 +379,7 @@ function startLivingPanels(canvas: HTMLCanvasElement, panels: PanelSet[]): () =>
   const pace = pacer()
   const frame = (now: number): void => {
     raf = requestAnimationFrame(frame)
-    if (document.hidden) {
+    if (outOfSight()) {
       last = null
       return
     }

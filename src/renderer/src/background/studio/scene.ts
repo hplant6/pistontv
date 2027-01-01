@@ -1,3 +1,4 @@
+import { outOfSight } from '../../sight'
 import * as THREE from 'three'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
@@ -476,7 +477,7 @@ export function startStudio(
   const frame = (now: number): void => {
     if (still && shown && !follow && !repaint) return
     raf = requestAnimationFrame(frame)
-    if (document.hidden || !ready || !pace(now)) return
+    if (outOfSight() || !ready || !pace(now)) return
     if (still && follow) {
       const way = follow()
       const dt = last ? Math.min(0.1, (now - last) / 1000) : 0

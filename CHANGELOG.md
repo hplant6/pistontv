@@ -6,6 +6,22 @@ so write for the people using it: what's new, what's fixed. Start a version's se
 as `## <version>` (as in package.json), then `### Added`, `### Fixed` or `### Changed`
 groups of `- ` points. Collect changes under `## Unreleased` until then.
 
+## Unreleased
+
+### Added
+- **Hide Piston AI.** Don't want an AI assistant? Turn off Show Piston AI in Settings → General, and it's gone from Home, Apps, voice search, music and the welcome tour, along with its own guides, and nothing is sent to one. Everything else works the same.
+- **Bazzite, as an experiment.** The power menu, volume and TV control are switched on there, and pistonTV can open when its Gaming Mode starts. We haven't tried it on a real Bazzite box yet, so please tell us what works and what doesn't.
+- **HDR for your own films, as an experiment.** Switch it on in Settings → Library → HDR, and HDR films from your folders, Emby or Jellyfin play in HDR on an HDR TV. It doesn't do Dolby Vision, and it doesn't change Netflix and the other streaming websites.
+- **5.1 surround sound, as an experiment.** Switch it on in Settings → Audio, and DTS and Dolby soundtracks in your own films play in 5.1 on a TV or receiver that takes it, as do games, instead of being mixed down to stereo.
+
+### Changed
+- **The streaming apps guide says what picture quality to expect**: HD at best from Netflix, Disney+ and the other streaming websites, not 4K or HDR.
+- **Smoother first start.** Saving covers for a big library no longer holds the rest of pistonTV up, and each new cover takes about a sixth of the space.
+- **Backdrops and 3D models stop while a game, app or film is on screen**, leaving the graphics chip to it.
+- **Piston AI asks more.** With Claude, it asks on the TV before it opens a web page, reads a file outside pistonTV's own code and log, or runs a command that clearly sends something out. With Codex, its commands can't go online without asking, and its web search can be a little behind the news.
+- **Safer updates and downloads.** Each update is now signed with its version, so an old release can't be passed off as a new one, and the voice downloads are checked before they're used.
+- **The newest security fixes** for the web browser inside pistonTV.
+
 ## 2.0.1
 
 ### Changed

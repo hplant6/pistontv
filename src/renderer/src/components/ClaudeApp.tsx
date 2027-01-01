@@ -131,9 +131,12 @@ function firstInLog(log: HTMLElement): HTMLElement | null {
 const SOFT_MISSES = /didn['’]t hear anything|didn['’]t catch that/i
 
 export function ClaudeApp() {
+  const { off } = useAssistant()
   const [from, setFrom] = useState<HTMLElement | null>(null)
   const [question, setQuestion] = useState<string | null>(null)
   useEffect(() => {
+    // Switched off: nothing opens it (a keyboard's F6 among them).
+    if (off) return
     const onOpen = (event: Event): void => {
       setQuestion(null)
       setFrom((event as CustomEvent<HTMLElement>).detail)
@@ -149,7 +152,7 @@ export function ClaudeApp() {
       window.removeEventListener(CLAUDE_EVENT, onOpen)
       window.removeEventListener(CLAUDE_ASK_EVENT, onAsk)
     }
-  }, [])
+  }, [off])
   const close = useCallback(() => {
     setFrom((tile) => {
       // (Gone with its tab, hidden meanwhile: the screen's own place for it.)

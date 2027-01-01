@@ -2,6 +2,7 @@ import { useCallback, useState } from 'react'
 import { MusicSources } from '../music/MusicSources'
 import { Emulators, FolderPicker, GamesFolder, useConsoleStatus } from './ConsoleSetup'
 import { OverStage } from './GooglePhotos'
+import { HdrSettings } from './HdrSettings'
 import { EmbyJellyfin, VideoSources } from './VideoSources'
 
 /**
@@ -21,6 +22,7 @@ export function LibrarySettings() {
       <VideoSources inSettings />
       <MusicSources inSettings />
       <EmbyJellyfin />
+      <HdrSettings />
       <Emulators status={consoles} panels />
       {picking && (
         <OverStage>

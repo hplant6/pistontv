@@ -45,6 +45,18 @@ describe('front', () => {
     expect(seen).toEqual([false, true])
   })
 
+  it('stops the drawing only once gamescope shows something else, not for lost focus alone', async () => {
+    const box = fakeWindow(true)
+    await load()
+    const { outOfSight } = await import('./sight')
+    box.blur()
+    expect(outOfSight()).toBe(false)
+    box.front(false)
+    expect(outOfSight()).toBe(true)
+    box.focus()
+    expect(outOfSight()).toBe(false)
+  })
+
   it("doesn't believe a stale 'in front' while an app is still opening", async () => {
     const box = fakeWindow(true)
     const { isFront } = await load()

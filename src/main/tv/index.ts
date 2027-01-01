@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto'
 import type { TvPatch, TvStatus } from '../../shared/types'
 import { loadConfig, saveConfig } from '../config'
 import { ownHelper } from '../helpers'
-import { onSteamOS } from '../power'
+import { onBox } from '../power'
 import { findTvs, tvAt } from './find'
 import { hideBox, showBox } from './follow'
 import { type FoundTv, homeAddress, type TvConfig, TvError, type TvLink } from './link'
@@ -98,7 +98,7 @@ let hold: ChildProcess | null = null
 const HOLD_MS = 4000
 
 function holdSleep(): void {
-  if (hold || !onSteamOS()) return
+  if (hold || !onBox()) return
   // It runs until its input closes, so it goes with pistonTV whatever happens to pistonTV.
   const child = spawn('systemd-inhibit', ['--what=sleep', '--who=pistonTV', '--why=Turning the TV off', '--mode=delay', 'cat'], {
     stdio: ['pipe', 'ignore', 'ignore']

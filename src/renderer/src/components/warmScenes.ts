@@ -1,3 +1,4 @@
+import { outOfSight } from '../sight'
 import { useEffect } from 'react'
 import { tabOrder } from '../availableTabs'
 import { idleMs } from '../input/idle'
@@ -19,7 +20,7 @@ export function useWarmScenes(): void {
     const done = new Set<string>()
     const next = async (): Promise<void> => {
       if (stopped) return
-      if (!document.hidden && document.hasFocus() && idleMs() > QUIET_MS) {
+      if (!outOfSight() && document.hasFocus() && idleMs() > QUIET_MS) {
         const { KEEP_SYSTEMS, warmScene } = await import('./BoxStage')
         const { tvFor } = await import('./tvSet')
         const tab = tabOrder().find((t) => !done.has(t) && isList(tabLayout(t)) && tvFor(t))

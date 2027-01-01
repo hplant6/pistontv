@@ -11,19 +11,21 @@ export interface AssistantInfo {
   name: string
   /** What it runs on: "Claude", "Codex", "Local AI". */
   engine: string
+  /** Piston AI is switched off (Settings → General): nothing on screen offers it or names it. */
+  off: boolean
 }
 
 /** The program on the box, and whose it is: for "Claude Code isn't installed", "goes to Anthropic". */
 export const assistantProgram = (assistant: AssistantKind): string => (assistant === 'local' ? 'A local model' : assistant === 'codex' ? 'Codex' : 'Claude Code')
 export const assistantCompany = (assistant: AssistantKind): string => (assistant === 'local' ? 'the computer at home that runs your model' : assistant === 'codex' ? 'OpenAI' : 'Anthropic')
 
-let current: AssistantInfo = { assistant: 'claude', name: AI_NAME, engine: 'Claude' }
+let current: AssistantInfo = { assistant: 'claude', name: AI_NAME, engine: 'Claude', off: false }
 const listeners = new Set<() => void>()
 
 /** Asks again (after a change in settings), and tells everything showing the name. */
 export async function refreshAssistant(): Promise<AssistantInfo> {
   const next = { ...(await window.steamtv.claude.assistant().catch(() => current)), name: AI_NAME }
-  if (next.assistant !== current.assistant || next.engine !== current.engine) {
+  if (next.assistant !== current.assistant || next.engine !== current.engine || next.off !== current.off) {
     current = next
     for (const listener of listeners) listener()
   }
@@ -33,6 +35,12 @@ export async function refreshAssistant(): Promise<AssistantInfo> {
 /** Picks Claude, Codex or a local model for everything, then shows its name everywhere. */
 export async function setAssistant(assistant: AssistantKind): Promise<void> {
   await window.steamtv.claude.setAssistant(assistant)
+  await refreshAssistant()
+}
+
+/** Switches Piston AI off or back on, then hides or shows it everywhere. */
+export async function setAssistantOff(off: boolean): Promise<void> {
+  await window.steamtv.claude.setOff(off)
   await refreshAssistant()
 }
 

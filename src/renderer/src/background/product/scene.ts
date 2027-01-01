@@ -1,3 +1,4 @@
+import { outOfSight } from '../../sight'
 import * as THREE from 'three'
 import { compileScene } from '../compileScene'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
@@ -451,7 +452,7 @@ export function startProduct(
   const offset = new THREE.Vector3()
   const frame = (now: number): void => {
     raf = requestAnimationFrame(frame)
-    if (document.hidden || !ready) {
+    if (outOfSight() || !ready) {
       last = null
       return
     }

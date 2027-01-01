@@ -11,6 +11,7 @@
 
 import { spawn, type ChildProcess } from 'node:child_process'
 import { createWriteStream, existsSync } from 'node:fs'
+import { createHash } from 'node:crypto'
 import { chmod, mkdir, rename, rm, writeFile } from 'node:fs/promises'
 import { homedir, tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -29,6 +30,8 @@ const VOICEVOX_VERSION = '0.26.2'
 const VOICEVOX_BASE = `https://github.com/VOICEVOX/voicevox_engine/releases/download/${VOICEVOX_VERSION}`
 /** The engine comes in two parts that make one zip (a .vvpp) between them. */
 const VOICEVOX_PARTS = ['001', '002'].map((n) => `${VOICEVOX_BASE}/voicevox_engine-linux-cpu-x64-${VOICEVOX_VERSION}.${n}.vvppp`)
+/** What each part must be (its SHA-256). */
+const VOICEVOX_SUMS = ['6e0dab7401222bfae5e3189bff04d681a93f124bbbd63c5a2e617f1bffb6d265', '1ccf871abc1ccfee78b54e93648ea267b52b44f8d25def328969de852d3cad0e']
 const VOICEVOX_DIR = join(homedir(), '.local', 'share', 'steamtv', 'voicevox')
 const ENGINE = join(VOICEVOX_DIR, 'engine')
 /** Not VOICEVOX's usual 50021, so one run by hand doesn't get in the way. */
@@ -126,18 +129,21 @@ export function installVoice(): Promise<void> {
       let done = 0
       let lastSent = 0
       const out = createWriteStream(part)
-      for (const url of VOICEVOX_PARTS) {
+      for (const [i, url] of VOICEVOX_PARTS.entries()) {
+        const hash = createHash('sha256')
         log(`translator: downloading ${url}`)
         const res = await fetch(url)
         if (!res.ok || !res.body) throw new Error(`Couldn't download the Japanese voice (${res.status})`)
         for await (const chunk of Readable.fromWeb(res.body as import('node:stream/web').ReadableStream)) {
           done += (chunk as Buffer).length
+          hash.update(chunk as Buffer)
           if (!out.write(chunk)) await new Promise((resolve) => out.once('drain', resolve))
           if (done - lastSent > 8_000_000) {
             lastSent = done
             send({ type: 'installing', done, total })
           }
         }
+        if (hash.digest('hex') !== VOICEVOX_SUMS[i]) throw new Error('The Japanese voice didn’t download properly, so it wasn’t used. Try again')
       }
       await new Promise<void>((resolve, reject) => out.end((err?: Error | null) => (err ? reject(err) : resolve())))
       await rename(part, zip)
