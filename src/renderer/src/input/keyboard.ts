@@ -1,4 +1,4 @@
-import { back, holdTab, move, openSettings, toggleSound, voiceSearch, type Direction } from './focus'
+import { back, holdTab, move, openSettings, repeatDelay, setHeld, toggleSound, voiceSearch, type Direction } from './focus'
 import { COMBO_ACTS, CONTROLS_CHANGED_EVENT, ON_PRESS } from './gamepad'
 import { DEFAULT_KEYS, targetForKey, type KeyBinds } from '../../../shared/controls'
 import { nextSong, previousSong } from './songs'
@@ -64,14 +64,15 @@ let timer: ReturnType<typeof setTimeout> | undefined
 
 function stop(): void {
   held = null
+  setHeld('keyboard', false)
   clearTimeout(timer)
 }
 
 function repeat(key: string, direction: Direction, delay: number): void {
   timer = setTimeout(() => {
     if (held?.key !== key || performance.now() - held.since > MAX_REPEAT) return stop()
-    move(direction, 'keyboard')
-    repeat(key, direction, REPEAT_INTERVAL)
+    move(direction, 'keyboard', true)
+    repeat(key, direction, repeatDelay(direction, performance.now() - held.since))
   }, delay)
 }
 
@@ -97,8 +98,9 @@ export function startKeyboard(): void {
       if (event.repeat) return
       stop()
       held = { key: event.key, since: performance.now() }
+      setHeld('keyboard', true)
       move(direction, 'keyboard')
-      repeat(event.key, direction, REPEAT_DELAY)
+      repeat(event.key, direction, repeatDelay(direction, 0))
     } else if (event.key === 'Backspace' || event.key === 'BrowserBack') {
       // The remote's Back, whatever Back's key is.
       event.preventDefault()

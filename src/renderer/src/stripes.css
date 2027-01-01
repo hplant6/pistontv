@@ -241,7 +241,7 @@ li[data-on] > .ink-cover .tint-cover + img {
   opacity: 0.6;
 }
 
-/* ---- List: a band for each game (InkWheel.tsx) ---- */
+/* ---- List: a band for each game, rolling behind the one you're on (InkRoll.tsx) ---- */
 
 :root[data-skin='stripes'] .ink-names {
   mask-image: none;
@@ -249,20 +249,31 @@ li[data-on] > .ink-cover .tint-cover + img {
   background: var(--stripe-cream);
 }
 
+:root[data-skin='stripes'] .ink-list:not(.ink-empty) .list-title {
+  color: var(--stripe-ink);
+}
+
+.stripes-plate {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 397px;
+  height: 290px;
+  background: var(--stripe-cream);
+}
+
 :root[data-skin='stripes'] .ink-names li {
   color: var(--stripe-ink);
 }
 
+/* A pixel over the next, so no line shows between them. */
 .ink-names li > b {
   position: absolute;
   left: calc(var(--ink-left) * -1);
+  top: -49.5px;
   z-index: -1;
   width: 1920px;
-}
-
-.ink-names li > b > b {
-  position: absolute;
-  inset: 0;
+  height: 100px;
 }
 
 /* The tabs over the list's or the grid's top, which is drawn after them. */

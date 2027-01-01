@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import { rollRepeat } from '../components/inkRoll'
 import { play } from './sounds'
 
 export type Direction = 'up' | 'down' | 'left' | 'right'
@@ -167,7 +168,24 @@ export type InputSource = 'keyboard' | 'gamepad'
 const ECHO_WINDOW = 80
 let lastMove: { direction: Direction; source: InputSource; at: number } | null = null
 
-export function move(direction: Direction, source: InputSource): void {
+/** How long until a held direction's next step: `held` is how long it's been down. A list that rolls speeds up (inkRoll.ts). */
+export function repeatDelay(direction: Direction, held: number): number {
+  if ((direction === 'up' || direction === 'down') && document.querySelector('[data-own-directions][data-rolls]')) return rollRepeat(held)
+  return held ? 130 : 400
+}
+
+const holding = new Set<InputSource>()
+/** A direction went down on this, or was let go. */
+export const setHeld = (source: InputSource, down: boolean): void => void (down ? holding.add(source) : holding.delete(source))
+/** Whether a direction's being held. */
+export const isHeld = (): boolean => holding.size > 0
+
+let repeating = false
+/** Whether the direction just sent is a held button's, not a press. */
+export const isRepeat = (): boolean => repeating
+
+export function move(direction: Direction, source: InputSource, repeat = false): void {
+  repeating = repeat
   const now = performance.now()
   if (lastMove && lastMove.direction === direction && lastMove.source !== source && now - lastMove.at < ECHO_WINDOW) return
   lastMove = { direction, source, at: now }

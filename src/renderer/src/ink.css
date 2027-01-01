@@ -456,9 +456,9 @@
   color: var(--ink-quiet);
 }
 
-/* The names are a wheel (InkWheel.tsx), which places, sizes and colors each from its own clock. The title itself is under
-   the large one, unseen: it has the cursor, and keeps the facts' place. */
-.ink-list:not(.ink-empty) .list-title .ink-name {
+/* Signal's, Iron Dude's and Toybox's names are a wheel (InkWheel.tsx), which places and sizes each from its own clock. The
+   title itself is under the large one, unseen: it has the cursor, and keeps the facts' place. */
+.ink-list:not(.ink-empty, .rolls) .list-title .ink-name {
   visibility: hidden;
 }
 
@@ -477,6 +477,23 @@
   pointer-events: none;
   /* Rolling off either end, gone before the page's name and the foot. */
   mask-image: linear-gradient(transparent 88px, #000 116px, #000 962px, transparent 984px);
+}
+
+/* One line: a second would run into the name below. */
+.ink-list.rolls .list-facts {
+  width: max-content;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ink-list.rolls .list-facts wbr {
+  display: none;
+}
+
+/* Ink's own, and Stripes': they roll past behind the title, which is the large one (InkRoll.tsx). */
+.ink-names.rolling {
+  mask-image: linear-gradient(transparent 88px, #000 116px, #000 350px, transparent 358px, transparent 720px, #000 728px, #000 962px, transparent 984px);
 }
 
 .ink-names li {
@@ -500,7 +517,7 @@
   transition: opacity 700ms ease-out var(--ink-in);
 }
 
-:root[data-theme='ink'] .list-view:is(.moving, .with-lists, .with-filters) .list-art {
+:root[data-theme='ink'] .list-view:is(.moving:not(.stays), .with-lists, .with-filters) .list-art {
   opacity: 0;
   transition: opacity 120ms ease-out;
 }

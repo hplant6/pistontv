@@ -142,6 +142,9 @@ interface Box {
   turns?: boolean
   /** A new system's first case: kept out until it's known whether it stands before a TV (or this time's up). */
   hold?: number
+  /** How far it's faded in, after you moved through a list (away). */
+  shown?: number
+  shownAt?: number
 }
 
 /** A box for a cover: its size from the cover's proportions, its depth from the console. */
@@ -298,6 +301,8 @@ interface Props {
   hidden?: boolean
   /** Told when the TV scene comes in or goes (the list puts its turning model away while it's in). */
   onScene?: (inScene: boolean) => void
+  /** You're moving through the list: the TV and its console stay, its screen off and the game's box out of sight; each comes back for the game you stop on. */
+  away?: boolean
   /** The video board on its own (Game art: Video or Screenshot): larger, in the middle of the art's place. */
   soloBoard?: boolean
   /** An arcade game's logo (ES-DE's marquee), lit in its cabinet's sign; none, the board's logo. */
@@ -333,7 +338,7 @@ const INSIDE_WIDTH_COMPACT = 0.9
 const INSIDE_FLOOR = -0.574
 /** Alone: the middle of the space beside the list. */
 const ALONE_X = 0.05
-/** Fading in beside its case (ms). */
+/** Fading in (ms): beside its case, or the box of the game you stopped on. */
 const INSIDE_MS = 320
 /**
  * A disc or floppy `shown` (0 to 1) of the way in: over its case, by a constant blend, so its opaque materials needn't
@@ -737,18 +742,19 @@ interface Live {
   /** The TV its scene is round; null: the case (and board) alone. */
   tv: TvKind | null
   hidden: boolean
+  away: boolean
   compact?: boolean
   /** What came in the box, where its system has one. */
   inside: Inside | null
 }
 
-function liveOf({ platform, year, media = null, hidden = false, soloBoard = false, onScene, marquee, noConsole = false, stickers = true, tvScene = false, compact = false, inside }: Props): Live {
+function liveOf({ platform, year, media = null, hidden = false, soloBoard = false, onScene, marquee, noConsole = false, stickers = true, tvScene = false, compact = false, away = false, inside }: Props): Live {
   // The TV scene whether or not the game has a clip (yet), its screenshot or a dark screen instead, where the art asks for it
   // (tvScene) and always for the arcade cabinets: the old case-and-board scene never shows between games (Henry 2026-12-13).
   const shownInside = inside && hasMedium(platform) ? inside : null
   // (A LaserDisc's disc too, asked for: not its cabinet.)
   const era = soloBoard || shownInside ? null : tvFor(platform, year)
-  return { stickers, noConsole, marquee, onScene, solo: soloBoard, platform, year, tv: era && (media || tvScene || NO_CASE.has(era)) ? era : null, hidden, compact, inside: shownInside }
+  return { stickers, noConsole, marquee, onScene, solo: soloBoard, platform, year, tv: era && (media || tvScene || NO_CASE.has(era)) ? era : null, hidden, away, compact, inside: shownInside }
 }
 
 interface Stage {
@@ -817,7 +823,7 @@ function freeFromGpu(object: THREE.Object3D): void {
 }
 
 function BoxCanvas(props: Props) {
-  const { cover, blankCase = false, title = '', platform, media = null, hidden = false, soloBoard = false, stickers = true } = props
+  const { cover, blankCase = false, title = '', platform, media = null, hidden = false, away = false, soloBoard = false, stickers = true } = props
   const host = useRef<HTMLDivElement>(null)
   const stage = useRef<Stage | null>(null)
   const live = liveOf(props)
@@ -843,8 +849,8 @@ function BoxCanvas(props: Props) {
     stage.current!.show(cover, platform, title, blankCase)
   }, [cover, platform, title, blankCase, stickers, props.inside?.layout, props.inside?.picture, props.inside?.ready, props.inside?.cameOn])
   useEffect(() => {
-    stage.current!.showMedia(media)
-  }, [media])
+    stage.current!.showMedia(away ? null : media)
+  }, [media, away])
   // The art choice changed: drawn again (a still alone doesn't redraw by itself).
   useEffect(() => {
     stage.current!.redraw()
@@ -854,7 +860,7 @@ function BoxCanvas(props: Props) {
 }
 
 function makeStage(): Stage {
-  let live: Live = { stickers: true, noConsole: false, solo: false, platform: '', tv: null, hidden: false, inside: null }
+  let live: Live = { stickers: true, noConsole: false, solo: false, platform: '', tv: null, hidden: false, away: false, inside: null }
   const canvas = document.createElement('canvas')
   canvas.className = 'list-box'
   canvas.setAttribute('aria-hidden', 'true')
@@ -978,6 +984,8 @@ function makeStage(): Stage {
   }
   const boxes: Box[] = []
   let wanted = ''
+  /** You moved since the box was asked for: the next fades in, and the last game's isn't kept for it. */
+  let moved = false
   let dirty = true
 
   // The keep cases' reflections: a soft studio room, made the first time one's shown.
@@ -1204,6 +1212,7 @@ function makeStage(): Stage {
     const id = `${url ?? ''}|${console}|${title}|${blank}|${live.stickers}|${inside?.layout ?? ''}|${inside?.layout === 'alone' ? `${inside.ready}|${inside.picture ?? ''}|${inside.cameOn ?? ''}` : ''}`
     if (id === wanted) return putInside()
     wanted = id
+    const fades = moved
     // One board at a time (fading ones overlapped and showed through each other when moving
     // fast): the shown one stays until the new cover's ready, then they swap at once, as Alpha's
     // instant fade. No cover: none.
@@ -1220,6 +1229,7 @@ function makeStage(): Stage {
       if (next) {
         next.id = id
         next.game = { platform: console, title, cover: url }
+        if (fades && !calm.matches) next.shown = 0
         if (live.inside?.layout === 'beside') layBeside(next, console, !!live.compact)
         // Its system has a TV and a clip may be coming: wait for it, so the case doesn't show in the poster
         // layout and then move (Henry).
@@ -1247,7 +1257,8 @@ function makeStage(): Stage {
     // Another system: the last one's case goes at once, not when the new cover's in (Henry: the previous scene
     // showed first); what's seen of it is its picture, dissolving (changeScene). Scrolling one list keeps the old case until the new one's ready.
     const fresh = console !== shownConsole
-    if (fresh) clear()
+    if (fresh || moved) clear()
+    moved = false
     shownConsole = console
     if (inside?.layout === 'alone' && hasMedium(console)) {
       if (!inside.ready) return
@@ -1645,7 +1656,15 @@ function makeStage(): Stage {
         mesh.traverse((o) => (o.castShadow = true))
         box.group.userData.casts = true
       }
-      if (moving) animating = true
+      if (live.away) box.group.visible = false
+      else if (box.shown !== undefined && box.shown < 1 && box.group.visible) {
+        // By the frames drawn, as its disc's.
+        const step = Math.min(40, now - (box.shownAt ?? now))
+        box.shownAt = now
+        box.shown = Math.min(1, box.shown + step / INSIDE_MS)
+        for (const part of [mesh, shadow]) fadeInside(part, Math.max(0.004, box.shown * box.shown * (3 - 2 * box.shown)))
+      }
+      if (moving && !live.away) animating = true
     }
     if (fade) {
       drawFade(now)
@@ -1918,7 +1937,11 @@ function makeStage(): Stage {
     last,
     set: (next) => {
       if (next.platform !== live.platform) changeScene()
-      if (next.compact !== live.compact) dirty = true
+      if (next.compact !== live.compact || next.away !== live.away) dirty = true
+      if (next.away && !live.away) {
+        moved = true
+        if (!calm.matches) for (const box of boxes) Object.assign(box, { shown: 0, shownAt: undefined })
+      }
       live = next
     },
     show,

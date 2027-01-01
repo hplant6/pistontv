@@ -231,10 +231,10 @@ export interface StripesOptions {
   /** How fast the list's stripes roll, and how soon the console and box come in. */
   pace: 'quick' | 'calm'
 }
-export const STRIPES_DEFAULT: StripesOptions = { covers: 'tinted', pace: 'quick', hideTabs: true }
+export const STRIPES_DEFAULT: StripesOptions = { covers: 'tinted', pace: 'calm', hideTabs: true }
 export const STRIPES_LAYOUT = 'grid'
 export function stripesOptions(saved: Partial<StripesOptions> | undefined): StripesOptions {
-  return { covers: saved?.covers === 'own' ? 'own' : 'tinted', pace: saved?.pace === 'calm' ? 'calm' : 'quick', hideTabs: saved?.hideTabs !== false }
+  return { covers: saved?.covers === 'own' ? 'own' : 'tinted', pace: saved?.pace === 'quick' ? 'quick' : 'calm', hideTabs: saved?.hideTabs !== false }
 }
 
 /** Slate's options from what's saved: anything missing or no longer offered takes the default. */

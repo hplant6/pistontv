@@ -1,4 +1,4 @@
-// The Ink list's motion (InkWheel.tsx), as sums: where the wheel is, and how a name looks so far from its middle.
+// The motion of Signal's, Iron Dude's and Toybox's lists (InkWheel.tsx), as sums: where the wheel is, and how a name looks so far from its middle.
 
 export interface Wheel {
   /** Where along the list the middle is: a whole number at rest. */
@@ -40,18 +40,6 @@ export interface Rows {
 const ROWS: Rows = { middle: MIDDLE, above: ABOVE, below: BELOW, row: ROW, through: THROUGH }
 /** Toybox's, a block round each name. */
 export const TOY_ROWS: Rows = { middle: 540, above: 402, below: 678, row: 94, through: 170 }
-
-/** Stripes': bands the whole width, touching, between a strip at the head and one at the foot. The one you're on has room for its facts. */
-export const BAND = { small: 99, big: 290 }
-export const BAND_ROWS: Rows = { middle: 542, above: 347.5, below: 736.5, row: 99, through: 210 }
-/** How far over the middle of its band a large name is, for the facts under it. */
-export const BAND_LIFT = 28
-
-/** Where each band starts and ends: half way over any gap or overlap with the next, so they always touch. */
-export function bandEdges(places: number[], talls: number[]): { top: number; bottom: number }[] {
-  const between = (i: number): number => (places[i] + talls[i] / 2 + places[i + 1] - talls[i + 1] / 2) / 2
-  return places.map((place, i) => ({ top: i ? between(i - 1) : place - talls[i] / 2, bottom: i < places.length - 1 ? between(i) : place + talls[i] / 2 }))
-}
 
 /** A name's middle, `d` rows from the wheel's: even rows, running quicker through the wider gap round the large name with no jolt between. */
 export function placeAt(d: number, { middle, above, below, row, through }: Rows = ROWS): number {

@@ -9,6 +9,7 @@ groups of `- ` points. Collect changes under `## Unreleased` until then.
 ## Unreleased
 
 ### Changed
+- **Lists in Ink and Stripes move like Apex, our ES-DE theme.** The names roll past behind the big one, which changes at once. Hold up or down to speed up. The TV and console stay while you move, and the next game's box and picture come in when you stop.
 - **What you're on is easier to see.** Rows and most text buttons now fill with your theme's color instead of getting an outline, in Settings, Customize, lists, Files, the translator and Piston AI.
 - **The chosen sort in Music is filled in**, so it stands out from the others.
 

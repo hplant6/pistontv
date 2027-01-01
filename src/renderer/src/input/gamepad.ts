@@ -1,5 +1,5 @@
 import { toggleMusicBar } from './songs'
-import { holdTab, activate, back, controlsGuide, JUMP_EVENT, favorite, gameMenu, move, openSettings, playlist, sideBar, switchTab, toggleSound, voiceSearch, type Direction } from './focus'
+import { holdTab, activate, back, controlsGuide, JUMP_EVENT, favorite, gameMenu, move, openSettings, playlist, repeatDelay, setHeld, sideBar, switchTab, toggleSound, voiceSearch, type Direction } from './focus'
 import { keepAwake, noteActivity, noteInput } from './idle'
 import { ASSIGNABLE_BUTTONS, comboButtons, CONTROL_ACTIONS, CONTROL_COMBOS, DEFAULT_COMBOS, DEFAULT_CONTROLS, type Combos, type ControlAction, type ControlCombo, type Controls } from '../../../shared/controls'
 import { registerDiagnostics } from '../diagnostics'
@@ -36,6 +36,7 @@ let capture: {
 const CAPTURE_TIMEOUT_MS = 6000
 let held: Direction | null = null
 let nextRepeat = 0
+let heldSince = 0
 let jumpHeld: Direction | null = null
 let nextJump = 0
 let anyDown = false
@@ -271,20 +272,23 @@ function poll(now: number): void {
   if (newPress && !direction) window.steamtv.logInput(`gamepad press: ${describePads()}`)
   if (anyInput && noteInput(newPress, direction)) {
     held = null
+    setHeld('gamepad', false)
     waitForRelease = true
     return
   }
 
   if (direction !== held) {
     held = direction
+    setHeld('gamepad', !!direction)
     if (direction) {
       window.steamtv.logInput(`gamepad ${direction}: ${describePads()}`)
+      heldSince = now
       move(direction, 'gamepad')
-      nextRepeat = now + REPEAT_DELAY
+      nextRepeat = now + repeatDelay(direction, 0)
     }
   } else if (direction && now >= nextRepeat) {
-    move(direction, 'gamepad')
-    nextRepeat = now + REPEAT_INTERVAL
+    move(direction, 'gamepad', true)
+    nextRepeat = now + repeatDelay(direction, now - heldSince)
   }
 
   // The right stick: jumps through a long list (List and Cover grid: a page up or down, the previous or next letter),

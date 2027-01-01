@@ -1,6 +1,8 @@
-import { type CSSProperties, type ReactNode, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { type ComponentProps, type CSSProperties, type ReactNode, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { systemColor } from '../../../shared/systemColors'
 import { InkName, lettersOf } from '../components/InkName'
+import { InkRoll } from '../components/InkRoll'
+import { REST_MS } from '../components/inkRoll'
 import { InkWheel } from '../components/InkWheel'
 import { InkGrid, InkRows } from '../components/InkGrid'
 import { coverShape, inkCells, listShape } from '../components/inkShape'
@@ -13,7 +15,7 @@ import { openMedia } from '../components/MediaPoster'
 import { ButtonIcon, DpadIcon, useControllerFamily } from '../components/ButtonIcon'
 import type { ToolbarMenu } from '../components/LibraryToolbar'
 import { initialOf, letterJump } from './listJump'
-import { type Direction, focus, JUMP_EVENT, OWN_DIRECTION_EVENT, SIDE_BAR_EVENT, TRAP_SIDE_BAR_EVENT, useTrapClose } from '../input/focus'
+import { type Direction, focus, isHeld, isRepeat, JUMP_EVENT, OWN_DIRECTION_EVENT, SIDE_BAR_EVENT, TRAP_SIDE_BAR_EVENT, useTrapClose } from '../input/focus'
 import { play } from '../input/sounds'
 import { openGame } from '../launch'
 import { type BoardMedia, BoxStage, type Inside, preloadCovers } from '../components/BoxStage'
@@ -208,6 +210,8 @@ export function ListView<T extends Entry>({ placeKey, tab, items, logo, consoleN
   const projecting = useRef<string | null>(null)
   // Ink: the machine's away while the cursor's moving, and comes in once it stops. The name's always large.
   const ink = useInk()
+  // Ink's own list and Stripes' move as Apex does (InkRoll.tsx): the console and its TV stay, only the game's box and picture go.
+  const rolls = !!ink && !grid && !ink.signal && !ink.iron && !ink.toy
   // Its Cover grid: as many covers across as their shape leaves room for.
   const inkGrid = useMemo(() => (ink && grid && !rows ? inkCells(listShape(items.map((i) => shapeOf(i, tab)))) : null), [!!ink, grid, !rows, items, tab])
   // Iron Dude's is a wall, as many across as fit round you.
@@ -217,9 +221,15 @@ export function ListView<T extends Entry>({ placeKey, tab, items, logo, consoleN
   const [restedOn, setRestedOn] = useState<string | null>(null)
   useEffect(() => {
     if (!ink) return
-    const timer = setTimeout(() => setRestedOn(here), ink.pace === 'calm' ? 650 : 280)
+    let timer: ReturnType<typeof setTimeout>
+    // Not with the button still down: the next game would come round before this one's box was in.
+    const rest = (): void => {
+      if (rolls && isHeld()) timer = setTimeout(rest, 50)
+      else setRestedOn(here)
+    }
+    timer = setTimeout(rest, rolls ? REST_MS[ink.pace] : ink.pace === 'calm' ? 650 : 280)
     return () => clearTimeout(timer)
-  }, [here, ink?.pace])
+  }, [here, ink?.pace, rolls])
   const moving = !!ink && !!item && restedOn !== here
   const system = ink?.color === 'system' ? (systemColor(tab) ?? systemColor(platformOf(item) ?? selected.attrs['data-more-tab'])) : undefined
   useInkColor('item', system && ink?.stripes ? vivid(system) : system)
@@ -323,6 +333,7 @@ export function ListView<T extends Entry>({ placeKey, tab, items, logo, consoleN
           play('move')
           return onList(next.id)
         }
+        if (rolls && isRepeat() && direction === 'up' && at === 0) return
         if (!between && (rows || step > 0 || at > 0)) return move(Math.max(0, Math.min(items.length - 1, at + step)))
         if (direction !== 'up') return
         const bar = document.querySelector<HTMLElement>('.nav .nav-tab.active')
@@ -347,6 +358,8 @@ export function ListView<T extends Entry>({ placeKey, tab, items, logo, consoleN
       // No filters (More): right does nothing, rather than bring out an empty panel.
       if (direction === 'right') return menus.length ? openPanel('filters') : undefined
       const step = direction === 'down' ? 1 : -1
+      // Held, it stops at the list's ends; a press of its own goes on from there.
+      if (rolls && isRepeat() && (step > 0 ? at >= items.length - 1 : at === 0)) return
       if (direction === 'up' && (at === 0 || grid)) {
         // The list before this one, at its last entry; from the first list, the top bar.
         if (goOn(-1)) return
@@ -365,7 +378,7 @@ export function ListView<T extends Entry>({ placeKey, tab, items, logo, consoleN
     }
     window.addEventListener(OWN_DIRECTION_EVENT, onDirection)
     return () => window.removeEventListener(OWN_DIRECTION_EVENT, onDirection)
-  }, [owning, at, items.length, menus.length, grid, cols, wall, rows, list, lists, placeKey])
+  }, [owning, at, items.length, menus.length, grid, cols, wall, rows, rolls, list, lists, placeKey])
 
   // The right stick, while the list has the cursor (Henry 2026-12-13: long lists): up/down a page, left/right a letter.
   useEffect(() => {
@@ -521,7 +534,7 @@ export function ListView<T extends Entry>({ placeKey, tab, items, logo, consoleN
   const favorites = items.filter((i) => i.favorite).length
   const place = lists.find((l) => l.id === list)?.name
   return (
-    <div className={`list-view${ink && !grid ? ' ink-list' : ''}${moving ? ' moving' : ''}${grid ? ' list-grid' : ''}${rows ? ' list-rows' : ''}${panel ? ` with-${panel}` : ''}`} {...(owning ? { 'data-own-directions': '' } : {})}>
+    <div className={`list-view${ink && !grid ? ' ink-list' : ''}${moving ? ' moving' : ''}${rolls ? ' rolls' : ''}${rolls && !art ? ' stays' : ''}${grid ? ' list-grid' : ''}${rows ? ' list-rows' : ''}${panel ? ` with-${panel}` : ''}`} {...(owning ? { 'data-own-directions': '' } : {})} {...(rolls ? { 'data-rolls': '' } : {})}>
       {backdrop?.(item)}
       {ink?.stripes && grid && <div className="stripes-page" aria-hidden="true" />}
       {signal && !grid && !art && <SignalArt url={dotArt} own={signal.art === 'color'} />}
@@ -595,7 +608,7 @@ export function ListView<T extends Entry>({ placeKey, tab, items, logo, consoleN
             keyOf={keyOf}
             coverOf={coverOf}
           />
-        ) : wall && (iron || toy) ? <><IronWall items={items} at={at} wall={wall} keyOf={keyOf} coverOf={coverOf} pace={(iron ?? toy)!.pace} table={!!toy} />{toy && ink && <ToyRibbon name={item.title} ink={ink} facts={projected.facts} rating={projected.readout?.dial?.value} favorite={!!item.favorite} />}</> : inkGrid ? <InkGrid items={items} at={at} cells={inkGrid} keyOf={keyOf} coverOf={coverOf} /> : rows ? <CoverRows rows={rows} list={list} at={at} keyOf={keyOf} coverOf={coverOf} /> : grid ? <CoverGrid items={items} at={at} keyOf={keyOf} coverOf={coverOf} /> : ink ? <InkWheel items={items} at={at} keyOf={keyOf} colorOf={(entry) => (ink.color === 'system' && (systemColor(tab) ?? systemColor(platformOf(entry)))) || '#ffffff'} width={inkWidth} most={INK_MOST} ink={ink} /> : (
+        ) : wall && (iron || toy) ? <><IronWall items={items} at={at} wall={wall} keyOf={keyOf} coverOf={coverOf} pace={(iron ?? toy)!.pace} table={!!toy} />{toy && ink && <ToyRibbon name={item.title} ink={ink} facts={projected.facts} rating={projected.readout?.dial?.value} favorite={!!item.favorite} />}</> : inkGrid ? <InkGrid items={items} at={at} cells={inkGrid} keyOf={keyOf} coverOf={coverOf} /> : rows ? <CoverRows rows={rows} list={list} at={at} keyOf={keyOf} coverOf={coverOf} /> : grid ? <CoverGrid items={items} at={at} keyOf={keyOf} coverOf={coverOf} /> : rolls ? <InkRoll items={items} at={at} keyOf={keyOf} width={inkWidth} ink={ink} /> : ink ? <InkWheel items={items} at={at} keyOf={keyOf} width={inkWidth} most={INK_MOST} ink={ink} /> : (
         <ol className="list-names" aria-label="Next">
           {near.map((next, n) => {
             const d = from + n - at
@@ -655,13 +668,13 @@ export function ListView<T extends Entry>({ placeKey, tab, items, logo, consoleN
       )}
       {/* The box and the video board, floating in 3D (BoxStage): put away while a panel's out. */}
       {inkArt && <div className="list-art">
-        <Still when={moving}>{art ? art(item, !!panel) : (
-          <BoxStage cover={selected.cover} blankCase={selected.blankCase} title={item?.title} platform={selected.caseKind} year={selected.year} marquee={selected.marquee} noConsole={selected.noConsole} stickers={stickers} media={selected.media} soloBoard={selected.soloBoard} tvScene={selected.tvScene} inside={selected.inside}
+        {art ? <Still when={moving}>{art(item, !!panel)}</Still> : (
+          <StillStage moving={moving} stays={rolls} cover={selected.cover} blankCase={selected.blankCase} title={item?.title} platform={selected.caseKind} year={selected.year} marquee={selected.marquee} noConsole={selected.noConsole} stickers={stickers} media={selected.media} soloBoard={selected.soloBoard} tvScene={selected.tvScene} inside={selected.inside}
             hidden={!!panel}
             compact={grid}
             onScene={setInScene}
           />
-        )}</Still>
+        )}
       </div>}
       {side}
     </div>
@@ -674,6 +687,13 @@ function Still({ when, children }: { when: boolean; children: ReactNode }) {
   const was = useRef(children)
   if (!when) was.current = children
   return <>{was.current}</>
+}
+
+/** The same for the scene; where it `stays`, it's told you're moving, to put the game's own things away. */
+function StillStage({ moving, stays, ...props }: { moving: boolean; stays: boolean } & ComponentProps<typeof BoxStage>) {
+  const was = useRef(props)
+  if (!moving) was.current = props
+  return <BoxStage {...was.current} away={moving && stays} />
 }
 
 /** The tallest a name gets in Ink's list, leaving room for four more above and below. */

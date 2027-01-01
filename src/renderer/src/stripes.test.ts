@@ -2,7 +2,6 @@ import { readFileSync } from 'node:fs'
 import { expect, it } from 'vitest'
 import { SYSTEM_COLORS } from '../../shared/systemColors'
 import { inkOptions, stripesOptions } from '../../shared/theme'
-import { BAND, BAND_ROWS, bandEdges } from './components/inkWheel'
 import { contrast, headerColor, STRIPE_CREAM, STRIPE_INK, STRIPES, stripeAt, tintAt, vivid, wordsOn } from './stripes'
 
 it('has stripes ink is easy to read on', () => {
@@ -30,14 +29,6 @@ it('makes a pale color vivid, and leaves a grey', () => {
   expect(vivid('#0000ff')).toBe('#0000ff')
   expect(vivid('#dfe3e8')).toBe('#dfe3e8')
   expect(vivid('#7d86ff')).toBe('#4754ff')
-})
-
-it('has bands that always touch, whatever their places', () => {
-  const edges = bandEdges([100, 260, 700, 790], [99, 99, 290, 99])
-  for (let i = 1; i < edges.length; i++) expect(edges[i].top).toBe(edges[i - 1].bottom)
-  // At rest the middle one fills its room exactly.
-  const rest = bandEdges([BAND_ROWS.above, BAND_ROWS.middle, BAND_ROWS.below], [BAND.small, BAND.big, BAND.small])
-  expect(rest[1]).toEqual({ top: 397, bottom: 687 })
 })
 
 it("gives a card's own color (stripes.css) the same order as the covers drawn on it", () => {
