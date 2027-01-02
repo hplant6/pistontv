@@ -6,7 +6,7 @@ so write for the people using it: what's new, what's fixed. Start a version's se
 as `## <version>` (as in package.json), then `### Added`, `### Fixed` or `### Changed`
 groups of `- ` points. Collect changes under `## Unreleased` until then.
 
-## Unreleased
+## 2.0.4
 
 ### Added
 - **Passthrough for DTS and Dolby, as an experiment.** Switch it on in Settings → Audio, and the sound in your own films goes to your receiver, soundbar or TV untouched, so it does the decoding. It lists the formats yours takes. Use the TV or receiver's remote for the volume while a film plays. Thanks to slaapliedje, who worked out and shared what was blocking this on SteamOS.
