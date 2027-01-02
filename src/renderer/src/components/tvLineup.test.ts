@@ -18,4 +18,9 @@ describe('eraOf', () => {
     expect(eraOf('gameboy')).toBe('gameboy')
     expect(eraOf('flat')).toBe('flat')
   })
+
+  it("keeps Commodore's monitor for the Commodore 64: an 80s set, never dealt", () => {
+    expect(eraOf('c1701')).toBe('crt80')
+    expect(Object.values(LINEUPS).flat()).not.toContain('c1701')
+  })
 })

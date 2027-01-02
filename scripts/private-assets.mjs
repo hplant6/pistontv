@@ -217,6 +217,7 @@ const ASSETS = [
   { from: 'models/tvs/tv-emer.glb', to: 'tv-emer.vtm', name: "Emerson's VCT120, its tape door shut model", keepAttributes: true, textureSize: 2048 },
   { from: 'models/tvs/tv-mxw.glb', to: 'tv-mxw.vtm', name: "Bang & Olufsen's BeoVision MX 7000, in white model", keepAttributes: true, textureSize: 2048 },
   { from: 'models/tvs/tv-xbr2n.glb', to: 'tv-xbr2n.vtm', name: "Sony's Trinitron XBR2, KV-32XBR100 model", keepAttributes: true, textureSize: 2048 },
+  { from: 'models/tvs/tv-c1701.glb', to: 'tv-c1701.vtm', name: "Commodore's 1701 monitor model", keepAttributes: true },
   { from: 'models/tvs/tv-g13w.glb', to: 'tv-g13w.vtm', name: "Panasonic's CT-20G13W model", keepAttributes: true, textureSize: 2048 },
   { from: 'models/tvs/tv-m939.glb', to: 'tv-m939.vtm', name: "Panasonic's PV-M939 Road Show model", keepAttributes: true, textureSize: 2048 },
   { from: 'models/tvs/tv-zen.glb', to: 'tv-zen.vtm', name: "Zenith's clear green H13E05LG model", keepAttributes: true, textureSize: 2048 },

@@ -3,7 +3,7 @@
 // each with its front 0.215 before its origin. Five sets to a decade.
 import type { Spec } from './tvSet'
 
-export type LineupTv = 'cons' | 'trin' | 'vsph' | 'cube' | 'fami' | 'prof' | 'pye' | 'emer' | 'mxw' | 'xbr2n' | 'm939' | 'g13w' | 'zen' | 'la60' | 'iart' | 'mdtr' | 'wega' | 'vt60' | 'insig' | 'aquos' | 'xel' | 'c8000' | 'lgoled' | 'frme' | 'x900' | 'vzio' | 'lgc1' | 'lgr' | 'r95h' | 'tcl6'
+export type LineupTv = 'cons' | 'trin' | 'vsph' | 'cube' | 'fami' | 'prof' | 'pye' | 'emer' | 'c1701' | 'mxw' | 'xbr2n' | 'm939' | 'g13w' | 'zen' | 'la60' | 'iart' | 'mdtr' | 'wega' | 'vt60' | 'insig' | 'aquos' | 'xel' | 'c8000' | 'lgoled' | 'frme' | 'x900' | 'vzio' | 'lgc1' | 'lgr' | 'r95h' | 'tcl6'
 
 const set = (id: string, width: number, height: number, [x, y, w, h, z]: number[], picture: Spec['picture'], tone = 0.55): Spec & { height: number } => ({
   url: `private/tv-${id}.vtm`,
@@ -51,6 +51,8 @@ export const LINEUP_SPECS: Record<LineupTv, Spec & { height: number }> = {
   pye: { ...set('pye', 0.2498, 0.3065, [0, 0.1365, 0.184, 0.138, 0.178], 'surface', PALE), ...smoked('Pye smoked glass') },
   // Emerson's VCT120, its tape door shut.
   emer: set('emer', 0.282, 0.351, [0, 0.236, 0.203, 0.154, 0.164], 'surface'),
+  // Commodore's own monitor, the 1701 (1983): the Commodore 64's alone (tvSet's ERA), never dealt to another.
+  c1701: set('c1701', 0.3732, 0.3634, [0, 0.21, 0.286, 0.22, 0.183], 'surface', 1),
   // The 90s.
   // Bang & Olufsen's BeoVision MX 7000, in white.
   mxw: { ...set('mxw', 0.65, 0.675, [0, 0.392, 0.528, 0.396, 0.169], 'surface', PALE), ...smoked('MX contrast screen') },
@@ -121,7 +123,7 @@ export const LINEUPS = {
 type Era = keyof typeof LINEUPS
 export const isEra = (kind: string): kind is Era => kind in LINEUPS
 
-const ERA_OF = new Map<string, Era>(Object.entries(LINEUPS).flatMap(([era, sets]) => sets.map((s): [string, Era] => [s, era as Era])))
+const ERA_OF = new Map<string, Era>([...Object.entries(LINEUPS).flatMap(([era, sets]) => sets.map((s): [string, Era] => [s, era as Era])), ['c1701', 'crt80']])
 /** The kind whose place on the stage a set takes: its era's, or its own. */
 export const eraOf = <K extends string>(kind: K): Exclude<K, LineupTv> | Era => (ERA_OF.get(kind) ?? kind) as Exclude<K, LineupTv> | Era
 
