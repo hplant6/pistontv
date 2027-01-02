@@ -6,6 +6,11 @@ so write for the people using it: what's new, what's fixed. Start a version's se
 as `## <version>` (as in package.json), then `### Added`, `### Fixed` or `### Changed`
 groups of `- ` points. Collect changes under `## Unreleased` until then.
 
+## Unreleased
+
+### Fixed
+- **Your controller works in Plex.** In Gaming Mode, Plex didn't recognize the controller as Steam presents it and ignored every button. pistonTV now gives Plex a button map for it: the D-pad or left stick moves, A chooses, B goes back, X plays or pauses, and the bumpers skip back and forward. If Plex is open, close it and open it again from pistonTV.
+
 ## 2.0.4
 
 ### Added

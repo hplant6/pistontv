@@ -59,7 +59,8 @@ const RECIPES: Record<string, Recipe> = {
   // keyboard layout (arrows, Enter, Escape) is what drives it.
   emby: { kind: 'flatpak', flatpak: 'media.emby.EmbyTheater', program: 'Emby Theater' },
   jellyfin: { kind: 'flatpak', flatpak: 'org.jellyfin.JellyfinDesktop', program: 'Jellyfin Desktop', args: ['--tv', '--fullscreen'], controller: true },
-  // Plex's TV app (the 10-foot one); its sandbox already sees controllers.
+  // Plex's TV app (the 10-foot one); its sandbox already sees controllers,
+  // and plexController.ts gives it a button map for Steam's.
   plex: { kind: 'flatpak', flatpak: 'tv.plex.PlexHTPC', program: 'Plex HTPC' },
   // Kodi, for an Emby library through its Emby add-on (Emby Theater can't show its
   // playback controls in Gaming Mode). Its sandbox already sees controllers.

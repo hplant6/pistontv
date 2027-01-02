@@ -69,6 +69,7 @@ import { loadPs3Games, rpcs3Args } from './library/ps3Tab'
 import { loadSwitchGames } from './library/switchTab'
 import { loadXbox360Games, xeniaCommand } from './library/xbox360Tab'
 import { directCommand } from './appSetup'
+import { ensurePlexController } from './plexController'
 import { customApps } from './customApps'
 import { childObject, childString, parseBinaryVdf, type VdfObject } from './library/vdf'
 import { coreLaunch } from './library/gameOptions'
@@ -1110,6 +1111,7 @@ export async function launch(config: Config, kind: LaunchKind, id: string, name?
   if (id.startsWith('arcade:')) return launchArcade(config, id)
   // An app opened directly before (from Recents) opens the same way.
   if (id.startsWith('app:')) return launch(config, 'app', id.slice(4), name)
+  if (kind === 'app' && id === 'plex') await ensurePlexController().catch((err) => console.error("steamtv: Plex's controller map:", err))
   const url = await launchUrl(config, kind, id)
   if (!url) {
     // A Flathub program without a Steam shortcut runs directly, like the emulators.
