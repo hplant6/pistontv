@@ -6,6 +6,21 @@ so write for the people using it: what's new, what's fixed. Start a version's se
 as `## <version>` (as in package.json), then `### Added`, `### Fixed` or `### Changed`
 groups of `- ` points. Collect changes under `## Unreleased` until then.
 
+## Unreleased
+
+### Added
+- **Passthrough for DTS and Dolby, as an experiment.** Switch it on in Settings → Audio, and the sound in your own films goes to your receiver, soundbar or TV untouched, so it does the decoding. It lists the formats yours takes. Use the TV or receiver's remote for the volume while a film plays. Thanks to slaapliedje, who worked out and shared what was blocking this on SteamOS.
+
+### Changed
+- **The Ribbon visualizer follows the music far more closely.** It's now a twisting tunnel of folds in the album's colors. Each beat drives the folds in, then travels down the tunnel toward you, as in Corridor.
+
+### Fixed
+- Playing an album no longer shows the background music's cover first. Now playing opens on the album you picked.
+- The record player in Music no longer shows the background music's cover before you've played anything. It keeps its plain label until you pick an album or song.
+- **Games that opened behind pistonTV in Gaming Mode should now come to the front.** pistonTV checks each game it opens, and brings forward one that's running unseen behind it, so there's no need to switch windows in the Steam menu.
+- **In Desktop Mode, games no longer open behind pistonTV.** It steps aside when a game, app or film starts and comes back when it closes.
+- **Your controller works emulators' pop-ups.** When an emulator offered an update or showed a message, the controller did nothing and you needed a mouse. Now the left stick or D-pad moves a pointer, A clicks, and B closes most of them. A remote's arrows, OK and Back do the same.
+
 ## 2.0.3
 
 ### Added

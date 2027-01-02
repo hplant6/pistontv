@@ -112,7 +112,9 @@ A TV remote works too: OK plays and pauses, left and right scrub, Back stops, an
 
 **HDR (experimental):** switch on **Settings → Library → HDR** to see your own HDR films in HDR. Your TV needs HDR, and **Enable HDR** has to be on in Steam's **Settings → Display**. The first time, pistonTV downloads a small add-on for mpv. Dolby Vision films play, but not in Dolby Vision. If a film looks wrong, switch it off again and please tell us which TV and graphics chip you have.
 
-**Surround sound (experimental):** switch on **Settings → Audio → Surround sound** for 5.1 from films with DTS or Dolby sound (and from games). pistonTV decodes them itself and sends plain 5.1, so a receiver shows **PCM** or **Multichannel** rather than DTS or Dolby, and there are no Atmos or DTS:X height effects. Through a TV, a soundbar may still get stereo, depending on the TV.
+**Surround sound (experimental):** switch on **Settings → Audio → Surround sound** for 5.1 from films with DTS or Dolby sound (and from games). pistonTV decodes them itself and sends plain 5.1, so a receiver shows **PCM** or **Multichannel** rather than DTS or Dolby, and there are no Atmos or DTS:X height effects (for those, see Passthrough below). Through a TV, a soundbar may still get stereo, depending on the TV.
+
+**Passthrough (experimental):** switch on **Settings → Audio → Passthrough** to send a film's DTS or Dolby sound to your receiver, soundbar or TV untouched, so it does the decoding, with Atmos or DTS:X where the film and your equipment have them. pistonTV lists the formats yours takes. While a film plays this way, use the TV or receiver's remote for the volume, and nothing else on the box makes a sound. If another sound is playing when a film starts, its sound changes over a few seconds in. It's for your own films, not Netflix and the other streaming apps. If you get silence or a loud hiss, switch it off and please tell us which TV and receiver you have.
 
 When you stop a server's film, pistonTV tells the server where you got to, so Continue watching (and the server's own apps) pick up from there.
 

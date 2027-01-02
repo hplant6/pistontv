@@ -75,7 +75,7 @@ float thick(vec4 p) {
 `
 
 /** A colour, lifted so a dark cover's colours still glow. */
-function lively(hex: string): THREE.Color {
+export function lively(hex: string): THREE.Color {
   const c = new THREE.Color(hex)
   const hsl = { h: 0, s: 0, l: 0 }
   c.getHSL(hsl)

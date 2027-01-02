@@ -177,6 +177,7 @@ const api: SteamTvApi = {
   setSteamTrailers: (on) => ipcRenderer.invoke('settings:steamTrailers', on),
   setVideoHdr: (on) => ipcRenderer.invoke('settings:videoHdr', on),
   hdrScreen: () => ipcRenderer.invoke('hdr:screen'),
+  passthrough: { get: () => ipcRenderer.invoke('passthrough:get'), set: (on) => ipcRenderer.invoke('passthrough:set', on) },
   surround: { get: () => ipcRenderer.invoke('surround:get'), set: (on) => ipcRenderer.invoke('surround:set', on) },
   art: {
     progress: () => ipcRenderer.invoke('art:progress'),

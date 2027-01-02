@@ -11,7 +11,7 @@ export const VISUALIZERS: { id: VisualizerLook; name: string; detail: string }[]
   { id: 'scope', name: 'Scope', detail: 'The sound wave on an amber oscilloscope, rippling out round the cover' },
   { id: 'nebula', name: 'Nebula', detail: 'A slowly turning galaxy in the album’s own colours, sparkling with the sound' },
   { id: 'corridor', name: 'Corridor', detail: 'A grid tunnel in the album’s colours, its walls an equalizer coming towards you' },
-  { id: 'ribbon', name: 'Ribbon', detail: 'Wavy crimson ribs that twist as you drift through, breathing in on the bass' },
+  { id: 'ribbon', name: 'Ribbon', detail: 'A twisting tunnel of folds in the album’s colours, the bass driving them in as the song comes towards you' },
   { id: 'lightspeed', name: 'Lightspeed', detail: 'Streaks of light rushing past; the song drops and you jump' },
   { id: 'storm', name: 'Storm', detail: 'Dark clouds behind the cover, and lightning on the kicks' },
   { id: 'off', name: 'None', detail: 'Just the cover and the song' }

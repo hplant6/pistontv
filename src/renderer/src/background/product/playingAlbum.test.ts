@@ -1,10 +1,10 @@
 import * as THREE from 'three'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-const player = vi.hoisted(() => ({ cover: undefined as string | undefined, playing: false }))
+const player = vi.hoisted(() => ({ cover: undefined as string | undefined, playing: false, background: false }))
 vi.mock('../../music/player', () => ({
   current: () => (player.cover ? { path: 'song', title: 'Song', cover: player.cover } : null),
-  playerState: () => ({ playing: player.playing })
+  playerState: () => ({ playing: player.playing, background: player.background })
 }))
 import { LABEL, platter, showPlayingAlbum, squareCrop } from './playingAlbum'
 
@@ -29,6 +29,7 @@ beforeEach(() => {
   asked = []
   player.cover = undefined
   player.playing = false
+  player.background = false
   vi.spyOn(THREE.TextureLoader.prototype, 'load').mockImplementation((url, onLoad, _progress, onError) => {
     const texture = new THREE.Texture({ width: 600, height: 600 } as HTMLImageElement)
     asked.push({ url, loaded: () => (onLoad?.(texture as never), texture), failed: () => onError?.(new Error('gone')) })
@@ -56,6 +57,24 @@ describe('the playing album on the record player', () => {
     draw(label)
     asked[0].loaded()
     player.cover = undefined
+    draw(label)
+    expect(label.map).toBe(plain)
+  })
+
+  it("keeps its plain print over background music, and goes back to it after an album", () => {
+    const { label } = recordPlayer()
+    const plain = label.map
+    player.cover = 'art://ambient'
+    player.background = true
+    draw(label)
+    expect(asked).toEqual([])
+    player.cover = 'art://album'
+    player.background = false
+    draw(label)
+    const album = asked[0].loaded()
+    expect(label.map).toBe(album)
+    player.cover = 'art://ambient'
+    player.background = true
     draw(label)
     expect(label.map).toBe(plain)
   })

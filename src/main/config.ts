@@ -33,6 +33,8 @@ export interface Config extends TabLayouts {
   steamTrailers?: boolean
   /** HDR films shown in HDR (default off: experimental; media/hdr.ts). */
   videoHdr?: boolean
+  /** Films' DTS and Dolby sent on untouched (default off: experimental; media/passthrough.ts). */
+  passthrough?: boolean
   /** The TV's sound in 5.1 (surround.ts); unset: left as SteamOS has it. */
   surround?: boolean
   /** The Steam tab's Customize: free-to-play games in Not installed and New (default on), and the Not installed list (default on). */

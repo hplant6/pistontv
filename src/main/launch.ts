@@ -72,6 +72,8 @@ import { directCommand } from './appSetup'
 import { customApps } from './customApps'
 import { childObject, childString, parseBinaryVdf, type VdfObject } from './library/vdf'
 import { coreLaunch } from './library/gameOptions'
+import { bringGameForward } from './gameFront'
+import { onDesktop, stepAside } from './stepAside'
 
 // Steam games and shortcuts launch through Steam, so Steam Input, the overlay menu
 // and Gaming Mode's window switching behave as they would from Steam's own library.
@@ -235,6 +237,12 @@ function run(
     })
   }
   child.unref()
+  if (played) {
+    const closed = new Promise((resolve) => child.once('exit', resolve).once('error', resolve))
+    // On a desktop, pistonTV gets out of the way until it closes; in Gaming Mode, only if the game stays behind.
+    stepAside(closed)
+    bringGameForward(closed)
+  }
   return started
 }
 
@@ -1128,6 +1136,7 @@ export async function launch(config: Config, kind: LaunchKind, id: string, name?
   // An app (not a Steam game, which may be showing an update or EULA dialog) is made sure of.
   const isShortcut = appid !== null && BigInt(/\d+$/.exec(url)![0]) >> 32n > 0n
   if (appid !== null && (kind === 'app' || isShortcut)) ensureStarted(url, appid)
+  if (appid !== null && onDesktop()) stepAside(steamClosed(appid))
   return true
 }
 
@@ -1144,6 +1153,21 @@ async function steamStarted(appid: number): Promise<boolean> {
     if (cmdline.includes(want)) return true
   }
   return false
+}
+
+/** How long Steam gets to start something (it may ask a question, or update the game, first). */
+const STEAM_START_MS = 90_000
+
+/** Resolves when `appid`, just asked of Steam, has run and closed, or never started. */
+async function steamClosed(appid: number): Promise<void> {
+  const until = Date.now() + STEAM_START_MS
+  const wait = (): Promise<void> => new Promise((resolve) => setTimeout(resolve, 1000))
+  while (!(await steamStarted(appid))) {
+    if (Date.now() > until) return
+    await wait()
+  }
+  // Gone twice running: a launcher can hand over to the game.
+  for (let gone = 0; gone < 2; gone = (await steamStarted(appid)) ? 0 : gone + 1) await wait()
 }
 
 /** What gamescope is drawing: an app id, or null if that can't be read. */

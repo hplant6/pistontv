@@ -14,6 +14,10 @@ export interface PadEvents {
   button: (index: number) => void
   /** A D-pad direction pressed, and again while it's held (after a pause, then quicker). */
   direction: (direction: PadDirection) => void
+  /** The D-pad direction held now, or null once it's let go. */
+  held?: (direction: PadDirection | null) => void
+  /** Where the left stick is, -1 to 1 each way, by device. Only pads that count from -32768 (xpad's, and Steam's copy of every other). */
+  stick?: (x: number, y: number, device: string) => void
 }
 
 /** evdev key code → standard-mapping button, as Chromium maps an xinput pad (xpad). */
@@ -159,6 +163,7 @@ export function readPads(events: PadEvents, log: (line: string) => void = () => 
     if (direction === held) return
     held = direction
     clearTimeout(repeat)
+    events.held?.(direction)
     if (!direction) return
     const now = Date.now()
     if (lastDirection.direction === direction && now - lastDirection.at < ECHO_MS) return
@@ -183,7 +188,20 @@ export function readPads(events: PadEvents, log: (line: string) => void = () => 
         events.button(what.button)
       } else setHeld(what.direction)
     })
-    stops.set(path, readKeys(path, decoder.key, () => stops.delete(path), decoder.abs))
+    let x = 0
+    let y = 0
+    const abs = (code: number, value: number): void => {
+      decoder.abs(code, value)
+      if (code > 1 || !events.stick) return
+      if (code === 0) x = value / 32768
+      else y = value / 32768
+      events.stick(x, y, path)
+    }
+    const gone = (): void => {
+      stops.delete(path)
+      events.stick?.(0, 0, path)
+    }
+    stops.set(path, readKeys(path, decoder.key, gone, abs))
     log(`player: reading controller ${path}`)
   }
 

@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Install pistonTV
+Comment=Downloads the newest pistonTV and opens its setup
+Exec=bash -c "curl -fsSL https://raw.githubusercontent.com/hplant6/pistontv/main/install/install.sh | bash; sleep 6"
+Icon=steamdeck-gaming-return
+Terminal=true
+Categories=Game;

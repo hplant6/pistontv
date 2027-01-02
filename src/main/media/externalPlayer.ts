@@ -19,6 +19,8 @@ import { app } from 'electron'
 import { loadConfig, saveConfig } from '../config'
 import { tvVolume } from '../tv'
 import { hdrReady } from './hdr'
+import { passthroughReady, passthroughWatch, type Passthrough } from './passthrough'
+import { stepAside } from '../stepAside'
 
 // Movies and shows play in mpv (a Flatpak, installed from Flathub the first time): it plays the
 // server's file as it is (H.265, any audio, picture subtitles) with the GPU decoding, so the
@@ -248,6 +250,19 @@ export async function playInMpv(play: ExternalPlay, hooks: PlayerHooks): Promise
 }
 
 async function playOnce(play: ExternalPlay, hooks: PlayerHooks, hdrWanted: boolean): Promise<number | null> {
+  const through = (await loadConfig().catch(() => undefined))?.passthrough === true ? await passthroughReady(hooks.log) : null
+  try {
+    return await playFilm(play, hooks, hdrWanted, through)
+  } finally {
+    await through?.restore()
+  }
+}
+
+/** What the note says when a film's sound is passed through, and for how long. */
+const PASSING_NOTE = 'Passthrough: use your TV or receiver for the volume'
+const PASSING_NOTE_MS = 5000
+
+async function playFilm(play: ExternalPlay, hooks: PlayerHooks, hdrWanted: boolean, through: Passthrough | null): Promise<number | null> {
   const { log } = hooks
   let fonts: OsdFonts
   try {
@@ -267,6 +282,9 @@ async function playOnce(play: ExternalPlay, hooks: PlayerHooks, hdrWanted: boole
   const start = play.startSeconds > 5 ? Math.floor(play.startSeconds) : 0
   const subStyle = subtitleStyleOf((await loadConfig().catch(() => undefined))?.subtitleStyle)
   const hdr = hdrWanted ? await hdrReady(MPV, CONFIG_DIR, log) : null
+  // Free at once, mostly: then it's passed through from the first second.
+  const passing = through ? await through.clear() : false
+  if (through) log(`passthrough: ${through.codecs}; the output is ${passing ? 'free' : 'in use, so decoded for now'}`)
   const args = [
     'run',
     // X11, not Wayland: gamescope tells apps apart by X window properties (see above).
@@ -296,6 +314,8 @@ async function playOnce(play: ExternalPlay, hooks: PlayerHooks, hdrWanted: boole
     '--hwdec=auto-safe',
     '--vo=gpu-next',
     ...(hdr?.mpv ?? []),
+    ...(through ? ['--ao=pipewire,pulse'] : []),
+    ...(through && passing ? [`--audio-spdif=${through.codecs}`] : []),
     // Reads well ahead (two minutes, up to 1 GiB), so a slow stretch of the network doesn't stop the picture.
     '--cache=yes',
     '--cache-secs=120',
@@ -333,6 +353,7 @@ async function playOnce(play: ExternalPlay, hooks: PlayerHooks, hdrWanted: boole
     child.on('exit', (code) => resolve(code))
   })
   void exited.then(() => (running = false))
+  stepAside(exited)
 
   let state: PlayerState = { ...initialState(play.title, play.subtitle, Date.now(), subStyle), favorite: hooks.onFavorite ? !!play.favorite : null }
   const pad = padId(await readFile('/proc/bus/input/devices', 'utf8').catch(() => ''))
@@ -521,10 +542,38 @@ async function playOnce(play: ExternalPlay, hooks: PlayerHooks, hdrWanted: boole
     log
   )
 
+  // Only said where this film's sound is one that's passed through.
+  const sayPassing = (): void => {
+    ipc
+      .command('get_property', 'audio-out-params/format')
+      .then((format) => {
+        if (!running) return
+        log(`passthrough: sending ${String(format)}`)
+        if (!String(format).startsWith('spdif')) return
+        state = { ...state, note: { text: PASSING_NOTE, until: Date.now() + PASSING_NOTE_MS } }
+        draw()
+      })
+      .catch(() => undefined)
+  }
+  const passthrough =
+    through &&
+    passthroughWatch(
+      through,
+      {
+        set: (codecs) => ipc.send('set_property', 'audio-spdif', codecs),
+        position: () => (state.paused || (state.loading && started) || !state.duration ? null : state.position),
+        onPassing: () => setTimeout(sayPassing, 1000),
+        log
+      },
+      passing
+    )
+  if (passing) setTimeout(sayPassing, 2500)
+
   pausePlaying = () => run([{ pause: true }])
   const code = await exited
   pausePlaying = null
   stopPads()
+  passthrough?.stop()
   clearTimeout(timer)
   ipc.close()
   await rm(socket, { force: true }).catch(() => undefined)

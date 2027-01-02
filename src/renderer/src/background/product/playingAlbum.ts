@@ -2,8 +2,8 @@ import * as THREE from 'three'
 import { current, playerState } from '../../music/player'
 
 // The Music tab's record player shows what's playing (Henry 2026-12-24): the album's cover is the record's label, turning
-// at 33⅓ while the song plays and winding down when it's paused. With nothing playing (or a song without a cover) it goes
-// back to its own plain print.
+// at 33⅓ while the song plays and winding down when it's paused. With nothing playing, only
+// background music (nobody picked that album) or a song without a cover, it goes back to its own plain print.
 //
 // Only the label's print turns: a black record looks the same all the way round, and its shine stays where the light is.
 // Looked up as each frame's drawn, so it runs wherever the model is, with nothing to stop when it's let go of.
@@ -71,7 +71,7 @@ function follow(material: THREE.MeshStandardMaterial): void {
   }
 
   material.onBeforeRender = () => {
-    const cover = current()?.cover
+    const cover = playerState().background ? undefined : current()?.cover
     if (cover !== wanted) {
       wanted = cover
       if (cover) load(cover)

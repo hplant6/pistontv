@@ -1,114 +1,151 @@
 import * as THREE from 'three'
 import { SPECTRUM_BANDS } from '../levels'
-import { HUE_SHIFT, type Look } from '../look'
+import { FALLBACK } from '../palette'
+import { type Look } from '../look'
 import { glowLines } from '../glowLines'
+import { lively } from './corridor'
 
-// Ribbon (Henry 2026-12-13, round 2, after a red seamless-tunnel loop he liked): a tunnel of wavy crimson ribs, each
-// a ring bent into ripples, the ripples turning a little from one rib to the next so the tunnel seems to twist as
-// you drift through it. It's alive: it breathes in on the bass (the ribs drawing tight round the cover and letting
-// go), the ripples run faster and deeper as the song gets louder, and each rib's ripples swell where its part of the
-// spectrum is loud.
+// Ribbon (Henry 2026-12-13, round 2; 2027-01-01: to react as Corridor does, in a shape of its own). A round tunnel
+// folded like ribbon, the folds winding round it as it goes back to the cover, in the album's own colours. As in
+// Corridor, the sound comes in at the far end and travels down the tunnel towards you: each ring is a moment of the
+// song and keeps its shape as it comes. The bass drives the folds in deep, the treble ripples the ridges between
+// them, so a kick is a tightening that rushes past you.
 
-const RIBS = 34
-const SPACING = 0.55
-const ROUND = 120
-const RADIUS = 1.7
-/** Ripples round each rib, and how much they turn from one rib to the next (radians). */
-const RIPPLES = 5
-const TWIST = 0.32
+/** Moments of the sound along the tunnel, the far end's the newest; and the distance between them. */
+const ROWS = 44
+const STEP = 0.38
+const ROWS_PER_SECOND = 10
+/** The folds round it, points along each, and lines along the tunnel in each (they wind with the folds). */
+const FOLDS = 5
+const PER_FOLD = 32
+const ALONG = 4
+/** How far the folds turn from one moment to the next (radians of the whole tunnel). */
+const TWIST = 0.085
+const RADIUS = 1.75
+/** The folds' depth when it's quiet, and how far the loudest moment drives one in. */
+const FOLD = 0.13
+const PUSH = 0.66
 
 const GLSL = /*glsl*/ `
-uniform float uTravel;
-uniform float uTime;
-uniform float uBreath;
-uniform float uEnergy;
+uniform sampler2D uHistory;
+uniform float uScroll;
+uniform float uTurn;
 uniform float uKick;
-uniform float uHue;
-uniform sampler2D uSpectrum;
-${HUE_SHIFT}
-const float N = ${RIBS.toFixed(1)};
-const float S = ${SPACING.toFixed(2)};
-float distanceOf(float rib) { return mod(rib - uTravel, N) * S + 0.3; }
-// A rib's own part of the spectrum, round it: the bass at the sides, the treble top and bottom.
-float levelAt(float angle) {
-  float x = sin(angle) * sin(angle) * 0.8 + 0.05;
-  return (texture2D(uSpectrum, vec2(x - 0.05, 0.5)).r + texture2D(uSpectrum, vec2(x, 0.5)).r + texture2D(uSpectrum, vec2(x + 0.05, 0.5)).r) / 3.0;
+uniform float uEnergy;
+uniform vec3 uNear;
+uniform vec3 uFar;
+uniform vec3 uPeak;
+const float ROWS = ${ROWS.toFixed(1)};
+const float LONG = ${(ROWS * STEP).toFixed(3)};
+// How far a moment is from you: the newest at the far end, coming closer as it ages.
+float distanceOf(float row) { return (ROWS - row - uScroll) * ${STEP.toFixed(3)} + 0.2; }
+// 0 at the bottom of a fold, 1 on the ridge between two, rounded at both so the line never comes to a point.
+float ridgeOf(vec4 p) { return 0.5 + 0.5 * cos(p.y * 6.28318 * ${FOLDS.toFixed(1)}); }
+float levelOf(vec4 p) {
+  // The bass at the bottom of the folds, the treble on the ridges; averaged, so they bend in swells, not spikes.
+  float y = (p.x + 0.5) / ROWS;
+  float x = ridgeOf(p) * 0.74 + 0.07;
+  float sum = 0.0;
+  float all = 0.0;
+  for (int i = -4; i <= 4; i++) {
+    float w = 1.0 - abs(float(i)) / 5.0;
+    sum += texture2D(uHistory, vec2(x + float(i) * 0.03, y)).r * w;
+    all += w;
+  }
+  return sum / all;
 }
 vec3 place(vec4 p) {
   float d = distanceOf(p.x);
-  float a = p.y * 6.28318;
-  // Which rib this is, for its ripples' turn: the rib's own number, not where it is, so it keeps its shape as it comes.
-  float turn = p.x * ${TWIST.toFixed(3)} + uTime * 0.25;
-  float depth = 0.1 + uEnergy * 0.1 + levelAt(a) * 0.12;
-  float r = ${RADIUS.toFixed(2)} * (1.0 - uBreath * 0.12) * (1.0 + depth * sin(a * ${RIPPLES.toFixed(1)} + turn));
-  return vec3(cos(a) * r, sin(a) * r * 0.82, -d);
+  // Each moment keeps the turn it came in with, so the folds wind down the tunnel.
+  float a = p.y * 6.28318 + uTurn - p.x * ${TWIST.toFixed(3)};
+  float fold = cos(p.y * 6.28318 * ${FOLDS.toFixed(1)});
+  float r = ${RADIUS.toFixed(2)} * (1.0 + ${FOLD.toFixed(2)} * fold) - levelOf(p) * ${PUSH.toFixed(2)} * (0.55 - 0.45 * fold);
+  return vec3(cos(a) * r, sin(a) * r * 0.86, -d);
 }
 vec4 tint(vec4 p) {
   float d = distanceOf(p.x);
-  float a = p.y * 6.28318;
-  float turn = p.x * ${TWIST.toFixed(3)} + uTime * 0.25;
-  // Crimson, going hot pink on the ripples' crests.
-  float crest = sin(a * ${RIPPLES.toFixed(1)} + turn) * 0.5 + 0.5;
-  vec3 c = hueShift(mix(vec3(0.85, 0.05, 0.16), vec3(1.0, 0.32, 0.5), crest), uHue * 0.2);
-  float near = smoothstep(0.3, 2.0, d);
-  float far = smoothstep(N * S, N * S * 0.45, d);
-  float alpha = near * far * (0.5 + uEnergy * 0.25 + levelAt(a) * 0.35 + uKick * 0.25);
+  float level = levelOf(p);
+  // The rings right by you fade early: big and close, they'd crowd the screen's edges.
+  float near = smoothstep(0.7, 3.2, d);
+  float far = smoothstep(LONG, LONG * 0.55, d);
+  float closeness = clamp(1.0 - d / LONG, 0.0, 1.0);
+  vec3 c = mix(uFar, uNear, closeness);
+  c = mix(c, uPeak, smoothstep(0.3, 0.8, level));
+  float alpha = near * far * (0.26 + level * 0.95 + uEnergy * 0.18 + uKick * 0.25);
+  // The lines along the tunnel quieter than the rings.
+  if (p.z > 0.5) alpha *= 0.6;
   return vec4(c, alpha);
 }
-float thick(vec4 p) { return clamp(2.8 / distanceOf(p.x), 0.3, 2.2); }
+float thick(vec4 p) {
+  return clamp(2.5 / distanceOf(p.x), 0.25, 1.7) * (p.z > 0.5 ? 0.7 : 1.0);
+}
 `
 
 export function makeRibbon(): Look {
   const scene = new THREE.Scene()
   const camera = new THREE.PerspectiveCamera(54, 1, 0.05, 60)
-  const spectrum = new Uint8Array(SPECTRUM_BANDS)
-  const texture = new THREE.DataTexture(spectrum, SPECTRUM_BANDS, 1, THREE.RedFormat, THREE.UnsignedByteType)
+  const history = new Uint8Array(SPECTRUM_BANDS * ROWS)
+  const texture = new THREE.DataTexture(history, SPECTRUM_BANDS, ROWS, THREE.RedFormat, THREE.UnsignedByteType)
   texture.magFilter = THREE.LinearFilter
+  texture.minFilter = THREE.LinearFilter
   texture.needsUpdate = true
   const uniforms: Record<string, THREE.IUniform> = {
-    uTravel: { value: 0 },
-    uTime: { value: 0 },
-    uBreath: { value: 0 },
-    uEnergy: { value: 0 },
+    uHistory: { value: texture },
+    uScroll: { value: 0 },
+    uTurn: { value: 0 },
     uKick: { value: 0 },
-    uHue: { value: 0 },
+    uEnergy: { value: 0 },
     uFade: { value: 1 },
-    uSpectrum: { value: texture }
+    uNear: { value: lively(FALLBACK[1]) },
+    uFar: { value: lively(FALLBACK[2]) },
+    uPeak: { value: lively(FALLBACK[0]) }
   }
-  const lines = glowLines(RIBS, ROUND + 1, GLSL, uniforms, 13)
-  for (let rib = 0; rib < RIBS; rib++) {
-    for (let k = 0; k <= ROUND; k++) lines.set(rib, k, rib, k / ROUND, 0, 0)
-    lines.close(rib)
+  // A ring for every moment, then the lines along the tunnel.
+  const round = FOLDS * PER_FOLD
+  const lines = glowLines(ROWS + FOLDS * ALONG, round + 1, GLSL, uniforms, 13)
+  for (let r = 0; r < ROWS; r++) {
+    for (let k = 0; k <= round; k++) lines.set(r, k, r, k / round, 0, 0)
+    lines.close(r)
+  }
+  for (let a = 0; a < FOLDS * ALONG; a++) {
+    for (let k = 0; k <= round; k++) lines.set(ROWS + a, k, Math.min(k, ROWS - 1), a / (FOLDS * ALONG), 1, 0)
   }
   lines.changed()
   scene.add(lines.mesh)
   camera.position.set(0, 0, 0)
   camera.lookAt(0, 0, -10)
 
-  let travel = 0
-  let breath = 0
-  let ripple = 0
+  let owed = 0
+  /** How far round the folds have wound: a step for each moment come in, and a slow turn of the whole tunnel. */
+  let turn = 0
   return {
     scene,
     camera,
-    update({ bass, kick, energy, hue, spectrum: levels }, dt) {
-      // Drifting in, faster when it's loud; the ripples running on at their own pace.
-      travel += dt * (0.6 + energy * 1.6)
-      ripple += dt * (0.5 + energy * 1.5)
-      // The breath: drawn in quickly on the bass, let go slowly.
-      const to = bass * 0.7 + kick * 0.5
-      breath += (to - breath) * Math.min(1, dt * (to > breath ? 10 : 2.5))
-      uniforms.uTravel.value = travel
-      uniforms.uTime.value = ripple
-      uniforms.uBreath.value = breath
-      uniforms.uEnergy.value = energy
+    update({ kick, energy, spectrum }, dt) {
       uniforms.uKick.value = kick
-      uniforms.uHue.value = hue
-      spectrum.set(levels)
-      texture.needsUpdate = true
+      uniforms.uEnergy.value = energy
+      owed += dt * ROWS_PER_SECOND
+      turn += dt * (0.04 + energy * 0.12)
+      const rows = Math.min(Math.floor(owed), ROWS)
+      if (rows > 0) {
+        owed -= rows
+        // Each moment one row nearer; the newest goes in at the far end (row 0).
+        history.copyWithin(SPECTRUM_BANDS * rows, 0, SPECTRUM_BANDS * (ROWS - rows))
+        for (let r = 0; r < rows; r++) history.set(spectrum, r * SPECTRUM_BANDS)
+        texture.needsUpdate = true
+        turn += rows * TWIST
+      }
+      turn %= Math.PI * 2
+      uniforms.uTurn.value = turn
+      uniforms.uScroll.value = owed
     },
     setFade(fade) {
       uniforms.uFade.value = fade
+    },
+    setPalette([main, second, third]) {
+      uniforms.uNear.value = lively(second)
+      uniforms.uFar.value = lively(third)
+      uniforms.uPeak.value = lively(main)
     },
     resize(aspect, height) {
       camera.aspect = aspect

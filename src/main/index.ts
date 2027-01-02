@@ -2,6 +2,7 @@ import { app, BrowserWindow, ipcMain, powerMonitor } from 'electron'
 import { subtitleStyleOf, type SubtitleStyle } from '../shared/subtitleStyle'
 import { MPV, pauseExternal } from './media/externalPlayer'
 import { hdrScreen, installHdrLayer } from './media/hdr'
+import { clearPassthroughLeftovers, passthroughState } from './media/passthrough'
 import { execFile } from 'node:child_process'
 import { appendFile, chmod, mkdir, readFile, rename, statfs, writeFile } from 'node:fs/promises'
 import { existsSync } from 'node:fs'
@@ -46,6 +47,9 @@ import {
 } from './playlists'
 import { playlistRows } from './library/playlistItems'
 import { ensureSteamtvInFront, startHotkey, STEAMTV_APPID } from './hotkey'
+import { watchPopups } from './popups'
+import { describeWindows, logGameFrontTo } from './gameFront'
+import { stepAsideWith, stepBack } from './stepAside'
 import { watchSteamFocus } from './steamFocus'
 import { stopHelpers } from './helpers'
 import { startRemoteKeys } from './remoteKeys'
@@ -186,6 +190,7 @@ if (!screenshot && !setupMode && !app.requestSingleInstanceLock()) app.quit()
 let win: BrowserWindow | null = null
 app.on('second-instance', () => {
   if (win?.isMinimized()) win.restore()
+  stepBack()
   win?.focus()
 })
 
@@ -1343,6 +1348,7 @@ ipcMain.handle('settings:get', async (): Promise<Settings> => {
     sleepWarning: config.sleepWarning ?? true,
     steamTrailers: config.steamTrailers ?? true,
     videoHdr: config.videoHdr === true,
+    passthrough: config.passthrough === true,
     controls: resolveControls(config.controls),
     subtitleStyle: subtitleStyleOf(config.subtitleStyle),
     combos: resolveCombos(config.combos),
@@ -1614,6 +1620,8 @@ ipcMain.handle('settings:videoHdr', async (_event, on: boolean) => {
   await saveConfig({ videoHdr: on })
 })
 ipcMain.handle('hdr:screen', () => hdrScreen())
+ipcMain.handle('passthrough:get', () => passthroughState())
+ipcMain.handle('passthrough:set', (_event, on: boolean) => saveConfig({ passthrough: on || undefined }))
 ipcMain.handle('surround:get', () => surroundState())
 ipcMain.handle('surround:set', async (_event, on: boolean) => {
   const now = await setSurround(on)
@@ -1946,7 +1954,7 @@ function settingsSummary(c: Config): Record<string, unknown> {
   const CHOICES = [
     'theme', 'backdrop', 'homeBackdrop', 'tabBackdrops', 'backdropTime', 'driftSpeed', 'driftColor', 'tunnelColors', 'dotWaveColor', 'dotWaveSpeed', 'hexFieldColor', 'diamondColor', 'studioColor', 'consoleBackdropQuality', 'spinningConsoles', 'studioMotion', 'backdropQuality', 'panelEffects', 'performanceDetected',
     'music', 'musicVolume', 'musicLevel', 'musicBar', 'musicVisualizer', 'musicCoverMotion', 'musicVisualizerPower', 'ambience', 'ambienceVolume', 'ambienceLevel', 'screensaverDelay', 'screensaverStyle', 'museumShows', 'screensaverClock', 'introVideo',
-    'assistantOff', 'claudeModel', 'claudeSpeak', 'claudeLibrary', 'claudeVoice', 'claudeHead', 'claudeRobot', 'claudeVisual', 'sleepOnControllerOff', 'sleepWarning', 'steamTrailers', 'videoHdr', 'surround', 'recentDays', 'recentLimit', 'welcomeSeen', 'favoritesLayout'
+    'assistantOff', 'claudeModel', 'claudeSpeak', 'claudeLibrary', 'claudeVoice', 'claudeHead', 'claudeRobot', 'claudeVisual', 'sleepOnControllerOff', 'sleepWarning', 'steamTrailers', 'videoHdr', 'passthrough', 'surround', 'recentDays', 'recentLimit', 'welcomeSeen', 'favoritesLayout'
   ]
   for (const key of CHOICES) if (key in record) out[key] = choice(record[key])
   for (const [key, value] of Object.entries(record)) if (key.endsWith('Layout') && !(key in out)) out[key] = choice(value)
@@ -2039,10 +2047,15 @@ app.whenReady().then(async () => {
     const send = (channel: string, ...args: unknown[]): void => {
       if (win && !win.isDestroyed()) win.webContents.send(channel, ...args)
     }
+    stepAsideWith(() => win)
+    logGameFrontTo(logInput)
+    registerDiagnostics('windows', () => describeWindows())
+    clearPassthroughLeftovers().catch(() => undefined)
     const foreground = startHotkey({
       onButton: controllerButton,
       volume: tvVolume,
       bringBack: () => {
+        stepBack()
         win?.focus()
         ensureSteamtvInFront(logInput)
       },
@@ -2083,6 +2096,8 @@ app.whenReady().then(async () => {
     let front: boolean | null = null
     // A game on screen has the network and the drive to itself.
     pauseScraperWhile(() => front === false)
+    // An emulator's own pop-up (an update, a missing file): the controller works it.
+    watchPopups(() => front === false, logInput)
     registerDiagnostics('gamescope', async () => ({
       pistonTVInFront: front,
       inFrontNow: await foreground.frontState(),

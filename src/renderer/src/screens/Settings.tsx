@@ -1,5 +1,6 @@
 import { tabLabel } from '../../../shared/tabs'
 import { LibrarySettings } from '../components/LibrarySettings'
+import { PassthroughSettings } from '../components/PassthroughSettings'
 import { SurroundSettings } from '../components/SurroundSettings'
 import { useEffect, useRef, useState, type ReactNode, useLayoutEffect } from 'react'
 import { isList, setShelf, setShelfPicture, shelfOn, type ShelfPicture, THEME_CHANGED_EVENT, useEsde, useInk, useShelfPicture, useTabLayout } from '../theme'
@@ -887,6 +888,7 @@ export function Settings({ onNavigate }: { onNavigate: (screen: Screen) => void 
     sounds: (
       <>
         <SurroundSettings />
+        <PassthroughSettings />
 
         <div className="settings-group">
           <h3 className="settings-heading display">Volume</h3>

@@ -1158,6 +1158,7 @@ export interface Settings {
   steamTrailers: boolean
   /** HDR films shown in HDR (default off). */
   videoHdr: boolean
+  passthrough: boolean
   /** What each controller button does. */
   controls: Controls
   /** The films' subtitles: font and what's behind the words (both players). */
@@ -2085,6 +2086,7 @@ export interface SteamTvApi {
   hdrScreen: () => Promise<HdrScreen>
   /** 5.1 sound to the TV; `set` resolves with how it ended up. */
   surround: { get(): Promise<SurroundState>; set(on: boolean): Promise<SurroundState> }
+  passthrough: { get(): Promise<PassthroughState>; set(on: boolean): Promise<void> }
   /** Google Photos add-on (screensaver photos). */
   googlePhotos: {
     status(): Promise<GooglePhotosStatus>
@@ -2157,3 +2159,5 @@ export type HdrScreen = 'none' | 'off' | 'on' | 'unknown'
 
 /** The TV's sound: in surround, in stereo though it could be, or surround not on offer. */
 export type SurroundState = 'on' | 'off' | 'none'
+/** The DTS and Dolby formats the TV or receiver takes untouched, by name, or none. */
+export type PassthroughState = string[] | 'none'

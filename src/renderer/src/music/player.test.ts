@@ -147,6 +147,32 @@ describe('the one music player', () => {
     expect(element.paused).toBe(false)
   })
 
+  it('what you play is what shows at once, while background music is still fading out', async () => {
+    const { player } = await freshPlayer()
+    const shown: (string | undefined)[] = []
+    player.subscribe(() => shown.push(player.current()?.title))
+    player.playQueue([song('a1'), song('a2')], 1)
+    expect(player.current()?.title).toBe('a2')
+    expect(player.playerState().background).toBe(false)
+    await settle()
+    expect(new Set(shown)).toEqual(new Set(['a2']))
+    expect(element.src).toBe('file:///a2')
+    expect(element.paused).toBe(false)
+  })
+
+  it('held while the song before is fading out, what you picked still plays once let go', async () => {
+    const { player, win } = await freshPlayer()
+    player.playQueue([song('a1')])
+    win.dispatchEvent(new CustomEvent('steamtv:music-hold', { detail: true }))
+    await settle()
+    expect(element.paused).toBe(true)
+    win.dispatchEvent(new CustomEvent('steamtv:music-hold', { detail: false }))
+    await settle()
+    expect(player.current()?.title).toBe('a1')
+    expect(element.src).toBe('file:///a1')
+    expect(element.paused).toBe(false)
+  })
+
   it('Stop over what you play goes back to background music; over background music it pauses until played', async () => {
     const { player } = await freshPlayer()
     player.playQueue([song('a1')])

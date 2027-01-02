@@ -30,6 +30,7 @@ If Gaming Mode starts in Steam instead of pistonTV:
 
 - **A streaming website shows as not set up:** Steam may have lost its shortcut. Pick it in the Apps tab and press A to set it up again.
 - **An app from Flathub won't open:** press **Start** on it and choose **Update**. Flathub apps sometimes need an update to run on a new SteamOS.
+- **An emulator shows a pop-up** (an update, or a missing file): the left stick or D-pad moves a pointer, **A** clicks, and **B** closes most of them. On a remote, use the arrows, **OK** and **Back**.
 - **An emulator's tab disappeared:** EmuDeck may need updating too. Open EmuDeck in Desktop Mode and let it update the emulators.
 
 ## Updating pistonTV

@@ -1,0 +1,29 @@
+# Posts each new release in pistonTV's Discord. To post one by hand: Actions → Discord release post → Run workflow.
+name: Discord release post
+
+on:
+  release:
+    types: [released]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release to post, such as v2.0.3
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  post:
+    if: github.repository == 'hplant6/pistontv'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: node scripts/discord-release.mjs
+        env:
+          TAG: ${{ github.event.release.tag_name || inputs.tag }}
+          GH_TOKEN: ${{ github.token }}
+          DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}

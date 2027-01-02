@@ -228,8 +228,13 @@ function blocked(): string | null {
   return null
 }
 
+/** The song before is fading out for the next one (switchAway): the audio isn't yet the song that's shown. */
+let switching = false
+
 /** Plays (fading in) or fades out and pauses, as `blocked` says. */
 function sync(ms = FADE_MS): void {
+  // On its way out already; replacing that fade would lose the song to come, which looks at `blocked` itself once it's loaded.
+  if (switching) return
   const why = blocked()
   if (why) {
     if (!audio.paused) {
@@ -290,6 +295,7 @@ async function load(at: number, fadeInMs = QUICK_FADE_MS): Promise<void> {
     }
     if (blocked()) {
       // Waits, loaded, until it may sound (the intro's still on, a game's in front).
+      audio.pause()
       set({ loading: false })
       return
     }
@@ -310,8 +316,14 @@ async function load(at: number, fadeInMs = QUICK_FADE_MS): Promise<void> {
 
 /** Out quickly if it's sounding, then `then` (a song changed by hand, a new queue). */
 function switchAway(then: () => void): void {
-  if (!audio.paused && fade > 0) fadeTo(0, QUICK_FADE_MS, then)
-  else {
+  if (!audio.paused && fade > 0) {
+    switching = true
+    fadeTo(0, QUICK_FADE_MS, () => {
+      switching = false
+      then()
+    })
+  } else {
+    switching = false
     fade = 0
     mix()
     then()
@@ -333,6 +345,7 @@ function changeTo(at: number): void {
 /** Nothing at all (no background music either). */
 function clear(): void {
   clearInterval(fading)
+  switching = false
   audio.pause()
   audio.removeAttribute('src')
   audio.load()
@@ -433,12 +446,16 @@ export function playQueue(songs: MusicTags[], start = 0, station: PlayerState['s
   lentFromBackground = false
   userPaused = false
   failures = 0
+  lineEnd = -1
+  pickOf.clear()
+  const at = state.shuffle ? 0 : start
+  const song = songs[order[at]]
+  // It's what's on at once, while the song before fades out (as changeTo does): Now playing opens on this as it's called,
+  // and would show the background music's cover first.
+  set({ queue: songs, order, at, station, background: false, repeat, time: 0, duration: song?.duration ?? 0, loading: true })
   switchAway(() => {
-    lineEnd = -1
-    pickOf.clear()
-    state = { ...state, queue: songs, order, station, background: false, repeat }
     startAt = fromSeconds
-    void load(state.shuffle ? 0 : start)
+    void load(at)
   })
 }
 
@@ -673,8 +690,8 @@ audio.addEventListener('playing', () => {
 })
 audio.addEventListener('pause', () => set({ playing: false }))
 audio.addEventListener('waiting', () => set({ loading: true }))
-audio.addEventListener('ended', () => void next(true))
-audio.addEventListener('timeupdate', () => set({ time: audio.currentTime }))
+audio.addEventListener('ended', () => !switching && void next(true))
+audio.addEventListener('timeupdate', () => !switching && set({ time: audio.currentTime }))
 audio.addEventListener('durationchange', () => Number.isFinite(audio.duration) && set({ duration: audio.duration }))
 audio.addEventListener('error', () => {
   if (!audio.getAttribute('src')) return
