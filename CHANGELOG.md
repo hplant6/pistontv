@@ -9,7 +9,7 @@ groups of `- ` points. Collect changes under `## Unreleased` until then.
 ## Unreleased
 
 ### Changed
-- **The Commodore 64 has its own monitor.** Its tab now shows the Commodore 1701, the monitor made to go with it, in place of a TV from the 80s.
+- **Commodore computers have their own monitor.** The Commodore 64, VIC-20 and Plus/4 tabs now show the Commodore 1701, the monitor made to go with them, in place of a TV from the 80s.
 
 ### Fixed
 - **Your controller works in Plex.** In Gaming Mode, Plex didn't recognize the controller as Steam presents it and ignored every button. pistonTV now gives Plex a button map for it: the D-pad or left stick moves, A chooses, B goes back, X plays or pauses, and the bumpers skip back and forward. If Plex is open, close it and open it again from pistonTV.

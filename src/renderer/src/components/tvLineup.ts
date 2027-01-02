@@ -51,7 +51,7 @@ export const LINEUP_SPECS: Record<LineupTv, Spec & { height: number }> = {
   pye: { ...set('pye', 0.2498, 0.3065, [0, 0.1365, 0.184, 0.138, 0.178], 'surface', PALE), ...smoked('Pye smoked glass') },
   // Emerson's VCT120, its tape door shut.
   emer: set('emer', 0.282, 0.351, [0, 0.236, 0.203, 0.154, 0.164], 'surface'),
-  // Commodore's own monitor, the 1701 (1983): the Commodore 64's alone (tvSet's ERA), never dealt to another.
+  // Commodore's own monitor, the 1701 (1983): for the Commodore 64, VIC-20 and Plus/4 alone (tvSet's ERA), never dealt to another.
   c1701: set('c1701', 0.3732, 0.3634, [0, 0.21, 0.286, 0.22, 0.183], 'surface', 1),
   // The 90s.
   // Bang & Olufsen's BeoVision MX 7000, in white.
